@@ -23,7 +23,9 @@ The Companion → Hero bridge class used by the v2 patch is published at [verifi
   - itemId 181, Companion slot 8 → Hero slot 15, InstanceId 35 → 35.
 - Drop of non-stackable items from hero and companion backpacks preserved distinct InstanceIds in the observed test.
 - Ground Loot TAKE ALL did **not** preserve InstanceIds in the observed log; it bypassed the single-item pickup bridge.
-- Hero → Companion `STORE_TO_CONTAINER` moved the physical item but did not preserve its ItemManager record in the observed test.
+- Hero → Companion v1: itemId 2502 transferred successfully, Companion slot 6, InstanceId 329 → 329.
+- Hero → Companion v1: itemId 151 physically moved but had InstanceId 0. The log had no `HTC_BEGIN_ACCEPTED`; source Hero slot 0 had no ItemManager record, so v1's existing-record-only guard rejected the transaction.
+- Hero → Companion v2 is a static correction that creates a source record on demand after validating the exact physical item and owners. **APK build and runtime test are pending; do not treat it as confirmed.**
 - Sale and internal slot-move paths were not proven by the cited runtime log.
 - Companion equipment equip/unequip behavior is not runtime-confirmed.
 
@@ -35,10 +37,10 @@ Static inspection therefore indicates companion equipment operations can be reco
 
 ## Next work
 
-1. Continue static audit of `GrimoireGearV5`, `GrimoireCompanionGearV5`, `CharacterSheet`, `CharacterInventory`, and `NPCBagLootable`.
-2. Determine a safe companion equipment bridge with explicit companion owner context.
-3. Separately implement/audit Ground Loot TAKE ALL batch transfer.
-4. Revisit Hero → Companion transfer, stale source records, and exact destination slot handling.
+1. Validate Hero → Companion v2 by build and runtime test, including item with no prior record and failed destination add.
+2. Continue static audit of `GrimoireGearV5`, `GrimoireCompanionGearV5`, `CharacterSheet`, `CharacterInventory`, and `NPCBagLootable`.
+3. Determine a safe companion equipment bridge with explicit companion owner context.
+4. Separately implement/audit Ground Loot TAKE ALL batch transfer.
 5. Audit sale and internal drag/swap paths with explicit runtime markers.
 6. Audit persistence and owner rebind separately from per-level save files.
 7. Audit MapContainer and WorldContainer binding.
