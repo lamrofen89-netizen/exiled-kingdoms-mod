@@ -57,22 +57,25 @@ Patch ItemManager_Companion_Sale_SlotMove_patch_v2 was installed by the user. In
 
 Drop of non-stackable items from hero and companion bags preserved distinct IDs in the observed test.
 
+Hero → Companion patch v1 log evidence:
+- itemId 2502 moved Hero slot 10 → Companion slot 6, preserving InstanceId 329 → 329.
+- itemId 151 physically moved Hero slot 0 → Companion slot 7 but arrived with InstanceId 0. There was no HTC_BEGIN_ACCEPTED marker; the Hero source slot had no ItemManager record, so v1's existing-record-only guard rejected the transaction.
+
+Hero → Companion patch v2 is a static correction: after validating non-stackable status, owner types, and exact source slot, the bridge now calls the verified create-capable ItemStatusManager.getInstanceId method. This should create a source record for an otherwise untracked physical item before the transfer. The v2 patch is prepared, but APK build and runtime test are pending. Do not treat it as confirmed.
+
 Known failures/gaps:
 - Ground Loot TAKE ALL bypassed the single-item GroundLootPickupBridge; received items had InstanceId=0.
-- Hero → Companion STORE_TO_CONTAINER physically moved an item but failed to preserve its ItemManager record in the observed log.
 - Companion equipment equip/unequip is not runtime-confirmed.
 - Shop sale and internal slot drag/swap were not proven by the cited runtime logs.
 - Persistence/rebind, MapContainer and WorldContainer remain open audit areas.
 
-## Static finding: companion equipment
+## Companion equipment static finding
 
 CharacterWindow toggles its selected Character between hero and companion. CharacterInventory equip/unequip invokes HeroEquipmentItemBridge, but that bridge hardcodes GameData.backpack and HERO:PLAYER. This suggests companion equipment identity can be bound to the hero owner. This is a static finding only, not a runtime-confirmed failure. Audit exact companion bag Items owner anchor before designing a separate bridge.
 
-## Confirmed source file published in this repository
+## Published helper reference
 
-`verified-smali/CompanionBagTransferBridge.smali` is the exact helper class from patch v2 (SHA-256 014065af747db027b33e81e0406ca990d3ef23cc8eeddfb8ceadbdc7f4becf96). The runtime log showed the bridge path completing successfully for two Companion → Hero transfers.
-
-Important: this single helper file is not a standalone installable patch. Its hook call sites are in modified Items.smali and obfuscated CharacterWindow e/a/d/e/h.smali. Those whole files also contain changes whose separate behavior is not fully runtime-confirmed, so they are deliberately not published as confirmed source files here. Do not install this file alone.
+`verified-smali/CompanionBagTransferBridge.smali` is the helper class from the ItemManager v2 Companion → Hero path (local SHA-256: `014065af747db027b33e81e0406ca990d3ef23cc8eeddfb8ceadbdc7f4becf96`). It is not a standalone installable patch. Its hook call sites are in modified Items.smali and obfuscated CharacterWindow e/a/d/e/h.smali. Those whole files also contain changes whose separate behavior is not fully runtime-confirmed, so they are deliberately not published as confirmed source files here. Do not install this file alone.
 
 ## Existing docs to read
 
@@ -80,9 +83,10 @@ Important: this single helper file is not a standalone installable patch. Its ho
 2. [Current status](PROJECT_STATUS.md)
 3. [ItemManager architecture](ITEM_MANAGER.md)
 4. [Patch index](../patches/README.md)
-5. [v2 patch notes](../patches/ItemManager_Companion_Sale_SlotMove_patch_v2.md)
+5. [v2 ItemManager patch notes](../patches/ItemManager_Companion_Sale_SlotMove_patch_v2.md)
 6. [Hero → Companion v1 notes](../patches/HeroToCompanion_IdentityTransfer_patch_v1.md)
-7. [Historical Ground Loot audit v4](archive/GROUND_LOOT_ITEMMANAGER_AUDIT_v4_HISTORICAL.md)
+7. [Hero → Companion v2 notes](../patches/HeroToCompanion_IdentityTransfer_patch_v2.md)
+8. [Historical Ground Loot audit v4](archive/GROUND_LOOT_ITEMMANAGER_AUDIT_v4_HISTORICAL.md)
 
 ## Reference repositories
 
@@ -94,10 +98,10 @@ Current Smali always wins over reference repositories and old notes.
 
 ## Immediate next tasks
 
-1. Continue static audit of GrimoireGearV5, GrimoireCompanionGearV5, CharacterSheet, CharacterInventory, and NPCBagLootable.
-2. Design companion equipment owner binding without changing hero equipment behavior.
-3. Implement/audit Ground Loot TAKE ALL with a separate batch bridge; do not expand GroundLootPickupBridge.
-4. Fix Hero → Companion transfer with exact source/destination slot and stale-record handling.
+1. Validate Hero → Companion v2 by build and runtime test, including item with no prior record and failed destination add.
+2. Continue static audit of GrimoireGearV5, GrimoireCompanionGearV5, CharacterSheet, CharacterInventory, and NPCBagLootable.
+3. Design companion equipment owner binding without changing hero equipment behavior.
+4. Implement/audit Ground Loot TAKE ALL with a separate batch bridge; do not expand GroundLootPickupBridge.
 5. Add explicit runtime markers and audit sale/internal drag-swap paths.
 6. Audit persistence/rebind and container owner binding.
 7. Update this file after each confirmed runtime result.
