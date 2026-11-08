@@ -1,19 +1,20 @@
 # Exiled Kingdoms Mod
 
-Private development repository for the Android modding project **Exiled Kingdoms: Enhanced Edition**.
+Private development repository for the current **Exiled Kingdoms: Enhanced Edition Android modding project**.
 
-This repository is a project workspace, not a mirror of the game. Do not commit original APKs, full decompiled game trees, proprietary assets, save files, secrets, or unfiltered debug logs.
+This repository tracks only the active Android project: Smali changes, helper classes, hooks, patch archives, technical audits, and runtime test results. It is not a mirror of the game. Do not commit original APKs, full decompiled game trees, proprietary assets, save files, secrets, or unfiltered debug logs.
 
-## Project areas
+## Project scope
 
 - **Android / Smali modding** — UI, gameplay hooks, passive School XP, companion interfaces, and ItemManager.
 - **Patch releases** — small ZIP patches containing only new or modified files.
 - **Technical documentation** — verified behavior, audits, patch notes, compatibility bases, and test status.
-- **Godot port exploration** — a separate experimental direction, kept isolated from Android patch history.
+
+Godot porting and unrelated experiments are outside this repository's scope.
 
 ## Current focus
 
-The active Android workstream is ItemManager identity preservation for non-stackable items. Current investigation includes companion exchange, companion equipment, ground-loot pickup, container ownership, and persistence/rebind.
+The active workstream is ItemManager identity preservation for non-stackable items. Current investigation includes companion exchange, companion equipment, ground-loot pickup, container ownership, and persistence/rebind.
 
 See:
 - [Project rules](docs/PROJECT_RULES.md)
@@ -32,7 +33,6 @@ Static validation, APK build, and runtime confirmation are separate statuses. Ne
 - `docs/` — project rules, status, audits, and design notes
 - `patches/` — versioned patch ZIPs and patch-specific notes
 - `references/` — links and reference metadata only; no mirrored game source
-- `godot/` — Godot port experiments, kept separate
 - `tools/` — project utilities and validation scripts
 
 ## Security and content policy
