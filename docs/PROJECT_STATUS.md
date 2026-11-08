@@ -15,6 +15,8 @@ Do not assume a patch applies to a different archive. Recheck the exact base bef
 
 ## Confirmed / previously tested
 
+The Companion → Hero bridge class used by the v2 patch is published at [verified-smali/CompanionBagTransferBridge.smali](../verified-smali/CompanionBagTransferBridge.smali). The class is a source reference, not a standalone patch; see [cold-start handoff](COLD_START.md) for exact limitations.
+
 - `ItemManager_Companion_Sale_SlotMove_patch_v2` was installed by the user.
 - Companion → Hero non-stackable transfer preserved InstanceId in two observed runtime cases under patch v2:
   - itemId 2502, Companion slot 6 → Hero slot 10, InstanceId 329 → 329.
