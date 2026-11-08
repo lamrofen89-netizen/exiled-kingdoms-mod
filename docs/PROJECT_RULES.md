@@ -45,3 +45,8 @@
 - Do not upload raw debug logs by default; they may contain unrelated player/session data.
 - Record runtime scenarios individually. “Game launches” is not full feature validation.
 - Warn when the working conversation approaches its context limit and prepare a handoff document before switching sessions.
+
+
+## GitHub repository maintenance
+
+Repository maintenance is delegated to ChatGPT as the operational maintainer. Follow [GITHUB_MAINTENANCE.md](GITHUB_MAINTENANCE.md) for scope, source publication gates, Git workflow, evidence labels, and cold-start requirements. Keep this repository limited to the current Android mod project. Routine documentation and organization do not require repeated approval; destructive, public, or scope-changing actions do.
