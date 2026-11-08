@@ -17,6 +17,7 @@ Godot porting and unrelated experiments are outside this repository's scope.
 The active workstream is ItemManager identity preservation for non-stackable items. Current investigation includes companion exchange, companion equipment, ground-loot pickup, container ownership, and persistence/rebind.
 
 See:
+- [Cold-start handoff](docs/COLD_START.md)
 - [Project rules](docs/PROJECT_RULES.md)
 - [Current status and handoff](docs/PROJECT_STATUS.md)
 - [ItemManager architecture](docs/ITEM_MANAGER.md)
@@ -32,7 +33,7 @@ Static validation, APK build, and runtime confirmation are separate statuses. Ne
 
 - `docs/` — project rules, status, audits, and design notes
 - `patches/` — versioned patch ZIPs and patch-specific notes
-- `references/` — links and reference metadata only; no mirrored game source
+- `verified-smali/` — individually confirmed Smali source components, with integration limitations documented
 - `tools/` — project utilities and validation scripts
 
 ## Security and content policy
