@@ -101,3 +101,10 @@ Current Smali always wins over reference repositories and old notes.
 5. Add explicit runtime markers and audit sale/internal drag-swap paths.
 6. Audit persistence/rebind and container owner binding.
 7. Update this file after each confirmed runtime result.
+
+## GitHub repository maintenance
+
+Routine maintenance is delegated to ChatGPT under the user's standing instruction. Read [GITHUB_MAINTENANCE.md](GITHUB_MAINTENANCE.md) and follow its publication gates. Keep this repository limited to the current Android mod. Update docs and handoff as work progresses. Do not publish uncertain original-class edits as confirmed source; prefer isolated helper files and document required hook sites. Verify every commit by reading back the changed files.
+
+Current confirmed-source inventory is intentionally conservative:
+- `verified-smali/CompanionBagTransferBridge.smali` — helper class used by the v2 Companion → Hero path, with two runtime-confirmed transfers preserving InstanceId. This file alone is not an installable patch; hook sites and dependencies are not included in the confirmed-source folder.
