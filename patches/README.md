@@ -1,17 +1,21 @@
 # Patch archive index
 
-This directory contains patch artifacts only. Each archive must be checked against its stated base before installation.
+This directory contains patch documentation and, when uploaded, patch archives. Each archive must be checked against its stated base before installation.
 
-| Archive | Status | Notes |
+## Documented patches
+
+| Patch | Status | Documentation |
 |---|---|---|
-| `ItemManager_Companion_Sale_SlotMove_patch_v2.zip` | Installed by user; partial runtime confirmation | Companion → Hero non-stackable transfers preserved InstanceId in two observed cases. Sale and internal move paths remain unverified by that log. |
-| `HeroToCompanion_IdentityTransfer_patch_v1.zip` | Experimental / not confirmed | Prepared as additive to v2. Later runtime evidence still showed a Hero → Companion transfer losing identity; do not treat this patch as validated. |
+| `ItemManager_Companion_Sale_SlotMove_patch_v2.zip` | Installed by user; partial runtime confirmation | [v2 patch notes](ItemManager_Companion_Sale_SlotMove_patch_v2.md) |
+| `HeroToCompanion_IdentityTransfer_patch_v1.zip` | Experimental / not confirmed | [v1 patch notes](HeroToCompanion_IdentityTransfer_patch_v1.md) |
 
-## Excluded from initial repository upload
+**Binary archive status:** Patch ZIPs have been inspected locally, but the binary ZIP files themselves have not yet been uploaded to this repository. The notes record their local SHA-256 values and exact file lists. Do not mistake documentation presence for an available download.
+
+## Excluded from repository
 
 - Full `smali.zip`: contains the complete decompiled game tree and is intentionally not mirrored.
 - Raw debug logs: retained locally for targeted analysis; not uploaded by default.
-- `CompanionBagTransferBridge_patch_v1.zip`: superseded by the later v2 companion/sale/slot-move patch and not listed as a current release.
+- `CompanionBagTransferBridge_patch_v1.zip`: superseded by the later v2 companion/sale/slot-move patch.
 
 ## Patch naming
 
