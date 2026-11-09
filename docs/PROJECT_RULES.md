@@ -30,6 +30,7 @@
 - Use exact-slot removal when identity depends on slot position; item-ID-only removal can remove the wrong matching item.
 - Preserve mismatch diagnostics until cleanup behavior is proven safe.
 - Do not add broad ItemManager resets or cleanup behavior without evidence.
+- Stackable items must not receive InstanceIds; the central creation guard in `ItemStatusManager.getRecord()` enforces this invariant.
 
 ## Gameplay / School XP
 
@@ -46,7 +47,6 @@
 - Record runtime scenarios individually. “Game launches” is not full feature validation.
 - Warn when the working conversation approaches its context limit and prepare a handoff document before switching sessions.
 
-
 ## GitHub repository maintenance
 
-Repository maintenance is delegated to ChatGPT as the operational maintainer. Follow [GITHUB_MAINTENANCE.md](GITHUB_MAINTENANCE.md) for scope, source publication gates, Git workflow, evidence labels, and cold-start requirements. Keep this repository limited to the current Android mod project. Routine documentation and organization do not require repeated approval; destructive, public, or scope-changing actions do.
+Repository maintenance is delegated to ChatGPT as the operational maintainer. Follow [GITHUB_MAINTENANCE.md](GITHUB_MAINTENANCE.md) for scope, source publication gates, Git workflow, evidence labels, and cold-start requirements. The project owner explicitly authorized publication of the complete current Smali source tree to this private repository on 2026-11-09. This authorization overrides the ordinary exclusion of a full Smali tree for this specific publication only; it does not include APKs, proprietary assets, saves, credentials, or raw logs. Keep the repository private.
