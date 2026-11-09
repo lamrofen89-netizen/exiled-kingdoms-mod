@@ -12,7 +12,7 @@ ChatGPT is responsible for:
 - Keeping the repository structure, README, project rules, status, and cold-start handoff current.
 - Recording every meaningful implementation decision, confirmed test, regression, known limitation, and next task.
 - Maintaining patch notes with exact base archive name, SHA-256, included paths, dependencies, and test status.
-- Publishing only Smali source files whose behavior and provenance are sufficiently verified.
+- Publishing Smali source files with accurate provenance and verification labels.
 - Keeping experimental/unverified code separate from confirmed source.
 - Checking repository state before writes and verifying every important commit by reading the resulting files back.
 - Avoiding duplicate, stale, contradictory, or misleading documentation.
@@ -35,11 +35,12 @@ In scope:
 Out of scope:
 - Godot porting or other engines.
 - Unrelated experiments or general personal files.
-- Full original APKs, complete decompiled game trees, proprietary game assets, personal save files, signing keys, credentials, tokens, and raw debug logs by default.
+- Original APKs, proprietary game assets, personal save files, signing keys, credentials, and tokens.
+- Raw debug logs by default.
 
 ## Source publication gates
 
-A Smali file may be placed in `verified-smali/` only when:
+A Smali file may be published only when:
 1. Its exact source archive and SHA-256 are recorded.
 2. Its source path and file hash are recorded.
 3. Its signatures and dependencies were checked against that exact archive.
@@ -55,7 +56,7 @@ Use:
 - `docs/audits/` and `docs/archive/` for current and historical audits.
 - `docs/handoffs/` for dated cold-start snapshots when more than one handoff is needed.
 
-Do not copy an entire modified original class into `verified-smali/` merely because one hook path in it worked. Prefer a helper-only source reference and explain missing integration points.
+**Explicit one-time authorization (2026-11-09):** the owner requested publication of the complete current Smali source tree to this private repository. This overrides the normal preference not to mirror a full decompiled Smali tree for this publication only. Preserve the archive's relative `smali/` paths and include a manifest with source archive SHA-256, file count, and per-file hashes. Do not include the APK, assets, saves, credentials, or raw logs. Clearly distinguish the unpatched archive baseline from any overlay patches applied to produce the effective current source.
 
 ## Git workflow
 
