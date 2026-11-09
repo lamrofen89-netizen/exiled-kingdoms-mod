@@ -23,8 +23,9 @@ This file is the entry point for a new ChatGPT conversation. Read it first, then
 7. Report static inspection, APK build, and runtime tests separately. Never claim a build/test that was not actually performed.
 8. Before ending a long session, update this handoff with confirmed findings, open questions, exact hashes, and next steps.
 
-## Latest Smali baseline
+## Latest source archives
 
+Unpatched input archive:
 - Name: `smali.zip`
 - Size: 5,573,377 bytes
 - SHA-256: `d40da604bc23327ce596fc4bf7c19bcf9272d59902697baf6b4c55975929fb66`
@@ -32,7 +33,16 @@ This file is the entry point for a new ChatGPT conversation. Read it first, then
 - Smali files: 4,686
 - Uncompressed Smali payload: 35,028,360 bytes
 
-This archive is the unpatched input baseline. The user installed the separate v1 guard patch described below. The original `ItemStatusManager.smali` inside the archive has SHA-256 `9ed1e85eadd196554dc713828c55cc8265c3aee4e0f433bbed68e5a58af540e6`; the patched v1 file has SHA-256 `125824125a033e4b445d7753b8e4ed6c067ce315b36b2293d7618d9b430c992e`.
+Effective current archive prepared by overlaying the installed v1 guard:
+- Name: `smali-current-2026-11-09.zip`
+- Size: 5,498,553 bytes
+- SHA-256: `aa9e5dfe0270ee2bb88dee6e45ac6325f6661ef0155054ce2c32206ed0a8196f`
+- ZIP entries: 4,903
+- Smali files: 4,686
+- Exactly one path differs from the input archive: `smali/net/fdgames/mod/ItemStatusManager.smali`.
+- The patched file SHA-256 is `125824125a033e4b445d7753b8e4ed6c067ce315b36b2293d7618d9b430c992e`.
+
+The effective archive is reconstructed from the supplied base plus the exact v1 patch. It is not a newly decompiled APK. It has been verified byte-for-byte to differ from the base at exactly one path.
 
 ## ItemManager invariants
 
@@ -108,4 +118,4 @@ Current Smali always wins over reference repositories and old notes.
 
 ## GitHub repository maintenance
 
-Routine maintenance is delegated to ChatGPT. Follow [GITHUB_MAINTENANCE.md](GITHUB_MAINTENANCE.md). The owner explicitly authorized publication of the complete current Smali source tree to this private repository on 2026-11-09. The archive was inspected and hashed, but the full source tree must not be described as uploaded until every file is committed and read back. Do not publish APKs, proprietary assets, saves, credentials, or raw debug logs.
+Routine maintenance is delegated to ChatGPT. Follow [GITHUB_MAINTENANCE.md](GITHUB_MAINTENANCE.md). The owner explicitly authorized publication of the complete current Smali source tree to this private repository on 2026-11-09. The effective source archive above is prepared and verified locally, but is not yet uploaded to GitHub. Do not claim it is published until the archive or its full contents have been committed and read back. Do not publish APKs, proprietary assets, saves, credentials, or raw debug logs.
