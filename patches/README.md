@@ -13,15 +13,20 @@ This directory contains patch documentation and, when uploaded, patch archives. 
 
 **Binary archive status:** Patch ZIPs have been inspected locally, but the binary ZIP files themselves have not yet been uploaded to this repository. The notes record their local SHA-256 values and exact file lists. Do not mistake documentation presence for an available download.
 
+## Current source baseline
+
+The owner explicitly authorized publication of the complete current Smali source tree to this private repository on 2026-11-09.
+
+- Unpatched input archive: `smali.zip`, SHA-256 `d40da604bc23327ce596fc4bf7c19bcf9272d59902697baf6b4c55975929fb66`.
+- Effective current archive: `smali-current-2026-11-09.zip`, SHA-256 `aa9e5dfe0270ee2bb88dee6e45ac6325f6661ef0155054ce2c32206ed0a8196f`.
+- Effective archive contains 4,686 Smali files and overlays the v1 guard in exactly one file: `smali/net/fdgames/mod/ItemStatusManager.smali`.
+- Effective archive is prepared and verified locally, but is not yet uploaded to GitHub.
+
 ## Excluded from repository
 
 - Raw debug logs: retained locally for targeted analysis; not uploaded by default.
 - APKs, proprietary game assets, saves, credentials, and signing keys.
 - Superseded patch archives unless needed for historical reproducibility.
-
-## Current source baseline
-
-The owner explicitly authorized publication of the complete current Smali source tree to this private repository on 2026-11-09. Baseline archive: `smali.zip`, SHA-256 `d40da604bc23327ce596fc4bf7c19bcf9272d59902697baf6b4c55975929fb66`, 4,686 Smali files. The archive is the unpatched baseline; v1 overlays `smali/net/fdgames/mod/ItemStatusManager.smali`. Do not describe the source tree as published until all files are committed and verified.
 
 ## Patch naming
 
