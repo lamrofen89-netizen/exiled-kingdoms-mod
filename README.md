@@ -2,7 +2,7 @@
 
 Private development repository for the current **Exiled Kingdoms: Enhanced Edition Android modding project**.
 
-This repository tracks only the active Android project: Smali changes, helper classes, hooks, patch archives, technical audits, and runtime test results. It is not a mirror of the game. Do not commit original APKs, full decompiled game trees, proprietary assets, save files, secrets, or unfiltered debug logs.
+This repository tracks the active Android project: Smali changes, helper classes, hooks, patch archives, technical audits, and runtime test results. It is not a mirror of the game. Do not commit original APKs, proprietary assets, save files, secrets, or unfiltered debug logs.
 
 ## Project scope
 
@@ -14,7 +14,7 @@ Godot porting and unrelated experiments are outside this repository's scope.
 
 ## Current focus
 
-The active workstream is ItemManager identity preservation for non-stackable items. Current investigation includes companion exchange, companion equipment, ground-loot pickup, container ownership, and persistence/rebind.
+The active workstream is ItemManager identity preservation for non-stackable items. The stackable InstanceId creation issue was corrected by a central guard in `ItemStatusManager.getRecord()` and the user's runtime log confirms no new CREATE events in the tested session.
 
 See:
 - [Cold-start handoff](docs/COLD_START.md)
@@ -22,6 +22,7 @@ See:
 - [Current status and handoff](docs/PROJECT_STATUS.md)
 - [ItemManager architecture](docs/ITEM_MANAGER.md)
 - [Patch index](patches/README.md)
+- [Stackable InstanceId guard audit](docs/audits/ITEMMANAGER_NO_STACKABLE_INSTANCEID_GUARD_v1.md)
 
 ## Compatibility and evidence
 
@@ -38,4 +39,4 @@ Static validation, APK build, and runtime confirmation are separate statuses. Ne
 
 ## Security and content policy
 
-Keep this repository private unless the project owner explicitly decides otherwise. Never commit passwords, tokens, signing keys, personal save data, or account exports. Do not upload the complete decompiled game archive or original game assets. Prefer patch ZIPs and authored documentation over full source dumps.
+Keep this repository private unless the project owner explicitly decides otherwise. Never commit passwords, tokens, signing keys, personal save data, or account exports. Do not upload original game assets or APKs. The owner has explicitly authorized publication of the current Smali source tree to this private repository; this one-time scope exception does not authorize APKs, assets, saves, or credentials. Raw debug logs remain excluded; publish summarized evidence and hashes instead.
