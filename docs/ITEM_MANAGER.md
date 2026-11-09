@@ -36,6 +36,15 @@ Exact token construction must be verified against the current Smali before chang
 - `ItemOwnerRegistry.bindItems` performs owner binding/migration; it does not itself create item records.
 - `clearOwner` and `clearOwnerType` have different cleanup behavior; verify exact implementation before relying on either.
 
+## Non-stackable-only identity invariant
+
+- One physical non-stackable item has one InstanceId. That ID follows the item through transfers.
+- Stackable items are tracked by itemId and quantity in the slot; they must not receive individual InstanceIds.
+- The central creation gate is `ItemStatusManager.getRecord(Object;IIZ)ItemRecord`.
+- The v1 guard returns null for create-capable requests when itemId <= 0 or `isStackableItem(itemId)` is true. Read-only requests are unchanged.
+- The v1 runtime log contained zero CREATE events after installation, while existing non-stackable records remained readable and persisted.
+- Do not add duplicate stackable checks to every caller unless a new code path bypasses this central gate.
+
 ## Narrow bridge responsibilities
 
 - `GroundLootPickupBridge`: only non-stackable Ground Loot → hero backpack pickup.
@@ -43,6 +52,7 @@ Exact token construction must be verified against the current Smali before chang
 
 ## Open questions
 
+- Full non-stackable route validation: hero → companion → hero → ground → hero pickup, with the same InstanceId at every stage.
 - Batch TAKE ALL transfer and rollback safety.
 - Companion equipment owner binding and cross-owner swaps.
 - Hero → Companion source cleanup and exact destination identity.
