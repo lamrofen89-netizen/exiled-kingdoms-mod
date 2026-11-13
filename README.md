@@ -14,13 +14,14 @@ Godot porting and unrelated experiments are outside this repository's scope.
 
 ## Current focus
 
-The active workstream is ItemManager identity preservation for non-stackable items. The stackable InstanceId creation issue was corrected by a central guard in `ItemStatusManager.getRecord()` and the user's runtime log confirms no new CREATE events in the tested session.
+The active workstream is ItemManager identity preservation for non-stackable items. The latest Log 73 audit found a Ground Loot creation gap: a fresh Dagger of Poison (itemId 575) reached the Hero backpack through TAKE ALL without an InstanceId because GroundLootBridge binds the owner but does not create a missing source ItemRecord.
 
 See:
 - [Cold-start handoff](docs/COLD_START.md)
 - [Project rules](docs/PROJECT_RULES.md)
 - [Current status and handoff](docs/PROJECT_STATUS.md)
-- [ItemManager architecture](docs/ITEM_MANAGER.md)
+- [ItemManager architecture and current audit status](docs/ITEM_MANAGER.md)
+- [Latest ItemManager audit journal — Logs 67, 69 and 73](docs/audits/ITEMMANAGER_LOG67_69_73_2026-11-13.md)
 - [Patch index](patches/README.md)
 - [Stackable InstanceId guard audit](docs/audits/ITEMMANAGER_NO_STACKABLE_INSTANCEID_GUARD_v1.md)
 
