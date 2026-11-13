@@ -1,78 +1,54 @@
 # Project status and handoff
 
-Last consolidated: 2026-11-09. This is a handoff snapshot, not a claim that every listed item is complete.
+**Last consolidated:** 2026-11-13  
+This is the current handoff snapshot. It distinguishes static findings, user-provided runtime evidence, and work not yet tested.
 
-## Latest Smali source archives
+## Current ItemManager source baseline
 
-Unpatched input archive:
-- File: `smali.zip`
-- Size: 5,573,377 bytes
-- SHA-256: `d40da604bc23327ce596fc4bf7c19bcf9272d59902697baf6b4c55975929fb66`
-- ZIP entries: 4,903
-- Smali files: 4,686
-- Uncompressed Smali payload: 35,028,360 bytes
+- Archive: `smali(20261113-044839).zip`
+- Size: 5,598,642 bytes
+- ZIP entries: 4,918
+- SHA-256: `6d4e0a1a1a747f42862a5954ade8a037d3785825f7e78d909dff7fbe6fee6700`
+- ZIP CRC: passed (`testzip() == None`)
 
-Effective current archive, with installed ItemManager v1 guard overlaid:
-- File: `smali-current-2026-11-09.zip`
-- Size: 5,498,553 bytes
-- SHA-256: `aa9e5dfe0270ee2bb88dee6e45ac6325f6661ef0155054ce2c32206ed0a8196f`
-- Same 4,903 ZIP entries and 4,686 Smali files.
-- Byte comparison confirms exactly one changed path: `smali/net/fdgames/mod/ItemStatusManager.smali`.
-- Patched file SHA-256: `125824125a033e4b445d7753b8e4ed6c067ce315b36b2293d7618d9b430c992e`.
+The archive was supplied by the user. It is the source baseline used for the Log 73 review. It is not an APK build.
 
-The effective archive is reconstructed from the supplied archive plus the exact installed v1 patch. It is not a newly decompiled APK. The archive is prepared locally but has not yet been uploaded to GitHub.
+## Latest ItemManager audit
 
-Historical baseline from 2026-11-08: SHA-256 `a5254b6e57e6d17835d97257415938d803ebb28c37f6abd8227dbc339d6328b6`, 4,681 Smali files, 4,898 ZIP entries. Do not use it as the current base.
+- [Detailed journal: Logs 67, 69 and 73](audits/ITEMMANAGER_LOG67_69_73_2026-11-13.md)
+- Log 73 confirms that a fresh spider drop, itemId 575 (Dagger of Poison), entered Ground Loot without an ItemRecord / InstanceId and then reached the Hero backpack through TAKE ALL without an InstanceId.
+- Root cause: GroundLootBridge.bindLoot(Loot) only binds the owner; it does not create missing records. TakeAllIdentityTransfer only transfers an existing source record.
+- The proposed lazy identity pass is not present in the exact current Smali baseline. The patch ZIP exists in the user's Library, but its contents and runtime status have not been independently verified.
+- Logs 67 and 69 contain 23 and 7 MOVE_EMPTY_SLOT events respectively. They are recorded in the journal as observed path coverage, not blanket proof of all reorder scenarios.
 
-## Confirmed ItemManager result: no stackable InstanceIds
+## Confirmed behavior retained
 
-Patch: `ItemManager_NoStackableInstanceId_guard_patch_v1.zip`
-- ZIP SHA-256: `54dffd997a005a250aebbe7e97268e49af479a543c073ec2372ff0aefd78f08e`
-- Contains only `smali/net/fdgames/mod/ItemStatusManager.smali`.
-- Central guard in `getRecord(Object;IIZ)ItemRecord`: create-capable calls for invalid or stackable item IDs return null; read-only behavior is unchanged.
-- The user's post-install runtime log `item_manager_debug_3.txt` has SHA-256 `6828a3f25931288070c617ce01653f04a2e7baa618d7e1586f0efe03883df740`.
+- Central non-stackable-only InstanceId creation guard.
+- STORE and single-item container TAKE in previously tested scenarios.
+- MapContainer TAKE ALL with Hero backpack capacity and overflow into Ground Loot, including persistence evidence.
+- Ground Loot TAKE ALL identity fix in the previously tested scenario.
+- Manual Ground Loot drop guard at 20 occupied slots; user confirmed warning and refusal in game.
+- Automatic TAKE ALL overflow remains independent of the manual drop guard.
 
-### Log 3 findings
+## Remaining actionable blockers
 
-- `CREATE`: 0.
-- `PERSIST_CAPTURE_INCLUDE`: 130.
-- `PERSIST_RESTORE`: 4.
-- `VERIFY_PROBE_OK`: 6.
-- `INV_SWAP`: 6.
-- `SAVE_WRITTEN`: 2.
-- `Exception`, `FATAL`, `ERROR`: 0.
-- No explicit `TRANSFER` or `GROUND` events in this log; this test does not establish the full ground-transfer route.
-- Stackable items in hero and companion/container inventories appeared as `NO_RECORD`, as intended.
-- Existing non-stackable IDs remained readable; observed slot swaps kept IDs with their items.
-- Persistence capture/restore retained existing records; `nextInstanceId` remained 502 in the observed restore.
+1. Fresh Ground Loot non-stackable drop identity creation.
+2. Ankh of Life consumption (itemId 2613): exact-slot ItemRecord cleanup before destructive removal.
+3. Black Shard cleanup (itemIds 2600 and 2601): exact per-slot ItemRecord cleanup for WorldContainer, Hero backpack and lostBackpack.
 
-Conclusion: v1 is runtime-confirmed for preventing new stackable InstanceId creation in the tested session. It does not prove every transfer, ground pickup, or equipment scenario.
-
-## Previously confirmed / still open
-
-The Companion → Hero bridge class used by the v2 patch is published at [verified-smali/CompanionBagTransferBridge.smali](../verified-smali/CompanionBagTransferBridge.smali). The class is a source reference, not a standalone patch.
-
-- Companion → Hero non-stackable transfer preserved InstanceId in two observed runtime cases under patch v2:
-  - itemId 2502, Companion slot 6 → Hero slot 10, InstanceId 329 → 329.
-  - itemId 181, Companion slot 8 → Hero slot 15, InstanceId 35 → 35.
-- Drop of non-stackable items from hero and companion backpacks preserved distinct IDs in the observed test.
-- Ground Loot TAKE ALL did **not** preserve InstanceIds in the earlier observed log; it bypassed the single-item pickup bridge.
-- Hero → Companion v1: itemId 2502 transferred successfully, Companion slot 6, InstanceId 329 → 329.
-- Hero → Companion v1: itemId 151 physically moved but had InstanceId 0. The log had no `HTC_BEGIN_ACCEPTED`; source Hero slot 0 had no ItemManager record, so v1's existing-record-only guard rejected the transaction.
-- Hero → Companion v2 is a static correction that creates a source record on demand after validating the exact physical item and owners. APK build and runtime test remain pending.
-- Sale and internal slot-move paths were not proven by the cited runtime log.
-- Companion equipment equip/unequip behavior is not runtime-confirmed.
+Do not globally patch Items.i(I)V; it is shared by identity-transfer paths. Do not broaden GroundLootPickupBridge beyond non-stackable Ground Loot → Hero backpack pickup.
 
 ## Next work
 
-1. Run the complete non-stackable identity route: Hero → Companion → Hero → ground → Hero pickup; verify the same InstanceId at every stage.
-2. Save/reload after transfers and verify identity persists.
-3. Validate Hero → Companion v2 by build and runtime test, including an item with no prior record and failed destination add.
-4. Continue static audit of `GrimoireGearV5`, `GrimoireCompanionGearV5`, `CharacterSheet`, `CharacterInventory`, and `NPCBagLootable`.
-5. Determine a safe companion equipment bridge with explicit companion owner context.
-6. Separately implement/audit Ground Loot TAKE ALL batch transfer.
-7. Audit sale, internal drag/swap, persistence/rebind, MapContainer, and WorldContainer paths.
+1. Inspect the Library patch `TakeAll_GroundLoot_LazyIdentity_patch_v1.zip` against this exact source baseline; verify exact Smali signatures, register counts and ZIP contents.
+2. If valid, install a minimal helper/hook patch and run a fresh spider-drop → Ground Loot → TAKE ALL → Hero → save/load test. Verify the same non-zero InstanceId at each stage and ensure stackable items remain without records.
+3. Address Ankh of Life and Black Shard cleanup with narrow exact-slot bridges/hooks.
+4. Keep the audit journal current after each test.
 
-## Publication status
+## Repository policy
 
-The owner explicitly requested publication of the complete current Smali source tree to this private repository on 2026-11-09. The effective archive is prepared locally and validated to contain the base source plus the exact v1 overlay. It is not yet on GitHub because the connected browser cannot access the local attachment through its file picker. Do not claim the source upload is complete until it is committed and read back. Documentation updates are already committed.
+- Keep this repository private.
+- Do not commit original APKs, game assets, save files, credentials or raw debug logs.
+- Publish summarized audit evidence and SHA-256 hashes.
+- Every patch must identify its exact Smali base and SHA-256.
+- Static validation, APK build and runtime confirmation are separate claims.
