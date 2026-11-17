@@ -1445,3 +1445,26 @@ Armor sets remain explicitly deferred until ItemManager and equipment-upgrade wo
 Nemesis is not an independent boss-spawn feature. It is a persistent campaign-state machine layered on top of ordinary champion identity and the full Mob runtime. A partial port that only adds the Nemesis spawn/ambush would omit its adaptation, encounter attribution, rank progression, learned quirks, death rewards, and UI state. A faithful port should be treated as a late-stage feature, after champion and Mob lifecycle hooks are stable.
 
 No active Smali changes, APK build, or runtime test performed.
+
+
+### Nemesis escape and death call-order audit
+
+- The Desert quirk is checked in MobQuirks.fightTick() only when the NPC has the Desert quirk, has not already deserted, has HP > 0 and HP below 25% of max HP. It then calls Nemesis.mayDesert(); if allowed, MobQuirks.desert() executes and the fight tick returns immediately.
+- For an ordinary champion when no Nemesis is active, mayDesert() permits the escape. If a Nemesis is active, only that exact Nemesis spawn ID may desert, and only while rank < 5. Other champions cannot replace/escape as the active Nemesis through this branch.
+- MobQuirks.desert() marks the Mob deserted, returns any stolen gold as ground loot, calls Nemesis.escaped(), dismisses minions, calls NPC.vanish(), and sets NPC.destroy=true. This is a vanish/despawn path, not the normal NPC death path.
+- MobTactics.onDeath() calls Nemesis.onDeath() first, then MobQuirks.avenge(), TraitGrowth.onDeath(), WorldAnswer.onDeath() (guarded by deathHandled), and MobQuirks.onDeath(). This is the normal death callback ordering.
+- No double rank increment was found for one Desert escape: desert() calls escaped() and then vanishes the NPC; it does not route through MobTactics.onDeath(). This is a source-level call-graph conclusion, not runtime-tested.
+- Escape semantics differ: remember(..., false) records fled, selects the encounter's dominant damage type for adaptation, increments rank (if already active), and updates next; escaped() increments the separate escaped counter, increments rank for an existing Nemesis, updates next, and does not save a new damage-type adaptation.
+
+### MobAbilities integration footprint
+
+A scan of Hybrid Smali call sites found:
+- 42 external references to MobAbilities.mob() across at least 12 classes.
+- 11 call sites to MobAbilities.ensure() across NPC, DungeonTrials, MobIntro, MobTactics, Nemesis and MobAbilities itself.
+- MobAbilities is referenced by NPC lifecycle, PatrollerAI, Character/CharacterSheet calculations, Player tick, ItemPowers, Fame, DungeonTrials, MobIntro, MobQuirks, MobTactics, Nemesis, TraitGrowth, WorldAnswer and companion logic.
+- The central defense path combines SetEffects dodge state, family/affix defenses, WorldAnswer, MobQuirks read/defense, Nemesis adaptation, damage recording, MobTactics adaptation and shield handling. It is not safe to transplant as one method without mapping each dependency and callback order.
+- MobAbilities.combatTick() itself invokes MobQuirks.tick(), MobQuirks.fightTick(), phase handling, pending-ability execution and ability selection. Its runtime state is coupled to PatrollerAI's combat loop.
+
+This call-site footprint supports the 8/10 MobAbilities and 9/10 MobQuirks/Nemesis complexity estimates.
+
+No code changes, APK build, or runtime test performed.
