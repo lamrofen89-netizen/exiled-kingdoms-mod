@@ -327,3 +327,7 @@ Further verified MonsterSpawn behavior:
 - TMX Trigger.tryActivate() checks cooldown, evaluates ConditionsSet, then executes ActionsSet. GameMap.isOnActiveTrigger() calls it when player's 32x32 probe overlaps trigger bounds. The 99 triggers contain 79 StartConversation, 52 SetVariable, 7 ItemActivate, and only 4 NPCSpawn actions (plus minor commands).
 - Numeric TMX respawn is passed to NPC.setRespawnTime(); scheduler semantics remain to be traced.
 - No active map/world-data comparison, code edits, build, or runtime test performed.
+
+
+- Numeric TMX `respawn` is a delayed MessageRouter message in GameLevel game-time units. On expiry, MonsterSpawn checks follower presence and the original spawn ConditionsSet, then marks the new NPC as respawned. Respawned NPCs give 1/10 XP and no normal loot.
+- DynamicQuest refresh uses immediate `SPAWN` messages and is separate from numeric respawn.
