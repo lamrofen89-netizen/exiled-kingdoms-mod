@@ -33,7 +33,7 @@ The Smali constructors show the other ActionsSet sources:
 - Quest-state actions: GameWorld/QuestState, loaded from data/quests/<quest-id>.txt.
 - Rumor actions: GameWorld/Rumor, loaded from data/world/rumors.txt.
 - NPC death actions: NPC reads Rules.Spawn.onDieActions, sourced from bestiary rules data.
-- Item rule data: current items.txt contains two OpenWorldContainer strings in the OnUse column. The current Item class exposes OnTake and OnEquip as ActionsSet fields but has no OnUse ActionsSet field, so these two strings are recorded as data evidence only; their separate OnUse execution path is not conflated with the generic ScriptedAction route.
+- Item actions: Rules.smali loads column 20 (the supplied items.txt header labels it OnUse) into Item.OnEquip as an ActionsSet. Player.A(I) executes that ActionsSet in the item-use path. Therefore the two item action strings below are parsed and executed through the same ScriptedAction mechanism.
 
 ## 3. Current user-supplied data checks
 
