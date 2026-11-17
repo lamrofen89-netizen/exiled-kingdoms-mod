@@ -2738,3 +2738,22 @@ Evidence:
 - CONFIRMED: active bar class descriptors, source labels, inheritance, method counts, constructor selection, direct fraction setters, clamping thresholds, HUD construction count and shared fill NinePatch; Hybrid HudBar timing/interpolation/ghost/low-glow behavior.
 - NOT YET MAPPED: semantic mapping of each active bar field to player HP/mana/XP/companion resource; all setter call sites outside the HUD update method; visual asset parity and runtime behavior.
 - No source code, assets, APK or gameplay state modified/tested.
+
+
+### Follow-up: active bar semantics mapped from update call sites
+
+The active HUD update method `Le/a/d/y;->z()V` and its constructor now establish the following mappings:
+
+- `v` is the player's HP bar: its fill is calculated from `CharacterSheet.q()/B()`; when numeric labels are enabled it displays the same current/max pair.
+- `w` is the player's mana bar: its fill is calculated from `CharacterSheet.r()/C()`; its optional label displays the same current/max pair.
+- `x` is the player's XP progress bar: it uses current XP `CharacterSheet.M()` minus the threshold for the current level, divided by the difference between the next and current level thresholds returned by `Rules.a(level)`.
+- `y` and `z` are companion vertical bars. They are updated from the current party companion's CharacterSheet using the same q/B and r/C pairs. The mana bar `z` is only updated when `Character.s0()` is true.
+- `A` is a separate horizontal progress bar updated from a character's XP relative to level thresholds in the companion/update branch. Its exact visibility/role is not fully established in this pass; do not label it as companion XP without tracing its visibility and surrounding UI branch.
+
+The player HP/mana labels are only set when `Settings.j()` is true. The active bar actor itself still draws the supplied fill immediately; the HUD update method recomputes the fraction each update.
+
+This confirms that the active project already has all three principal player bars (HP, mana and XP), plus companion vertical HP/mana bars. Hybrid's main visual difference is therefore not missing resource bars, but the interpolation/ghost/pulse treatment of their values.
+
+Evidence:
+- CONFIRMED: player HP and mana mapping by paired numeric label text; player XP formula by level-threshold calculation; companion HP/mana source object from `Party.c()`; companion mana visibility guard; update method and field references.
+- UNRESOLVED: exact semantic purpose and visibility conditions of field `A`; whether any other UI bar is created dynamically outside the main HUD constructor.
