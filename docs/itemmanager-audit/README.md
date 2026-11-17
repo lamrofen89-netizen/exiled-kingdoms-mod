@@ -15,6 +15,7 @@ This directory contains the complete source-document archive transferred from th
 4. [Latest chronology correction handoff](chronology/ItemManager_v3_Chronology_Correction_Handoff-1.md)
 5. [Latest InstanceId eligibility ADR v2](adr/ItemManager_ADR_InstanceId_Eligibility_2026-11-17_v2.md)
 6. [Latest audit updates: F019](updates/ItemManager_Audit_Update_2026-11-17_F019.md) and [F025/F022](updates/ItemManager_Audit_Update_2026-11-17_F025_F022.md)
+7. [F-022 reachability completion: exact quest and world resources](updates/ItemManager_Audit_Update_2026-11-17_F022_Quest_World_Completion.md) — exact-version quest/rumor data checked; no supplied-data invocation found.
 
 ## Archive layout
 
