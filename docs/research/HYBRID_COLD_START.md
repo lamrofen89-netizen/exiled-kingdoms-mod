@@ -472,3 +472,13 @@ Continue researching Hybrid UI as a reusable style/toolkit for new mod windows:
 - scrollable faction/stats/set information windows.
 
 Inspected examples: FactionWindow, SetsWindow, TraitsPanel, TraitPointsWindow, ItemDetailsPanel, ItemHeaderPanel, DamageResistancePanel and StatsWindow. These are composition references only. Do not port their gameplay data models without separate approval and compatibility checks. In particular, defer ItemSets gameplay integration until ItemManager and equipment-upgrade architecture are complete, and do not replace active Skills/Schools with Hybrid trait progression.
+
+
+## UI research continuation: Quest Journal, Quick Slots and Stats (2026-11-17)
+
+Read-only findings from Hybrid Smali/UI archives:
+- `QuestJournalWindow`: filterable scrollable view; filters In Progress, Completed, Rumors and Town Hall quests; reads Quests, DynamicQuest, Rumors, DynamicEvent and GameData. Russian localization keys are present.
+- `QuickSlotWindow`: modal, non-movable selection window with five ItemSlotImage cells. It uses InventoryWindow as the item-selection surface and delegates assignment to Player.setQuickSlot(); refresh reads Player quick-slot state. This is an important ownership-boundary precedent, not proof that Hybrid's five-slot APIs fit the active custom quickbar.
+- `StatsWindow`: rebuilds a scrollable table from CharacterSheet, inventory/effects, GameStats, Quests and Fame; uses createRow helpers and embeds DamageResistancePanel.
+
+Architecture lesson: UI should capture user intent, call the subsystem that owns state, then refresh from authoritative data. Do not create duplicate item/quickbar state inside UI. No active source comparison or code edits were performed. Detailed call-path notes are in HYBRID_RESEARCH.md.
