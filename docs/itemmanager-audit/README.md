@@ -11,7 +11,8 @@ This directory contains the complete source-document archive transferred from th
 - [F-018 reachability check](updates/ItemManager_Audit_Update_2026-11-17_F018_CharacterWindow_Reachability.md) — closed as unreachable: current CharacterWindow opens the companion bag, not an existing Ground Loot object.
 - [F-013/F-014/F-015/F-024 runtime evidence](updates/ItemManager_Audit_Update_2026-11-17_F013_F014_F015_F024_Runtime_Evidence.md) — F-014 TAKE and F-015 STORE/swap paths confirmed in logs 2/3; F-013 and F-024 remain conditional without a natural trigger.
 - [F-012/F-017 post-restore hook review](updates/ItemManager_Audit_Update_2026-11-17_F012_F017_PostRestore_Hook_Review.md) — exact current-Smali load order and minimal two-helper post-restore candidate.
-- [F-012/F-017 candidate patch v1](updates/ItemManager_PostRestoreSync_F012_F017_patch_v1.md) — one-file Serializer patch; ZIP verified, APK build/runtime pending.
+- [F-012/F-017 Log 4 runtime confirmation](updates/ItemManager_Audit_Update_2026-11-17_F012_F017_Log4_Runtime_Confirmation.md) — Hero backpack/equipment bind before grimoire; 109 records including 36 Ground Loot records preserved exactly across restore/post-restore snapshots; missing-record fallback remains untested.
+- [F-012/F-017 candidate patch v1](updates/ItemManager_PostRestoreSync_F012_F017_patch_v1.md) — one-file Serializer patch; ZIP verified and runtime-confirmed by Log 4.
 - [F-023/F-025/F-027 status](updates/ItemManager_Audit_Update_2026-11-17_F023_F025_F027_Status.md) — F-023 closed for the checked TMX archive, F-025 cancelled by user, F-027 remains undefined.
 - [Runtime journal: Log 12/13 Ground Loot roundtrip](../audits/ITEMMANAGER_LOG12_LOG13_GROUND_LOOT_ROUNDTRIP_2026-11-17.md) — Companion equipment → Ground Loot → save/load → Hero equipment, InstanceId 22 preserved.
 
