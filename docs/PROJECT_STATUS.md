@@ -1,6 +1,6 @@
 # Project status and handoff
 
-**Last consolidated:** 2026-11-17  
+**Last consolidated:** 2026-11-17 (release-focus checkpoint)  
 This is the current handoff snapshot. It distinguishes source inspection, static validation, and user-reported runtime confirmation.
 
 ## Current Smali source baseline
@@ -19,7 +19,7 @@ This supersedes the 2026-11-13 baseline. It is source, not an APK build. Per-fil
 - [ItemManager patch registry and Smali change ledger](itemmanager-audit/PATCH_CHANGE_LEDGER.md) reconstructs the supplied source sequence from the post-v3 backup through the current 2026-11-17 archive.
 - The current source contains exact file payloads from the GainItem/Companion patch, equipment-only InstanceId eligibility patch, and Cognac Ground Loot patch. The Cognac scenario is user runtime-confirmed; GainItem has four successful logged grants. Equipment eligibility code presence is statically confirmed, but the full acceptance matrix is separate.
 - The F019 post-restore sync and combined F005/F012/F019 lifecycle ZIPs are candidates only and are not integrated in the current source.
-- The one-time WORLD/MAP container seed cache first appears in the 2026-11-16 18:38 snapshot, after the supplied backup. It is a concrete regression candidate for late additions to already-seeded containers, not a proven sole cause.
+- The one-time WORLD/MAP container seed cache first appears in the 2026-11-16 18:38 snapshot, after the supplied backup. It statically mitigates the historical F-025 repeated-seed window; current-build runtime confirmation is still pending. Late additions to already-seeded containers remain a static concern only, without a demonstrated gameplay failure. See the [release-focus checkpoint](itemmanager-audit/updates/ItemManager_Release_Focus_2026-11-17.md).
 
 ## Latest ItemManager audit and runtime result
 
