@@ -783,3 +783,37 @@ The earlier filename-only search could not establish whether the shard icon exis
 - Armor sets: tier token grammar, totals fields, 34 signature descriptions, and runtime hook distribution documented.
 - Blood Shard: Hybrid item icon key confirmed in the packed atlas.
 - No code changes, APK build, or runtime test performed.
+
+
+## Dungeon-event and enemy-card asset audit (2026-11-17)
+
+### Dungeon-specific content: scope clarified
+
+A second archive-wide scan of Hybrid Smali for dungeon/trial/encounter/room/event references found one dedicated dungeon challenge subsystem: `Rules/DungeonTrials.smali` plus `UI/DungeonDialog.smali`. The other references are consumers/hooks, help UI, or unrelated systems. No separate room-event director, random dungeon-room encounter manager, or dungeon event table was identified in the supplied Hybrid Smali archive.
+
+Do not confuse the following systems:
+- `DungeonTrials`: challenge state machine that can offer a trial in a dungeon after its hostile-count gate; it has trial progress, failure/completion, and boon selection.
+- `WorldEvents`: named roaming monster sightings tied to overworld location IDs and dynamic event scheduling.
+- `GameWorld/SpawnTables`, `SpawnTable`, `SpawnTableEntry`: general spawn selection tables. Their presence alone does not establish a dungeon-room event system.
+
+This is a bounded negative finding for the supplied Hybrid Smali archive, not proof that no dungeon events are implemented in map scripts, quests, or other unprovided content.
+
+### World event data inventory
+
+The supplied Hybrid `world/events.txt` contains 17 data records (excluding header); `world/event_locations.txt` contains 38 location records. The runtime classes load:
+- `data/world/events.txt`
+- `data/world/event_locations.txt`
+
+The active Smali snapshot contains equivalent classes `WorldEvents`, `DynamicEvent`, `WorldEvent`, and `EventLocation`. Method counts and parameter/return shapes match Hybrid for each class, although active method names are obfuscated. This supports the conclusion that the runtime subsystem already exists in active; it does not establish that active data files match Hybrid. The active comparison archive is Smali-only and contains no world data, so the 17/38 records have not yet been compared against active.
+
+### MobIntro portrait and localization path
+
+The Hybrid `MobIntroDialog.picture(NPC)` and `puppet(NPC)` methods do not select a separate champion portrait catalog. Both resolve the NPC's `spawn_id` through `Rules.getSpawn`, read `Spawn.spriteName`, strip quote delimiters, take the first semicolon-separated sprite name, and resolve its animation set through `GameAssets`. The picture method uses the IDLE/LD animation's first frame, then trims/caches it under the runtime path `data/sprites/<spriteName>.png`. The dialog therefore uses the creature's existing in-game sprite/animation as its portrait source.
+
+Hybrid `ui/strings/strings.txt` contains the `MOB_INTRO_*`, `MOB_STATS_*`, `MOB_AFFIX_*`, and `MOB_QUIRK_*` labels/descriptions, including Russian translations. The supplied graphics archive does not include a separate MobIntro portrait folder; this is consistent with the code's sprite-derived portrait path. The supplied UI archive contains `ui/intro/intro_1.png` through `intro_11.png`, but no inspected code has yet linked those files to MobIntroDialog, so their role remains unconfirmed.
+
+### Active comparison status
+
+The active Smali snapshot has none of the named Hybrid classes `Rules/DungeonTrials`, `Rules/MobIntro`, `UI/MobIntroDialog`, or `UI/CardFx`. It does have the four WorldEvents runtime classes with matching method shapes. This is class-presence evidence only; no feature-equivalence claim is made for differently named active classes.
+
+No code changes, APK build, or runtime test performed.
