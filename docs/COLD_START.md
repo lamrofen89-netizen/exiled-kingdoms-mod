@@ -82,7 +82,7 @@ This supersedes the baseline recorded in the 2026-11-13 audit. Never use old Sma
 
 ## Complete ItemManager audit archive (GitHub)
 
-The [patch registry and Smali change ledger](itemmanager-audit/PATCH_CHANGE_LEDGER.md) now records exact patch hashes, file-level matches against the supplied source snapshots, the reconstructed 16–17 November change sequence, and which audit findings were actually affected. Use it before treating an old finding as current or reapplying any patch.
+The [patch registry and Smali change ledger](itemmanager-audit/PATCH_CHANGE_LEDGER.md) records exact patch hashes and file-level source matches. The [finding status crosswalk](itemmanager-audit/FINDING_STATUS_CROSSWALK.md) maps historical findings to later changes and identifies still-open items and stale register entries. Use it before treating an old finding as current or reapplying any patch.
 
 The full audit source archive is now stored at [docs/itemmanager-audit/](itemmanager-audit/README.md). Start with its [AI-agent audit protocol](itemmanager-audit/protocol/README_ItemManager_Audit_Protocol_AI_Agents.md) and [source-baseline matrix](itemmanager-audit/BASELINE_MATRIX.md). The archive includes all 19 documents from the Library folder, the separate v1.31/v1.32 continuation files, both InstanceId eligibility ADRs, dated finding updates, LoadLifecycle notes, all three roadmap snapshots, and the chronology correction handoff. Duplicate unversioned copies of roadmap v1 were content-matched and stored once.
 
