@@ -1160,3 +1160,19 @@ The earlier H10 mine example is precisely gated by `goblin_hunt2=10` and `NPCNot
 ### Scope boundary
 
 The uploaded map archive contains TMX/TSX/PNG only. It does not include the Hybrid conversation/script text resources or an active-mod TMX comparison archive. Therefore the current audit can prove map-side trigger wiring and Smali runtime support, but cannot yet exhaustively enumerate dialogue-driven spawns or compare active map content.
+
+
+### Quest-spawn and DynamicEvent handoff verified in MonsterSpawn
+
+Further trace of `MonsterSpawn.spawn()` clarifies that `quest_location + quest_spawn` is not a generic switch for arbitrary quest waves:
+- The location is resolved through `DynamicQuest.findActiveQuestAtLocation(location)`.
+- If the active dynamic quest is an item quest, the spawn is configured as a GUARDIAN and its level is based on the dynamic quest difficulty (with the implementation's -2/minimum-1 adjustment).
+- If it is a bounty quest, `quest_spawn=1` selects the variation's primary `spawn_id`, assigns the target name and uses the dynamic quest difficulty as spawn level.
+- `quest_spawn=2` selects the variation's secondary `spawn_id2`, uses difficulty -2/minimum 1, and assigns the bounty hostile faction.
+- Bounty quest targets receive a `DQ_<dynamicQuestId>` tag.
+
+This explains why the map archive contains only values 1 and 2 for the 318 `quest_spawn` markers: they designate the two target slots used by dynamic bounty quest variations.
+
+The DynamicEvent path is also explicit: when `eventSpawn > 0`, `MonsterSpawn.spawn()` resolves the active DynamicEvent by `eventLocation`, replaces the map's placeholder spawn ID with the event's primary spawn ID, and assigns the event's display name. If no active event is found at that location, it falls through to ordinary spawn setup. Therefore TMX event anchors are placeholders whose actual creature is selected at runtime from the active DynamicEvent.
+
+Quest respawn handling is separate: `MonsterSpawn.respawnForQuest()` checks whether an active dynamic quest exists at its quest location, finds NPCs created by that spawner ID, marks them destroyed, and sends a SPAWN message to the spawner. This is a quest-target lifecycle hook, not the ordinary numeric `respawn` timer.
