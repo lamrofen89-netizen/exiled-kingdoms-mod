@@ -325,3 +325,46 @@ V5 skills:
 3. Search for additional dungeon-specific event mechanisms beyond DungeonTrials.
 4. Map the seven affixes and champion quirk effects to exact methods and rules/localization strings.
 5. Prepare a feature dependency map and porting complexity estimate. No code changes until the owner selects a target.
+
+
+## Critical active-project invariant: enemy potion AI (owner clarification, 2026-11-17)
+
+The owner explicitly requires preserving the active mod's existing enemy potion-use mechanic. Hybrid AI must not replace this behavior or silently duplicate it.
+
+### Active-project evidence
+
+Source base: `smali(20261117-044445).zip`, SHA-256 `ba88953d179f5b6e37980cc89bf252a437253ece5ea6bebbd8d470c8dcdbb3de`; active rules: `rules(8).zip`, SHA-256 `074de4cae16660f4cc78d9f7cd464e488cc991267be2804b81c71992c3bf7218`.
+
+- `mod/AIWrapper.smali` implements `parseConsumables`, `tryApplyPotion`, `tryUseConsumable`, and `tryUseConsumableWithCooldown`.
+- `GameEntities/Final/NPC.smali` contains `battleConsumables:HashMap` and `lastConsumableUseTime:F`; NPC initialization parses the spawn's `Spawn.consumables` field through AIWrapper.
+- `Rules/Spawn.smali` contains `consumables:String`; `Rules/Rules.smali` parses the final `consumables` column from the active bestiary.
+- Active `rules/bestiary.txt` has 607 data rows and six nonempty consumables definitions:
+  - `tamed_wolf`: `5000:2;5001:2;5016:1`
+  - `white_wolf1`: `5000:2;5001:2;5016:1`
+  - `goblin_firedancer_izharrak`: `5000:1;5001:1;5016:1`
+  - `goblin_king`: `5000:1;5001:1;5016:1`
+  - `bandit_male`: `5001:1`
+  - `bandit_male_assasin`: `5000:2`
+- Potion item IDs in active `rules/items.txt`: 5000 Potion of Light Healing (+30 HP), 5001 Potion of Moderate Healing (+60 HP), 5016 Potion of Greater Healing (+90 HP), 5020 Lesser Potion of Mana (+20 Mana), 5021 Potion of Mana (+35 Mana).
+- AIWrapper selects healing items according to HP thresholds, selects mana items according to mana thresholds, decrements/removes the relevant count, and writes a combat log line naming the NPC and potion.
+- `tryUseConsumableWithCooldown` enforces a 3.0-second game-level cooldown using `NPC.lastConsumableUseTime`.
+- Confirmed call site: active `GameEntities/AI/PatrollerAI.smali` invokes `AIWrapper.tryUseConsumableWithCooldown(NPC)` on the aggressive/combat state path before ordinary combat behavior.
+- Active `mod/MobBrain.smali` currently exposes `onCombatTick(NPC):Z`, but it returns false; other hooks are used for School XP. This is a possible future extension point, not yet an approved or verified integration design.
+
+### Direct Hybrid comparison and conflict
+
+- Hybrid `rules/bestiary.txt` has no `consumables` column and zero nonempty consumable definitions in its 412 data rows.
+- Hybrid Smali contains no `AIWrapper`, `battleConsumables`, or `lastConsumableUseTime` implementation.
+- Hybrid `Rules/MobTactics.tick(NPC, AI, MapActor)` has a different built-in potion-like behavior: humanoid enemies of tier >= 1, below 35% HP and not busy, may use a one-time generic heal equal to 30% max HP; it sets `potionUsed`, plays an encounter animation for one second, then applies the heal. This is not the active mod's inventory-backed potion system: it has no per-spawn item stock/decrement and no 3-second AIWrapper cooldown.
+- If the Hybrid MobTactics potion branch were added unchanged alongside active AIWrapper, an enemy could receive both the configured inventory potion and the extra generic heal. This is a concrete duplicate-healing/conflict risk.
+
+### Mandatory integration constraint
+
+Any future enemy-AI port must:
+1. Keep `AIWrapper`, `NPC.battleConsumables`, `NPC.lastConsumableUseTime`, the `Spawn.consumables` parser/data column, and the active PatrollerAI potion call.
+2. Preserve per-spawn inventory counts, thresholds, mana support, combat logging, and cooldown semantics.
+3. Either omit/disable Hybrid `MobTactics.tick`'s generic potion branch or explicitly redesign it to delegate to the active AIWrapper without causing a second heal. Do not simply combine both implementations.
+4. Ensure tactical early returns do not prevent the active potion hook from running on combat ticks.
+5. Re-verify the exact call order and signatures against the latest active archive before implementation.
+
+This is an owner-mandated preservation invariant. It outranks any Hybrid behavior that conflicts with it.
