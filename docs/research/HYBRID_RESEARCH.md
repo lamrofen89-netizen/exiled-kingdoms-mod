@@ -1176,3 +1176,15 @@ This explains why the map archive contains only values 1 and 2 for the 318 `ques
 The DynamicEvent path is also explicit: when `eventSpawn > 0`, `MonsterSpawn.spawn()` resolves the active DynamicEvent by `eventLocation`, replaces the map's placeholder spawn ID with the event's primary spawn ID, and assigns the event's display name. If no active event is found at that location, it falls through to ordinary spawn setup. Therefore TMX event anchors are placeholders whose actual creature is selected at runtime from the active DynamicEvent.
 
 Quest respawn handling is separate: `MonsterSpawn.respawnForQuest()` checks whether an active dynamic quest exists at its quest location, finds NPCs created by that spawner ID, marks them destroyed, and sends a SPAWN message to the spawner. This is a quest-target lifecycle hook, not the ordinary numeric `respawn` timer.
+
+
+### DynamicEvent group materialization
+
+The final stage of the event anchor was traced in `MonsterSpawn.spawn()`:
+- The primary event NPC is marked with `NPC.eventSpawnLocation` when `eventSpawn == 1`.
+- The active DynamicEvent is resolved again by that location.
+- Its `spawn_id2` field is split on semicolons by `DynamicEvent.getSecondarySpawnIds()`.
+- Each nonempty secondary ID creates an additional NPC from a copied Rules.Spawn definition.
+- Secondary NPC coordinates are randomized independently within ±50 map units of the primary NPC.
+
+Therefore the event table's secondary spawn list is not merely descriptive: it is instantiated at runtime around the primary event creature. The TMX event anchor supplies the location and primary/secondary slot marker; the active WorldEvent record supplies the actual creature composition.
