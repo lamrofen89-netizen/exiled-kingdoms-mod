@@ -438,3 +438,70 @@ Damage/kill lifecycle:
 - Enemy potion preservation: current implementation and Hybrid conflict identified statically.
 - Companion AI: call sites and broad role established; detailed behavior/active method diff remains.
 - No code changes, APK build, or runtime test performed.
+
+
+## Feature call-flow tracing: armor sets, dungeon trials, Blood Moon (2026-11-17)
+
+### Armor sets: data and runtime
+
+Hybrid data:
+- `rules/item_sets.txt` defines 34 sets and 162 distinct equipment item IDs.
+- Every set defines 2-piece and 3-piece tiers; 19 sets also have a 5-piece tier and 6 sets have a 4-piece tier.
+- All 34 sets define a signature effect, with optional integer parameters.
+- Tier tokens cover direct stats/resistances and special mechanics. Examples include HP, armor, agility, endurance, mana, critical, attack speed, detection, resistances, stability, guard, and special signature keys.
+- Examples of sets include leather, hardleather, chainmail, platemail, assassin, legion, velites, myrosian, primalice, traitor, thuramiam, ashen, conjurer, gladiator, hunter, explorer, ancients, galade, coven, druid, madmage, icemist, and spellsword.
+
+Hybrid runtime:
+- `ItemSets` parses set definitions and maps item IDs to sets.
+- `CharacterInventory.applySetBonuses()` recalculates active set tiers when equipment changes.
+- `ItemSets.collect(equippedItemIds)` counts worn pieces and creates a totals object with activated bonus tokens/signature data.
+- `SetEffects` handles special signature effects and integrates them into offense, defense, on-hit and character-sheet calculations.
+- Hybrid `Item` and gear UI classes query set membership and render set details, piece counts, tier text and signature descriptions.
+
+Active-project comparison:
+- Active `rules(8).zip` has no `rules/item_sets.txt`.
+- Active `ItemSets.smali` is a stub: `all()` returns an empty list; `isWorn` returns false; name/pieces/tiers text return empty strings; worn count returns zero.
+- Active `ItemSets$ItemSet` has only `items`, `itemSlots`, and `slots`. Hybrid adds `id`, `bonus`, `fx`, `fxParams`, `tierPieces`, and `tierTokens`.
+- Active `GrimoireGearV5` already calls the ItemSets stub for set-list/piece/tier display. Thus a partial UI integration scaffold exists, but no actual set data or runtime bonus engine is active.
+- Active `CharacterInventory` has no ItemSets runtime calls. Hybrid has an equipment-change recalculation path.
+- Active archive does not contain `SetEffects.smali`.
+- All 162 item IDs used by Hybrid set definitions exist in active `rules/items.txt`. One display-name mismatch exists: item ID 313 is `Conjurer Robes` in Hybrid but `Conjurer Pantaloons` in active. This must be resolved by inspecting the actual item and intended set piece before importing the row.
+- Therefore item-ID compatibility looks promising, but the set engine is not a drop-in data-only addition. It requires runtime recalculation hooks, expanded ItemSet model, SetEffects, and data loading. Preserve the active gear UI and connect it to the real data rather than replacing the grimoire.
+
+### Dungeon trials: exact trigger and progression
+
+- `DungeonTrials.tick()` is called from `Nemesis.tick()`, which is called from the active player update path in Hybrid.
+- On area change it records the area, runs leave handling, and schedules a trial offer check after a delay.
+- It runs only when the intro/card UI allows display and the game is not paused.
+- `isDungeon()` requires a current map with `outdoor=false`, `house=false`, and at least six living hostile NPCs. Hostile collection excludes dead/disabled NPCs, summoned NPCs, and companions, and resolves hostility through `MobAbilities.ensure`.
+- The trial state is persisted through game variables keyed by area/state. Offer and progress checks are time-scheduled.
+- Trial progress counts the decrease in eligible hostiles. Completion threshold is 90% of the initial hostile count (integer-rounded up). The progress UI reports cleared/required counts.
+- Trial kind includes opponent-family categories VS_UNDEAD, VS_BEASTS, VS_PEOPLE, VS_MONSTERS, and a timed SPEED challenge. The system has clear/declined/active/done/failed states and a flawless status.
+- Speed trial failure is based on a time limit derived from initial hostile count. A separate failure condition can be recorded for an area.
+- When completed, it pauses the game and opens a reward dialog that offers boons. Boon/stat hooks affect max HP, armor, attack speed, critical, movement speed, and outgoing damage. These bonuses are connected to CharacterSheet and SetEffects.
+- This is a specific dungeon challenge loop. It is not evidence of procedural room placement or a generic pool of random dungeon events.
+- It is strongly coupled to MobAbilities family classification, MobIntro's UI availability, Nemesis/game-variable persistence, DungeonDialog, and CharacterSheet/SetEffects stat hooks.
+
+### Blood Moon: exact mechanics and dependencies
+
+- Event cycle uses game time in 1,080-minute days. The active night window is 21:00–05:00 and belongs to the cycle's fifth-day phase (one event night per five game days).
+- Event is active only if the current map is outdoor.
+- Player update calls `BloodMoon.tick(player, delta)`; it checks state once per second and announces rise/fall transitions with `BLOOD_MOON_RISE` and `BLOOD_MOON_FALL`.
+- Active enemy damage multiplier is 1.25; kill XP is multiplied by 1.5 and rounded.
+- On kill, summoned enemies are excluded. The enemy must be close enough in level to the hero (enemy level + 4 >= hero level).
+- Shard rewards: boss 5, miniboss 3; strong monsters level 10+ receive 1 or 2 (60% chance of 2); ordinary eligible monsters level 12+ have a 25% chance of 1. NPC and weak-monster races are excluded.
+- Shard item ID is 8870 (0x22A6), named `Blood Shard` in Hybrid `rules/items.txt`.
+- Hybrid ambient color arrays are integrated into `GameLevelRenderer`; event state is read by CharacterSheet damage calculations and NPC kill/XP handling.
+- Active-project comparison: no named `BloodMoon` class or its listed call sites were found in active Smali. Active `rules/items.txt` has no item ID 8870. A port must therefore include the item definition and its icon/asset/string dependencies, not only the event class. The current active graphics archive was not part of the comparison inputs, so exact icon asset presence remains unresolved.
+- Blood Moon is a coherent cross-cutting event (clock, outdoor gating, damage, XP, loot, ambience, notifications), not a single timed announcement.
+
+## Revised porting complexity notes (static estimate only)
+
+- Armor sets: medium/high. Item IDs mostly align; runtime engine, special effect engine, data file and stat/equipment hooks are missing or stubbed in active.
+- Champion/elite/card stack: high. Shared MobAbilities state and multiple damage, spawn, AI, persistence, UI and localization hooks.
+- Enemy AI tactics: high. Must merge into active PatrollerAI without losing the active consumable system; Hybrid's own generic potion branch must not duplicate healing.
+- CompanionBrain: high. Changes multiple branches of CompanionAI decision flow.
+- DungeonTrials: high. Depends on mob family/enhancement classification, persistence, UI gating, dialog, and hero stat hooks.
+- Blood Moon: medium/high. Fewer gameplay hooks, but requires clock, rendering, kill/XP/loot and new item/icon/localization data.
+
+These are static architecture estimates, not implementation or runtime-test results.
