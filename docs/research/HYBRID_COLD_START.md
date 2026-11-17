@@ -495,3 +495,19 @@ Hybrid UI lifecycle findings from Smali:
 - Static analysis only: no runtime performance or stability claims.
 
 For active adaptation, preserve the accepted Grimoire and avoid global UI hooks. Build any shared visual effects for new windows first, after checking the current active Stage/input/resize paths. Full details are in HYBRID_RESEARCH.md.
+
+
+## UI component and asset-lifecycle findings (2026-11-17)
+
+Hybrid component findings:
+- `ControllerImageButton`: Scene2D ImageButton with hover listener, disabled tint, desktop keyboard hint from Settings.keyboardConfig.interact, and blink animation driven by game time.
+- `ItemSlotImage`: custom Image renderer with NinePatch slot background, selected/unusable tint, item icon, quantity/price/controller hints. `setItem(itemId)` resolves Rules item and Assets icon; it is a view, not the owner of inventory identity.
+- `Puppet`: creates UI animation frames from an AnimationSet and sprite sheet, crops transparent bounds using Pixmap, mirrors missing facings and caches by spriteName with a backing Texture identity check. Cached regions depend on the source animation texture lifetime.
+- `GameAssets.own(Disposable)` registers common resources; `disposeAll()` disposes and clears them, unloads animation sets, intro stages, slash animation and sounds, and clears skill VFX/animation caches. `loadDrawable(path)` creates a new Texture each call, so callers should consider duplicate loads and ownership.
+
+Important future design constraints:
+- Keep item InstanceId/ownership in ItemManager, not in UI Image/Drawable objects.
+- Distinguish global shared texture ownership from per-window resources.
+- Document whether each animation uses game time or wall-clock time.
+- These are Hybrid-only findings; active signatures/lifetimes require a fresh target archive before adaptation.
+- No code or resources were ported. Full notes are in HYBRID_RESEARCH.md.
