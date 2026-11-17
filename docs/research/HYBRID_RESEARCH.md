@@ -1937,3 +1937,26 @@ Hybrid-only source trace:
 Three separate resource ownership paths are confirmed: AssetManager-managed textures; GameAssets.own()/disposeAll() common resources; CardFx static textures disposed by CardFx.disposeResources(). Do not merge these lifetimes casually. TextureRegion references must not outlive their underlying texture. Avoid sprite loading/finishLoading from draw or frequent interaction paths.
 
 Compatibility caveat: these are Hybrid findings only. Active atlas contents, lookup order and resource lifetime must be checked against a fresh active archive before adaptation. No code, build or runtime test was performed.
+
+
+
+## Enemy-card UI resource trace (2026-11-17)
+
+Further read-only inspection of the exact supplied Hybrid Smali and graphics/UI archives:
+
+- `MobIntroDialog.smali` is a large custom Scene2D dialog (122,473 bytes in this archive). Its visible localization contract includes `MOB_INTRO_CHAMPION`, `MOB_INTRO_ELITE`, `MOB_INTRO_NEMESIS`, `MOB_INTRO_QUIRK`, `MOB_INTRO_STRENGTH`, `MOB_INTRO_WEAKNESS`, `MOB_INTRO_LEVEL`, `MOB_INTRO_FIGHT`, `MOB_INTRO_HINT`, and `MOB_STATS_*` keys. Nemesis-specific labels include rank, kills, fled, escaped and tap-to-skip.
+- The dialog references `data/sprites/` and obtains its animated portrait from the NPC's sprite/animation path. The card is therefore tied to the game's sprite/AnimationSet pipeline rather than a separate set of static enemy portrait files.
+- The card's presentation combines a custom backdrop, portrait aura, particle-like swarm reveal, staged/stat-table animations, clipping and a tap-to-skip/finish path. It delegates effects to `CardFx`; it is intentionally excluded from generic `WindowFx` entrance animation.
+- The card has two distinct display paths: ordinary discovery cards and a priority Nemesis card. Its UI text/data depends on the MobIntro entry builder and, for carried gear/boons, WorldAnswer; Nemesis fields/story come from Nemesis.
+- The graphics archive contains the shared atlas families (items, activables, skills, random skills, flags, UI icons, plants, projectiles and map assets). The inspected card class's key portrait path is sprite-based; no evidence was found that the core animated portrait is sourced from a dedicated MobIntro portrait atlas.
+- The UI archive contains shared skin assets and localized strings, but the card's custom drawing/effects are implemented in Smali. Copying only the skin or strings would not recreate the card.
+
+Resource-lifetime implications:
+- The animated portrait's TextureRegions are derived from the NPC AnimationSet texture and must not outlive that texture.
+- CardFx procedural textures are a separate static cache with an explicit disposal method. They are not owned by the per-dialog portrait.
+- Any adaptation should keep the card's visual model independent from enemy state ownership: MobIntro supplies discovery/display data, while NPC/WorldAnswer/Nemesis remain authoritative.
+
+Evidence classification:
+- CONFIRMED: class size, literal localization keys, sprite path reference, CardFx integration points, and the separation of ordinary/Nemesis card paths are directly visible in the supplied Smali.
+- INTERPRETATION: the card is best treated as a reusable visual composition only after providing an adapter for the active project's NPC presentation and data model.
+- NOT VERIFIED: active-project compatibility, exact texture lifetime behavior at runtime, and visual performance on device. No active archive was available in the current workspace for a fresh comparison; no port/build/test was performed.
