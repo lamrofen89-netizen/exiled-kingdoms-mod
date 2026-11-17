@@ -2249,3 +2249,85 @@ Evidence:
 - CONFIRMED: Hybrid class inheritance, method signatures, model calls, active descriptor presence/absence, active WorldFaction/WorldFactions API structure, active ItemSets stub behavior.
 - INTERPRETATION: FactionWindow is the cleanest of these three candidates; StatsWindow is feasible as a read-only view; SetsWindow cannot be meaningfully ported before set data exists.
 - UNRESOLVED: exact active faction method mapping, full active hero resistance presentation, and visual/runtime behavior. No source files changed, no build or device test.
+
+
+## Hybrid Skin/font system vs active mod BookSkin layer (2026-11-17)
+
+Sources inspected directly:
+- Hybrid `ui_EK_Hybrid.zip`, SHA-256 `a23dbced460a2a06246cf894e938712f98d9b0a59df19b8400300dba45648ff6`.
+- Active `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`.
+- The active upload contains Smali only; its matching active UI resource archive was not supplied. Therefore active font/image file presence and pixel-level parity are not verified here.
+
+### Hybrid shared Skin structure
+
+Hybrid supplies four Skin variants:
+- `uiskin.json`
+- `uiskin_ru.json`
+- `uiskin_desktop.json`
+- `uiskin_ru_desktop.json`
+
+They share the same named style structure and atlas region vocabulary, while font assignments differ by language and desktop/mobile profile.
+
+Style families defined in the JSON include:
+- Button and TextButton: default/toggle plus main-menu, menu and small-menu buttons.
+- ScrollPane, SelectBox/List, SplitPane.
+- Window default/dialog with dimmed stage background.
+- ProgressBar and Slider horizontal/vertical.
+- Label default plus menu small/normal/medium/large/very-large, strong/sub-strong, blue and green variants.
+- TextField, CheckBox, Touchpad and Tree.
+
+The palette defines green, white, red, orange, brown, blue, light-brown and black. The dialog dim drawable is black with alpha 0.45. Button normal/pressed states use brown/orange nine-patch regions.
+
+The shared atlas includes reusable regions for:
+- window background and select background;
+- round/brown/orange button states;
+- scroll track/knob;
+- slider and knob;
+- checkbox on/off;
+- tree plus/minus;
+- selection, cursor, white and pane/rect primitives.
+Nine-patch split metadata is present for stretchable controls and window backgrounds.
+
+### Hybrid font-role mapping
+
+The Skin maps semantic roles to BitmapFont files instead of hardcoding a font in each widget. Confirmed examples:
+- English mobile: Immortal family for menu labels/buttons; Tahoma used for a blue-highlight label role.
+- Russian mobile: Tahoma family for menu labels/buttons.
+- Desktop variants use smaller font sizes than their mobile counterparts.
+- Russian desktop uses smaller Tahoma roles (for example menu-small `tahoma16white`, normal `tahoma22bold`, button `tahoma27outline`).
+- Markup is enabled for the small menu-button font; the Skin styles also define semantic font colors.
+
+This is a useful role-based design pattern, not a recommendation to replace active fonts wholesale.
+
+### Active Skin selection and custom extension
+
+Active `Assets.e()` lazily loads a Skin from `data/ui/<selected-skin>.json` through its AssetManager and returns the cached Skin. The selected name is assembled by the active private method `Assets.i()`:
+- desktop mode appends `_desktop`;
+- Russian language selects `uiskin_ru`;
+- other language selects `uiskin`.
+Thus the active code expects the same four naming combinations as the Hybrid resource set. This establishes a compatible naming convention, not that the active resource files are byte-identical to Hybrid.
+
+After loading, active Assets calls `BookSkin.apply(skin)`. This is a critical mod-specific extension:
+- It registers a custom `windowbg` Drawable using `bookpage_single.png` with NinePatch splits 28/28/28/28.
+- It caches separate book-page textures and provides tab NinePatch drawables for gear, skills, reputation, talents and chronicle.
+- Active `InfoDialogBase` obtains `windowbg` from the shared Skin and uses it as its dialog background.
+- Therefore the current Skin is already customized for the accepted Grimoire visual language. Replacing its atlas/JSON or changing `windowbg` globally could alter existing dialogs and the Grimoire.
+
+Active Assets additionally:
+- sets the menu-button font scale based on screen width/1280 and height/720;
+- enables markup for that font;
+- adds touchpad textures/style to the Skin.
+Active GameAssets also reuses the Skin's `menu-button-font` for its shared button/label setup.
+
+### Adaptation decision
+
+1. Preserve active `uiskin*` files and `BookSkin.apply()`; do not overwrite the Skin or global `windowbg`.
+2. For new windows, prefer creating local `LabelStyle`, `TextButtonStyle`, `WindowStyle` or custom Drawable objects using existing Skin fonts/colors, without mutating shared Skin entries used by old windows.
+3. If a new visual style needs new textures, register them through a dedicated helper with explicit ownership and disposal. Do not silently add long-lived raw Texture objects to the shared Skin without a matching cleanup path.
+4. The Hybrid palette/semantic font-role scheme can guide new UI, but exact font assets and atlas availability in the active build must be checked against its resource archive before implementation.
+5. Keep the Grimoire-specific book-page NinePatch and tab assets untouched.
+
+Evidence:
+- CONFIRMED: Hybrid Skin style names, palette, font-role mappings and atlas regions; active Skin selection logic, AssetManager load path, BookSkin extension, windowbg use, font scaling/markup and touchpad style setup.
+- INTERPRETATION: the strongest reusable element is the semantic style-role approach, not wholesale replacement of the Skin.
+- UNRESOLVED: exact active UI JSON/atlas/font contents and image-level visual comparison because no active UI resource archive was attached. No code/assets modified, no build or runtime test.
