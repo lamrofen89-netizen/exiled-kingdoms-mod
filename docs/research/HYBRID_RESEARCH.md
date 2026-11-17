@@ -940,3 +940,96 @@ The card is therefore a model + discovery persistence + queue + modal lifecycle 
 The general card toggle is stored via GameVariables key GL_mod_mobcards_off. Per-discovery seen flags use GL_mobintro_* keys. These are separate from Nemesis' own Settings global-variable state.
 
 No code changes, APK build, or runtime test performed.
+
+
+## Hybrid TMX map audit: dungeon events and scripted triggers (2026-11-17)
+
+### Archive integrity and scope
+
+New input `tmx_EK_Hybrid.zip`:
+- SHA-256: `1bac8f23e8d0d77a8138295d4a213a046f7d7b22023e42ade546c03a6b40ccd0`
+- 320 files: 137 `.tmx`, 82 `.tsx`, 101 `.png`.
+- XML parsing completed for all 137 maps.
+
+Object counts across maps:
+- `spawn`: 4,856
+- `mapeffect`: 1,267
+- `container`: 578
+- `trap`: 465
+- `mapitem`: 450
+- `light`: 439
+- `entry`: 303
+- `conversation`: 260
+- `transition`: 196
+- `staticNPC`: 143
+- `secretdoor`: 100
+- `trigger`: 99
+- `plant`: 63
+- `bed`: 21
+- `restpoint`: 18
+- `castle`: 13
+- `waypoint`: 6
+
+### Confirmed: DynamicEvent anchors exist inside dungeons
+
+The map archive contains 40 TMX objects with both `event_location` and `event_spawn`. These represent 38 unique location IDs; the two extra placements are duplicates in `I12_tmp.tmx`. The 38 unique IDs match the 38 records in Hybrid `world/event_locations.txt` exactly: no missing or extra location IDs.
+
+These are not limited to outdoor maps. Examples of indoor/dungeon anchors include:
+- `D11_abbey_1`, `D11_abbey_2` in `D11_abbey.tmx`
+- `D8_cave1_1` in `D8_cave1.tmx`
+- `E12_cave_1`, `E12_cave_2` in `E12_cave.tmx`
+- `F8_cave_1` in `F8_cave.tmx`
+- `F9_mausoleum_1` in `F9_mausoleum.tmx`
+- `G10_tomb_1` in `G10_tomb.tmx`
+- `G7_tomb_1` in `G7_tomb.tmx`
+- `H11_cave_1` in `H11_cave_1.tmx`
+- `H8_tomb_1` in `H8_tomb.tmx`
+- `I12_cave_1`, `I12_cave_2` in `I12_cave.tmx`
+- `J8_cave_1` in `J8_cave.tmx`
+
+Hybrid `world/events.txt` event location lists explicitly reference these cave, tomb, mausoleum and abbey IDs. For example, high-tier lich/dragon events can be assigned to several of these interior locations. Thus the prior statement that WorldEvents are only overworld sightings is incorrect: the same DynamicEvent system can select locations inside dungeons. It is still a named rare/roaming monster encounter system, not evidence of a general random-room event director.
+
+### Runtime path verified in Smali
+
+- `GameScreen` reads TMX `event_location` and `event_spawn` properties and calls `MonsterSpawn.setEventLocation(location, spawnIndex)`.
+- `MonsterSpawn.setEventLocation` accepts a location only if `DynamicEvent.findByLocation(location)` returns a current event; empty spawn index defaults to `1`.
+- During spawn construction, if `eventSpawn > 0` and a DynamicEvent exists at that location, the marker's spawn ID is replaced with the event's primary spawn ID and the NPC receives the event name.
+- The created NPC stores `eventSpawnLocation`; secondary spawn IDs from the selected event are instantiated as additional NPCs.
+- `GameData.updateDynamicEvents()` expires old events and attempts new generation when the hero is level 11+, fewer than two events are active, and a 1–100 roll is <=3. The constructor selects a random event by rarity and one location from that event's location list; duplicates/occupied locations are rejected. Expiration is randomized to 4–8 game days.
+- Event selection filters by player level against event min/max level and falls back through rarity tiers if the requested tier has no eligible records.
+
+Therefore, dungeon dynamic encounters are driven by the same persisted world DynamicEvent list, with fixed TMX anchor points in the relevant dungeon maps.
+
+### Separate map-scripted encounters and triggers
+
+The 99 TMX `trigger` objects are not a general-purpose random-event manager. Their current action vocabulary is small and explicit:
+- `StartConversation` (79 uses)
+- `SetVariable` (52)
+- `ItemActivate` (7)
+- `NPCSpawn` (4)
+- `SaveGame` (2)
+- `IncVariable`, `ItemDeactivate`, `StartItemConversation`, `ItemHide`, `ItemWalkable`, `LoseItem` (one each)
+
+Conditions are mainly quest-variable comparisons, party membership, player level, NPC area/death, and item state. These triggers implement quest progression, scripted conversations, doors/traps, and ambushes.
+
+Confirmed scripted spawn/ambush examples:
+- `D9_crypt.tmx`: one-time `NPCSpawn#ambush` plus `ItemActivate#grate1` when `TMP_D9_ambush < 1`.
+- `I3_ark2.tmx`: one-time `NPCSpawn#ambush` plus `ItemActivate#beam_ambush`.
+- `E9.tmx`: after companion Liserpix is in party and `safe_passage == 10`, sets state, spawns `outlaws`, and starts the outlaw-chief conversation.
+- `H10_mine.tmx`: spawns Teram when `goblin_hunt2 == 10` and Teram is not already in the area.
+- `G7_tomb.tmx` and `F11_tomb.tmx`: quest-state triggers activate trap/grate objects.
+
+### Dungeon-system conclusion
+
+There are at least three distinct layers in Hybrid map content:
+1. DynamicEvent monster encounters, including fixed anchors inside caves/tombs/abbey/mausoleum maps.
+2. Quest/script-driven local encounters and ambushes through TMX triggers and named NPCSpawn groups.
+3. Ordinary spawn points/tables, traps, map effects, secret doors and conditional map items.
+
+No standalone random-room event director has yet been identified. This is now a narrower and more accurate finding: dungeon events do exist, but they are implemented through DynamicEvent anchors and local map scripts rather than a separate dungeon-event manager.
+
+### Scope decision
+
+Armor-set research is paused by explicit user decision. Preserve existing findings, but do not spend further audit time on armor sets until ItemManager is complete and equipment-upgrade implementation is finished. No armor-set porting work is authorized.
+
+No Smali changes, APK build, or runtime test performed.
