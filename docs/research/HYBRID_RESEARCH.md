@@ -1501,3 +1501,33 @@ WorldAnswer: 9/10 if ported faithfully, because it depends on the ItemPowers cat
 The ItemPowers dependency is especially relevant to the project's planned equipment-upgrade work. Keep implementation deferred until the active ItemManager/equipment upgrade architecture is finalized. Continue research only; do not port ItemPowers or WorldAnswer now.
 
 No code changes, APK build, or runtime test performed.
+
+
+## WorldAnswer cache and MobIntro discovery persistence (2026-11-17)
+
+### WorldAnswer player-power cache
+
+- WorldAnswer.powerBonus() caches its computed bonus using hero level and game-time timestamp.
+- If hero level is unchanged and fewer than 2 game-time units have elapsed since powerAt, it returns the cached value without re-reading worn ItemPowers.
+- The cache key does not include an equipment fingerprint. Therefore a gear change can leave the derived power bonus stale until the 2-unit cache window expires.
+- WorldAnswer.refresh() exists and resets powerLevel to -1, but a search of the supplied Hybrid Smali found no direct call sites. Do not assume equipment changes explicitly invalidate this cache unless another reflective/external caller is established.
+- The power cache is runtime static state, not a durable save field.
+
+### MobIntro discovery state and notification queues
+
+- Discovery flags are stored in GameData.gameVariables as GL_mobintro_<key>, so they are part of the character's normal GameData save.
+- Keys are tracked separately for each champion spawn ID, each elite affix ID, each named quirk, and the generic carrier category.
+- MobIntro.newKeys() compares the current hostile Mob model against those flags and returns only unseen entries.
+- MobIntro.consider() shows a card immediately if the UI is available; otherwise it queues the NPC unique ID. MobIntro.pump() prioritizes a pending Nemesis card before ordinary queued NPC cards.
+- The ordinary queue (NPC unique IDs), pendingNemesis NPC reference, active state and focusId are static runtime fields and are not persisted in GameData or Settings.
+- Both MobIntro.show() and showNemesis() mark discovery keys as seen before constructing/showing the dialog. Thus a process interruption or UI construction failure after marking but before a visible card could leave the discovery recorded without the player having actually viewed it. This is a static-code risk, not runtime-tested.
+- Closing with the disable/never-show flag writes GL_mobintro_off and clears the ordinary queue. The global setting GL_mod_mobcards_off is separate from per-character discovery flags.
+- MobIntro.reset() clears runtime queues/state but does not clear saved discovery flags.
+
+### MobIntro and WorldAnswer integration
+
+- MobIntro.entries() includes champion identity, affix, quirk descriptions, and the carried Item/boon description from WorldAnswer when the Mob has a carried item.
+- Nemesis cards use a separate kind and Nemesis.story() list; the dialog reads Nemesis rank, adaptation, kills/fled/escaped counters and other story fields.
+- Enemy Cards therefore depend on both MobQuirks and WorldAnswer data in addition to MobIntro UI/localization. Porting the card UI without those data sources would produce incomplete cards.
+
+No code changes, APK build, or runtime test performed.
