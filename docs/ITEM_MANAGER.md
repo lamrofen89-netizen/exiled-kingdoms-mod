@@ -52,6 +52,15 @@ Owner tokens observed in the project include:
 - Patch SHA-256: `15a6e7d923ba593f26e3a9479fc87bdd3ae2f5973e088650221ff35c8dac84e9`.
 - Runtime confirmation: user loaded a save in the previously empty bags; Cognac appeared and all tested operations worked. See the [audit journal](audits/ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md).
 
+
+## Latest runtime transfer roundtrip: Log 12 + Log 13 (2026-11-17)
+
+- Journal: [Companion ↔ Ground Loot ↔ Hero roundtrip](audits/ITEMMANAGER_LOG12_LOG13_GROUND_LOOT_ROUNDTRIP_2026-11-17.md).
+- The same eligible item (`itemId=206`, `InstanceId=22`) was observed in Companion equipment slot 106, Companion backpack slot 0, Ground Loot `G10:116` slot 0, then after a subsequent load in Hero backpack slot 5 and Hero equipment slot 106.
+- Both save captures included the expected record; no transfer failure, mismatch, rollback or exception was found in either log.
+- This is runtime evidence for the tested route only. The exact source archive/build that produced these logs is not independently identified, and a forced process restart between save and load is not proven.
+- The next complementary scenario is Hero → Ground Loot → Companion backpack/equipment → Save/Load.
+
 ## Current source baseline
 
 - Archive: `smali.zip`
