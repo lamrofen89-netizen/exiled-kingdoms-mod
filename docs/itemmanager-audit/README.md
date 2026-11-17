@@ -10,6 +10,7 @@ This directory contains the complete source-document archive transferred from th
 - [Latest lifecycle/transfer audit: F-012–F-017](updates/ItemManager_Audit_Update_2026-11-17_F012_F017_Companion_Transfer_Lifecycle.md) — active Companion Exchange paths, Hero owner-binding gap, orphan persistence and Ground Loot restore ordering.
 - [F-018 reachability check](updates/ItemManager_Audit_Update_2026-11-17_F018_CharacterWindow_Reachability.md) — closed as unreachable: current CharacterWindow opens the companion bag, not an existing Ground Loot object.
 - [F-013/F-014/F-015/F-024 runtime evidence](updates/ItemManager_Audit_Update_2026-11-17_F013_F014_F015_F024_Runtime_Evidence.md) — F-014 TAKE and F-015 STORE/swap paths confirmed in logs 2/3; F-013 and F-024 remain conditional without a natural trigger.
+- [F-012/F-017 post-restore hook review](updates/ItemManager_Audit_Update_2026-11-17_F012_F017_PostRestore_Hook_Review.md) — exact current-Smali load order and minimal two-helper post-restore candidate; static only, not patched or runtime-tested.
 - [F-023/F-025/F-027 status](updates/ItemManager_Audit_Update_2026-11-17_F023_F025_F027_Status.md) — F-023 closed for the checked TMX archive, F-025 cancelled by user, F-027 remains undefined.
 - [Runtime journal: Log 12/13 Ground Loot roundtrip](../audits/ITEMMANAGER_LOG12_LOG13_GROUND_LOOT_ROUNDTRIP_2026-11-17.md) — Companion equipment → Ground Loot → save/load → Hero equipment, InstanceId 22 preserved.
 
