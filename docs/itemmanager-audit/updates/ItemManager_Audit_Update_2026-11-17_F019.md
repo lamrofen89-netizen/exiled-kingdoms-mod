@@ -65,3 +65,55 @@ This combined hook would also address the Hero rebind timing concern in F-012.
 3. Test an old save satisfying the Patching condition with free backpack space; verify Green Card receives exactly one InstanceId after restore.
 4. Test the same save with a full backpack; verify the dropped Green Card is tracked by Ground Loot and not duplicated.
 5. Test a current save with existing non-stackable Hero items and statuses; verify their InstanceIds/statuses survive the new post-restore sync unchanged.
+
+---
+
+## Addendum — 2026-11-17 revalidation against current Smali and latest supplied item table
+
+This addendum supersedes the earlier Green Card eligibility conclusion above for the current project baseline. The earlier note used a different Smali archive and treated non-stackable GENERAL items as eligible; the current InstanceId policy is equipment-only.
+
+### Current baseline
+
+- Current `smali.zip` SHA-256: `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`.
+- Latest supplied Library item table inspected: `items(2).txt`, dated 2026-11-16.
+- Conversation data inspected: `conversations.zip`, SHA-256 `5324b973506202c65cf2dab7de7938c62d89cc8aebd6dcb5d23fb18bcd45105e`.
+- No APK build or runtime test was performed.
+
+### Green Card correction
+
+The latest supplied `items(2).txt` identifies item 2621 as `Green Card`, category `general`. The current ItemManager policy is restricted to non-stackable equipment; a GENERAL item is outside InstanceId scope regardless of its blank stack field. Therefore the old report's claim that Green Card requires an InstanceId is not valid under the current policy.
+
+The `Patching.a(I)` call remains a direct grant without an identity bridge, but this is not an ItemManager defect for item 2621 under the current category policy.
+
+### Remaining ScriptedAction GainItems path
+
+The current Smali has two distinct ScriptedAction paths:
+- singular `GainItem`: after successful `CharacterSheet.a(I)Z`, it calls `RewardItemIdentityBridge.onRewardAdded()`;
+- plural `GainItems`: loops over `CharacterSheet.a(I)Z` but does not call the identity bridge.
+
+A scan of the supplied `conversations.zip` found 12 `GainItems` actions. The referenced item IDs are:
+`1002, 2015, 5000, 5003, 5005, 5021, 5038, 7609, 7610, 7612`.
+
+The latest supplied `items(2).txt` classifies these IDs as either `general` or `POTION`; none is equipment. The current InstanceId policy therefore skips all of them. The missing bridge in the plural command is real as a code difference but does not leave an eligible equipment item untracked in the supplied data set.
+
+### Other direct grant paths rechecked
+
+- `Reward.b()` calls `RewardItemIdentityBridge.onRewardAdded()` after a successful Dynamic Quest reward insertion.
+- `Player.C0()` and `Player.y0()` contain initialization/reset grants; the GameData new-player initialization path calls `HeroItemManagerBridge.sync()` after constructing the Player.
+- `Player.q(I)` is called from the wrapped `Items.h()` TAKE ALL flow, which invokes `TakeAllIdentityTransfer.beginItem/finishItem`.
+- `Shop.b(I)` inserts into the Shop's own `items` inventory, not the Hero backpack.
+- `Patching.a(I)` item 2621 is GENERAL and outside InstanceId scope.
+
+### Revised F-019 disposition
+
+**CLOSED for the current Smali baseline and the latest supplied conversation/item data.**
+
+The historical F-019 concern is resolved for all currently identified eligible grant paths:
+- singular GainItem has a post-success bridge;
+- Dynamic Quest Reward has a post-success bridge;
+- new-player/reset grants are followed by Hero sync;
+- TAKE ALL is wrapped by its transfer bridge;
+- the remaining GainItems IDs and Green Card are outside equipment InstanceId scope.
+
+This closure is limited to the current checked code/data set. It is not a claim that every possible future mod-added GainItems action is safe; if a future action grants non-stackable equipment, its path must register identity.
+
