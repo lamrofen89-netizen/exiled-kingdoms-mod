@@ -110,3 +110,25 @@ Findings:
 3. Search for additional dungeon-specific event systems.
 4. Map champion quirks and affixes to exact behavior and localization.
 5. Produce porting complexity/dependency estimates. No port until explicitly selected.
+
+
+## Mandatory AI preservation invariant: enemy potions
+
+The active mod has a custom inventory-backed enemy potion system. Preserve it in every future AI integration.
+
+Evidence in active Smali/rules:
+- `mod/AIWrapper.smali`: parses per-spawn consumable stock, applies healing/mana potions, decrements stock, logs use, and enforces a 3-second cooldown.
+- `NPC.smali`: `battleConsumables` and `lastConsumableUseTime`.
+- `Spawn.smali` and `Rules.smali`: parse the `consumables` field from active `rules/bestiary.txt`.
+- Six active bestiary entries currently have nonempty consumable definitions.
+- Active `PatrollerAI.smali` calls `AIWrapper.tryUseConsumableWithCooldown(NPC)` on the combat state path.
+
+Hybrid has no matching AIWrapper or consumable fields/data column. However, Hybrid `MobTactics.tick` has a separate generic one-time 30%-max-HP heal for humanoid tier-1+ enemies below 35% HP. This is not equivalent to the active potion inventory system and could cause duplicate healing if ported unchanged.
+
+Before any AI port:
+- Retain active AIWrapper + its callsite and all Spawn/NPC data semantics.
+- Exclude or adapt Hybrid's generic potion branch to avoid double healing.
+- Ensure tactical early returns do not bypass the active potion call.
+- Re-check exact current source signatures before implementation.
+
+The active `MobBrain.onCombatTick(NPC)` hook currently returns false and may be useful for future integration, but it lacks the AI/target arguments of Hybrid `MobTactics.tick`; do not assume it is a drop-in hook.
