@@ -2878,3 +2878,44 @@ Evidence:
 - CONFIRMED: exact field inventories for both CharacterEffects classes; SheetEffects replacement behavior; Hybrid CombatFx hit/kill/flash/shake logic; FloatingText timing/actor anchoring; Hybrid SkillVisualSystem public render/cue APIs.
 - UNRESOLVED: active obfuscated equivalents for FloatingText and CombatFx; active hit-flash/camera-shake insertion points; complete status-icon presentation; exact runtime visuals and performance.
 - No Smali, assets, APK or gameplay state modified/tested.
+
+
+## Active FloatingText renderer discovered under obfuscated name (2026-11-17)
+
+This corrects the earlier unresolved classification of Hybrid `FloatingText`: the active project already contains a corresponding implementation. Its class source attribute is preserved as `FloatingText.java`, but its descriptor is obfuscated as `Le/a/d/x;`.
+
+### Active implementation
+
+- Class: `smali/e/a/d/x.smali`, 8,629 bytes, source attribute `FloatingText.java`.
+- Constructor: `(int actorId, String text, float duration, Color color, float size, float riseSpeed)`.
+- It records game time, computes expiry from duration, resolves the MapActor by actor ID, and stores a map-coordinate object.
+- Draw recalculates the actor-relative anchor, applies a rising Y offset, centers text approximately using screen-height scaling and string length, then draws through the shared GameAssets BitmapFont.
+- It preserves/restores font cache color and font scale around drawing.
+- The active class removes the text when its expiry time is reached or its target actor is absent/destroyed.
+- The active renderer manager is `Le/a/a/a;` (source mapping not independently recovered). It stores a list of `Le/a/d/x;` instances, draws them in a Batch pass, removes expired entries, and offsets new texts for the same actor to reduce overlap.
+- The manager's add method checks existing texts for the same actor ID, calculates a vertical offset based on existing text positions, and then appends the new entry.
+- Many active call sites in `Character.smali` and `SkillActions.smali` create these entries. This confirms FloatingText is actively integrated into damage/combat/gameplay feedback, not merely a dormant class.
+
+### Comparison with Hybrid FloatingText
+
+The active and Hybrid implementations share the core design: actor-ID anchoring, game-time expiry, rising world-space text, and shared BitmapFont rendering. The active implementation therefore already has the feature previously marked unresolved.
+
+Hybrid's implementation stores a cached MapActor reference and a coordinate helper; the active class does likewise. The active renderer manager additionally shows explicit same-actor vertical offsetting to reduce overlap. No evidence from this pass justifies replacing or porting Hybrid FloatingText.
+
+### Renderer descriptor clarification
+
+The active named `net/fdgames/Render/GameLevelRenderer` is only a 1,264-byte stub with four methods; `playEffectOn(MapObject, EffectType, float)` is empty. It is not the main world renderer. The actual active rendering/update pipeline is implemented in obfuscated `Le/a/a/a;`, which owns the OrthographicCamera, particle arrays, world/render resources and FloatingText list.
+
+The active `net/fdgames/Render/EffectType` is also only a stub with a single `CASTING` field. It must not be mistaken for the full Hybrid effect enum.
+
+### CombatFx status refinement
+
+- Active archive contains no `CombatFx` descriptor and no direct references to its methods.
+- Hybrid's `GameLevelRenderer` invokes `CombatFx.restoreShake(camera)` during its render/update lifecycle; Hybrid `Character` and related combat paths invoke `CombatFx.onHit/onKill`.
+- The active main renderer is obfuscated `Le/a/a/a;`, so the absence of a named `CombatFx` class is not proof that camera shake or hit tint is completely absent. No direct active equivalent was found in the focused search; a camera/render lifecycle trace is still required.
+- Therefore CombatFx remains a candidate, while FloatingText is now classified as already implemented.
+
+Evidence:
+- CONFIRMED: active `Le/a/d/x` source attribute and constructor signature; actor/time/position/draw/expiry behavior; active `Le/a/a/a` list storage, drawing/removal and same-actor offset logic; active call sites in Character and SkillActions; active GameLevelRenderer stub; Hybrid CombatFx call references.
+- INTERPRETATION: active `Le/a/d/x` is the direct obfuscated counterpart of Hybrid FloatingText based on source attribute and matching behavior.
+- NOT VERIFIED: exact active camera shake/hit-flash behavior; whether all floating-text call sites are gameplay-reachable in every mode; runtime overlap/visual quality. No code, APK or device test performed.
