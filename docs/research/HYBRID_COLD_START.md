@@ -365,3 +365,34 @@ Next:
 2. Trace whether Nemesis encounter adaptation is applied to future NPCs and distinguish persisted adaptation from transient current-fight damage sampling.
 3. Inspect WorldAnswer/loot interactions for primary event NPCs and champions, without changing active AI or potion logic.
 4. Keep armor-set research deferred until ItemManager and equipment upgrades are complete.
+
+
+## Porting complexity and Nemesis update (2026-11-17)
+
+Project-specific complexity estimates (1–10; engineering judgement, not measured time):
+- WorldEvents content 3/10; runtime changes 4/10. Active project already contains matching runtime class/method shapes, but active data still needs comparison.
+- TMX scripted encounters 6/10.
+- SpawnTables 6/10.
+- Direct Champion variants 6/10.
+- Elite affixes/MobAbilities foundation 8/10.
+- Mob Quirks 9/10.
+- Nemesis 9/10.
+- Enemy Cards/MobIntro 8/10.
+- CompanionBrain 9/10.
+- DungeonTrials 8/10.
+- Full Hybrid enemy AI replacement 10/10 and not recommended because it risks the active AIWrapper consumable system.
+
+Nemesis findings:
+- Champion damage sample accumulates only positive HP damage by type from Player/companions; the largest damage bucket becomes the persisted adaptation.
+- Nemesis reduces matching damage by 40%.
+- A champion can become Nemesis after death, a Desert-quirk escape, hero death with a recent champion nearby, or hero leaving an area while a sufficiently healthy champion is still engaged.
+- Existing Nemesis rank rises on each recorded encounter up to 5. Rank applies learned quirks, +15 percentage points Mob HP per rank, and a bounded NPC level increase.
+- kills, fled, and escaped are separate counters. On Nemesis death, reward gold is rank*400 + (kills+fled)*150, plus item ID 0x2288 if defined; slain increments.
+- Nemesis therefore depends on champion registry, MobAbilities, MobQuirks, MobTactics, Player lifecycle, Settings global save, MobIntro, DungeonTrials and item/localization data. It is a late-stage, high-risk port, not a standalone boss feature.
+
+Next:
+1. Inspect exact call order around MobQuirks desert/death and MobTactics onDeath to ensure encounter counters are not double-counted.
+2. Trace all MobAbilities hooks into active-equivalent damage/AI paths before assigning a safe integration design.
+3. Continue WorldAnswer and MobIntro dependencies.
+4. Keep armor sets deferred until ItemManager and equipment upgrades are complete.
+5. Preserve active AIWrapper potion logic; no AI replacement.
