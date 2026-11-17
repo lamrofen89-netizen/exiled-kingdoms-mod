@@ -132,3 +132,30 @@ Before any AI port:
 - Re-check exact current source signatures before implementation.
 
 The active `MobBrain.onCombatTick(NPC)` hook currently returns false and may be useful for future integration, but it lacks the AI/target arguments of Hybrid `MobTactics.tick`; do not assume it is a drop-in hook.
+
+
+## Deeper call-flow findings
+
+### Enemy champions, enhancement, and cards
+
+Hybrid spawn pipeline:
+1. `MonsterSpawn` may call `MobQuirks.directChampion(originalSpawnId, playerLevel)`.
+2. Direct champion selection is a 1-in-100 roll, then filters static source→variant mappings by player-level bounds and destination spawn existence.
+3. `MobAbilities.ensure(NPC)` creates shared enhancement state in `CharacterEffects.mob`, excluding summoned NPCs, companions, and non-hostile NPCs.
+4. It determines family/tier and abilities; ordinary eligible mobs can separately receive one of seven affix values. Direct champions are excluded from that random affix path.
+5. It calls `MobQuirks.setUp`, `Nemesis.setUp`, and `WorldAnswer.setUp`.
+6. `MobAbilities.onFightTick` announces and pumps queued cards. `MobIntro.consider` creates unseen information keys, checks settings/display conditions, and shows or queues a card. `MobIntroDialog` renders the UI.
+7. The Mob state has separate champion, affix, Nemesis, quirk, family, and tier fields. Champion, affix-elite, and Nemesis are distinct.
+
+Hybrid enemy AI flow:
+- `PatrollerAI.update`: MobAbilities.onFightTick → tactical profile logic → MobAbilities.combatTick → MobTactics.tick → original combat action if not consumed.
+- MobAbilities and MobQuirks also hook damage offense/defense/on-hit/XP; Nemesis tracks hits, engagement, escape, death, player death and area transitions.
+- These systems share MobAbilities$Mob state and are coupled; avoid treating them as independent class copies.
+
+### Companion AI
+
+Hybrid `CompanionAI` invokes `CompanionBrain` at dodge, target selection, combat/skill selection, engagement, and idle decision points. CompanionBrain is part of the decision pipeline, with role assignment, threat scoring, rescue, taunt, stuck recovery, repositioning and backstab logic. A future port should diff the active CompanionAI method-by-method, not replace it wholesale.
+
+### Active AI integration rule
+
+The active PatrollerAI is project-specific and significantly different from Hybrid. It contains the active potion call plus MobBrain hooks. Do not replace it with Hybrid PatrollerAI. Any future integration must preserve the active potion hook before tactical early returns and remove/adapt Hybrid's generic one-time potion-like heal to prevent duplicate healing.
