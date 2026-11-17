@@ -9,6 +9,7 @@ This directory contains the complete source-document archive transferred from th
 - [Latest lifecycle follow-up: F-005 and F-012](updates/ItemManager_Lifecycle_F005_F012_2026-11-17.md) — current-source evidence and corrected conclusions.
 - [Latest lifecycle/transfer audit: F-012–F-017](updates/ItemManager_Audit_Update_2026-11-17_F012_F017_Companion_Transfer_Lifecycle.md) — active Companion Exchange paths, Hero owner-binding gap, orphan persistence and Ground Loot restore ordering.
 - [F-018 reachability check](updates/ItemManager_Audit_Update_2026-11-17_F018_CharacterWindow_Reachability.md) — closed as unreachable: current CharacterWindow opens the companion bag, not an existing Ground Loot object.
+- [F-023/F-025/F-027 status](updates/ItemManager_Audit_Update_2026-11-17_F023_F025_F027_Status.md) — F-023 closed for the checked TMX archive, F-025 cancelled by user, F-027 remains undefined.
 - [Runtime journal: Log 12/13 Ground Loot roundtrip](../audits/ITEMMANAGER_LOG12_LOG13_GROUND_LOOT_ROUNDTRIP_2026-11-17.md) — Companion equipment → Ground Loot → save/load → Hero equipment, InstanceId 22 preserved.
 
 1. [Audit protocol for AI agents](protocol/README_ItemManager_Audit_Protocol_AI_Agents.md)
