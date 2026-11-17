@@ -1,54 +1,47 @@
 # Project status and handoff
 
-**Last consolidated:** 2026-11-13  
-This is the current handoff snapshot. It distinguishes static findings, user-provided runtime evidence, and work not yet tested.
+**Last consolidated:** 2026-11-17  
+This is the current handoff snapshot. It distinguishes source inspection, static validation, and user-reported runtime confirmation.
 
-## Current ItemManager source baseline
+## Current Smali source baseline
 
-- Archive: `smali(20261113-044839).zip`
-- Size: 5,598,642 bytes
-- ZIP entries: 4,918
-- SHA-256: `6d4e0a1a1a747f42862a5954ade8a037d3785825f7e78d909dff7fbe6fee6700`
+- Archive: `smali.zip` (user-supplied 2026-11-17)
+- Size: 5,626,181 bytes
+- ZIP entries: 4,936
+- Smali files: 4,719
 - ZIP CRC: passed (`testzip() == None`)
+- SHA-256: `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`
 
-The archive was supplied by the user. It is the source baseline used for the Log 73 review. It is not an APK build.
+This supersedes the 2026-11-13 baseline. It is source, not an APK build. Per-file hashes for key ItemManager classes are recorded in [ITEM_MANAGER.md](ITEM_MANAGER.md).
 
-## Latest ItemManager audit
+## Latest ItemManager audit and runtime result
 
-- [Detailed journal: Logs 67, 69 and 73](audits/ITEMMANAGER_LOG67_69_73_2026-11-13.md)
-- Log 73 confirms that a fresh spider drop, itemId 575 (Dagger of Poison), entered Ground Loot without an ItemRecord / InstanceId and then reached the Hero backpack through TAKE ALL without an InstanceId.
-- Root cause: GroundLootBridge.bindLoot(Loot) only binds the owner; it does not create missing records. TakeAllIdentityTransfer only transfers an existing source record.
-- The proposed lazy identity pass is not present in the exact current Smali baseline. The patch ZIP exists in the user's Library, but its contents and runtime status have not been independently verified.
-- Logs 67 and 69 contain 23 and 7 MOVE_EMPTY_SLOT events respectively. They are recorded in the journal as observed path coverage, not blanket proof of all reorder scenarios.
+- [Deepfrost Cognac Ground Loot audit — 2026-11-17](audits/ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md)
+- Deepfrost Cognac (itemId 5037) previously produced an empty/unusable Ground Loot bag.
+- Root cause: physical non-stackability was incorrectly treated as proof of InstanceId eligibility.
+- The patch separated physical merge rules from InstanceId eligibility using the existing `ItemStatusManager.shouldSkipInstanceId(I)Z` method.
+- Patch: `DeepfrostCognac_GroundLoot_InstanceEligibility_patch_v1.zip`, SHA-256 `15a6e7d923ba593f26e3a9479fc87bdd3ae2f5973e088650221ff35c8dac84e9`.
+- User runtime confirmation (Log 10): loaded a save in the previously empty bags; Cognac appeared and all tested operations worked. Issue is resolved.
 
-## Confirmed behavior retained
+## Audit status and boundaries
 
-- Central non-stackable-only InstanceId creation guard.
-- STORE and single-item container TAKE in previously tested scenarios.
-- MapContainer TAKE ALL with Hero backpack capacity and overflow into Ground Loot, including persistence evidence.
-- Ground Loot TAKE ALL identity fix in the previously tested scenario.
-- Manual Ground Loot drop guard at 20 occupied slots; user confirmed warning and refusal in game.
-- Automatic TAKE ALL overflow remains independent of the manual drop guard.
+- The old Logs 67/69/73 journal remains available as a historical record tied to its 2026-11-13 source baseline. Its findings are not automatically current.
+- The old Ankh of Life and Black Shard cleanup concerns require re-audit against the 2026-11-17 Smali before being classified as active defects.
+- Armor-set audit is paused until ItemManager is complete and equipment upgrades are implemented.
+- Keep Hybrid research separate from ItemManager and other subsystem documentation.
+- Keep raw debug logs, APKs, proprietary assets and save files out of the repository.
 
-## Remaining actionable blockers
+## Immediate next tasks
 
-1. Fresh Ground Loot non-stackable drop identity creation.
-2. Ankh of Life consumption (itemId 2613): exact-slot ItemRecord cleanup before destructive removal.
-3. Black Shard cleanup (itemIds 2600 and 2601): exact per-slot ItemRecord cleanup for WorldContainer, Hero backpack and lostBackpack.
+1. Continue ItemManager audit using this exact source baseline; inspect unresolved transfer, removal, persistence/rebind and quickbar paths.
+2. Recheck the historical Ankh of Life and Black Shard findings against current Smali before proposing any patch.
+3. Record each new runtime scenario separately and update the audit journal.
+4. Only after ItemManager is stable, resume equipment-upgrade work; armor-set audit remains deferred.
 
-Do not globally patch Items.i(I)V; it is shared by identity-transfer paths. Do not broaden GroundLootPickupBridge beyond non-stackable Ground Loot → Hero backpack pickup.
+## Mandatory workflow
 
-## Next work
-
-1. Inspect the Library patch `TakeAll_GroundLoot_LazyIdentity_patch_v1.zip` against this exact source baseline; verify exact Smali signatures, register counts and ZIP contents.
-2. If valid, install a minimal helper/hook patch and run a fresh spider-drop → Ground Loot → TAKE ALL → Hero → save/load test. Verify the same non-zero InstanceId at each stage and ensure stackable items remain without records.
-3. Address Ankh of Life and Black Shard cleanup with narrow exact-slot bridges/hooks.
-4. Keep the audit journal current after each test.
-
-## Repository policy
-
-- Keep this repository private.
-- Do not commit original APKs, game assets, save files, credentials or raw debug logs.
-- Publish summarized audit evidence and SHA-256 hashes.
-- Every patch must identify its exact Smali base and SHA-256.
-- Static validation, APK build and runtime confirmation are separate claims.
+- Inspect the latest user-provided Smali archive before every code change.
+- Use Python for Smali analysis and patch preparation.
+- Prefer helper classes and narrow hooks; verify exact signatures and register bounds.
+- Patch ZIPs contain only changed/new files.
+- Never claim build or runtime testing unless performed.
