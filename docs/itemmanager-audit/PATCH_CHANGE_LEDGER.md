@@ -29,6 +29,20 @@ This registry separates patch-artifact presence, code integration in source arch
 
 Patch ZIP integrity: all seven artifacts listed above were checked with Python; each ZIP passed `testzip()`. Their listed file counts and SHA-256 values were calculated from the available project attachments. This does not establish APK build status.
 
+## Earlier ItemManager patch history (pre-November 16)
+
+The repository already contains documentation for earlier patches whose original ZIP binaries are not among the currently mounted attachments. They remain part of the audit trail, but their old source baselines must not be silently treated as the 2026-11-17 baseline.
+
+| Patch | Recorded SHA-256 | Recorded status/evidence | Current interpretation |
+|---|---|---|---|
+| `ItemManager_NoStackable_InstanceId_guard_patch_v1.zip` | `54dffd997a005a250aebbe7e97268e49af479a543c073ec2372ff0aefd78f08e` | User-installed; runtime-confirmed for the 2026-11-09 test session. The test recorded zero CREATE events for stackable items and persistence of existing IDs. | Historical behavior is superseded by the current equipment-only eligibility predicate. The invariant “stackables get no InstanceId” remains, but current code must be judged by the new central predicate. Binary is not currently available here for byte-level comparison. |
+| `ItemManager_Companion_Sale_SlotMove_patch_v2.zip` | `b8cdf323727cb75927098dbc20885fbc1bfbc5378262ec6591284fc1018c89b7` | User-installed; partial runtime confirmation on its 2026-11-09 base. Two Companion → Hero transfers preserved IDs; several other routes were explicitly unconfirmed or failed. | Historical partial evidence only. Do not infer full transfer-path correctness. Binary is not currently available here for byte-level comparison. |
+| `HeroToCompanion_IdentityTransfer_patch_v1.zip` | `b46111d24758198b7b7db157a21e563a56bde66916e9c05263af8c8e28a89c9c` | Explicitly experimental / not confirmed. | Superseded by v2 in its own patch notes; not a validated fix. Binary not currently available here. |
+| `HeroToCompanion_IdentityTransfer_patch_v2.zip` | `cca0d843d216c111ee93b71fa3b2a68be5da14a7bf5209851c7742a144ae06bb` | Static correction prepared; build/runtime test pending in its notes. | Do not mark fixed based only on this candidate. Binary not currently available here. |
+| `TakeAll_GroundLoot_LazyIdentity_patch_v1.zip` | Not recorded in the current repository documents | Mentioned as a Library artifact in the 2026-11-13 audit journal, but its payload was not available in the current attachments for inspection. | Unverified artifact; cannot establish integration or current compatibility from the available evidence. |
+
+The earlier notes also identify known partial failures: Ground Loot TAKE ALL bypassed the single-item pickup bridge in the observed session, and Hero → Companion STORE_TO_CONTAINER had a case where the physical item moved without its identity. These are historical test results, not proof of current behavior; compare them with the later source snapshots and runtime evidence.
+
 ## Source archive timeline
 
 | Source archive | SHA-256 | Bytes | ZIP entries | Smali files |
@@ -44,6 +58,15 @@ All five ZIP archives passed integrity checks. These are actual supplied archive
 ## Reconstructed change sequence
 
 ### A. Backup → 2026-11-16 18:38
+
+Changed/added files in this transition (all 20 changed files plus 2 new classes):
+
+- `e/a/d/e/h$l.smali`, `e/a/d/e/h$m.smali`, `e/a/d/e/h.smali`
+- `GameLogic/ScriptedAction.smali`, `GameWorld/GameData.smali`, `Rules/Reward.smali`
+- `UI/Windows/GrimoireCompanionGearV5.smali`
+- `mod/CompanionBagTransferBridge.smali`, `ContainerIdentitySeed.smali`, `ContainerItemIdentityTransfer.smali`, `ContainerToHeroTransferBridge.smali`, `DropIdentityDiagnostic.smali`, `GroundLootPickupBridge.smali`, `HeroEquipmentItemBridge.smali`, `HeroToCompanionTransferBridge.smali`, `ItemManagerPersistence.smali`, `ItemManagerPhysicalAudit.smali`, `ItemStatusManager.smali`, `RewardItemIdentityBridge.smali`, `ShopSaleItemRecordBridge.smali`
+- Added: `mod/ContainerSeedRegistry.smali`, `mod/ItemManagerTraceDiagnostic.smali`
+
 
 Python comparison: 2 Smali files added, 20 existing files changed.
 
