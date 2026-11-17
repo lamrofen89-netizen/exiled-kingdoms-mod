@@ -2331,3 +2331,57 @@ Evidence:
 - CONFIRMED: Hybrid Skin style names, palette, font-role mappings and atlas regions; active Skin selection logic, AssetManager load path, BookSkin extension, windowbg use, font scaling/markup and touchpad style setup.
 - INTERPRETATION: the strongest reusable element is the semantic style-role approach, not wholesale replacement of the Skin.
 - UNRESOLVED: exact active UI JSON/atlas/font contents and image-level visual comparison because no active UI resource archive was attached. No code/assets modified, no build or runtime test.
+
+
+## FactionWindow / StatsWindow layout specification (2026-11-17)
+
+Source: exact Hybrid Smali classes `FactionWindow.smali` (31,820 bytes) and `StatsWindow.smali` (92,469 bytes), inspected method-by-method. This section records implementation facts, not a proposed port.
+
+### Shared construction pattern
+
+Both classes:
+- Extend Scene2D `Window` and use the active Hybrid shared `Assets.getSkin()`.
+- Set `windowbg` as the window background.
+- Are non-movable and modal.
+- Construct one content `Table`, one `ScrollPane`, an Image backed by `GameAssets.ninePatch7`, and a `ControllerTextButton` using the `menuButton` style.
+- Add the ScrollPane with `fill().expand().top().left()`.
+- Place a centered Back button on a separate bottom row, width `200 * scaleY`.
+- Use cached singleton accessors `getInstance()` and `resetInstance()`; reset only nulls the static reference.
+- Rebuild table children when shown. The Back button text is refreshed from localization key `BACK`.
+
+### FactionWindow geometry and content
+
+- Initial scale: screen height / 720.
+- Mobile/reference window dimensions: 950 × 620, multiplied by scale.
+- Desktop override: scaleY=0.8 and fontScale=1.0; resulting window dimensions 760 × 496.
+- Window is centered on screen after applying the platform-specific dimensions.
+- Content table has three columns: flag, faction text, reputation. The text column is 490 * scaleY wide; reputation column 210 * scaleY; flag width comes from a separately calculated `flagWidth`.
+- Row cells use top alignment, padding 5 * scaleY and spacing 10 * scaleY.
+- Main faction names use `menuLabelStrongLargeStyle`; descriptions/reputation text use `menuLabelStyle`, with explicit font scaling.
+- Each faction row composes the flag Image, a nested text Table and reputation presentation. The row uses the faction's current name/description/reputation/major flag state; it is refreshed from the faction model each time `show()` runs.
+- ScrollPane is configured to avoid fading scroll bars in the relevant construction branch; its content table is cleared and rebuilt on show.
+
+### StatsWindow geometry and content
+
+- Initial scale: screen height / 720.
+- Mobile/reference window dimensions: 750 × 600, multiplied by scale.
+- Desktop override: scaleY=0.8 and fontScale=1.0; desktop dimensions are 780 × 660 multiplied by 0.8, i.e. 624 × 528.
+- Window is centered with a small horizontal offset in the mobile formula; desktop position is recalculated after desktop dimensions are applied.
+- ScrollPane uses force-scroll configuration and scrollbars-on-top. On desktop it is recreated with the Skin constructor and fade-scrollbars disabled.
+- Top content begins with localized `HELP_STATS` in `menuLabelStrongLargeStyle`.
+- `createRow(label,value)` creates a nested Table with padding 5 * scaleY. Main rows use `menuLabelStrongStyle`; subordinate rows use `menuLabelSubStrongStyle` and a visible `    -` prefix.
+- The content is a single vertical scrollable table with grouped rows. Visible groups include armor/defense, damage, perception, devices, gossip, XP bonuses, play time, quests, secrets, fame, enemy counts and score categories.
+- The constructor's Back button and ScrollPane composition mirror FactionWindow, but StatsWindow has a different width/height and row builder.
+
+### Reusable design conclusions
+
+- The reusable pattern is a modal Window + scrollable Table + localized title + bottom Back button. It can be used for read-only information screens without a new Stage.
+- FactionWindow's three-column table is a good model for lists with icon/name/value.
+- StatsWindow's nested row Table and strong/substrong label styles are a good model for grouped statistics.
+- Both rely on the global `windowbg` and shared `menuButton` style. In the active project these global resources are extended by BookSkin, so a new window should not replace or mutate them globally.
+- Geometry is based on screenHeight/720 and a separate desktop override, not the active project's own GameHUD scale routine. Do not copy the numeric sizing blindly; use the active layout/safe-area model when implementing.
+
+Evidence:
+- CONFIRMED: class sizes, inheritance, exact dimensions/scaling, style names, column widths, row padding/spacing, ScrollPane settings and content grouping are directly visible in Hybrid Smali.
+- INTERPRETATION: the composition patterns are portable as UI design patterns, not as copy-paste classes.
+- UNRESOLVED: pixel-level parity and exact active resource availability; active UI resources were not supplied. No implementation/build/runtime test performed.
