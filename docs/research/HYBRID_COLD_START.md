@@ -249,3 +249,14 @@ Next:
 3. Search map scripts / map data for scripted dungeon triggers when those archives are available.
 4. Compare active world event data when the current active world archive is supplied.
 5. Armor sets remain paused until ItemManager and equipment upgrades are complete.
+
+
+## Enemy card lifecycle detail
+
+- MobIntro only considers hostile NPCs and only queues a card when at least one discovery key is new.
+- Discovery keys are per champion spawn ID, affix ID, quirk key and carrier trait; seen flags are GameVariables keys GL_mobintro_*.
+- The normal card queue stores NPC unique actor IDs, deduplicates them and revalidates actor existence/alive state/new keys when pumped.
+- Display is gated on HUD/stage availability, no conversation, HUD mode 0, living player and no visible Window actor.
+- Nemesis card has a separate pending slot and priority over the normal queue; it uses Nemesis.story().
+- Opening a card pauses gameplay and records discovery keys. UI depends on MobIntroDialog plus CardFx Backdrop/AuraImage/Swarm and GameHud integration.
+- Armor sets remain out of scope until ItemManager and equipment upgrades are complete.
