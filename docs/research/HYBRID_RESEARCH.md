@@ -1838,3 +1838,88 @@ Interpretation:
 6. Verify the active project's resize, stage, input and settings paths against the latest Smali snapshot before any implementation.
 
 No active files were changed. No APK build or runtime test was performed.
+
+
+## UI component research: ControllerImageButton, ItemSlotImage, Puppet and asset ownership (2026-11-17)
+
+Read-only source trace in supplied Hybrid Smali archive. No active project files were changed.
+
+### ControllerImageButton
+
+Class: `net/fdgames/UI/ControllerImageButton.smali` (16,660 bytes), extends Scene2D `ImageButton`.
+
+Confirmed behavior:
+- `addHoverListener()` attaches a dedicated listener that updates the hovered state.
+- `draw()` temporarily applies a disabled-state gray tint, calls the base ImageButton draw, restores the actor color, and can draw a keyboard interaction hint when desktop hover is active and HUD mode is gameplay.
+- Keyboard hint text is built from `Settings.keyboardConfig.interact`, rather than a hard-coded key.
+- `updateBlink()` drives a multi-step color transition using GameLevel game time; blink duration is 30 game-time units by default.
+- It updates the embedded Image color after each blink step.
+
+Interpretation:
+- This component combines visual feedback and platform-specific input hints, but it is not a full input abstraction. It still relies on desktop flags, HUD mode and the existing keyboard configuration.
+- The game-time blink clock differs from WindowFx's System.nanoTime() animation clock. Preserve the distinction if reproducing timing behavior.
+
+### ItemSlotImage
+
+Class: `net/fdgames/UI/Windows/ItemSlotImage.smali` (37,675 bytes), extends Scene2D `Image`.
+
+Confirmed rendering:
+- Draws a NinePatch slot background.
+- Applies selected/highlight tint and can reduce opacity when the item is unusable.
+- Draws the item icon through a TextureRegionDrawable.
+- Draws item quantity/price/controller hints and selection-related visual overlays in the custom draw method.
+- Slot scale is adjusted for desktop.
+- `setItem(itemId)` resolves the item in Rules.items, obtains the icon key, calls `Assets.getIcon()`, wraps the returned TextureRegion in a TextureRegionDrawable, and calculates usability from the Player CharacterSheet.
+- The component stores itemId and quickSlotIndex as UI-facing fields, plus selected/usable flags and display quantity/price.
+
+Architecture implication:
+- ItemSlotImage is a renderer/view for an item ID and its current display state. The authoritative inventory/quick-slot owner remains elsewhere.
+- For active ItemManager integration, keep instance identity and ownership in ItemManager/slot state; let the view display a resolved icon/count/status. Do not let the drawable or Image actor become the identity source.
+- Hybrid's exact itemId-based binding is not automatically suitable for the active mod's non-stackable InstanceId model.
+
+### Puppet
+
+Class: `net/fdgames/UI/Puppet.smali` (40,036 bytes).
+
+Confirmed behavior:
+- Builds a compact animation map by ActorState and Facing from an AnimationSet.
+- Reads a sprite sheet from `data/sprites/<spriteName>.png`.
+- Uses Pixmap scanning to determine opaque bounds of source TextureRegions, then crops regions to the relevant bounding boxes.
+- Can mirror TextureRegions for missing facing variants.
+- Builds an animation sequence from its internal SCRIPT table and interpolates the vertical offset; `update(delta)` advances the current frame.
+- The static CACHE is keyed by spriteName. Before reuse, `sameTexture()` compares the texture backing the IDLE/LD animation frame against the cached frame texture. If the texture object differs, the sprite regions are rebuilt.
+- Pixmap is disposed on the observed successful and no-bounds paths; exception cleanup is handled through catch/finally paths in the crop builder.
+
+Interpretation and risk:
+- The cache is not keyed by AnimationSet object identity alone; it uses spriteName plus a backing Texture identity check.
+- Cached TextureRegions reference the underlying animation textures. They are not independent texture copies, so callers must not outlive/unload the AnimationSet texture.
+- This is a compact way to produce UI puppets from existing game animations, but it introduces a lifetime dependency on the animation texture owner.
+
+### GameAssets resource ownership
+
+Class: `net/fdgames/assets/GameAssets.smali` (222,113 bytes).
+
+Confirmed resource lifecycle:
+- `own(Disposable)` appends a resource to the static `ownedCommonResources` list and returns it.
+- Common texture creation and `loadDrawable(path)` register their Texture through `own()`.
+- `disposeAll()` disposes every object in `ownedCommonResources`, clears the list, resets common-loaded state and texture references, unloads AnimationSets, disposes intro stages, unloads SlashAnimation and disposes sounds.
+- It separately disposes skill VFX atlases and SkillAnimationAtlas and clears related caches/catalog references.
+- `load()` is guarded by `commonLoaded` to avoid repeated common initialization while already loaded.
+
+Architecture implication:
+- A mod UI component that creates a Texture directly must define who owns and disposes it. Registering a texture in the common GameAssets owner list means it follows the global common-resource lifecycle, not the individual window lifecycle.
+- A per-window texture should not be added to a global owner list without a deliberate lifetime decision.
+- `loadDrawable(path)` creates a new Texture each time it is called; callers should avoid repeatedly loading the same path without considering memory/resource ownership. The common owner eventually disposes registered textures, but that does not by itself deduplicate them.
+
+### UI design-system implications
+
+Reusable mod components worth considering later:
+1. Controller-aware image button with localized key hint.
+2. Item-slot renderer that consumes a read-only display model.
+3. Puppet/portrait widget backed by existing AnimationSet frames.
+4. Explicit asset ownership boundary: global shared resources vs window-owned resources.
+5. Shared animation clock policy documented per effect (game time vs real time).
+
+Compatibility status:
+- These findings are from Hybrid source only. The active project's corresponding classes, signatures, asset lifecycle and current ItemManager slot model have not been revalidated against a fresh active Smali archive.
+- No code/resource port, build, or runtime test was performed.
