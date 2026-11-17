@@ -1,0 +1,121 @@
+# ItemManager patch registry and change ledger
+
+**Audit date:** 2026-11-17  
+**Current Smali:** `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`
+
+This registry separates patch-artifact presence, code integration in source archives, user-reported installation, and runtime confirmation. These are not interchangeable.
+
+## Status vocabulary
+
+- **USER-CONFIRMED APPLIED** — the project owner explicitly stated the patch was applied.
+- **INTEGRATED / EXACT MATCH** — every file in the patch ZIP is byte-for-byte identical to the corresponding file in the named Smali archive.
+- **INTEGRATED / LATER EDITS** — the patch's implementation is present, but the full patched file has subsequent modifications; exact patch-file equality is false.
+- **CURRENT SOURCE MATCH** — all patch files match the current Smali archive byte-for-byte. This proves code presence in the archive, not that a specific APK was built or tested.
+- **CANDIDATE / NOT IN CURRENT SOURCE** — patch insertion/replacement is absent from the current archive.
+- **RUNTIME-CONFIRMED** — a concrete scenario was tested in game and the evidence is attributed to the project owner/log.
+- **STATIC ONLY** — code inspection supports the mechanism; no current-build runtime proof is recorded.
+
+## Patch registry
+
+| Patch artifact | SHA-256 | Files | Current source relation | Disposition |
+|---|---|---:|---|---|
+| `ItemManager_IntegrationGaps_patch_v3.zip` | `398cd991688ebb5ed82d752e89fc39802a65b4f729e3273f27896432b7c6838f` | 9 | 4/9 files still exact matches in current; 5 files have later differences | User-confirmed applied before the supplied backup. Do not reapply. See chronology below. |
+| `GrimoireCompanionGearV5_VerifyError_fix_v1.zip` | `610cabd4b30e77da5b582f35d61fd1b797f69688ebf84365267e07c4e0dd0f45` | 1 | Exact file match in 2026-11-17 04:44 archive; current file contains this fix plus later edits | Integrated in source history; companion UI later runtime-confirmed as a broader feature. |
+| `GainItem_CompanionGrimoire_patch_v1.zip` | `4c59a52808b281a7921a66c84b9516eafc39ebb01125bc3fe30e023042f2450e` | 2 | Both files exactly match 2026-11-17 11:11 and current archives | Integrated/current. Successful GainItem grants have runtime confirmation: four successful grants produced four distinct InstanceIds (Log 7). |
+| `ItemManager_InstanceId_EquipmentEligibility_patch_v1.zip` | `9f7e52bfaa65f8e2fa796655aa920f0b0cd63a2609f3e47ada925f5482423c55` | 2 | Both files exactly match current archive | Integrated/current source. Earlier roadmap statement “prepared, not installed” is a stale snapshot; current Smali contains both exact patch files. Runtime acceptance of the eligibility rule itself is not established by this match. |
+| `F019_Hero_PostRestore_Sync_patch_v1.zip` | `bf53a1400943759e98bce10ee48573b8868c1491bf13bc8ed3ac44d6809023d2` | 1 | Its post-restore sync insertion is absent from every supplied Smali snapshot, including current | Candidate only; not integrated/current. |
+| `ItemManager_LoadLifecycle_F005_F012_F019_patch_v1.zip` | `cac97414597315531924bdb6a1609fc75494ec5cead91c2179b4c44388ddc1db` | 2 | Candidate insertions are absent from current `ItemManagerPersistence.smali` and `Serializer.smali` | Candidate only; not integrated/current. Do not apply as-is: its Green Card registration intent predates the equipment-only eligibility decision and conflicts with the later classification of Green Card (2621) as GENERAL/no InstanceId. F-005/F-012 require a separately scoped correction. |
+| `DeepfrostCognac_GroundLoot_InstanceEligibility_patch_v1.zip` | `15a6e7d923ba593f26e3a9479fc87bdd3ae2f5973e088650221ff35c8dac84e9` | 7 | All 7 files exactly match current archive | Integrated/current and user runtime-confirmed: Cognac appeared in previously empty bags after save reload and tested operations worked (Log 10). |
+
+Patch ZIP integrity: all seven artifacts listed above were checked with Python; each ZIP passed `testzip()`. Their listed file counts and SHA-256 values were calculated from the available project attachments. This does not establish APK build status.
+
+## Source archive timeline
+
+| Source archive | SHA-256 | Bytes | ZIP entries | Smali files |
+|---|---|---:|---:|---:|
+| `smali_бекап(1).zip` — backup after IntegrationGaps v3, per user correction | `94323c9f63aac327e83f10aa071e6314197ad8f509033914ad0036e3c46d44a7` | 5,618,282 | 4,934 | 4,717 |
+| `smali(20261116-183816).zip` | `93300f1b9c051308c2d9190031a75364072ecb008f6f625371a4dd3d6c5c84b2` | 5,625,514 | 4,936 | 4,719 |
+| `smali(20261117-044445).zip` | `ba88953d179f5b6e37980cc89bf252a437253ece5ea6bebbd8d470c8dcdbb3de` | 5,625,519 | 4,936 | 4,719 |
+| `smali(20261117-111132).zip` | `1e169b205b5ed333bad9f783786895c4b30078685efb394f76898f40007042f5` | 5,626,163 | 4,936 | 4,719 |
+| `smali.zip` — current | `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9` | 5,626,181 | 4,936 | 4,719 |
+
+All five ZIP archives passed integrity checks. These are actual supplied archives, distinct from the additional roadmap baseline SHA `da4a554b6e2118458ae5909d8a5727f9bbef09c82790f61d2ee995baf87df103`, whose corresponding 5,626,074-byte archive was referenced in the roadmap/ADR but is not among the currently mounted source archives. Do not fabricate a direct diff against that unavailable archive.
+
+## Reconstructed change sequence
+
+### A. Backup → 2026-11-16 18:38
+
+Python comparison: 2 Smali files added, 20 existing files changed.
+
+Added:
+- `ContainerSeedRegistry.smali`
+- `ItemManagerTraceDiagnostic.smali`
+
+Important semantic change:
+- `ContainerIdentitySeed.seed(Object,String,String)` became synchronized.
+- For WORLD_CONTAINER and MAP_CONTAINER, the method checks `ContainerSeedRegistry.isSeeded(Items)` and returns early when the same Items object has already been seeded.
+- After scanning 20 slots it marks the object seeded.
+- `ItemManagerPersistence.restore()` clears the seed cache at restore start.
+
+The same source transition also added diagnostic instrumentation to record swap/move/transfer, ground-loot pickup, container STORE, and physical-audit paths. Other changes in this transition include GameData, ScriptedAction, Reward, Companion Grimoire, multiple transfer bridges, ItemManager persistence and audit classes.
+
+**Finding impact:** this is the first supplied source snapshot containing the one-time container seed cache. The cache was not in the post-v3 backup. It can suppress repeated initial seeding for an unchanged Items object, but it can also miss an item added later to that same object unless some mutation path explicitly invalidates/reseeds it. This is a statically identified lifecycle tradeoff, not by itself proof of the exact runtime regression.
+
+### B. 18:38 → 2026-11-17 04:44
+
+Exactly one existing file changed: `GrimoireCompanionGearV5.smali`. The `unequipSlot(I)V` method's locals/register use was adjusted from v0 to v6 for the diagnostic string/call. The resulting file is byte-for-byte identical to the supplied `GrimoireCompanionGearV5_VerifyError_fix_v1.zip` payload.
+
+### C. 04:44 → 11:11
+
+Four files changed:
+- `GameLogic/ScriptedAction.smali`: successful GainItem insertion now captures the first free Hero backpack slot before the vanilla add; after a true result it calls `RewardItemIdentityBridge.onRewardAdded(...)`.
+- `UI/Windows/GrimoireCompanionGearV5.smali`: companion inventory selection/highlight tracks the actual selected item and slot; selection is cleared after removal and follows slot swaps. The earlier register correction is retained.
+- `mod/ItemStatusManager.smali`: introduces `isEquipmentItem(I)Z` using existing `Rules.c(I)` and `Item.k()Z`; `shouldSkipInstanceId(I)` now bases eligibility on equipment category plus stackability, not only known-item and explicit item-ID exclusions.
+- `mod/ItemManagerPhysicalAudit.smali`: distinguishes `NON_EQUIPMENT_NO_RECORD` from missing/stale identity records.
+
+The 2-file GainItem/Companion patch exactly matches the 11:11 and current archives. The 2-file equipment-eligibility patch also exactly matches the current archive.
+
+### D. 11:11 → current 17 November archive
+
+Exactly seven files changed, and all seven are byte-for-byte identical to the seven files in `DeepfrostCognac_GroundLoot_InstanceEligibility_patch_v1.zip`:
+- `GrimoireGearV5.smali`
+- `DropIdentityDiagnostic.smali`
+- `GroundLootIdentitySeed.smali`
+- `GroundLootBridge.smali`
+- `GroundLootPickupBridge.smali`
+- `TakeAllIdentityTransfer.smali`
+- `ContainerItemIdentityTransfer.smali`
+
+The change replaces stackability-based gates with the centralized `shouldSkipInstanceId(I)Z` gate where the code is deciding whether identity transfer/registration is required. Physical stack/merge behavior remains a separate decision. This is consistent with the Cognac fix: a non-stackable potion is not automatically an equipment identity candidate.
+
+## IntegrationGaps v3 chronology and caveat
+
+The project owner explicitly corrected the chronology: IntegrationGaps v3 had already been applied before `smali_бекап(1).zip` was made. Do not reapply it.
+
+Of its 9 payload files, 5 are exact byte-for-byte matches in that backup: Player, ContainerOwnerBindingBridge, NPCBagLootable, ContainerIdentitySeed, and Items. Four differ: GameData, ItemStatusManager, ItemManagerPersistence and ItemManagerPhysicalAudit. The chronology note explains the GameData variant and calls for independent review of the other three. In current Smali, only Player, ContainerOwnerBindingBridge, NPCBagLootable and Items remain exact v3 payload matches; ContainerIdentitySeed has the later one-time cache and the other files have subsequent edits.
+
+This evidence supports the owner's statement that v3 was part of the backup state, but does not justify saying all nine payload files were copied byte-for-byte without subsequent edits or variant integration.
+
+## Finding disposition cross-reference
+
+| Finding / topic | What the change history establishes | Current disposition |
+|---|---|---|
+| F-019 — GainItem | Post-add bridge is present in current source; Log 7 records four successful eligible grants with four distinct InstanceIds | Successful ScriptedAction GainItem subpath runtime-confirmed. Do not generalize to every CharacterSheet grant or Patching grant. |
+| F-019 — Patching / Green Card 2621 | Later eligibility decision classifies GENERAL as outside InstanceId scope | Green Card InstanceId subcase is removed from scope; this does not prove every other Patching grant is covered. |
+| F-005 / F-012 — restore lifecycle | Candidate clear/sync insertions are absent from current Serializer/Persistence | Still open; do not mark fixed by the uninstalled candidate patch. |
+| F-017 — Ground Loot restore order | No candidate patch in the supplied set establishes a complete correction | Still requires separate verification. |
+| F-025 — repeated container seed | Current source has a one-time cache not present in backup | Old repeated-seed mechanism is guarded statically; late additions to an already-seeded Items object remain a separate lifecycle risk and require runtime test. |
+| F-022 — duplicate alchemy_chest | No supplied patch/source transition resolves the duplicate-key/physical-container issue | Open; runtime reachability/cross-talk not proven. |
+| F-024 — STORE rollback | Cognac/eligibility changes alter eligibility gates and add diagnostics; they do not establish complete stale destination-record cleanup | Remains open unless a separate exact code audit proves otherwise. |
+| F-023 — MapContainer owner key | No supplied patch closes the global coordinate uniqueness precondition | Open/conditional. |
+| F-026 — Companion bulk TAKE | Eligibility gate changed in TakeAllIdentityTransfer, but this does not establish the UI path exists or that bulk TAKE is available in Companion Grimoire | Do not test through a nonexistent Companion TAKE ALL button; reachability remains separate. |
+| InstanceId scope / F-021 | Equipment-only predicate is present in current source | Static implementation present; runtime acceptance matrix still needed. |
+| Deepfrost Cognac Ground Loot | Seven-file eligibility correction exactly matches current source | User runtime-confirmed resolved (Log 10). |
+
+## Important limits
+
+- Exact source-file equality proves code presence in a supplied Smali archive, not which APK was installed at a given time.
+- A patch ZIP hash proves the identity of the artifact, not its installation.
+- Runtime evidence applies only to the tested build and scenarios recorded in the project logs.
+- The 2026-11-17 current Smali is source, not a claim of APK assembly by the assistant.
+- The one-time cache is a concrete candidate in the regression chronology, not a confirmed sole root cause. Reproduce the late-add-after-seed scenario before changing it.
