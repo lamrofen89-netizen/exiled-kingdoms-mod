@@ -1388,3 +1388,60 @@ This makes item-table loot rolls for the primary event NPC reproducible from the
 - Hybrid world: `world_EK_Hybrid.zip`, SHA-256 `902a9a7ffd3ed333301e62e690ec5371368eb91f5be3b4caf3b94d6c0bd89910`.
 
 No code changes, APK build, or runtime save/reload or group-order test performed.
+
+
+## Porting complexity assessment and Nemesis encounter lifecycle (2026-11-17)
+
+### Complexity scale
+
+These are project-specific engineering estimates, not measured implementation time. Scale: 1 = isolated data/config change; 5 = several verified hooks plus data adaptation; 10 = broad replacement or tightly coupled subsystem with high regression risk. They reflect the active project constraints, especially preserving existing enemy potion behavior and avoiding rewrites of current AI.
+
+| Feature | Estimate | Main dependencies / reason |
+|---|---:|---|
+| WorldEvents data/content | 3/10 | Active project already has WorldEvents runtime classes with matching method shapes; remaining work is data comparison and compatibility checks. |
+| WorldEvents runtime changes | 4/10 | Existing runtime likely reusable, but event spawn and map-location semantics need exact target verification. |
+| TMX scripted encounters | 6/10 | Requires map object parsing, ConditionsSet/ActionsSet, NPC spawn and quest-state semantics; data and Smali must agree. |
+| SpawnTables | 6/10 | Weighted/rarity selection, level filters, conditions, secondary/tertiary groups and spawn behavior; active equivalents not yet method-diffed. |
+| Champion direct variants | 6/10 | Direct champion table and MonsterSpawn integration are fairly bounded, but spawn branch exclusions and ID/data dependencies matter. |
+| Elite affixes / MobAbilities foundation | 8/10 | Large central runtime model; touches offense, defense, onHit, combatTick, death, movement, loot, announcement and setup. |
+| Mob Quirks | 9/10 | 39 named quirks route through many lifecycle callbacks and share MobAbilities runtime state, Spawn data, localization, effects and AI. |
+| Nemesis | 9/10 | Depends on champion registry, MobQuirks, MobAbilities, MobTactics, Player lifecycle, global Settings persistence, MobIntro, DungeonTrials and trophy/localization data. |
+| Enemy Cards / MobIntro | 8/10 | Requires discovery state, queueing, UI lifecycle, sprite/animation extraction, localization, settings and Nemesis integration. |
+| CompanionBrain | 9/10 | Changes decision-making across dodge/targeting/combat/skills/engage/idle; high regression risk against the active companion AI. |
+| DungeonTrials | 8/10 | State machine, map/hostile enumeration, Nemesis persistence, UI/pause/boons and CharacterSheet effects. |
+| Full Hybrid enemy AI replacement | 10/10 | Broadly incompatible strategy; would collide with active AIWrapper consumable inventory, thresholds, cooldown, logging and PatrollerAI hook. Not recommended. |
+
+Recommended implementation order if the user later selects these features:
+1. Verify active target source and data version.
+2. Port only bounded Champion direct-variant selection or selected WorldEvents data, where useful.
+3. Add selected MobAbilities effects only after mapping active damage/AI hooks.
+4. Add individual Quirks behind verified callback hooks, not as a wholesale class replacement.
+5. Treat Nemesis and MobIntro as separate later milestones after their prerequisites are stable.
+6. Do not replace active AI or remove its consumable system.
+
+Armor sets remain explicitly deferred until ItemManager and equipment-upgrade work are complete.
+
+### Nemesis adaptation: exact encounter cycle
+
+- MobAbilities.defense() calls Nemesis.defense(mob, damage) and adds its returned modifier to the damage multiplier. When the Mob is marked as Nemesis and the incoming DamageType ordinal matches the stored adaptation, the method returns -0.4f; the later damage multiplier is therefore reduced by 40% for that damage type.
+- recordHit() counts positive HP damage by DamageType only when the target is a champion and the source is the Player or a companion NPC. Other NPC attackers do not contribute. Damage is accumulated in the transient per-NPC dmgByType[].
+- remember(npc,mob,killed) scans dmgByType[] and stores the index of the largest accumulated damage bucket as adapt = ordinal + 1. The public adaptation() accessor subtracts one, allowing -1 to mean no adaptation.
+- The same method updates either kills or fled, depending on its boolean argument; on an existing Nemesis encounter it increments rank up to 5. First selection sets rank 1 and resets the encounter counters.
+- Because dmgByType[] belongs to transient Mob runtime state, the current encounter's damage sample is lost on save/load even though the already selected Nemesis adaptation is persisted globally.
+
+### How an ordinary champion becomes Nemesis
+
+- Nemesis.order() sorts the keys of MobQuirks.CHAMPIONS; the persisted integer id selects one entry in that sorted list.
+- If there is no current Nemesis, remember() can select the encountered champion as the new Nemesis and initialize rank 1.
+- On hero death, onHeroDeath(player,killerActorId) first checks whether the recorded killer is a champion. If not, it searches for the most recently engaged living champion within 10 game-time units and Manhattan distance <= 900 from the player; that champion is recorded as having escaped the encounter.
+- On area exit, onHeroLeavesArea() searches within 8 game-time units and Manhattan distance <= 700. It only records the champion as escaped if its HP fraction is at least 25% and greater than the hero's remaining HP fraction.
+- The Desert quirk uses MobQuirks.desert(), which marks the NPC deserted, handles stolen gold, calls Nemesis.escaped(), dismisses its minions and vanishes it. Nemesis.escaped() increments the separate escaped counter and sets the next eligibility timestamp to now + 300 game-time units.
+- The counters kills, fled, and escaped are distinct. kills/fled contribute to the Nemesis kill reward; escaped is tracked separately for the Nemesis record/UI.
+- On Nemesis death, onDeath() clears active id/rank/adaptation/kills/fled/escaped/move state, increments slain, then grants gold rank * 400 + (kills + fled) * 150 and item ID 0x2288 if that item exists. The long-term slain count survives.
+- Rank setup marks the NPC as champion, applies the champion's two base quirks, applies rank-learned quirks from NEMESIS_LEARNS, adds 15 percentage points of HP per rank to the Mob model, and raises the NPC level within the Spawn max-level and hero-level caps.
+
+### Porting implication
+
+Nemesis is not an independent boss-spawn feature. It is a persistent campaign-state machine layered on top of ordinary champion identity and the full Mob runtime. A partial port that only adds the Nemesis spawn/ambush would omit its adaptation, encounter attribution, rank progression, learned quirks, death rewards, and UI state. A faithful port should be treated as a late-stage feature, after champion and Mob lifecycle hooks are stable.
+
+No active Smali changes, APK build, or runtime test performed.
