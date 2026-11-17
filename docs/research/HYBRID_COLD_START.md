@@ -294,3 +294,17 @@ Trigger commands are mainly dialogue/state: 79 StartConversation, 52 SetVariable
 Updated model: dungeon content uses DynamicEvent anchors, conditional map spawns/spawn tables, a small number of scripted trigger encounters, quest-controlled mapitems, and the separate DungeonTrials system. No universal random-room event director found in the supplied archive scope.
 
 Next: inspect Hybrid Smali handlers for the TMX trigger/action/condition properties, trace SpawnTable selection and respawn lifecycle, and inspect conversation scripts for combat encounters not explicitly represented by NPCSpawn triggers. Compare active map data only when its archive is supplied. Armor-set audit remains paused until ItemManager and equipment upgrades are complete.
+
+
+## Hybrid TMX runtime trace update (2026-11-17)
+
+Verified in Hybrid Smali:
+- `GameScreen` loads TMX spawn objects and resolves `spawntable` through `SpawnTables.pickEntry`.
+- Optional `spawnChance` is a 1–100 roll; selected entry is converted into `MonsterSpawn`.
+- Map spawn properties `conditions`, `wander`, `faction`, `facing`, `tag`, `quest_location + quest_spawn`, `event_location + event_spawn`, and `unique_tag` are passed into the spawn model.
+- SpawnTableEntry selection filters by player level, rarity, and ConditionsSet; rarity falls back ULTRA_RARE → RARE → UNCOMMON → COMMON.
+- Spawn-table records support secondary and tertiary spawn lists placed at random free coordinates near the primary spawn, plus optional conversation triggers.
+- ActionsSet parses and executes ScriptedAction actions, including NPCSpawn; MapItem has separate conditions_activate/conditions_deactivate handling.
+- The map archive has no conversation text resources, so dialogue-driven encounter creation remains unenumerated. No active TMX archive has been supplied for comparison.
+
+Next: inspect SpawnData/MonsterSpawn lifecycle, respawn and quest-spawn handling; trace DynamicEvent's event_location/event_spawn handoff; inspect conversation resources if supplied. Preserve armor-set pause until ItemManager and equipment upgrades are complete.
