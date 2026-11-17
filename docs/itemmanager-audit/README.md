@@ -7,6 +7,7 @@ This directory contains the complete source-document archive transferred from th
 - [Patch registry and Smali change ledger](PATCH_CHANGE_LEDGER.md) — exact ZIP hashes, source-archive comparisons and integration status.
 - [Finding status crosswalk](FINDING_STATUS_CROSSWALK.md) — what later patches changed, what remains open, and stale/conflicting finding-register entries.
 - [Latest lifecycle follow-up: F-005 and F-012](updates/ItemManager_Lifecycle_F005_F012_2026-11-17.md) — current-source evidence and corrected conclusions.
+- [Runtime journal: Log 12/13 Ground Loot roundtrip](../audits/ITEMMANAGER_LOG12_LOG13_GROUND_LOOT_ROUNDTRIP_2026-11-17.md) — Companion equipment → Ground Loot → save/load → Hero equipment, InstanceId 22 preserved.
 
 1. [Audit protocol for AI agents](protocol/README_ItemManager_Audit_Protocol_AI_Agents.md)
 2. [Current source/version matrix and compatibility warning](BASELINE_MATRIX.md)
