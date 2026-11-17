@@ -23,7 +23,7 @@ See:
 - [Project rules](docs/PROJECT_RULES.md)
 - [Current status](docs/PROJECT_STATUS.md)
 - [ItemManager architecture and audit status](docs/ITEM_MANAGER.md)
-- [Audit index](docs/audits/README.md)
+- [Audit index](docs/audits/README.md)\n- [Complete ItemManager audit archive](docs/itemmanager-audit/README.md)\n- [ItemManager audit source-baseline matrix](docs/itemmanager-audit/BASELINE_MATRIX.md)
 - [Latest Cognac audit](docs/audits/ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md)
 - [Patch index](patches/README.md)
 
