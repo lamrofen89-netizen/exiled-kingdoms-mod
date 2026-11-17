@@ -1985,3 +1985,71 @@ Interpretation and limits:
 - The absence of Hybrid class names is only a descriptor/name-level result. It does not establish that no equivalent behavior exists under another class or in the game's base UI framework.
 - The shared resource managers and AnimationSet do exist in the active project, so later comparison should focus on their actual APIs/lifecycle rather than assuming Hybrid's versions can be copied.
 - This is an initial inventory, not a full method/signature compatibility audit. No files were modified, no patch was prepared, and no APK build or runtime test was performed.
+
+
+## Active UI infrastructure comparison against fresh Smali (2026-11-17)
+
+Target archive reopened from the user's latest upload:
+- Filename: `smali.zip`
+- Size: 5,626,181 bytes
+- ZIP entries: 4,936
+- Smali files: 4,719
+- SHA-256: `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`
+
+This is the comparison target for the findings below. It supersedes the earlier active snapshot for subsequent compatibility checks.
+
+### Assets
+
+Both archives contain the same class descriptor `net.fdgames.assets.Assets`, but the implementations are not source-compatible by method name:
+- Active: 92,004 bytes, 36 methods; many method names are obfuscated.
+- Hybrid: 101,929 bytes, 38 methods; most methods are descriptively named.
+- The active implementation visibly contains an AssetManager, item/UI/map/projectile atlases, portrait selection, skin loading, sprite texture loading, music, and disposal/error handling.
+- Hybrid exposes named accessors including `getIcon`, `getUiIcon`, `getUiTexture`, `getMapItemRegion`, `getProjectileRegion`, `loadSpriteTexture`, and `unloadSpriteTexture`. Active has corresponding-looking obfuscated methods in several cases, but signatures and behavior must be mapped individually before calling them equivalents.
+- No shared method signature was found by literal method-header comparison except three common method headers; their bodies were not identical. This is a warning against copying Hybrid call sites directly.
+
+### GameAssets
+
+Both archives contain `net.fdgames.assets.GameAssets`, with substantial divergence:
+- Active: 150,583 bytes, 23 methods.
+- Hybrid: 222,113 bytes, 41 methods.
+- Active has the core animation/trap/effect/sound/style methods, but names are mostly obfuscated.
+- Hybrid adds explicit resource ownership/disposal methods (`own`, `disposeAll`), common sound loading, drawable loading, and the Skill VFX/visual-catalog accessors.
+- Active has its own `dispose()` and resource cleanup path, but it is not established as behaviorally equivalent to Hybrid's `disposeAll()`. In particular, do not assume that Hybrid's ownership helper can be copied or that active resources have the same ownership boundaries.
+- The active GameAssets is smaller and has fewer methods; this is a structural difference, not by itself proof that a particular resource is missing.
+
+### AnimationSet
+
+Both archives contain `net.fdgames.assets.AnimationSet`:
+- Active: 34,339 bytes, 6 methods.
+- Hybrid: 37,856 bytes, 6 methods.
+- Both construct sprite animation data, build directional/facing animations, and expose animation lookup.
+- Active's public cleanup method clears the state/facing map and calls the active Assets texture-unload method. Hybrid's `unload()` similarly clears animation state and calls its named Assets unload method.
+- The public method names differ due to obfuscation, but the overall cleanup pattern is visibly similar. Exact texture reference-count behavior and AssetManager lifecycle still require call-site tracing; do not infer runtime equivalence from this shape alone.
+
+### GameHud
+
+The same descriptor exists in both archives, but the active class is not a Hybrid-sized HUD implementation:
+- Active: 2,426 bytes, 7 methods.
+- Hybrid: 297,160 bytes, 64 methods.
+- Active `GameHud` currently constructs/accesses the InventoryWindow and returns a Stage obtained through another class; two exposed methods are empty stubs (`hideWindow()`, `openCompanionInventory()`), and `updateSkillButtonsIfAvailable()` is also empty.
+- Hybrid `GameHud` owns a much broader HUD/window/input/quick-slot/layout/draw lifecycle.
+- Therefore the previously described Hybrid GameHud singleton, Stage ownership, InputMultiplexer integration and WindowFx tick path must not be assumed to exist in the active GameHud. The active Stage owner and actual screen/input lifecycle need to be traced through the class returned by the active `getStage()` path and its callers.
+
+### ControllerTextButton
+
+This is a useful low-risk comparison point:
+- Both archives contain `net.fdgames.UI.ControllerTextButton`, 9 methods each, with 6 method bodies matching after whitespace normalization.
+- Its controller/hover presentation is substantially shared. This class is not evidence that the larger Hybrid HUD or global window animation system is present.
+
+### Consequences for adaptation
+
+1. Treat active `Assets` and `GameAssets` as existing infrastructure, not as absent systems. Any new UI resource should use the active asset lifecycle after its exact API is mapped.
+2. Do not transplant Hybrid `GameAssets.own/disposeAll` or `WindowFx` until active ownership/disposal and Stage lifecycle have been traced.
+3. `AnimationSet` is the strongest apparent architectural match, but its load/unload call sites and cache ownership must be checked before using it for a new animated card.
+4. The active `GameHud` is a small integration facade/stub in this archive. Hybrid's HUD-level hooks cannot be applied to it as-is.
+5. No source files or assets were changed; no APK build or runtime test was performed.
+
+Evidence status:
+- CONFIRMED: archive hash/counts; class sizes/method counts; literal active stub behavior; method-header/body comparisons; presence of shared descriptors.
+- INTERPRETATION: AnimationSet cleanup architecture is similar; ControllerTextButton is substantially shared.
+- UNRESOLVED: active Stage owner/input lifecycle, exact Assets method mapping, resource reference counting under actual screen transitions, and runtime UI behavior.
