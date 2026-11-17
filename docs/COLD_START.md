@@ -80,13 +80,19 @@ This supersedes the baseline recorded in the 2026-11-13 audit. Never use old Sma
 - Hybrid mod map/asset research remains a separate workstream. Do not merge it into ItemManager documentation.
 - Dungeon generator documentation also remains separate.
 
+## Complete ItemManager audit archive (GitHub)
+
+The full audit source archive is now stored at [docs/itemmanager-audit/](itemmanager-audit/README.md). Start with its [AI-agent audit protocol](itemmanager-audit/protocol/README_ItemManager_Audit_Protocol_AI_Agents.md) and [source-baseline matrix](itemmanager-audit/BASELINE_MATRIX.md). The archive includes all 19 documents from the Library folder, the separate v1.31/v1.32 continuation files, both InstanceId eligibility ADRs, dated finding updates, LoadLifecycle notes, all three roadmap snapshots, and the chronology correction handoff. Duplicate unversioned copies of roadmap v1 were content-matched and stored once.
+
+**Compatibility warning:** the original Library audit set is tied to historical Smali SHA-256 `1281c5f10079c48761756456b9c1bab6e669bb26e41c5b593502ab74e28720f0` (2026-11-14/15), not the current 2026-11-17 source SHA `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`. Historical audit text is preserved unchanged. Recheck every code-level observation against the current archive before implementation.
+
 ## Read these documents next
 
 1. [Current project status](PROJECT_STATUS.md)
 2. [ItemManager architecture and audit status](ITEM_MANAGER.md)
 3. [Project rules](PROJECT_RULES.md)
 4. [GitHub maintenance policy](GITHUB_MAINTENANCE.md)
-5. [Audit index](audits/README.md)
+5. [Audit index](audits/README.md)\n6. [Complete ItemManager audit archive](itemmanager-audit/README.md)\n7. [ItemManager source-baseline matrix](itemmanager-audit/BASELINE_MATRIX.md)
 6. [Latest Cognac audit](audits/ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md)
 7. [Historical Logs 67/69/73 audit](audits/ITEMMANAGER_LOG67_69_73_2026-11-13.md)
 8. [Patch index](../patches/README.md)
