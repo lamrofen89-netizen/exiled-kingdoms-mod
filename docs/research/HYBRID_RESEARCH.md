@@ -1287,3 +1287,54 @@ This prevents ordinary map respawns from repeatedly producing full XP and loot. 
 
 The dynamic quest refresh path is separate: `respawnForQuest()` destroys the old NPC instance for the quest spawner and sends an immediate `SPAWN` message. That message also checks follower presence and spawn conditions, but does not set `markRespawn` through the timed-respawn branch.
 
+
+
+## DynamicEvent and Nemesis persistence audit (2026-11-17)
+
+### DynamicEvent is part of the normal game save
+
+Verified in the supplied Hybrid Smali:
+- `Serializer.saveGame()` creates `SaveGameData`, assigns the live `GameData` instance to `SaveGameData.gamedata`, then serializes the wrapper through `Helpers.Json.toJson()`.
+- Hybrid `Helpers.Json.cacheFields()` walks each class's declared fields and superclass fields. It excludes only transient, static, and synthetic fields; it calls `setAccessible(true)` for non-accessible fields.
+- Consequently the private `GameData.dynamicEvents` field is included in the save JSON.
+- All `DynamicEvent` instance fields are non-static/non-transient and are included: `event_id`, `location_ID`, `name`, `lootseed`, `knowledge`, `generationDate`, and `expirationDate`.
+
+This establishes source-level save/load persistence for the event list and its data. No runtime save/reload test was performed.
+
+### DynamicEvent generation and expiry cadence
+
+- `GameData.advanceTime()` performs its hourly check when `gameTime - last_hour_check >= 45`; the 45-unit interval is the game's hourly step.
+- At that check it calls `updateDynamicEvents()`.
+- Generation requires hero level >= 11, fewer than two current events, and a 1..100 roll <= 3 (3% per hourly check).
+- `DynamicEvent.initDates()` stores the current game time as `generationDate` and sets `expirationDate = now + random(4,8) * 1080`. The 1080-unit cycle is the game's day length, so event lifetime is 4–8 game days.
+- Expired events are removed by `updateDynamicEvents()` and `removeExpiredEvents()`; the latter is also called by the Inn UI after the two-hour wait action.
+- The primary event NPC receives `eventSpawnLocation`. In `NPC.die()`, if that field is nonempty, the event at that location is removed and the player receives an additional `NPC level * 100` experience. Secondary event NPCs do not receive that primary marker in the inspected `MonsterSpawn.spawn()` branch.
+
+### Nemesis persistent state is stored separately from the character save
+
+- Nemesis `get/set` access `Settings.gameVariables`, not `GameData.gameVariables`.
+- `Nemesis.key(name)` namespaces values as `NEM_<hash>_<name>`; the hash is derived from the player's `randomSkillSeed` and player name. This makes the keys character-specific rather than a single shared Nemesis record.
+- `Nemesis.persist()` calls `Settings.save()`.
+- `Settings.save()` writes `Settings.gameVariables` to `data/saves/global.sav` as Base64-encoded JSON. Settings initialization reads that same file back into `Settings.gameVariables`.
+- Persisted Nemesis keys include `id`, `rank`, `adapt`, `kills`, `fled`, `escaped`, `move`, `next`, and `slain`.
+- Rank is clamped to 1..5. `Nemesis.setUp()` restores champion status, applies rank-dependent learned quirks, adds rank-dependent HP scaling, and raises NPC level within the Spawn/hero-based cap.
+
+### Pending Nemesis ambush is runtime-only
+
+The following are static runtime fields, not fields of `GameData` or `Settings.gameVariables`: `ambushAt`, `ambushArea`, `lastArea`, `lastAmbusher`, and `lastAmbusherArea`. They are not included in either JSON save path.
+
+- On area entry, `onAreaEntered()` first clears `ambushAt`. If a Nemesis is active, Nemesis cards are enabled, and current time has reached persisted `next`, a 1..100 roll <= 35 schedules an ambush at `now + random(4,10)` game-time units for the current map.
+- `tick()` cancels the pending ambush if the player leaves that map. Once the deadline is reached and the game is not paused, it calls `ambush()`.
+- A successful ambush sets persisted `next = now + 600` game-time units and saves the global variables.
+- Therefore the cooldown/eligibility timestamp survives process restarts, but an already scheduled `ambushAt/ambushArea` does not. A save/reload or process restart before the scheduled time can discard that pending ambush. This is a static-code conclusion, not a runtime-tested defect.
+
+### Per-NPC MobAbilities state is transient
+
+- `CharacterEffects.mob` is explicitly declared `transient`.
+- The custom save JSON excludes transient fields, so the `MobAbilities$Mob` runtime object is not directly serialized with an NPC's CharacterEffects.
+- `MobAbilities.ensure(NPC)` creates and attaches a new Mob model when the field is null, then derives family/tier/abilities and calls `MobQuirks.setUp`, `Nemesis.setUp`, and `WorldAnswer.setUp`.
+- The Mob model contains transient runtime state such as timers, cooldown arrays, pending abilities, damage-by-type counters, and read/engagement state. Those values are not directly restored from the Mob object after load.
+- Some setup rolls are deterministic: `MobAbilities.stableRoll()` hashes spawn ID, current map, NPC unique ID, spawn position, and roll key. If those inputs remain identical, the corresponding roll is repeatable. This does not restore other runtime counters/timers.
+- Nemesis' long-term counters/adaptation keys are stored separately in global variables and rank-based features are re-applied by `Nemesis.setUp()`.
+
+No code changes, APK build, or runtime save/reload test performed.
