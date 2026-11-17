@@ -1033,3 +1033,86 @@ No standalone random-room event director has yet been identified. This is now a 
 Armor-set research is paused by explicit user decision. Preserve existing findings, but do not spend further audit time on armor sets until ItemManager is complete and equipment-upgrade implementation is finished. No armor-set porting work is authorized.
 
 No Smali changes, APK build, or runtime test performed.
+
+
+## TMX map logic audit: spawn, trigger, trap and map-item patterns (2026-11-17)
+
+### Archive identity and scope
+
+New map archive: `tmx_EK_Hybrid.zip`
+- SHA-256: `1bac8f23e8d0d77a8138295d4a213a046f7d7b22023e42ade546c03a6b40ccd0`
+- 137 TMX maps, 82 TSX tilesets, 101 PNG assets (320 files total).
+
+The following counts are object instances parsed from the supplied TMX files, not unique gameplay definitions:
+- 4,856 `spawn`
+- 1,267 `mapeffect`
+- 578 `container`
+- 465 `trap`
+- 450 `mapitem`
+- 303 `entry`
+- 260 `conversation`
+- 196 `transition`
+- 143 `staticNPC`
+- 100 `secretdoor`
+- 99 `trigger`
+
+### Spawn markers and conditional encounter composition
+
+Across the 4,856 spawn objects:
+- 1,093 specify `spawntable`; 24 distinct spawn-table IDs are referenced.
+- 504 specify `conditions`; observed condition families include VariableLower (345), VariableEqual (126), VariableGreater (72), IsItemInActive (11), PlayerIsLevel (2), NPCIsDead (2), and party/area-related conditions.
+- 318 specify `quest_spawn`: value 1 on 81 objects and value 2 on 237 objects.
+- 333 specify `respawn`.
+- 161 specify `unique_tag`.
+- 40 have `event_location` and `event_spawn`; 38 unique event location IDs, matching the 38 location records in Hybrid `world/event_locations.txt`.
+
+The most frequently referenced spawn tables include `skeletons` (250), `beasts` (146), `goblins` (113), `bandits` (86), `orcs` (64), `jungle` (61), `jabal_spider` (55), `inori` (52), and `hobgoblin_ice` (44). This demonstrates that map placement can delegate actual composition to named spawn tables instead of hardcoding one creature at each point.
+
+### Trigger action classification
+
+The 99 `trigger` objects contain these action command counts:
+- StartConversation: 79
+- SetVariable: 52
+- ItemActivate: 7
+- NPCSpawn: 4
+- SaveGame: 2
+- IncVariable, ItemDeactivate, StartItemConversation, ItemHide, ItemWalkable, LoseItem: one each.
+
+Most triggers are therefore quest/conversation state transitions, not combat encounter generators. The four explicit NPCSpawn trigger actions are localized scenario encounters. Verified examples:
+- `D9_crypt.tmx`: sets `TMP_D9_ambush`, spawns group `ambush`, activates `grate1`.
+- `I3_ark2.tmx`: sets `TMP_ark_ambush`, spawns `ambush`, activates `beam_ambush`.
+- `E9.tmx`: when Liserpix is in party and `safe_passage=10`, advances quest state, spawns `outlaws`, and starts conversation with `outlaw_chief`.
+- `H10_mine.tmx`: a named trigger `teram` spawns Teram when `goblin_hunt2=10) and Teram is not already in the area.
+
+Trigger condition families are dominated by VariableLower (69) and VariableEqual (44), followed by NPCIsInParty (15), NPCinArea (10), PlayerIsLevel (9), and related party/area/state checks. This reinforces that these are deterministic quest-state encounters rather than a general random-room event director.
+
+### Trap objects
+
+All 465 trap objects use only two trap IDs:
+- `spikes`: 373 instances
+- `bear`: 92 instances
+
+Most trap instances carry `minlevel`, `maxlevel`, and sometimes `random_range` / `spawn_chance` values. The map data therefore places trap points and supplies level/range/chance parameters; it does not define dozens of independent trap classes.
+
+### Interactive map items and dungeon mechanisms
+
+450 mapitem objects include:
+- 179 grates
+- 71 bridges
+- 55 energy barriers
+- 50 levers
+- 49 generic barriers
+- remaining runes, nests and special objects.
+
+143 mapitems have conditions; 36 define `conditions_activate` and 14 define `conditions_deactivate`. The object schema also uses `active_sprite`, `inactive_sprite`, `barrier`, `walkable`, `nonwalk`, `bridge`, `active_effect`, and `toggle_items`. These properties provide a reusable map-object state system for doors, barriers, bridges, levers and environmental mechanisms. It is distinct from NPC encounter scheduling.
+
+### Updated conclusion
+
+Hybrid dungeon content is assembled from several layers:
+1. DynamicEvent anchor points for roaming/special monster events, including dungeon maps.
+2. Conditional `spawn` objects and spawn tables for map population, respawns and quest-dependent enemies.
+3. Explicit trigger actions for a small number of scripted ambushes and NPC appearances.
+4. Quest-controlled mapitems for barriers, grates, bridges, levers and environmental puzzles.
+5. Dedicated DungeonTrials for the separate dungeon challenge/boon loop.
+
+No universal random-room event generator was identified in the supplied TMX/Smali scope. This does not exclude behavior driven by quest/conversation scripts outside the map archive.
