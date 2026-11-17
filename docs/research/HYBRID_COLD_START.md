@@ -308,3 +308,9 @@ Verified in Hybrid Smali:
 - The map archive has no conversation text resources, so dialogue-driven encounter creation remains unenumerated. No active TMX archive has been supplied for comparison.
 
 Next: inspect SpawnData/MonsterSpawn lifecycle, respawn and quest-spawn handling; trace DynamicEvent's event_location/event_spawn handoff; inspect conversation resources if supplied. Preserve armor-set pause until ItemManager and equipment upgrades are complete.
+
+
+Further verified MonsterSpawn behavior:
+- `quest_location + quest_spawn` resolves an active DynamicQuest. Item quests create a GUARDIAN; bounty quest marker 1 selects the primary variation target and marker 2 selects its secondary spawn ID. Bounty targets use a `DQ_<id>` tag.
+- DynamicEvent anchor objects are placeholders: `MonsterSpawn.spawn()` resolves the active event by location and replaces the placeholder spawn ID with the event's primary spawn ID and event name.
+- `respawnForQuest()` is a separate dynamic-quest target lifecycle hook; it destroys existing NPCs tied to the spawner and sends a SPAWN message. Do not conflate it with the map object's numeric `respawn` property.
