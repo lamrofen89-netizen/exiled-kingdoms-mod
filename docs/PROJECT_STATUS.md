@@ -30,6 +30,15 @@ This supersedes the 2026-11-13 baseline. It is source, not an APK build. Per-fil
 - Patch: `DeepfrostCognac_GroundLoot_InstanceEligibility_patch_v1.zip`, SHA-256 `15a6e7d923ba593f26e3a9479fc87bdd3ae2f5973e088650221ff35c8dac84e9`.
 - User runtime confirmation (Log 10): loaded a save in the previously empty bags; Cognac appeared and all tested operations worked. Issue is resolved.
 
+
+## Latest runtime transfer confirmation — Logs 12/13 (2026-11-17)
+
+- [Detailed journal](audits/ITEMMANAGER_LOG12_LOG13_GROUND_LOOT_ROUNDTRIP_2026-11-17.md).
+- Runtime evidence confirms one item (`itemId=206`, `InstanceId=22`) moved from Hirge equipment → Hirge backpack → Ground Loot `G10:116`, was included in save data, restored on a subsequent load, then moved to Hero backpack → Hero equipment and included in the next save.
+- The route passed in these logs without observed transfer failure, mismatch, rollback or exception.
+- The exact Smali build identity for these runtime logs is not independently established; do not treat this as current-source build verification. A forced app-process restart between save and load is also not proven.
+- Next complementary runtime test: Hero → Ground Loot → Companion → Save/Load.
+
 ## Audit status and boundaries
 
 - The old Logs 67/69/73 journal remains available as a historical record tied to its 2026-11-13 source baseline. Its findings are not automatically current.
