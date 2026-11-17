@@ -817,3 +817,15 @@ Hybrid `ui/strings/strings.txt` contains the `MOB_INTRO_*`, `MOB_STATS_*`, `MOB_
 The active Smali snapshot has none of the named Hybrid classes `Rules/DungeonTrials`, `Rules/MobIntro`, `UI/MobIntroDialog`, or `UI/CardFx`. It does have the four WorldEvents runtime classes with matching method shapes. This is class-presence evidence only; no feature-equivalence claim is made for differently named active classes.
 
 No code changes, APK build, or runtime test performed.
+
+
+### Intro artwork classification and WorldEvents record sample
+
+The `ui/intro/intro_1.png` through `intro_11.png` files are not MobIntro card artwork. `GameAssets.loadIntro()` explicitly registers these 11 textures as stages of the game's general opening/tutorial intro, paired with localization keys `INTRO_1` through `INTRO_11`. MobIntroDialog instead derives its image from the NPC sprite animation as described above.
+
+The 17 Hybrid world-event rows are named roaming-monster sightings, not dungeon-room encounters. Their records include:
+- High-level entries: lich and red/white/green dragons (rarity `un`, minimum level 14–16), plus higher-level manticore/minotaur/hill giant/troll/skeleton variants.
+- Mid-level entries: green dragon, hill giant, manticore, skeletons, minotaur, elder troll, and ursan chief, with level bands around 11–18/20.
+- Some events include secondary spawn IDs (e.g. minotaur, troll, skeleton, ursan groups); others are single-spawn sightings.
+
+The exact data remains in Hybrid's `world/events.txt`; the list above is a category-level summary, not a replacement for the source table.
