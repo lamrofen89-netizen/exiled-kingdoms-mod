@@ -2511,3 +2511,98 @@ Evidence:
 - CONFIRMED: active and Hybrid processor order, active catchBackKey, active ScrollPane flags, active Grimoire swipe exclusions/focus cleanup, and active/Hybrid controller separation.
 - INTERPRETATION: ordinary new information windows can rely on Stage + ScrollPane without new global input processors.
 - NOT VERIFIED: device-level touch arbitration, controller scrolling inside ScrollPane, overlapping modal event behavior, and runtime gesture conflicts. No code/build/device test.
+
+
+## Window animations, button feedback and Grimoire page-curl comparison (2026-11-17)
+
+Sources:
+- Active Smali archive `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9` (5,626,181 bytes; 4,936 ZIP entries).
+- Hybrid Smali archive `smali_EK_Hybrid.zip`, SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1` (4,066,104 bytes; 2,205 ZIP entries).
+
+### PageCurlV5: same implementation, not a Hybrid-exclusive feature
+
+- `PageCurlV5.smali` is byte-identical in the two supplied Smali archives (30,247 bytes; 13 methods).
+- `PageCurlV5$Capture.smali` is functionally the same six-method helper, but the Hybrid copy uses readable LibGDX class/method descriptors where the active copy uses obfuscated descriptors. The observed differences are descriptor/name substitutions for Graphics, Viewport and `Viewport.apply(boolean)`; no algorithmic change was identified in this diff.
+- Both versions expose the same capture lifecycle: create/capture a Stage/actor image, test whether capture is broken, retrieve its texture, and dispose it.
+- Conclusion: the page-curl renderer itself is already present in the active project. There is no basis to port the Hybrid PageCurlV5 implementation over it.
+
+### GrimoireV5 and GrimoireArtV5: active project has diverged additions
+
+- Active `GrimoireV5.smali` is 210,231 bytes / 124 methods; Hybrid is 199,663 bytes / 122 methods.
+- The active copy contains companion-grimoire fields and constructor setup (`companion`, `pendingCompanion`), companion-specific ribbon visibility rules, and additional code absent from Hybrid. The active copy also uses active-build method names for pause state and sound loading, while Hybrid uses readable names.
+- This confirms the active Grimoire is not a pristine Hybrid copy. Replacing it with Hybrid would discard active companion behavior and other local adaptations.
+- Active `GrimoireArtV5.smali` is 45,013 bytes / 23 methods; Hybrid is 44,707 bytes / 22 methods. The active copy includes `traitCardBackground(float)`, and its art-name list includes the `perks` entry; Hybrid's corresponding list does not. Other visible differences include access modifier and LibGDX descriptor naming.
+- The Grimoire's existing page-turn animation and capture disposal should be treated as established active functionality. New UI should integrate around it, not replace it.
+
+### Hybrid WindowFx: global entrance and press animation helper
+
+Hybrid-only descriptors:
+- `UI/WindowFx.smali`
+- `UI/WindowFx$Anim.smali`
+- `UI/WindowFx$1.smali`
+- `UI/WindowFx$LowHealth.smali`
+
+No class with the exact `WindowFx` descriptor exists in the inspected active archive.
+
+Confirmed behavior:
+- `GameHud` calls `WindowFx.tick(Stage)` as part of HUD update.
+- The helper hooks each Stage once. It adds a capture listener to the Stage root and adds a low-health actor at z-index 0.
+- A root capture listener routes button presses to `WindowFx.press(Button)`.
+- It detects visible Window actors that have just become visible and starts their entrance animation, excluding windows it does not own.
+- The entrance animation lasts 0.22 seconds. It scales from 0.94 to 1.0 with an ease-out curve, fades the window in, and staggers/fades its row actors.
+- Timing is based on `System.nanoTime()`, not game time. The helper catches RuntimeException, prints a diagnostic, forces active animations to their terminal state, and clears the running list.
+- Button press feedback temporarily enables transform, scales the button around its center, then restores its original transform setting. Press timing also uses `System.nanoTime()`.
+- Static weak tracking avoids retaining Window actors solely through the seen-state map. The Stage reference is held in a static field and replaced when a different Stage is passed to `tick()`.
+
+Integration implications:
+- This is a centralized visual enhancement, not a self-contained window class. It depends on a regular GameHud tick and Stage-root capture listener installation.
+- Copying it would require deliberate insertion into the active HUD update path and validation of listener ordering, Stage replacement, nested windows, and actor transforms.
+- The active project has no exact WindowFx descriptor or direct references to it. This does not prove that no local window animation exists under another implementation/name; it only establishes that this Hybrid helper is absent by descriptor and call-reference search.
+- Do not add a second global capture listener or duplicate press scaling without auditing active button listeners and existing visual feedback first.
+
+### Hybrid ControllerImageButton: controller affordance and hover/disabled presentation
+
+- Hybrid has `ControllerImageButton.smali` and its listener; the active archive has no class with that exact descriptor.
+- It extends Scene2D ImageButton and adds hover-state handling, disabled tinting, optional desktop keyboard/controller command hints, and a blink state machine.
+- Blink timing reads `GameLevel.getGameTime()`, so unlike WindowFx's real-time animation it follows game-time progression and can pause with the game.
+- The draw method temporarily adjusts button color for disabled/hovered states, delegates to ImageButton drawing, then may draw a command hint using a shared BitmapFont. It restores font scale/color after drawing.
+- The Hybrid GameHud and HUD button classes reference this helper; it is not an isolated drop-in class.
+- No active class with the exact descriptor or direct references to it were found. Before adaptation, identify the active project's corresponding button hierarchy and controller-hint rendering path; do not transplant its font/static state blindly.
+
+### Hybrid CardFx: reusable Scene2D action effects
+
+Hybrid-only descriptors:
+- `UI/CardFx.smali` and its nested Backdrop, AuraImage, Swarm and action classes.
+- No matching CardFx descriptor exists in the active archive.
+
+Confirmed effect helpers include:
+- pop-in (fade, scale and small horizontal movement, optionally followed by shake);
+- staggered actor fade-in;
+- shake action;
+- seal/reveal sequence with backdrop and scale transitions;
+- swarm action;
+- count-up label animation;
+- skip-on-tap listener;
+- procedural white, dot and vignette textures with an explicit `disposeResources()` method.
+
+Call-site search confirms usage in Hybrid `DungeonDialog`, `MobIntroDialog`, `TraitDialog` and `SkillsWindow`, plus related nested classes. The helper is therefore used for several card/dialog experiences, not just one screen.
+
+Resource/lifecycle caution:
+- The procedural textures are static cached resources and are disposed explicitly by `CardFx.disposeResources()`.
+- Any adaptation must identify the correct application shutdown/reload hook and ensure effects cannot draw after disposal.
+- Scene2D Actions operate on actor state and may conflict with other animations if attached to the same actor without coordination.
+
+### Adaptation assessment
+
+| Component | Active status | Value as reference | Porting risk |
+|---|---|---|---|
+| PageCurlV5 | Already present; renderer byte-identical | No new value in Hybrid copy | Not applicable; preserve active |
+| GrimoireV5 / Art | Active has companion and Perks-specific additions | Useful only for historical comparison | Very high if replaced |
+| WindowFx | Exact helper absent | Good pattern for short global window/button feedback | Medium-high; central Stage/HUD hook |
+| ControllerImageButton | Exact helper absent | Useful controller/hover/disabled visual pattern | Medium; must map active button architecture |
+| CardFx | Exact helper absent | High reuse potential for future cards/dialogs | Medium-high; texture lifecycle and actor-action conflicts |
+
+Evidence:
+- CONFIRMED: archive checksums, PageCurlV5 byte identity, Capture descriptor-only differences, Grimoire class size/method-count differences, active companion/Perks additions, Hybrid helper methods and their call sites.
+- INTERPRETATION: WindowFx and CardFx are the strongest reusable visual patterns, but they should be adapted as independent helpers after the active HUD/actor lifecycle is mapped.
+- NOT VERIFIED: visual parity, frame-time impact, behavior under pause/low frame rate, controller usability, and runtime stability. No patch, APK build, or device test was performed.
