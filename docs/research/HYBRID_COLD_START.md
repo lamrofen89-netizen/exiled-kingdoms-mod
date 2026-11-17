@@ -221,3 +221,8 @@ Important preservation invariant remains unchanged: active enemy AI must retain 
 - Hybrid `ui/strings/strings.txt` contains MobIntro, affix, quirk and mob-stat strings with Russian translations. The role of `ui/intro/intro_1..11.png` is still unverified.
 - Active Smali lacks named DungeonTrials/MobIntro/MobIntroDialog/CardFx classes; this does not prove there are no obfuscated equivalents.
 - Continue: compare active world data when supplied; inspect map/quest scripting for dungeon events; map MobIntro CardFx and intro images; compare active graphics/UI archives for required assets.
+
+
+Additional verification:
+- `ui/intro/intro_1.png` to `intro_11.png` are general game-intro stage images, loaded by `GameAssets.loadIntro()` with `INTRO_1`...`INTRO_11` text keys. They are not MobIntro card assets.
+- Hybrid world events are 17 named monster-sighting rows, including dragons, lich, manticore, minotaur, hill giant, troll, skeleton and ursan encounters; some have secondary spawn groups. They are separate from dungeon trials.
