@@ -424,3 +424,18 @@ Next:
 2. Map its enemy-level/HP/damage hooks to exact MonsterSpawn, CharacterSheet and damage call sites.
 3. Inspect MobIntro display of carried items/boons and whether discovery is saved.
 4. Keep AIWrapper potion logic unchanged.
+
+
+Latest WorldAnswer/MobIntro findings:
+- WorldAnswer.powerBonus() caches the worn-ItemPowers gear bonus for <2 game-time units while hero level is unchanged. Equipment changes are not part of the cache key. A refresh() method resets the cache, but no direct caller was found in supplied Hybrid Smali.
+- MobIntro discovery flags GL_mobintro_<key> live in GameData.gameVariables and persist with the character save. Keys separately cover champion spawn IDs, affixes, quirks and generic carriers.
+- MobIntro ordinary queue and pending Nemesis NPC are static runtime state, not saved. Nemesis cards have priority over the ordinary NPC queue.
+- show()/showNemesis() mark discovery flags before constructing/showing the card. A process interruption/UI construction failure in that interval could mark a card seen without it being viewed (static-code risk only).
+- MobIntro entries draw carried item and boon descriptions from WorldAnswer; Nemesis cards draw rank/adaptation/counters/story from Nemesis. Card UI therefore depends on MobQuirks, WorldAnswer and Nemesis data.
+- Continue mapping active target hooks only against a freshly reopened active Smali archive before any implementation.
+
+Next:
+1. Inspect WorldAnswer powerBonus cache callers and the timing of item/equipment updates.
+2. Map WorldAnswer level/HP/damage hooks to the exact Hybrid NPC and CharacterSheet callsites.
+3. Finish MobIntroDialog/CardFx asset and state dependencies.
+4. Keep implementation deferred for WorldAnswer/ItemPowers until equipment-upgrade architecture is finalized; keep armor sets deferred too.
