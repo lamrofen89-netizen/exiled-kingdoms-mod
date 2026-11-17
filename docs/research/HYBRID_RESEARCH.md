@@ -141,3 +141,187 @@ Compared Hybrid `rules_EK_Hybrid.zip` against active `rules(8).zip`:
 3. If the owner selects a feature, trace its full call-flow and resource/rules dependencies in Hybrid.
 4. Compare each selected feature against the exact current active Smali/rules/resource snapshots.
 5. Do not prepare patches until the owner selects the feature and the target base is revalidated.
+
+
+## Owner-selected research scope (2026-11-17)
+
+The project owner narrowed the desired Hybrid research scope:
+
+- Skill System V5 is relevant only as a reference for designing/implementing Perks. Do not replace or redesign the active mod's existing Skills/Schools progression.
+- Main feature interests:
+  1. Armor sets.
+  2. Enemy and companion AI.
+  3. Dungeon events/challenges.
+  4. Champion enemies.
+  5. Enemy cards and enemy enhancement.
+  6. World events such as Blood Moon.
+
+No porting is authorized yet. Continue read-only research and compare against the current active project.
+
+## Feature research: confirmed Hybrid implementation
+
+### A. Armor sets
+
+Relevant Hybrid files:
+- `smali/net/fdgames/Rules/ItemSets.smali`
+- `smali/net/fdgames/Rules/ItemSets$ItemSet.smali`
+- `smali/net/fdgames/Rules/ItemSets$Totals.smali`
+- `smali/net/fdgames/GameEntities/CharacterSheet/CharacterInventory.smali`
+- `smali/net/fdgames/Rules/SetEffects.smali`
+- `rules/item_sets.txt`
+
+Confirmed behavior:
+- `CharacterInventory.applySetBonuses()` recalculates set bonuses as inventory/equipment state changes.
+- `ItemSets.collect(int[])` counts worn pieces for each set, records piece counts, and applies tier tokens when thresholds are met.
+- Set definitions specify item IDs, piece-count tiers, tokenized bonuses, and an optional complete-set signature.
+- Example data includes leather, chainmail, platemail, assassin, legion, hunter, and other sets. Tiers commonly activate at 2/3/5 pieces, with some 2/3/4 or 2/3 tiers.
+- Tokens include direct stats/resistances and special effects; `SetEffects` handles the latter.
+- UI-facing helpers produce set names, piece counts, tier descriptions, and signature descriptions.
+
+Active-project comparison:
+- The active Smali archive contains `ItemSets.smali`, but it is a small placeholder: `all()` returns an empty list and `isWorn/worn/piecesText/tiersText` return empty/false/zero behavior.
+- Active `BonusSet.smali` is a separate custom aggregate-bonus class; it is not the Hybrid ItemSets engine.
+- Active `rules(8).zip` does not contain `rules/item_sets.txt`.
+- Therefore the Hybrid set system is not currently present as a working data-driven set system in the inspected active snapshot. This is a high-value candidate for future implementation, but item IDs and schemas must be reconciled before porting data.
+
+### B. Companion AI
+
+Relevant Hybrid file:
+- `smali/net/fdgames/Rules/CompanionBrain.smali` and nested `CompanionBrain$*.smali`
+- Existing lower-level AI also uses `GameEntities/AI/CompanionAI.smali`.
+
+Confirmed behavior in `CompanionBrain`:
+- Assigns roles such as Guardian, Healer, Skirmisher, Archer and other class/equipment-derived roles.
+- Selects targets and evaluates nearby enemies/threats.
+- Contains rescue, taunt, stuck-state and movement/spacing logic.
+- Chooses companion skills based on state, cooldown/readiness, range, enemy state/type and tactical context.
+- Contains special-case behavior for named companions (including Grissenda, Hirge and Adaon).
+
+Active-project comparison:
+- Active archive contains `GameEntities/AI/CompanionAI.smali` but does not contain a class descriptor named `Rules/CompanionBrain`.
+- This is a descriptor-level absence only. It does not prove that every behavior is absent; some vanilla behavior may be implemented in other classes or obfuscated paths.
+- The active CompanionAI is smaller than Hybrid's CompanionAI (13,324 vs 22,653 bytes), but size alone is not proof of missing functionality.
+
+### C. Enemy AI
+
+Relevant Hybrid files:
+- `smali/net/fdgames/Rules/MobTactics.smali`
+- `smali/net/fdgames/Rules/MobTactics$Tactics.smali`
+- `smali/net/fdgames/Rules/MobAbilities.smali`
+- `smali/net/fdgames/Rules/MobQuirks.smali`
+
+Confirmed tactical helpers include flank/backstab behavior, ranged classification, target/attacker evaluation, safe movement, weakest-enemy selection, fear/cowardice handling, and threat estimates using damage and HP. Full trigger wiring and per-quirk behavior still need method-by-method tracing before any port.
+
+Active-project comparison:
+- No matching named `MobTactics`, `MobAbilities`, or `MobQuirks` descriptors were found in the active archive.
+- Treat this as a likely architecture gap, not conclusive proof that the base game has no equivalent behavior.
+
+### D. Dungeon events / trials
+
+Relevant Hybrid files:
+- `smali/net/fdgames/Rules/DungeonTrials.smali`
+- `smali/net/fdgames/UI/DungeonDialog.smali`
+- `smali/net/fdgames/Rules/Nemesis.smali` (linked failure/progression behavior)
+
+Confirmed DungeonTrials behavior:
+- A dungeon check requires a loaded map that is neither outdoor nor a house, and at least six hostile NPCs.
+- The system maintains state/progress and schedules trial-card offers.
+- It pauses gameplay and opens a dedicated dialog for the offer.
+- It can offer boons based on the hostile NPC list.
+- It tracks trial completion/failure and can persist a failure marker for a dungeon trial.
+- This is a dungeon challenge/trial mechanic, not yet evidence of a broad random-room/event generator.
+
+Other event system found:
+- `GameWorld/WorldEvents.smali`, `DynamicEvent.smali`, `WorldEvent.smali`, `EventLocation.smali`.
+- `world/events.txt` defines named roaming monster events with rarity, spawn IDs, location IDs, level bounds, and localized announcement text.
+- `world/event_locations.txt` maps location IDs to localized descriptions.
+- This is an overworld/world-event system; do not confuse it with DungeonTrials.
+
+Active-project comparison:
+- Active archive has `WorldEvents.smali`, but no matching `Rules/DungeonTrials` descriptor.
+- Active `WorldEvents` should be diffed against Hybrid before deciding whether the roaming-event system is new or inherited.
+- No claim is made yet that Hybrid has a general random dungeon event system.
+
+### E. Champions and enemy enhancement
+
+Relevant Hybrid files:
+- `smali/net/fdgames/Rules/MobQuirks.smali`
+- `smali/net/fdgames/Rules/MobAbilities.smali`
+- `smali/net/fdgames/Rules/MobAbilities$Mob.smali`
+- `smali/net/fdgames/Rules/Nemesis.smali`
+- `smali/net/fdgames/GameEntities/Final/MonsterSpawn.smali`
+- `rules/bestiary.txt`, `rules/bestiary_names.txt`
+
+Confirmed architecture:
+- `MobAbilities$Mob` stores a champion boolean, an affix integer, tier and other enhancement/ability state.
+- `elite()` is true when affix is nonzero, so elite-by-affix and champion are distinct flags.
+- `MobQuirks.CHAMPIONS` is a registry mapping named spawn IDs to arrays of quirk IDs.
+- The registry includes named champions such as goblin_warchief, orc_bloodtusk, bandit_shadow_captain, wolf_alpha, spider_broodmother, troll_ancient and others.
+- Seven affix constants are defined: armored, furious, swift, vampiric, frost, blazing and brutal (plus NONE).
+- The spawn pipeline calls `MobQuirks.directChampion(spawnId, level)`; this method has a 1-in-100 roll and filters eligible direct-champion variants by source spawn and level range.
+- `Nemesis` is a separate persistence/adaptation/encounter system that interacts with champions; do not collapse Champion, Elite, and Nemesis into one category.
+
+Active-project comparison:
+- Active archive has no matching named `MobAbilities`, `MobQuirks`, or `Nemesis` descriptors.
+- Active rules archive does contain `bestiary.txt` and `bestiary_names.txt`, but Hybrid's versions are not safe to replace wholesale: the two rules archives have different file inventories and data snapshots.
+
+### F. Enemy cards
+
+Relevant Hybrid files:
+- `smali/net/fdgames/Rules/MobIntro.smali`
+- `smali/net/fdgames/Rules/MobIntro$Entry.smali`
+- `smali/net/fdgames/UI/MobIntroDialog.smali`
+- `smali/net/fdgames/UI/MobIntroDialog$*.smali`
+
+Confirmed behavior:
+- A settings/global-variable switch can disable cards (`GL_mod_mobcards_off`).
+- Card entries are assembled from elite affixes, mob quirks, weaknesses, carried items, and champion-related metadata.
+- The system tracks seen keys and controls when cards can appear, preventing unrestricted repeated interruptions.
+- There is a separate Nemesis card path.
+- The dialog is a substantial UI class, so porting cards means UI + rules/state + localization, not just copying a dialog class.
+
+Active-project comparison:
+- No matching named `MobIntro` or `MobIntroDialog` descriptors were found in the active archive.
+- The feature is therefore a strong candidate for an independent port after the enemy enhancement model is selected.
+
+### G. Blood Moon
+
+Relevant Hybrid file:
+- `smali/net/fdgames/Rules/BloodMoon.smali`
+- Hooks/call sites include `Player.smali`, `CharacterSheet.smali`, `NPC.smali`, and `GameLevelRenderer.smali`.
+
+Confirmed behavior from code:
+- Uses game time with a 1,080-minute game-day calculation and a five-day cycle.
+- Active window is 21:00 through 05:00 on the cycle's designated night.
+- Only active outdoors.
+- Enemy damage multiplier becomes 1.25.
+- XP awarded for kills is multiplied by 1.5 and rounded.
+- On qualifying kills, it may drop a special shard item (item ID 0x22A6); the number depends on race/category and level. Boss/miniboss/strong/ordinary enemy cases have different reward rules.
+- Ambient color arrays are returned for different world time periods during the event.
+- The event checks state once per second and announces rise/fall transitions using localized string keys `BLOOD_MOON_RISE` and `BLOOD_MOON_FALL`.
+
+Active-project comparison:
+- No matching named `Rules/BloodMoon` descriptor was found in the active archive.
+- The named hooks are not present at those Hybrid descriptors; exact equivalent behavior elsewhere in the active source has not yet been exhaustively ruled out.
+
+## Revised priority and research boundaries
+
+Priority:
+1. Armor sets.
+2. Enemy AI and companion AI (separate subtracks).
+3. Dungeon trials and any other dungeon-specific events.
+4. Champion/elite/Nemesis enhancement architecture.
+5. Enemy cards.
+6. World events, starting with Blood Moon.
+
+V5 skills:
+- Research only as a design reference for the future Perks system.
+- Do not port or replace the active Skills/Schools architecture.
+
+## Next research actions
+
+1. Diff active and Hybrid `WorldEvents.smali`, `CompanionAI.smali`, `CharacterInventory.smali`, `MonsterSpawn.smali`, and related data files to isolate inherited vs Hybrid-added behavior.
+2. Trace complete hook paths for MobAbilities/MobQuirks, CompanionBrain, DungeonTrials, MobIntro, and BloodMoon.
+3. Search for additional dungeon-specific event mechanisms beyond DungeonTrials.
+4. Map the seven affixes and champion quirk effects to exact methods and rules/localization strings.
+5. Prepare a feature dependency map and porting complexity estimate. No code changes until the owner selects a target.
