@@ -159,3 +159,33 @@ Hybrid `CompanionAI` invokes `CompanionBrain` at dodge, target selection, combat
 ### Active AI integration rule
 
 The active PatrollerAI is project-specific and significantly different from Hybrid. It contains the active potion call plus MobBrain hooks. Do not replace it with Hybrid PatrollerAI. Any future integration must preserve the active potion hook before tactical early returns and remove/adapt Hybrid's generic one-time potion-like heal to prevent duplicate healing.
+
+
+## Further traced features
+
+### Armor sets
+- Hybrid `rules/item_sets.txt`: 34 sets, 162 distinct item IDs; all define 2/3-piece tiers, 19 have 5-piece tiers and 6 have 4-piece tiers; all have signature effects.
+- Hybrid recalculates bonuses from `CharacterInventory.applySetBonuses()`; `ItemSets.collect()` counts worn pieces and tier tokens; `SetEffects` applies special effects to combat/stat calculations.
+- Active rules have no item_sets.txt. Active ItemSets is stubbed; its nested ItemSet lacks Hybrid fields (id, bonus, fx, fxParams, tierPieces, tierTokens). Active GrimoireGearV5 already calls the stubs, so a partial UI scaffold exists. Active CharacterInventory has no set recalculation hook and SetEffects is absent.
+- All 162 Hybrid set item IDs exist in active items.txt. Item 313 has a name mismatch: Hybrid "Conjurer Robes", active "Conjurer Pantaloons". Resolve before importing data.
+
+### Dungeon trials
+- Called through `Nemesis.tick()` from the player update path.
+- Requires indoor non-house map and at least six living hostile NPCs; excludes summons and companions.
+- Tracks per-area state and progress; normal completion is 90% of initial hostiles cleared. Has family-category and speed trial variants, failure/declined/completed states, and a paused reward dialog.
+- Rewards are boons affecting max HP, armor, attack speed, crit, movement speed and outgoing damage. This is a dungeon challenge loop, not proof of a procedural random dungeon event generator.
+
+### Blood Moon
+- Five-day cycle, event night 21:00–05:00, outdoors only.
+- Enemy damage ×1.25; kill XP ×1.5 rounded.
+- On qualifying kills: boss 5 shards, miniboss 3, strong enemy level 10+ gives 1 or 2, ordinary enemy level 12+ has 25% chance for 1. Summoned, NPC and weak-monster cases excluded.
+- Shard item is ID 8870 / 0x22A6 ("Blood Shard") in Hybrid items.txt; this ID is absent from active items.txt. Port requires item/icon/localization dependencies as well as event hooks.
+- Event updates once per second; hooks player update, CharacterSheet damage, NPC XP/kill, and renderer ambient tint.
+
+## Static porting complexity estimates
+- Armor sets: medium/high; item IDs align, but runtime and effect engine are missing/stubbed.
+- Champion/enemy cards: high; shared enhancement state and multiple spawn/combat/damage/persistence/UI hooks.
+- Enemy AI: high; merge into active PatrollerAI and preserve AIWrapper consumables; remove/adapt Hybrid generic heal.
+- CompanionBrain: high; multiple decision branches.
+- DungeonTrials: high; mob family, persistence, UI, dialog and stat dependencies.
+- Blood Moon: medium/high; event hooks plus new shard item and assets.
