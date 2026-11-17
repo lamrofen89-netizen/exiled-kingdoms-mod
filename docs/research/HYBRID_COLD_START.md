@@ -226,3 +226,26 @@ Important preservation invariant remains unchanged: active enemy AI must retain 
 Additional verification:
 - `ui/intro/intro_1.png` to `intro_11.png` are general game-intro stage images, loaded by `GameAssets.loadIntro()` with `INTRO_1`...`INTRO_11` text keys. They are not MobIntro card assets.
 - Hybrid world events are 17 named monster-sighting rows, including dragons, lich, manticore, minotaur, hill giant, troll, skeleton and ursan encounters; some have secondary spawn groups. They are separate from dungeon trials.
+
+
+## Scope change: armor sets paused
+
+Do not continue auditing or porting Hybrid armor sets for now. Revisit only after ItemManager is complete/stable and the equipment-upgrade system is implemented. Keep the previously collected armor findings as historical reference, not an active workstream.
+
+## Latest focus: Champions, Nemesis, dungeon/bounty data
+
+- Direct champion spawn variants, random elite affixes and persistent Nemesis are three distinct layers.
+- MobAbilities$Mob is the shared per-NPC runtime state for champion/affix/family/tier/quirks/abilities and combat tracking.
+- Nemesis persists global variables through Settings; tracks identity, rank, adaptation, kills, escapes, flee count and learned move. Rank is capped at 5 in the inspected progression paths.
+- Nemesis can schedule an area-entry ambush: inspected chance 35%, delay 4–10 game-time units, cancelled if the player leaves the area or the game is paused when it should trigger.
+- Nemesis death resets the active Nemesis state, increments slain count and can reward gold plus trophy item ID 0x2288.
+- Quest archive scan found no generic random dungeon-event scripts. Two quest tables merely describe dungeon sequences. Bounty variation tables contain 18 Ilmara and 55 Varsilia records, all rarity C, with named targets, spawn groups, locations and level bounds. Indoor location descriptors include cave/tomb/castle rooms.
+- Map scripts and the runtime consumer of bounty variations are not included in the supplied archive; avoid claiming procedural dungeon events until those are inspected.
+- Preserve active enemy potion AI (AIWrapper) exactly; do not import Hybrid's generic potion-heal branch.
+
+Next:
+1. Inspect the full MobIntro card queue/state lifecycle and CardFx dependencies.
+2. Trace direct champion replacement and bounty variation consumers through the runtime call graph.
+3. Search map scripts / map data for scripted dungeon triggers when those archives are available.
+4. Compare active world event data when the current active world archive is supplied.
+5. Armor sets remain paused until ItemManager and equipment upgrades are complete.
