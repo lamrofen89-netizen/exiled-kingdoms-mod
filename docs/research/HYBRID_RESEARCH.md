@@ -368,3 +368,73 @@ Any future enemy-AI port must:
 5. Re-verify the exact call order and signatures against the latest active archive before implementation.
 
 This is an owner-mandated preservation invariant. It outranks any Hybrid behavior that conflicts with it.
+
+
+## Feature call-flow tracing: enemy enhancement, champions, and cards (2026-11-17)
+
+### Spawn and enhancement lifecycle
+
+Confirmed call sequence from Hybrid source:
+
+1. `MonsterSpawn` evaluates the current spawn. For eligible tagged/automatic-tag cases and with a player present, it calls `MobQuirks.directChampion(originalSpawnId, playerLevel)`.
+2. `directChampion` rolls 1..100 and proceeds only on result 1. It filters the static DIRECT mapping by exact source spawn ID, minimum/maximum player level, and existence of the destination champion spawn in Rules. If multiple variants qualify, one is selected randomly. The spawn's ID is replaced with the champion variant before NPC creation continues.
+3. On demand, `MobAbilities.ensure(NPC)` creates one `MobAbilities$Mob` state object in `CharacterEffects.mob`. It ignores summoned NPCs, companions, and actors not hostile to the hero.
+4. It resolves family and tier, loads family/spawn abilities, and determines whether the spawn is already a direct champion.
+5. Separately, eligible ordinary NPCs can receive an affix elite roll using `WorldAnswer.eliteChance(playerLevel)` and stable per-NPC roll keys. The seven affix values are selected deterministically from 1..7. Direct champions are excluded from this ordinary random-affix path.
+6. It applies visual scale where relevant, then calls `MobQuirks.setUp`, `Nemesis.setUp`, and `WorldAnswer.setUp`.
+7. The Mob state keeps separate `champion`, `affix`, `nemesis`, `quirk1`, `quirk2`, `family`, and `tier` fields. This confirms these are separate dimensions, not a single elite flag.
+
+### Runtime behavior and event hooks
+
+Hybrid `PatrollerAI.update(I)` combat flow, in relevant order:
+- `MobAbilities.onFightTick(NPC)`: ensures enhancement state, announces a hostile mob once, and pumps the queued intro-card system.
+- Patroller tactical profile logic runs.
+- `MobAbilities.combatTick(NPC, target)`: runs ability/state effects and can consume the AI tick.
+- `MobTactics.tick(NPC, AI, target)`: runs enemy tactical decisions and can consume the AI tick.
+- The original combat action continues only if earlier handlers do not take over.
+
+Damage/kill lifecycle:
+- MobAbilities integrates offensive/defensive modifiers, ability execution, damage effects, hit reactions, and XP multipliers.
+- MobQuirks contributes behavior/effects to offense, defense, tick, and on-hit processing.
+- MobTactics handles AI death-related processing and tactical death callbacks.
+- Nemesis records hits/engagement, escape/death, player death/area transitions, and persists progression.
+- These systems are coupled through shared `MobAbilities$Mob` state and are not independent drop-in classes.
+
+### Champion and affix data model
+
+- `MobAbilities$Mob` exposes separate `champion:Z`, `affix:I`, `nemesis:I`, `quirk1:I`, `quirk2:I`, `family`, and `tier` state.
+- `MobQuirks.CHAMPIONS` is a map of named spawn IDs to quirk arrays; `DIRECT` maps base spawn IDs to level-bounded champion variants.
+- Affix values are Armored, Furious, Swift, Vampiric, Frost, Blazing, and Brutal. The seven-value selection is separate from the named champion registry.
+- Quirks are a larger catalog (IDs/constants through 0x27, with `COUNT=0x28`), including defensive, offensive, movement, summon, death, theft, and group effects. The complete per-quirk behavior matrix remains to be documented.
+- Nemesis is a progression/recurrence layer that can remember and adapt an enemy after encounters. It uses champion/quirk metadata, but remains separate from direct champion generation and ordinary affix elites.
+
+### Enemy card lifecycle
+
+- `MobAbilities.ensure` sets up the mob's enhancement state and ultimately calls `MobIntro.consider(NPC, Mob)`.
+- `MobIntro.consider` computes new unseen information keys, applies display/settings gates, and either shows the card or queues it.
+- `MobAbilities.onFightTick` calls `MobIntro.pump()`, allowing queued cards to appear when the UI is available.
+- The intro system has separate Nemesis-card handling, persistent seen-key tracking, active/focus state, queue, panel width, and a user setting key `GL_mod_mobcards_off`.
+- `MobIntroDialog` is a substantial independent UI class. Its data depends on the enhancement/quirk state; porting only the dialog would not produce functional cards.
+
+### Active-project integration assessment
+
+- Active Smali has no matching named Hybrid classes for MobAbilities, MobQuirks, MobTactics, Nemesis, MobIntro, or MobIntroDialog.
+- Active PatrollerAI is a substantially different 558-line implementation and already contains project-specific hooks: enemy consumable use, MobBrain combat/idle/aggro/attack/target-lost hooks, and active Skills/Schools integration.
+- Do not replace active PatrollerAI with Hybrid's 2,300-line PatrollerAI. Its logic is not a safe transplant.
+- The active `MobBrain.onCombatTick(NPC):Z` currently returns false. It is a possible extension seam, but Hybrid MobTactics requires `NPC + AI + MapActor target`; the current hook signature does not supply all three. A future overload or a narrow PatrollerAI hook would need signature verification and a deliberate call-order design.
+- The active potion hook runs before combat logic in PatrollerAI. Keep it ahead of any Hybrid tactical early-return path. Hybrid MobTactics's built-in generic heal must be removed/adapted to avoid a second heal on top of AIWrapper's actual consumable.
+
+## Companion AI integration trace
+
+- Hybrid `CompanionAI` calls `CompanionBrain` from multiple decision points: dodge, target selection, combat/skill choice, engagement, and idle behavior.
+- `CompanionBrain` stores per-companion tactical state in its own `Brain` object and assigns roles. Its behavior includes threat selection/scoring, rescue, taunt, stuck recovery, stepping away, backstab positioning, and role-aware skill calls.
+- This is not just a post-tick helper; Hybrid changes the companion decision pipeline itself.
+- Active archive has the base `GameEntities/AI/CompanionAI` but no named `Rules/CompanionBrain`. A safe port must compare active CompanionAI method-by-method and add narrow calls rather than wholesale replacement.
+- Enemy potion preservation is a separate invariant and does not imply changing companion consumable behavior.
+
+## Current research status
+
+- Enemy enhancement/champion/card lifecycle: call-flow traced statically.
+- Enemy potion preservation: current implementation and Hybrid conflict identified statically.
+- Companion AI: call sites and broad role established; detailed behavior/active method diff remains.
+- No code changes, APK build, or runtime test performed.
