@@ -2098,3 +2098,45 @@ Evidence:
 - CONFIRMED: source markers, Stage field/constructor, singleton accessor, InputMultiplexer construction and processor order, HUD act path, renderer draw path, and empty GameScreen lifecycle methods are directly visible in the target Smali.
 - INTERPRETATION: existing HUD is a suitable host for opt-in shared UI effects without creating a second Stage.
 - UNRESOLVED: full HUD viewport/layout refresh paths, Stage disposal policy, and runtime input behavior on device. No source changes, APK build, or runtime test performed.
+
+
+## Active GameHUD layout, viewport and disposal follow-up (2026-11-17)
+
+Target archive: `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`.
+
+### Layout and scaling are explicit HUD operations
+
+The actual active HUD is `Le/a/d/y;` (`GameHUD.java`). Its layout is not driven by a general `resize()` callback:
+- Static initialization computes a base scale as min(screenHeight/720, screenWidth/1280), then derives several proportional layout constants.
+- The HUD constructor creates a default `Stage()`, builds its actor tree and positions controls using current `Gdx.graphics.getWidth()/getHeight()`.
+- `b(F)` is a substantial layout routine: stores a global HUD scale factor, reads current screen dimensions, resizes/repositions the touchpad and rebuilds/repositions several Tables. It also uses the configured safe-area/control offsets from ExiledKingdoms fields.
+- `a(F)` updates vertical positioning for several HUD tables and the touchpad.
+- `l()` reapplies device/control-mode settings, updates visibility, applies configured scale/offset values through `b(F)` and `a(F)`, refreshes player/companion button styles and calls `B()` for the companion portrait.
+- `l()` is called from GameScreen construction and from settings/configuration paths (including `Settings`-related and controller/UI configuration code). This is the existing explicit relayout mechanism.
+
+### Viewport and resize
+
+- The Stage is created with the no-argument constructor. The HUD constructor uses current graphics dimensions to place actors.
+- The active GameScreen `resize(int,int)` method is empty.
+- A repository-wide scan found no `Stage.getViewport().update(...)` call for the active HUD Stage and no `Stage.dispose()` invocation in this Smali archive.
+- Do not conclude from this alone that the viewport is broken or that a runtime leak occurs: the default Stage/Viewport behavior and application lifecycle may cover some cases. What is confirmed is that no explicit HUD viewport update or Stage disposal call is present in the inspected Smali.
+- A separate `Stage.getViewport()` call exists in another class, not the active HUD owner.
+
+### Shutdown path
+
+- `ExiledKingdoms.dispose()` calls GameAssets cleanup, Assets disposal, renderer cleanup, then `GameHUD.I()`, followed by another UI cleanup.
+- `GameHUD.I()` invokes cleanup methods on a list of HUD/UI helper classes, then sets the singleton field `u0` to null.
+- `GameHUD.I()` does not call `Stage.dispose()`, `Stage.clear()`, or explicitly dispose the Stage's Batch in the inspected method.
+- Since the singleton is nulled after helper cleanup, the Stage becomes unreachable through the GameHUD singleton; exact disposal of the Stage-created Batch/native resources is not established by the inspected code.
+
+### Safe integration implications
+
+1. A new mod window should be attached to the existing HUD Stage, but should own and remove only its own Actor(s).
+2. Do not clear the whole Stage when closing a mod window; it contains core controls and other game windows.
+3. Prefer a dedicated relayout method for new mod UI, invoked through the existing explicit HUD settings/layout path only when necessary. Do not patch the empty GameScreen.resize() blindly.
+4. Before adding a Stage-level animation manager, confirm that it does not add another Stage.act()/draw() call. The current Stage lifecycle already has one act path and one draw path.
+5. The active shutdown path currently has no explicit Stage disposal in the inspected Smali. If a new helper owns its own textures/actions, give that helper an explicit cleanup path and do not assume the Stage will dispose those resources.
+
+Evidence:
+- CONFIRMED: HUD scale/layout routines, their call sites, constructor sizing, GameScreen empty resize, application dispose order, helper cleanup calls and singleton reset.
+- NOT CONFIRMED: actual viewport behavior across device rotation/resolution changes, whether the Stage's Batch is disposed indirectly elsewhere, and runtime resource leakage. No runtime profiling/build/test was performed.
