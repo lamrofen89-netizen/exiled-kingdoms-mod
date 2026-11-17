@@ -1531,3 +1531,114 @@ No code changes, APK build, or runtime test performed.
 - Enemy Cards therefore depend on both MobQuirks and WorldAnswer data in addition to MobIntro UI/localization. Porting the card UI without those data sources would produce incomplete cards.
 
 No code changes, APK build, or runtime test performed.
+
+
+## Hybrid UI visual-system research (2026-11-17)
+
+The owner explicitly wants the visual style of Hybrid's newer windows considered for the active mod. This is a research/design direction only; no UI resources or code have been copied into the active project.
+
+### UI archive evidence
+
+- Source: `ui_EK_Hybrid.zip`
+- Size: 13,302,646 bytes
+- ZIP entries: 172; files: 166
+- SHA-256: `a23dbced460a2a06246cf894e938712f98d9b0a59df19b8400300dba45648ff6`
+- The archive contains the UI skin, fonts, book/grimoire artwork, skill-tree artwork, localized strings, intro art, and general interface images.
+- This archive is not the whole visual dependency set. Some windows resolve character/enemy images and icons through GameAssets/graphics atlases; particles are in the separate particle archive.
+
+### 1. General Scene2D skin
+
+Files:
+- `ui/uiskin.json`, `ui/uiskin_ru.json`
+- `ui/uiskin_desktop.json`, `ui/uiskin_ru_desktop.json`
+- `ui/uiskin.atlas`, `ui/uiskin.png`
+
+Confirmed:
+- Four skin configurations share the same small atlas layout; font choices differ between language and desktop variants.
+- The skin defines standard LibGDX Scene2D styles for windows, dialogs, text buttons, scroll panes, select boxes, split panes, progress bars, sliders, labels, text fields, checkboxes, lists, touchpads and trees.
+- Named label styles include menuLabelStyle, menuLabelSmallStyle, menuLabelStrongStyle, menuLabelStrongMidLargeStyle, menuLabelStrongLargeStyle, menuLabelStrongVeryLargeStyle, menuLabelSubStrongStyle, menuLabelBlueStrongStyle and menuLabelGreenStrongStyle.
+- The palette includes white/black, green, red, orange, brown, blue and lightbrown. The main menu button styles use brown/orange pressed/up drawables.
+- The atlas is a compact reusable skin, not the source of all the ornate newer-window visuals. The richer visual identity is supplied by dedicated textures, atlases and custom drawing in window classes.
+
+### 2. Grimoire / book visual language
+
+Exact resource references in `GrimoireArtV5.smali`:
+- `data/ui/paperbg.png` (768×512)
+- `data/ui/book/book_atlas.png` (1024×512)
+- `data/ui/fonts/book_body32.fnt`
+- `data/ui/fonts/book_bold32.fnt`
+- `data/ui/fonts/book_italic30.fnt`
+- `data/ui/fonts/book_title60.fnt`
+- `data/ui/fonts/ruslan_display64.fnt`
+
+The UI archive contains the paper background, book atlas and four book font families. It does **not** contain `ruslan_display64.fnt` in the supplied snapshot, although the Smali references it. This is an unresolved resource dependency; it may be supplied outside the uploaded UI archive and must be located before any exact resource port.
+
+Related window classes include `GrimoireV5`, `GrimoireHeroV5`, `GrimoireGearV5`, `GrimoireSkillsV5`, `GrimoireMasteryV5`, `GrimoireChronicleV5`, `GrimoireTraitV5`, `GrimoirePageV5`, `GrimoireArtV5` and `PageCurlV5`. The visual system combines parchment, book-specific typography, atlas decorations and page-turn rendering. It is not just a generic Scene2D Window skin.
+
+The active mod already has a divergent Hero Grimoire descendant. Do not replace it with Hybrid's Grimoire wholesale; reuse only verified visual elements/helpers where compatible.
+
+### 3. Skill-tree visual assets
+
+Files:
+- `ui/skill_tree/tree_background.png` (1536×1024)
+- `ui/skill_tree/unlock_atlas.png` (1254×1254)
+
+`SkillTreeArtV5.smali` explicitly loads both textures, sets linear filtering, slices the unlock atlas into frames, and builds panel drawables. This is a separate bespoke visual layer, not a property of the generic skin.
+
+The owner has explicitly said Skill System V5 is a design reference for Perks only; active Skills/Schools must not be replaced or redesigned. The dark framed tree background and unlock effects may be studied as visual inspiration, subject to a separate asset/license/compatibility check.
+
+### 4. New information windows: Enemy Cards and Dungeon Trials
+
+- `MobIntroDialog.smali`: 122,473 bytes.
+- `CardFx.smali`: 29,121 bytes, with nested `Backdrop`, `AuraImage` and `Swarm` helpers.
+- `DungeonDialog.smali`: 52,522 bytes.
+
+The enemy card is not a simple static panel. It resolves the NPC's spawn ID to Rules.Spawn.spriteName, obtains the animation set from GameAssets, takes an idle frame as a TextureRegion, and uses a cache of trimmed regions. CardFx supplies layered/procedural backdrop, aura and swarm effects. Thus the portrait dependency is routed through the graphics/animation system rather than being a standalone portrait PNG in the UI archive.
+
+The dialog reads localized keys such as MOB_INTRO_NEMESIS, MOB_INTRO_CHAMPION, MOB_INTRO_ELITE, MOB_INTRO_QUIRK, MOB_INTRO_LEVEL, MOB_INTRO_STRENGTH, MOB_INTRO_WEAKNESS, MOB_INTRO_HINT, MOB_INTRO_FIGHT, MOB_INTRO_NEVER and MOB_STATS_*.
+DungeonDialog reads DUNGEON_* and MOB_INTRO_* keys. The supplied `ui/strings/strings.txt` includes Russian translations for these groups, including Nemesis history/adaptation/reward and Dungeon Trial text.
+
+This means the complete visual port of either feature must account for:
+1. window/dialog Smali and its Scene2D or custom drawing code;
+2. skin/font resources;
+3. localization keys;
+4. graphics/animation atlas dependencies;
+5. CardFx and particle dependencies where used;
+6. runtime data providers (MobIntro, Nemesis, WorldAnswer or DungeonTrials).
+
+### 5. Other newer window classes found
+
+The Hybrid Smali archive includes dedicated windows/panels beyond the Grimoire and enemy/dungeon cards, including:
+- `FactionWindow`
+- `SetsWindow`
+- `StatsWindow`
+- `TraitsPanel`
+- `TraitPointsWindow`
+- `DamageResistancePanel`
+- `ItemDetailsPanel`
+- `ItemHeaderPanel`
+- `SkillDetailsPanel`
+- `QuestJournalWindow`
+- `QuickSlotWindow`
+
+Their presence is confirmed, but each class still needs an individual visual/call-flow audit before classifying its layout as new, inherited or safe to adapt. Class names alone do not prove that every window is visually novel.
+
+### 6. Preliminary adaptation strategy (not implementation authorization)
+
+Treat the visual style as a reusable design layer separate from gameplay systems:
+- identify a small shared set of panel, title, section, button, tab, scroll and typography primitives;
+- distinguish reusable assets from window-specific artwork;
+- keep Android/mobile sizing and text density separate from desktop skin variants;
+- add the theme to newly created mod windows first, rather than restyling original game windows globally;
+- preserve the active Grimoire's custom behavior and use narrow visual adaptations only after the current target resources are inspected.
+
+Preliminary scope distinction:
+- Reusing isolated textures/fonts/style definitions is likely much smaller than porting a complete Hybrid window.
+- Porting a complete information window still requires its data providers, event flow, localization, graphics and lifecycle. Enemy Cards and Dungeon Trials are therefore not "UI-only" ports.
+- No active UI/resource archive was revalidated in this pass, so compatibility with the current mod's exact assets and font loading remains unproven.
+
+### Evidence status
+
+- CONFIRMED: UI archive inventory/checksum; skin definitions and font variants; exact GrimoireArtV5 and SkillTreeArtV5 resource references; MobIntroDialog/CardFx/DungeonDialog class sizes and observed resource/data call paths; localized key groups in strings.txt.
+- INTERPRETATION: Hybrid's newer-window appearance is produced by a combination of a shared Scene2D skin, specialized textures/atlases/fonts, and per-window custom rendering. Copying only uiskin files would not reproduce the complete style.
+- UNRESOLVED: source and compatibility of ruslan_display64.fnt; exact UI resource overlap with the current active mod; full asset/call-flow audit for each listed window; runtime visual behavior across Android screen sizes.
