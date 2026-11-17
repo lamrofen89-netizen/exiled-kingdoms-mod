@@ -80,7 +80,7 @@ The temporary ID 0 on a newly created destination slot is not, by itself, an ide
 - The logs do not establish a forced process restart between save and load.
 - The exact Smali source/build identity for these logs is not independently proven. Re-run against the current source baseline if strict current-build confirmation is required.
 - During Ground Loot TAKE, the Hero backpack is initially RAW. It is migrated to `HERO:PLAYER` on the subsequent owner-binding/equip path. The ID survives in this test, so this is an observation to track, not a demonstrated defect.
-- The reverse route `Hero → Ground Loot → Companion backpack/equipment → Save/Load` remains untested.
+- The reverse route `Hero → Ground Loot → Companion backpack/equipment → Save/Load` is not a valid normal-UI test target in the current source: the shared `Lootable` TAKE handler inserts into the Hero backpack through `Character.q(I)`, while `CompanionBagTransferBridge` accepts only a `COMPANION` source owner. Do not schedule this reverse route unless a separate, reachable game mechanic is found.
 
 ## Next runtime test
 
@@ -93,3 +93,16 @@ Use an eligible non-stackable equipment item with a known InstanceId:
 5. Check that the Hero source and Ground Loot source no longer retain duplicate records.
 
 Keep the raw logs outside GitHub; publish only summarized evidence and their hashes.
+
+
+## Follow-up source check — reverse route reachability (2026-11-17)
+
+The current supplied `smali.zip` (SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`) was checked with Python:
+
+- The shared `Lootable` TAKE path in `e/a/d/e/h.smali` invokes `Character.q(I)` to add the item to the Hero backpack.
+- The same path calls `GroundLootPickupBridge.begin(...)` and `CompanionBagTransferBridge.begin(...)`; each bridge independently validates its source owner type.
+- `GroundLootPickupBridge` accepts only `GROUND_LOOT`.
+- `CompanionBagTransferBridge` accepts only `COMPANION`; therefore it rejects a Ground Loot source.
+- The store path's `HeroToCompanionTransferBridge.begin(...)` accepts a destination owner of type `COMPANION`, not `GROUND_LOOT`. `ContainerItemIdentityTransfer` is explicitly restricted to MapContainer and WorldContainer.
+
+This confirms that the normal Lootable TAKE route is Hero-directed and that the proposed Ground Loot → Companion leg is not implemented by the current shared handler. The previous “remains untested” wording is superseded; this is a reachability limitation, not an untested identity-preservation scenario.
