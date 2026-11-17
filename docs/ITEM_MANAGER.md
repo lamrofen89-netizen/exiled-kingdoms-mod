@@ -4,7 +4,7 @@
 **Current source baseline:** `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`  
 **Latest audit:** [Deepfrost Cognac Ground Loot audit](audits/ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md)
 
-## Purpose
+## Full audit archive\n\nThe complete source-document archive, including the historical CORE/appendices, numbered continuations v1.17 and v1.30-v1.47, dated 2026-11-17 updates, ADRs and roadmap snapshots, is indexed in the [ItemManager audit archive](itemmanager-audit/README.md). Read its [source-baseline matrix](itemmanager-audit/BASELINE_MATRIX.md) before using historical findings: the original Library audit set targets the older 2026-11-14/15 Smali SHA, not the current 2026-11-17 archive.\n\n## Purpose
 
 Track individual identity for eligible non-stackable equipment using ItemRecord / InstanceId while items move between supported owners and slots. ItemManager is a universal identity and ownership foundation. Future item upgrading / smithing mechanics belong in separate systems and remain outside this audit.
 
