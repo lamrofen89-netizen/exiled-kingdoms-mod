@@ -1116,3 +1116,47 @@ Hybrid dungeon content is assembled from several layers:
 5. Dedicated DungeonTrials for the separate dungeon challenge/boon loop.
 
 No universal random-room event generator was identified in the supplied TMX/Smali scope. This does not exclude behavior driven by quest/conversation scripts outside the map archive.
+
+
+## TMX runtime pipeline verified in Hybrid Smali (2026-11-17)
+
+The map-object statistics above were cross-checked against the supplied Hybrid Smali archive.
+
+### Spawn object loading
+
+`Screens/GameScreen` parses TMX `spawn` objects during map setup:
+1. If `spawntable` exists, it calls `GameWorld.spawnTables.pickEntry(tableId)`.
+2. If the map object has `spawnChance`, it rolls an integer 1–100 and rejects the spawn when the roll exceeds the configured value.
+3. It checks the NPC's persistent-death state where the spawn identifier is applicable.
+4. It creates `MonsterSpawn` from the selected `SpawnTableEntry`, passing the selected spawn ID and SpawnData.
+5. It applies optional wander, faction, facing, tag, and conditions fields.
+6. `quest_location` and `quest_spawn` are read as a pair and stored on MonsterSpawn through `setQuestLocation(location, questSpawn)`.
+7. `event_location` and `event_spawn` are read as a pair and stored through `setEventLocation(location, eventSpawn)`.
+8. It also carries unique tags and may create a conversation Trigger from the SpawnTableEntry's conversation range/conditions.
+9. The primary MonsterSpawn is added to GameLevelData.spawns; secondary and tertiary spawn lists from the selected table entry are placed at random free coordinates near the primary spawn.
+
+Important distinction: the map object's `conditions` field is copied into MonsterSpawn by `setConditions`; it is not the same as a trigger action. Quest/event location metadata are also separate fields.
+
+### SpawnTable selection
+
+- `SpawnTables` loads its table-name list from `data/world/spawntables/list.txt`.
+- Each `SpawnTable` reads `data/world/spawntables/<name>.txt`.
+- `SpawnTable.pickEntry(rarity)` filters entries through `SpawnTableEntry.matches(rarity)`, then randomly chooses among matches.
+- If the requested rarity has no entries, selection falls back one tier at a time: ULTRA_RARE → RARE → UNCOMMON → COMMON. If COMMON has no matching entry, it returns null.
+- `SpawnTableEntry.matches` requires the player's level to be within min/max and its rarity to match; it also evaluates the entry's ConditionsSet.
+- Entry records can define primary spawn ID/SpawnData, faction, min/max level, rarity, conversation range/conditions, and secondary/tertiary spawn lists, tags and placement distances.
+
+Thus spawn-table composition is level-, rarity-, and condition-dependent, and can create multi-creature groups with optional conversation behavior. This is a reusable encounter composition layer, not a separate dungeon event system.
+
+### Scripted trigger command path
+
+- `ActionsSet` parses action strings into `ScriptedAction.ActionType` values and executes each action in order.
+- `NPCSpawn` is a supported action type, alongside NPCDespawn and other quest/map actions.
+- The four explicit NPCSpawn trigger uses counted in the supplied maps are only the visible map-trigger instances; conversations and other script sources may also issue spawn/despawn actions.
+- `Condition` parses trigger condition types; `MapItem` separately reads `conditions_activate` and `conditions_deactivate`.
+
+The earlier H10 mine example is precisely gated by `goblin_hunt2=10` and `NPCNotinArea#teram`; its trigger action is `NPCSpawn#teram`.
+
+### Scope boundary
+
+The uploaded map archive contains TMX/TSX/PNG only. It does not include the Hybrid conversation/script text resources or an active-mod TMX comparison archive. Therefore the current audit can prove map-side trigger wiring and Smali runtime support, but cannot yet exhaustively enumerate dialogue-driven spawns or compare active map content.
