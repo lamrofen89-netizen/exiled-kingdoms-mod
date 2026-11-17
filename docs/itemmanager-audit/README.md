@@ -1,0 +1,32 @@
+# ItemManager audit archive
+
+This directory contains the complete source-document archive transferred from the ChatGPT Library folder `/Exiled kingdoms mod/Аудит` and the additional audit Markdown files attached separately in the project conversation.
+
+## Start here
+
+1. [Audit protocol for AI agents](protocol/README_ItemManager_Audit_Protocol_AI_Agents.md)
+2. [Current source/version matrix and compatibility warning](BASELINE_MATRIX.md)
+3. [Current project roadmap v3](roadmap/ItemManager_Project_Status_Roadmap_2026-11-17_v3.md)
+4. [Latest chronology correction handoff](chronology/ItemManager_v3_Chronology_Correction_Handoff-1.md)
+5. [Latest InstanceId eligibility ADR v2](adr/ItemManager_ADR_InstanceId_Eligibility_2026-11-17_v2.md)
+6. [Latest audit updates: F019](updates/ItemManager_Audit_Update_2026-11-17_F019.md) and [F025/F022](updates/ItemManager_Audit_Update_2026-11-17_F025_F022.md)
+
+## Archive layout
+
+- `protocol/`: audit protocol.
+- `archive/source-baseline-2026-11-14-15/`: original Library documents, preserved under their original filenames. These documents describe the earlier Smali source hash shown in the baseline matrix.
+- `continuations/`: continuation files v1.31 and v1.32 that were attached separately and had not been copied into the Library folder.
+- `adr/`: InstanceId eligibility architecture decision records.
+- `updates/`: dated finding updates and LoadLifecycle patch notes.
+- `roadmap/`: roadmap snapshots v1, v2 and v3. The unversioned v1 file existed twice in the Library/conversation inventory with matching content; one canonical copy is stored here.
+- `chronology/`: correction handoff concerning the chronology of IntegrationGaps patch v3.
+
+## Preservation rules
+
+The imported source documents were copied as source material, not silently rewritten to match the current Smali archive. Versioned files are retained rather than collapsed into a single "latest" document. When two copies of the same unversioned roadmap were found, their displayed content matched and only one canonical copy was retained.
+
+Do not treat the historical audit archive as proof that every finding was revalidated against the 2026-11-17 source. Use the baseline matrix and the latest dated updates to understand what is current. Preserve the original audit text; record corrections in dated updates or new versions.
+
+## Scope boundaries
+
+Armor-set auditing remains deferred until ItemManager and equipment upgrades are complete. Hybrid map research, dungeon generation and other mod subsystems must remain in their own documentation trees.
