@@ -281,3 +281,16 @@ Next research:
 2. Compare active-map data when supplied; current active snapshot has no TMX archive.
 3. Continue Champions/Nemesis/MobIntro analysis and keep AIWrapper consumable preservation invariant.
 4. Do not edit active Smali or port code without a fresh target archive and explicit selection.
+
+
+## TMX audit update (2026-11-17)
+
+Archive `tmx_EK_Hybrid.zip` SHA-256: `1bac8f23e8d0d77a8138295d4a213a046f7d7b22023e42ade546c03a6b40ccd0`; 137 TMX, 82 TSX, 101 PNG.
+
+Map object counts: 4,856 spawn, 465 traps, 450 mapitems, 100 secret doors, 99 triggers, 196 transitions, 143 staticNPC. Spawn data: 1,093 spawntable references across 24 table IDs; 504 conditional spawns; 318 quest_spawn markers (81 value 1, 237 value 2); 333 respawn fields; 161 unique_tag fields. 40 DynamicEvent anchors use 38 unique IDs and match all 38 Hybrid world event-location records.
+
+Trigger commands are mainly dialogue/state: 79 StartConversation, 52 SetVariable; only 4 NPCSpawn trigger actions. Examples include D9 crypt and I3 Ark ambushes, E9 outlaw group, and H10 mine Teram. Trap objects use only spikes (373) and bear (92). Interactive mapitems include 179 grates, 71 bridges, 55 energy barriers, 50 levers, and 49 barriers; conditional activation/deactivation controls environmental mechanisms.
+
+Updated model: dungeon content uses DynamicEvent anchors, conditional map spawns/spawn tables, a small number of scripted trigger encounters, quest-controlled mapitems, and the separate DungeonTrials system. No universal random-room event director found in the supplied archive scope.
+
+Next: inspect Hybrid Smali handlers for the TMX trigger/action/condition properties, trace SpawnTable selection and respawn lifecycle, and inspect conversation scripts for combat encounters not explicitly represented by NPCSpawn triggers. Compare active map data only when its archive is supplied. Armor-set audit remains paused until ItemManager and equipment upgrades are complete.
