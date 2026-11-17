@@ -2697,3 +2697,44 @@ Evidence:
 - CONFIRMED: active/Hybrid archive hashes; active GameHud bridge contents; active `Le/a/d/y`, `Le/a/d/m1`, `Le/a/d/e/r` descriptors, sizes, inheritance and fields; Hybrid HUD fields/methods; Hybrid HudBar and SkillButton state fields/methods.
 - INTERPRETATION: active `Le/a/d/m1` is likely the counterpart to Hybrid SkillButton; active HUD architecture includes project-specific quickbar changes.
 - NOT VERIFIED: exact obfuscated method mapping, exact active health/mana/XP bar implementation, visual parity, frame-time behavior and device runtime. No code, assets, APK or gameplay state modified/tested.
+
+
+## Active HUD progress bars: obfuscated equivalents identified (2026-11-17)
+
+This section refines the preceding HUD comparison. The active project does have custom progress-bar actors; the earlier statement that the exact active bar class was not yet identified is now resolved.
+
+### Active classes and construction
+
+- `smali/e/a/d/a.smali` (source label `ADTProgressBar.java`): 14,885 bytes, extends Scene2D `Actor`, five methods. It is a horizontal progress bar.
+- `smali/e/a/d/b.smali` (source label `ADTVerticalProgressBar.java`): 4,769 bytes, extends Scene2D `Actor`, three methods. It is a vertical progress bar.
+- Active `Le/a/d/y` constructs three horizontal bars in fields `v`, `w`, `x`, and two vertical bars in `y`, `z`. These are added directly to HUD Tables during HUD construction.
+- Horizontal constructor parameter selects one of three base NinePatch/color variants; the vertical constructor selects matching base drawable variants. Both use the shared GameAssets NinePatch `I` as the fill drawable.
+- The public `a(F)` setter writes the fill fraction directly. Values below 0.02 (horizontal) or 0.05 (vertical) are clamped to zero. No interpolation state, time delta, or delayed damage ghost is stored in either active bar class.
+- The horizontal bar can render a centered text label. The vertical bar only draws background and fill in the inspected implementation.
+
+### Hybrid HudBar behavior compared with active bars
+
+Hybrid `HudBar` is not merely a renamed version of active `ADTProgressBar`; it adds a separate animation model:
+- `value`: target value;
+- `shown`: interpolated visible value;
+- `ghost`: delayed trailing value after a decrease;
+- `ghostHoldUntil`: hold deadline;
+- `lastNanos`: real-time delta tracking.
+- `step()` caps the elapsed time step at 0.1 seconds. On a decrease, the visible fill approaches the target at up to 2.5 fraction units per second, while the ghost is held for approximately 0.45 seconds and then decreases at 0.6 fraction units per second. On an increase, the visible fill approaches the target at 0.9 fraction units per second. These rates are directly encoded in the inspected method.
+- The draw method renders the ghost with a separate tint and can add a pulsing low-health glow when the value is below 0.3.
+- The Hybrid bar supports text and an adrenaline drawable state.
+- `setValue` clamps NaN/out-of-range input to [0,1] and normalizes values below 0.02 to zero.
+
+The active horizontal bar and Hybrid HudBar both use NinePatch drawing and optional centered text, but the active implementation updates the fill fraction immediately and has no delayed-damage visualization or low-health pulse in the inspected class. The active vertical bar is simpler still.
+
+### Interpretation and adaptation boundary
+
+- The delayed ghost, smoothing and low-health pulse are confirmed Hybrid additions relative to the identified active progress-bar actors.
+- This is a bounded visual enhancement candidate: it can potentially be implemented as a new helper actor or by adding a sibling actor, avoiding changes to the active HUD layout and existing progress-bar contracts.
+- Before implementation, inspect every call site of active `Le/a/d/a;->a(F)V` and `Le/a/d/b;->a(F)V`, determine which bar corresponds to HP, mana, XP and companion state, and inspect the active NinePatch assets/colors. The current pass confirms the actor types and their construction count, but does not yet map every field to a specific displayed resource.
+- Do not replace the active classes wholesale: they have their own thresholds, draw/text behavior and are used by the active HUD.
+
+Evidence:
+- CONFIRMED: active bar class descriptors, source labels, inheritance, method counts, constructor selection, direct fraction setters, clamping thresholds, HUD construction count and shared fill NinePatch; Hybrid HudBar timing/interpolation/ghost/low-glow behavior.
+- NOT YET MAPPED: semantic mapping of each active bar field to player HP/mana/XP/companion resource; all setter call sites outside the HUD update method; visual asset parity and runtime behavior.
+- No source code, assets, APK or gameplay state modified/tested.
