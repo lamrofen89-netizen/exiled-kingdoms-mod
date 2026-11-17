@@ -189,3 +189,25 @@ The active PatrollerAI is project-specific and significantly different from Hybr
 - CompanionBrain: high; multiple decision branches.
 - DungeonTrials: high; mob family, persistence, UI, dialog and stat dependencies.
 - Blood Moon: medium/high; event hooks plus new shard item and assets.
+
+
+## Latest research checkpoint (2026-11-17, continuation)
+
+Read the latest additions in `HYBRID_RESEARCH.md` before continuing. The journal now includes:
+
+- Full catalog of 39 named Mob Quirks (IDs 1–39), localized meanings, central Smali hook routing, and several directly confirmed numerical modifiers.
+- Confirmation that CompanionAI exists in both active and Hybrid. The active main update method is obfuscated `a(int)` (374 lines); Hybrid `update(int)` is 697 lines and adds explicit CompanionBrain calls for dodge, target selection, combat, skills, engagement and idle. Do not replace the active state machine wholesale.
+- WorldEvents runtime comparison: both versions load `data/world/event_locations.txt` and `data/world/events.txt`, and expose matching method shapes under different names. The runtime subsystem is already present in active; compare the active world data before considering changes.
+- Armor-set tier token grammar, all direct total fields, all 34 signature-effect descriptions, and SetEffects hook distribution.
+- Blood Shard icon key confirmed: Hybrid item ID 8870 references `blood_shard`, and `graphics/items.pack` contains a region with the exact same key.
+- Resource filename search is not sufficient to establish missing icons/cards: atlas regions and runtime texture lookup must be inspected.
+
+Current unresolved work:
+1. Complete branch-level CompanionAI comparison only if a specific tactical behavior is selected.
+2. Compare active world event data with Hybrid's 17 event records and 38 location records.
+3. Inspect MobIntroDialog texture/portrait selection and the purpose of `ui/intro/intro_1..11.png`.
+4. Search for additional dungeon-specific triggers beyond DungeonTrials.
+5. Finish active-resource comparison for Blood Shard and enemy cards when the active graphics/UI archives are available.
+6. No porting or code edits are authorized yet.
+
+Important preservation invariant remains unchanged: active enemy AI must retain AIWrapper, per-NPC consumable inventory/counts, healing/mana thresholds, 3-second cooldown, logging, bestiary data and the PatrollerAI callsite. Hybrid MobTactics' generic one-time heal must not be added unchanged.
