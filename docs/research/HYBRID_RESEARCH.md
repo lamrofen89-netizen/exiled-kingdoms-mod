@@ -2606,3 +2606,94 @@ Evidence:
 - CONFIRMED: archive checksums, PageCurlV5 byte identity, Capture descriptor-only differences, Grimoire class size/method-count differences, active companion/Perks additions, Hybrid helper methods and their call sites.
 - INTERPRETATION: WindowFx and CardFx are the strongest reusable visual patterns, but they should be adapted as independent helpers after the active HUD/actor lifecycle is mapped.
 - NOT VERIFIED: visual parity, frame-time impact, behavior under pause/low frame rate, controller usability, and runtime stability. No patch, APK build, or device test was performed.
+
+
+## HUD and combat-interface architecture comparison (2026-11-17)
+
+Source snapshots:
+- Active `smali.zip`: 5,626,181 bytes, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`.
+- Hybrid `smali_EK_Hybrid.zip`: 4,066,104 bytes, SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`.
+
+### Important correction: the active GameHud descriptor is a small mod bridge
+
+The active archive's `net/fdgames/UI/GameHud.smali` is only 2,426 bytes and contains seven methods. It constructs the active InventoryWindow and TraitPointsWindow, provides access to the Stage through obfuscated `Le/a/d/y`, and has empty bridge methods `updateSkillButtonsIfAvailable()`, `hideWindow()`, and `openCompanionInventory()`.
+
+Hybrid's `net/fdgames/UI/GameHud.smali` is 297,160 bytes and contains the full HUD implementation (including layout, rendering, controller input, skill buttons, quick slots, recovery, world map, dialogs, and mode changes). These are not equivalent source files. A descriptor-only comparison would be misleading.
+
+### Active HUD is present under an obfuscated class
+
+The active class `Le/a/d/y` is 254,416 bytes and contains the real HUD/Stage implementation. Its fields include:
+- a Stage;
+- arrays of `Le/a/d/m1` skill-button-like actors and `Le/a/d/e/r` quick-slot actors;
+- multiple Tables, ImageButtons, Labels and a Touchpad;
+- a quick-toggle ImageButton and companion quick-heal state;
+- numerous HUD actor references and mode/state fields.
+
+The class exposes a large set of public operations for HUD update, layout, interaction, quick slots, map drag, inventory, and screen mode. The active `GameHud.getStage()` bridge explicitly returns `Le/a/d/y.J().a()`. Thus the active HUD is not absent; its main class is obfuscated and extended with project-specific hooks.
+
+Active `Le/a/d/m1` is a 107,267-byte Image actor with skill-related fields, cached max HP/mana values and a custom draw method. It is a likely active counterpart to Hybrid `SkillButton`, but exact method/field mapping requires a full method-by-method comparison; do not rename or replace it based on resemblance alone. Active `Le/a/d/e/r` is a 29,925-byte Image actor with quick-slot/item-related fields and a custom draw method.
+
+### Hybrid HUD composition
+
+Hybrid `GameHud` owns:
+- `HudBar` instances for three primary bars and XP;
+- `HudBarSmall` for companion HP and another compact bar;
+- `SkillButton[]`;
+- `ControllerImageButton[]` plus a primary controller image button;
+- `HudCharacterButton` and `HudRecoveryButton`;
+- quick-slot ItemSlotImage actors;
+- world-map, settings, save, inventory, companion portrait, and other HUD controls.
+
+It exposes explicit methods for layout refresh, selected-skill refresh, skill-button update, quick-slot selection/use, recovery, controller input, and HUD mode changes. The active obfuscated HUD exposes corresponding broad areas of behavior, but the source-level mapping is not yet complete.
+
+### Hybrid HudBar: animated value and damage ghost
+
+The Hybrid `HudBar` is a custom Scene2D Actor, not a standard ProgressBar.
+- `setValue(float)` updates the target value.
+- Its draw/update path advances a displayed value toward the target and maintains a second `ghost` value with a hold timer, using `System.nanoTime()` for timing.
+- This creates a delayed trailing segment after a value reduction (a damage/consumption ghost), while the main bar moves toward the new value.
+- It selects NinePatch drawables from shared GameAssets and can switch its drawable when `setAdrenaline(boolean)` changes.
+- It can display text and includes a low-glow flag.
+- `HudBarSmall` is a reduced companion-style bar with a simpler draw path and adrenaline state.
+
+The active HUD's obfuscated field inventory shows multiple custom actor references, but this pass has not yet identified an exact active class equivalent to Hybrid HudBar. Therefore the delayed-ghost bar is a confirmed Hybrid feature and an unverified active-project gap, not a confirmed absence.
+
+### Hybrid SkillButton visual and state model
+
+Hybrid `SkillButton` is a custom Image actor. Its fields include:
+- skill identifier/text and key index;
+- active/ready state;
+- melee/ranged requirements;
+- highlighted state;
+- press timing and UI scaling;
+- custom drawable and color state.
+
+Its public API includes `setSkill`, `activate`, `highlight`, `unhighlight`, `reset`, and a custom draw method. This is richer than a plain ImageButton: visual state is explicitly tied to skill readiness, weapon requirements and selection/highlight state.
+
+The active `Le/a/d/m1` is structurally similar in that it is an Image actor with skill-related state and a custom draw method, but the exact behavioral equivalence has not yet been proven. Active Grimoire and quickbar hooks also modify skill/quick-slot behavior, so a future comparison must preserve those integrations.
+
+### Controller and quick-slot HUD integration
+
+Hybrid's `GameHud` directly owns `ControllerImageButton` controls and calls `updateBlink()` on controller/character buttons. It also owns quick-slot actors and routes selection/use through `useQuickSlot`, `useSelectedQuickSlot`, and `nextQuickSlot/previousQuickSlot`.
+
+The active HUD's `Le/a/d/y` contains the quick-toggle control and quick-slot actor array, while the active project adds:
+- `CompanionQuickbarHooks`;
+- `CompanionQuickbarToggleListener`;
+- `CooldownCounterHooks`;
+- `UiLifecycleDiagnostics);
+- companion exchange/grimoire quickbar integration.
+
+This means the active HUD has project-specific companion quickbar and cooldown functionality that must not be overwritten by a Hybrid HUD copy.
+
+### Current conclusions and next audit boundary
+
+1. Do not replace active `Le/a/d/y`, `Le/a/d/m1`, or `Le/a/d/e/r` with Hybrid classes. The active class graph is obfuscated and includes custom companion/quickbar hooks.
+2. The Hybrid delayed-ghost bar is a useful candidate visual behavior. First identify the active bar actor and its update/draw lifecycle.
+3. The Hybrid SkillButton readiness/highlight model is useful as a reference, but map its states against active `Le/a/d/m1` before considering any hook.
+4. ControllerImageButton and WindowFx are helper patterns, not replacements for the active HUD.
+5. Next focused work should trace active `Le/a/d/y` update/draw methods and identify its health/mana/XP bar actors, then compare their interpolation and feedback behavior with Hybrid HudBar.
+
+Evidence:
+- CONFIRMED: active/Hybrid archive hashes; active GameHud bridge contents; active `Le/a/d/y`, `Le/a/d/m1`, `Le/a/d/e/r` descriptors, sizes, inheritance and fields; Hybrid HUD fields/methods; Hybrid HudBar and SkillButton state fields/methods.
+- INTERPRETATION: active `Le/a/d/m1` is likely the counterpart to Hybrid SkillButton; active HUD architecture includes project-specific quickbar changes.
+- NOT VERIFIED: exact obfuscated method mapping, exact active health/mana/XP bar implementation, visual parity, frame-time behavior and device runtime. No code, assets, APK or gameplay state modified/tested.
