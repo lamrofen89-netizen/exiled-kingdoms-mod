@@ -829,3 +829,74 @@ The 17 Hybrid world-event rows are named roaming-monster sightings, not dungeon-
 - Some events include secondary spawn IDs (e.g. minotaur, troll, skeleton, ursan groups); others are single-spawn sightings.
 
 The exact data remains in Hybrid's `world/events.txt`; the list above is a category-level summary, not a replacement for the source table.
+
+
+## Scope adjustment: armor sets deferred (2026-11-17)
+
+Per user decision, armor-set research is paused and removed from the active audit queue. Do not spend further audit time on ItemSets, SetEffects, set UI or set balancing until both prerequisites are complete:
+1. ItemManager is fully implemented and stabilized.
+2. Equipment upgrade system is implemented.
+
+Previously collected Hybrid armor-set findings remain historical reference only. They are not an active porting target and must not drive implementation before those prerequisites.
+
+## Champion and Nemesis lifecycle deep-dive (2026-11-17)
+
+### Distinct layers
+
+The inspected Hybrid implementation keeps three concepts separate:
+- Direct champion spawn variants: MobQuirks.directChampion(spawnId, level) can replace a base spawn with a predefined champion spawn ID. The predefined CHAMPIONS mapping assigns two quirk IDs to named champion variants.
+- Random elite affixes: MobAbilities.ensure(NPC) builds the runtime mob model, resolves family/tier/abilities and can roll an affix using stable NPC-based randomness and the configured elite chance. This is separate from direct champion replacement.
+- Nemesis: a persistent, evolving named champion selected from the champion catalog and tracked across areas/encounters. It is not simply another random affix.
+
+### Runtime model
+
+MobAbilities$Mob stores the per-NPC runtime state, including:
+- champion, affix, family, tier;
+- quirk1, quirk2, nemesis;
+- ability cooldown/readiness arrays and pending ability/target;
+- combat tracking such as damage by type, engagement time, HP percentage;
+- quirk-specific state for summons, banners, shields, stolen items, reassembly, desertion, regeneration and one-time effects.
+
+This confirms that champion/elite behavior is spread across a shared runtime record and several hook families; porting only a spawn-table change or the intro dialog would be incomplete.
+
+### Nemesis persistence and progression
+
+Nemesis state is stored through Settings.getGlobalVariable/setGlobalVariable and persisted by Settings.save(). The inspected keys include id, rank, adapt, next, escaped, kills, fled, and move.
+
+Confirmed behavior from the Smali:
+- The Nemesis is remembered only for spawn IDs recognized by MobQuirks.isChampion and present in the configured order.
+- First selection initializes ID/rank and counters; later encounters can increase rank, capped at 5.
+- A recorded damaging hit by the hero or a companion contributes damage by damage type and updates engagement time. This is the input for adaptation/learning.
+- A champion escaping can advance Nemesis rank and the escaped counter; the recorded move hash can be retained.
+- On Nemesis death, its active ID/rank/adaptation and encounter counters are reset, the slain counter increments, and the reward path grants gold plus trophy item ID 0x2288 if that item exists in rules.
+- Area entry can schedule a delayed ambush when Nemesis is active and Nemesis cards are enabled. The inspected roll is 35% (random 1–100 <= 35), with a delay of 4–10 game-time units; the ambush is cancelled if the player leaves that area or the game is paused at trigger time.
+- Nemesis setup marks the runtime mob as champion, applies its mapped quirks, grants rank-dependent learned quirks, increases HP percentage, and can raise its level relative to the hero within the spawn-level/rank bounds.
+
+### Porting implications
+
+A safe staged implementation would need, at minimum:
+1. Spawn replacement/eligibility rules for direct champions.
+2. A per-NPC runtime state equivalent to the Mob record.
+3. Separate affix and quirk application hooks.
+4. Nemesis persistence, learning, escape/death/area-transition lifecycle.
+5. Enemy card queue and display integration if cards are selected.
+
+No one of these layers should be treated as a drop-in standalone feature. Active AI's existing AIWrapper consumable logic remains a hard preservation constraint; Hybrid MobTactics generic potion healing must not be imported unchanged.
+
+## Dungeon content scan: quest archive findings (2026-11-17)
+
+The supplied Hybrid quest archive contains ordinary quest narrative/state tables and bounty variation data, not map event scripts. A keyword scan found two quest descriptions that mention dungeons:
+- prisoners_dilemma.txt: narrative references prisoners in Bluerock Castle dungeons.
+- want_letter_back.txt: quest stages describe capture, escape, a cultist leader and leaving a dungeon through sewers.
+
+These are quest narrative records; their presence does not establish a reusable random dungeon-event system.
+
+The bounty variation tables add a different kind of special encounter data:
+- bounty_ilmara_var.txt: 18 records, all rarity C.
+- bounty_varsilia_var.txt: 55 records, all rarity C.
+- Their schema includes up to three spawn IDs, named target, reward table, difficulty, location IDs, duration, faction changes and min/max levels.
+- quest_locations.txt includes dungeon/cave/tomb/castle chamber location descriptors as well as outdoor locations.
+
+This is evidence of named bounty/champion targets that can be placed in predefined indoor locations. It is not evidence of procedural room events. The supplied archive does not include map scripts or the runtime code that consumes every quest variation field, so further conclusions require those sources.
+
+No code changes, APK build, or runtime test performed.
