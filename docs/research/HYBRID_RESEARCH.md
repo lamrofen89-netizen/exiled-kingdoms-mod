@@ -2140,3 +2140,48 @@ The actual active HUD is `Le/a/d/y;` (`GameHUD.java`). Its layout is not driven 
 Evidence:
 - CONFIRMED: HUD scale/layout routines, their call sites, constructor sizing, GameScreen empty resize, application dispose order, helper cleanup calls and singleton reset.
 - NOT CONFIRMED: actual viewport behavior across device rotation/resolution changes, whether the Stage's Batch is disposed indirectly elsewhere, and runtime resource leakage. No runtime profiling/build/test was performed.
+
+
+## Active windows and item-detail composition comparison (2026-11-17)
+
+Target: latest user-uploaded `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`. Hybrid reference: supplied `smali_EK_Hybrid.zip`.
+
+### Active dialog base classes
+
+- Active `GrimoireDialogBase` extends LibGDX `Dialog`. Its constructor applies the Grimoire board background, configures modal/movable state and dimensions, and builds title/body/button tables using `GrimoireArtV5`.
+- Its overridden `show(Stage)` delegates to `Dialog.show(Stage)`, then scales/layouts the dialog and positions it relative to Stage dimensions.
+- Active `InfoDialogBase` also extends `Dialog`; it stores static font/vertical scale values and a line-count field, and overrides preferred width/height. In the inspected file it does not introduce a separate resource ownership/disposal system.
+- Active `CompanionItemDialog` extends `InfoDialogBase`, stores references to the companion gear UI, slot information and an Item object, and handles item actions through the owning GrimoireCompanionGearV5 methods.
+- This shows two existing dialog composition patterns: Grimoire-specific modal dialogs and generic item/info dialogs. New dialogs should reuse the appropriate base rather than inventing another Stage/window manager.
+
+### Hybrid item panels are compositional Tables, not windows
+
+- Hybrid `ItemDetailsPanel` extends Scene2D `Table`, with a no-argument constructor and `showItem(int)` refresh method. It contains item damage/armor/HP/mana bonuses, requirements, trait bonuses and character resistance display data.
+- Hybrid `ItemHeaderPanel` also extends `Table`; it composes an ItemSlotImage, labels and an ItemDetailsPanel, and refreshes through `showItem(int)`.
+- Hybrid `DamageResistancePanel` extends `Table`; its `update(CharacterSheet, boolean, boolean)` method rebuilds/updates the resistance presentation.
+- These are reusable embedded panels, not independent Window/Dialog subclasses. Their layout can be adapted independently of Hybrid's HUD lifecycle.
+
+### Active item-detail equivalent is embedded in GrimoireGearV5
+
+- No active descriptors named `ItemDetailsPanel`, `ItemHeaderPanel`, or `DamageResistancePanel` exist in the target archive.
+- However, active `GrimoireGearV5` (334,610 bytes) already contains substantial item presentation logic:
+  - `bonusLines(Item)` and static `bonusLinesFor(Table, GrimoireArtV5, float, Item)`;
+  - item comparison and card construction (`compare(Item)`, `showCard()`, `setCard(...)`);
+  - item resistance calculation (`resistance(Item, ResistanceType)`);
+  - damage/bonus formatting and stat-row helpers;
+  - item icon and item type helpers.
+- It is therefore inaccurate to conclude that active item-detail presentation is absent. The active implementation is integrated into the Grimoire gear page rather than factored into the Hybrid panel classes.
+- The active class also owns gear slots, pack/quickbar interaction, exchange/companion opening and item movement. It is a high-coupling class; extracting or rewriting its display logic would risk inventory and quickbar behavior.
+
+### Adaptation recommendation
+
+1. For a new independent information window, reuse active `InfoDialogBase` or `GrimoireDialogBase` only when their modal/visual semantics fit; do not alter the accepted Grimoire appearance.
+2. For reusable embedded UI, create new Table-based helper panels instead of modifying the large `GrimoireGearV5`.
+3. Hybrid's `ItemDetailsPanel` is a useful layout reference, but its `showItem(int)` data path must be adapted to the active Item/CharacterSheet model and active Grimoire formatting. Do not copy it as-is.
+4. Reuse or carefully extract pure display helpers only after verifying that they do not depend on ItemSets/ItemPowers or alter ItemManager-owned item identity.
+5. Keep InstanceId, item ownership, stack and quickbar binding in their authoritative active systems; panels should only render supplied data.
+
+Evidence:
+- CONFIRMED: active dialog inheritance/constructor/show behavior, CompanionItemDialog's ownership references, Hybrid panel inheritance/method signatures, active GrimoireGear item display/resistance helper methods and descriptor absence.
+- INTERPRETATION: active GrimoireGear contains the functional equivalent of much of Hybrid's item-detail presentation, but with tighter coupling.
+- UNRESOLVED: exact visual parity between the panels, all active item stat formulas, and whether any active display helper can be safely extracted without behavior changes. No code/assets modified; no build or runtime test.
