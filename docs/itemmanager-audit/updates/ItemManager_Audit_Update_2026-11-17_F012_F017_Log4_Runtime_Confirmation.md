@@ -73,3 +73,27 @@ This confirms that the post-restore sequence coexists with valid persisted Groun
 - **F-017:** valid persisted Ground Loot records survive restore and post-restore binding unchanged; missing-record reseed fallback remains untested.
 - **F-005:** unchanged and outside this patch.
 - No further patch is indicated by Log 4.
+
+
+## Additional finding evidence — F-016 orphan equipment records
+
+Log 4 also exposes a separate pre-existing reconciliation gap. In the Hero equipment physical audit after the second load, several slots report `callerPhysicalItemId=0` while the canonical owner still contains an ItemRecord:
+
+| Owner | Equipment slot | Record itemId | InstanceId | Physical itemId |
+|---|---:|---:|---:|---:|
+| HERO:PLAYER | 105 | 3020 | 121 | 0 |
+| HERO:PLAYER | 106 | 503 | 147 | 0 |
+| HERO:PLAYER | 107 | 181 | 131 | 0 |
+| HERO:PLAYER | 108 | 3503 | 24 | 0 |
+| COMPANION:adaon | 111 | 502 | 141 | 0 |
+
+These records are still present in the post-load snapshots and are included by the subsequent `PERSIST_CAPTURE_INCLUDE` pass. Thus Log 4 supplies runtime evidence that orphan records in empty equipment slots survive restore and remain eligible for persistence capture.
+
+The current source explains why this patch does not clean them:
+- `HeroItemManagerBridge.sync()` binds the Hero objects, runs a read-only physical audit, and only calls `getInstanceId()` for occupied equipment slots.
+- `ItemManagerPhysicalAudit.auditEquipment()` logs the slot's physical itemId, but calls its record audit only when that itemId is positive; it does not clear empty-slot records.
+- The existing equipment sync loop also skips zero itemIds and does not call `clearSlot()` for those positions.
+
+This is not a regression introduced by the post-restore patch. It is separate from F-012/F-017 and aligns with the already-open F-016 reverse-reconciliation finding. The log does not identify when these orphan records were first created, so their original source remains unresolved. Do not add cleanup to the F-012/F-017 patch without a dedicated audit of equipment transitions, lost-inventory restore and swap paths.
+
+No duplicate numeric InstanceId was found in either second-load snapshot: all 109 records have distinct InstanceIds. The issue here is orphaned records attached to empty physical slots, not a demonstrated numeric InstanceId collision.
