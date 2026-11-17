@@ -331,3 +331,20 @@ Further verified MonsterSpawn behavior:
 
 - Numeric TMX `respawn` is a delayed MessageRouter message in GameLevel game-time units. On expiry, MonsterSpawn checks follower presence and the original spawn ConditionsSet, then marks the new NPC as respawned. Respawned NPCs give 1/10 XP and no normal loot.
 - DynamicQuest refresh uses immediate `SPAWN` messages and is separate from numeric respawn.
+
+
+### DynamicEvent / Nemesis persistence findings (2026-11-17)
+
+- DynamicEvent list and all event fields are saved through SaveGameData -> GameData -> custom Helpers.Json. That serializer includes private fields and excludes only static/transient/synthetic fields. This is statically verified, not runtime-tested.
+- DynamicEvent update runs from GameData.advanceTime() on a 45-game-time-unit hourly check. Generation: hero level >=11, active count <2, 3% roll per check. Lifetime: 4–8 game days (random 4..8 * 1080 units).
+- Death of the primary event NPC removes the event by event location and awards extra XP = NPC level * 100. Secondary NPCs do not carry the primary event marker in the inspected spawn branch.
+- Nemesis persistent values are stored in Settings.gameVariables, namespaced by a hash of player name + randomSkillSeed, and written to data/saves/global.sav by Settings.save(). Keys: id/rank/adapt/kills/fled/escaped/move/next/slain.
+- Pending ambush fields (ambushAt, ambushArea, lastArea, lastAmbusher, lastAmbusherArea) are static runtime fields, not saved. Persisted next cooldown survives, but a pending scheduled ambush can be lost on process restart. Static-code inference only.
+- CharacterEffects.mob is transient. The MobAbilities$Mob runtime object and its timers/cooldowns/pending ability/damage-by-type counters are not directly serialized. MobAbilities.ensure rebuilds it; stableRoll is deterministic from spawn/map/unique ID/position/key when those inputs are unchanged. Nemesis global state and rank-based setup are restored separately.
+- No runtime save/reload test has been performed.
+
+Next:
+1. Inspect whether any lifecycle hook reschedules a lost pending Nemesis ambush after load/area entry.
+2. Trace MobAbilities.ensure call timing after loading a saved map and identify which transient Mob state is intentionally reconstructed vs lost.
+3. Inspect DynamicEvent loot-seed flow and whether primary/secondary group death ordering changes event cleanup.
+4. Continue Champion/Nemesis behavior analysis without modifying active AI or its potion logic.
