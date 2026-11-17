@@ -439,3 +439,22 @@ Next:
 2. Map WorldAnswer level/HP/damage hooks to the exact Hybrid NPC and CharacterSheet callsites.
 3. Finish MobIntroDialog/CardFx asset and state dependencies.
 4. Keep implementation deferred for WorldAnswer/ItemPowers until equipment-upgrade architecture is finalized; keep armor sets deferred too.
+
+
+## Hybrid UI visual research (2026-11-17)
+
+The owner wants the newer Hybrid window style considered for the active mod. Treat visual design as a separate research/adaptation layer, not as permission to replace original UI or gameplay systems.
+
+Source archive: `ui_EK_Hybrid.zip`, 13,302,646 bytes, 172 ZIP entries / 166 files, SHA-256 `a23dbced460a2a06246cf894e938712f98d9b0a59df19b8400300dba45648ff6`.
+
+Confirmed asset groups:
+- Shared LibGDX Scene2D skins: `uiskin.json`, `uiskin_ru.json`, desktop variants, atlas and texture. These define reusable window/dialog/button/label/scroll/list/progress styles and a restrained brown/orange/green/blue palette.
+- Grimoire: `paperbg.png`, `book/book_atlas.png`, book-specific body/bold/italic/title fonts. `GrimoireArtV5.smali` also references `ruslan_display64.fnt`, which is absent from the supplied UI archive and must be located.
+- Skill tree: ornate dark `skill_tree/tree_background.png` and `unlock_atlas.png`, loaded by `SkillTreeArtV5.smali`. Study as visual inspiration for Perks only; do not replace active Skills/Schools.
+- Enemy cards: `MobIntroDialog` uses GameAssets animation frames from the NPC spawn sprite, plus `CardFx` Backdrop/AuraImage/Swarm effects. It is not a standalone static portrait panel.
+- Dungeon Trials: dedicated `DungeonDialog` and DUNGEON_* localized strings.
+- Russian strings for enemy cards, Nemesis and dungeon trials exist in `ui/strings/strings.txt`.
+
+Important: the shared skin alone does not reproduce the full Hybrid visual style. The appearance combines generic skin styles, dedicated textures/atlases/fonts, and custom per-window drawing. Complete window adaptation also requires runtime data, localization, graphics/animation assets and lifecycle wiring.
+
+No UI code/assets have been copied or modified. Current active UI/resource compatibility has not yet been revalidated. See the detailed section in `HYBRID_RESEARCH.md`.
