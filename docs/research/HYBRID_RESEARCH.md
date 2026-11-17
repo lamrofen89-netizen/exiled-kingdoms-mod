@@ -2053,3 +2053,48 @@ Evidence status:
 - CONFIRMED: archive hash/counts; class sizes/method counts; literal active stub behavior; method-header/body comparisons; presence of shared descriptors.
 - INTERPRETATION: AnimationSet cleanup architecture is similar; ControllerTextButton is substantially shared.
 - UNRESOLVED: active Stage owner/input lifecycle, exact Assets method mapping, resource reference counting under actual screen transitions, and runtime UI behavior.
+
+
+## Active Stage / GameScreen lifecycle trace (2026-11-17)
+
+Target: latest uploaded `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`.
+
+### Actual Stage owner
+
+- The active `net/fdgames/UI/GameHud.smali` is only a small facade. Its `getStage()` delegates to `Le/a/d/y;->a()`.
+- The actual HUD implementation is obfuscated descriptor `Le/a/d/y;`, whose source marker is `GameHUD.java`.
+- `Le/a/d/y` owns field `b:Lcom/badlogic/gdx/scenes/scene2d/Stage;` and creates the Stage in its private constructor.
+- It is a singleton accessed through static `J()`. Its constructor also creates and adds core HUD actors and controls to that Stage.
+- Thus, active project already has a real persistent HUD Stage and extensive Scene2D actor composition. The small named GameHud wrapper must not be mistaken for the HUD implementation.
+
+### GameScreen input registration
+
+- Active `Le/a/b/b;` has source marker `GameScreen.java` and implements the LibGDX Screen and InputProcessor interfaces.
+- In its constructor it creates a LibGDX `InputMultiplexer` (obfuscated descriptor `Lcom/badlogic/gdx/i;`).
+- If the desktop/controller condition is enabled, a controller input processor is added first.
+- It then adds the Stage returned by `Le/a/d/y;->a()`, then adds the GameScreen itself.
+- Finally, it installs that multiplexer with `Gdx.input.setInputProcessor()`.
+- This establishes the active processor order: optional controller processor -> HUD Stage -> GameScreen. Scene2D receives input before GameScreen's own touch/key handlers.
+
+### Update and render path
+
+- GameScreen `render(float)` is obfuscated as `Le/a/b/b;->a(F)V`. It updates GameLevel, calls HUD `Le/a/d/y;->z()`, and updates other game systems.
+- HUD `Le/a/d/y;->z()` calls `Stage.act(Gdx.graphics.getDeltaTime())`, so Scene2D actions/listeners are advanced in the HUD update path.
+- World rendering is performed by `Le/a/a/a;->a(F)V`. At the end of its draw path it calls `Le/a/d/y;->j()`, which calls `Stage.draw()`.
+- The active HUD update and Stage draw are therefore split between GameScreen/HUD update and the world renderer. Do not add a second generic Stage.act/draw loop without accounting for this existing path.
+- GameScreen `show()` and `hide()` currently call the project's lifecycle diagnostics. Its `resize(int,int)`, `pause()`, and `resume()` implementations are empty in this snapshot.
+- The active HUD Stage constructor uses the default Stage constructor in the inspected code. No explicit active HUD viewport update was found in the GameScreen resize method; layout/viewport handling must be traced inside GameHUD before any resize integration is proposed.
+
+### Implications for Hybrid-style effects
+
+1. The active project does not need a new Stage or a new InputMultiplexer for ordinary HUD windows. Use the existing `Le/a/d/y` Stage through the established facade/accessor.
+2. A shared window effect can likely be integrated at the existing HUD update point, but must avoid duplicate action stepping and must respect active actor/window lifecycle.
+3. A draw-time effect belongs at the existing Stage draw boundary only if it needs to wrap Stage rendering; ordinary Scene2D Actions should be advanced from the existing `Stage.act` path.
+4. Do not copy Hybrid's GameHud lifecycle wholesale. Its active counterpart is `Le/a/d/y`, and the active screen/renderer split differs.
+5. The optional controller processor is deliberately ahead of Stage, while GameScreen is after Stage. Changing processor order can alter which touch/key events are consumed.
+6. Since resize/pause/resume are empty on GameScreen, do not assume those callbacks currently rebuild Stage viewport or dispose HUD resources. Investigate the HUD's own sizing and resource management before adding lifecycle hooks.
+
+Evidence:
+- CONFIRMED: source markers, Stage field/constructor, singleton accessor, InputMultiplexer construction and processor order, HUD act path, renderer draw path, and empty GameScreen lifecycle methods are directly visible in the target Smali.
+- INTERPRETATION: existing HUD is a suitable host for opt-in shared UI effects without creating a second Stage.
+- UNRESOLVED: full HUD viewport/layout refresh paths, Stage disposal policy, and runtime input behavior on device. No source changes, APK build, or runtime test performed.
