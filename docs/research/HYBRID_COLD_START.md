@@ -314,3 +314,16 @@ Further verified MonsterSpawn behavior:
 - `quest_location + quest_spawn` resolves an active DynamicQuest. Item quests create a GUARDIAN; bounty quest marker 1 selects the primary variation target and marker 2 selects its secondary spawn ID. Bounty targets use a `DQ_<id>` tag.
 - DynamicEvent anchor objects are placeholders: `MonsterSpawn.spawn()` resolves the active event by location and replaces the placeholder spawn ID with the event's primary spawn ID and event name.
 - `respawnForQuest()` is a separate dynamic-quest target lifecycle hook; it destroys existing NPCs tied to the spawner and sends a SPAWN message. Do not conflate it with the map object's numeric `respawn` property.
+
+
+## TMX/Spawn lifecycle deep-dive (2026-11-17)
+
+- TMX archive inventory: 137 maps, 4,856 spawn objects, 24 distinct SpawnTable names, 340 fixed spawn IDs, 80 quest-location IDs, 38 event-location IDs across 40 placements.
+- SpawnTableEntry.matches() checks inclusive player-level range, exact rarity, and evaluates the entry's SpawnData conditions. Empty rarity buckets fall back ULTRA_RARE → RARE → UNCOMMON → COMMON.
+- DynamicEvent update runs from GameData.advanceTime(): remove expired events, roll 1..100, require player level >=11, fewer than two events, and roll <=3; duplicate/location conflicts are retried/rejected. Duration is 4..8 × 1080 game-time units.
+- Event anchor MonsterSpawn replaces its placeholder ID with the active event primary ID and instantiates secondary IDs around it (random offsets -50..+50), copying the primary faction array.
+- Quest markers: item quest spawner becomes Guardian; bounty quest marker 1 is primary target, marker 2 is secondary spawn; bounty target receives DQ_<id> tag. QuestBoardWindow calls GameMap.refreshSpawns(), which invokes MonsterSpawn.respawnForQuest().
+- DirectChampion call is in ordinary/default MonsterSpawn spawn path after rollRareVariant. Active DynamicEvent and active bounty branches bypass that call; item quests do not reach it either. This does not prove MobAbilities' separate elite setup is excluded.
+- TMX Trigger.tryActivate() checks cooldown, evaluates ConditionsSet, then executes ActionsSet. GameMap.isOnActiveTrigger() calls it when player's 32x32 probe overlaps trigger bounds. The 99 triggers contain 79 StartConversation, 52 SetVariable, 7 ItemActivate, and only 4 NPCSpawn actions (plus minor commands).
+- Numeric TMX respawn is passed to NPC.setRespawnTime(); scheduler semantics remain to be traced.
+- No active map/world-data comparison, code edits, build, or runtime test performed.
