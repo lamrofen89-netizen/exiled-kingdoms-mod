@@ -900,3 +900,43 @@ The bounty variation tables add a different kind of special encounter data:
 This is evidence of named bounty/champion targets that can be placed in predefined indoor locations. It is not evidence of procedural room events. The supplied archive does not include map scripts or the runtime code that consumes every quest variation field, so further conclusions require those sources.
 
 No code changes, APK build, or runtime test performed.
+
+
+## Enemy card lifecycle and discovery persistence (2026-11-17)
+
+### Discovery keys and one-time display
+
+MobIntro.newKeys(NPC, Mob) creates discovery keys only for hostile mobs. It independently checks:
+- champion identity: champ_<spawn_id>;
+- elite affix: affix_<affixId>;
+- each assigned quirk: quirk_<quirkKey>;
+- carried item category: carrier.
+
+Each key is checked in GameVariables under GL_mobintro_<key>. New keys are marked as seen when the card is opened, not merely when the NPC is encountered. Consequently, the system remembers which champion variants, affixes, quirks and carrier trait the player has already had explained.
+
+### Queue and display gate
+
+MobIntro.consider() rejects disabled/switched-off cards, null/dead NPCs and mobs with no undiscovered keys. If a card can be shown immediately, it is opened; otherwise the NPC's unique actor ID is added to a deduplicated FIFO queue.
+
+MobIntro.canShowNow() requires:
+- GameHud and Stage to exist;
+- no conversation to be open;
+- HUD mode 0;
+- a living/active player;
+- no visible Window actor currently attached to the stage.
+
+MobIntro.pump() runs from Nemesis.tick(). It first gives priority to a pending Nemesis card, then processes the normal FIFO queue. It resolves the actor ID back to a MapActor, discards dead/disabled or non-NPC entries, rechecks the runtime Mob and undiscovered keys, and opens the next eligible card. This means queued entries are revalidated rather than blindly displayed later.
+
+Opening a normal card marks all currently new discovery keys as seen, sets the active flag and focus actor ID, pauses the game, and constructs MobIntroDialog with a card type determined by champion/elite status. A Nemesis card has its own pending slot and uses Nemesis.story() as its entry list; it is prioritized over the normal queue.
+
+### UI dependencies
+
+The presentation layer is not only MobIntroDialog. It directly depends on CardFx and its nested Backdrop, AuraImage and Swarm helpers, plus GameHud/Stage, actor pause/focus handling, MobAbilities/MobQuirks data and localization keys. CardFx owns shared textures and animation helpers (pop-in, seal, swarm, vignette, shake, count-up and tap-to-skip), with an explicit disposeResources() path.
+
+The card is therefore a model + discovery persistence + queue + modal lifecycle + animation/UI integration feature. Recreating only the dialog layout would omit most of its behavior.
+
+### Settings and save semantics
+
+The general card toggle is stored via GameVariables key GL_mod_mobcards_off. Per-discovery seen flags use GL_mobintro_* keys. These are separate from Nemesis' own Settings global-variable state.
+
+No code changes, APK build, or runtime test performed.
