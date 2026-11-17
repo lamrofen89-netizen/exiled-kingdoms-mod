@@ -409,3 +409,18 @@ Next:
 1. Continue mapping WorldAnswer setup/tick/onHit/onDeath and its persistent versus transient fields.
 2. Map exact MobIntro discovery state and how it exposes Nemesis rank/adaptation.
 3. Compare active target hooks only after reopening the current active Smali archive; the previous active snapshot is a reference, not a substitute for the next implementation target.
+
+
+WorldAnswer follow-up:
+- Hybrid has a separate adaptive enemy scaling/equipment subsystem called WorldAnswer.
+- It derives player power from hero level plus a gear bonus (capped at +4) calculated through ItemPowers.worn(), awake(), and factor().
+- It can adjust NPC spawn levels, HP/damage, elite chance and control-effect tenacity based on difficulty and player power.
+- Selected hostile NPCs can carry an ItemPowers item; its Power.rules are converted into a Mob boon and the item may drop on death.
+- WorldAnswer is ~89.5 KB Smali; ItemPowers is ~602.4 KB. WorldAnswer is estimated 9/10 for faithful port because of its dependency on ItemPowers, MobAbilities, spawn/level calculation, damage/message/loot/localization and difficulty hooks.
+- This is not ItemSets/armor sets. Keep implementation deferred until ItemManager and equipment-upgrade architecture are complete; research can continue without porting.
+
+Next:
+1. Trace WorldAnswer's player-power cache invalidation after equipment changes and level changes.
+2. Map its enemy-level/HP/damage hooks to exact MonsterSpawn, CharacterSheet and damage call sites.
+3. Inspect MobIntro display of carried items/boons and whether discovery is saved.
+4. Keep AIWrapper potion logic unchanged.
