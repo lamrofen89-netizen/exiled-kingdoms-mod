@@ -511,3 +511,16 @@ Important future design constraints:
 - Document whether each animation uses game time or wall-clock time.
 - These are Hybrid-only findings; active signatures/lifetimes require a fresh target archive before adaptation.
 - No code or resources were ported. Full notes are in HYBRID_RESEARCH.md.
+
+
+## Asset infrastructure follow-up (2026-11-17)
+
+Hybrid-only findings:
+- Assets.getIcon() searches V3 skill icons, V3 skill animation first frame, items, activables, skills, random skills, flags, UI icons, plants and projectiles in that order.
+- getUiIcon() checks only UI icons; on miss it logs and creates a region from getUiTexture(). getUiTexture() checks data/ui/<key>.png in AssetManager, otherwise falls back to the first male portrait texture. Do not copy this fallback without checking active source.
+- Graphics archive atlas groups: activables, flags, items, map thumbnails, map items, plants, random skill icons, skill icons V3, skills and UI icons, with secondary pages and portraits.
+- AnimationSet loads sprite sheets through AssetManager; loadSpriteTexture() calls finishLoading(), which can block. AnimationSet unloads through AssetManager.unload().
+- CardFx lazily creates 4x4 white, 16x16 radial dot and 128x128 vignette textures, disposes Pixmaps, and releases cached textures via disposeResources(). It also supplies Scene2D animation actions.
+- Keep separate ownership paths: AssetManager textures, GameAssets.own()/disposeAll() common resources, and CardFx static textures. TextureRegion references must not outlive their texture. Avoid synchronous sprite loading from draw/update paths.
+
+Hybrid evidence only; active resources must be checked before adaptation. Full details are in HYBRID_RESEARCH.md.
