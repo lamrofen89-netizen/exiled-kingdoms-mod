@@ -1701,3 +1701,88 @@ A future mod UI kit can likely be built around:
 Prefer implementing this kit for new windows first. Do not restyle the accepted Grimoire globally. Treat the Properties tab as a separate, narrowly scoped future task after its current active implementation and exact desired corrections are reviewed.
 
 No active Smali/UI resources were changed, and no compatibility claim is made for the current active archive in this pass.
+
+
+## UI research continuation: Quest Journal, Quick Slots and Stats (2026-11-17)
+
+Source: supplied Hybrid Smali archive `smali_EK_Hybrid.zip` (SHA-256 recorded in Archive intake ledger). Read-only analysis; no active project files changed.
+
+### QuestJournalWindow
+
+Class: `net/fdgames/UI/Windows/QuestJournalWindow.smali` (86,657 bytes).
+
+Confirmed construction:
+- LibGDX `Window` with a `Table` inside a `ScrollPane`.
+- Four CheckBox controls, TextButton, Images and Labels.
+- Uses `windowbg`, `menuButton`, `menuLabelStrongLargeStyle`, and `menuLabelStrongStyle`.
+- Static instance lifecycle through `getInstance()` / `resetInstance()`.
+- Static `fontScale` and `uiScale`; content width is tracked as a field.
+
+Confirmed content/data path in `show()`:
+- Uses `Quests`, `DynamicQuest`, `Rumors`, `Rumor`, `DynamicEvent`, `GameData`, `GameVariables`, and `GameWorld`.
+- UI filters include IN_PROGRESS, COMPLETED, RUMORS and SHOW_TOWN_HALL.
+- Displays rumor expiry through RUMOR_TIME / TAVERN_RUMOR / NO_RUMORS and quest timing through QUEST_TIME.
+- Scrollable content is rebuilt with `clearChildren()` and then populated from current game state.
+
+Localization evidence:
+- `ui/strings/strings.txt` contains Russian entries for IN_PROGRESS, COMPLETED, RUMORS, SHOW_TOWN_HALL, RUMOR_TIME, TAVERN_RUMOR, NO_RUMORS and QUEST_TIME.
+- This means the window's language support is data-driven through GameString keys rather than hard-coded Russian text.
+
+Interpretation:
+- The window is a view over several world/quest data sources, not a standalone UI component. Reusing its layout does not imply its quest/event data model can be reused unchanged.
+
+### QuickSlotWindow
+
+Class: `net/fdgames/UI/Windows/QuickSlotWindow.smali` (33,324 bytes).
+
+Confirmed construction:
+- Modal, non-movable Window using `windowbg`.
+- Five `ItemSlotImage` cells.
+- EXIT and CLEAR buttons plus a localized instruction label.
+- Uses `ControllerTextButton` for controller-compatible actions.
+- Has explicit selection/reset/refresh/assign methods.
+
+Confirmed assignment flow:
+- `show(InventoryWindow)` receives the existing InventoryWindow.
+- `selectSlot(int)` enters selection mode and reads the current quick-slot item/origin from Player.
+- `assignSelectedSlot(int,int)` delegates assignment to `Player.setQuickSlot()`.
+- `refreshSlots()` reads Player quick-slot item IDs and refreshes ItemSlotImage contents.
+- Localization keys CHOOSE_SLOT_BUTTON and CHOOSE_SLOT_SLOT are present in `ui/strings/texts.txt`, including Russian translations.
+
+Interpretation:
+- The QuickSlotWindow does not create a parallel inventory model. It uses InventoryWindow as the selection surface and Player as the authoritative quick-slot state owner.
+- This is a useful UI/architecture precedent for ItemManager integrations: UI should request an operation from the owner subsystem and refresh from its state, rather than owning a duplicate item binding model.
+- Do not assume Hybrid's five-slot behavior or Player APIs match the active mod's custom quickbar; compare against a fresh active source before any adaptation.
+
+### StatsWindow
+
+Class: `net/fdgames/UI/Windows/StatsWindow.smali` (92,469 bytes).
+
+Confirmed construction:
+- Window + scrollable Table; dynamic rows are created at show time.
+- Uses helper overloads `createRow(String,String)` and `createRow(String,String,boolean)`.
+- Uses menuLabelStrongStyle, menuLabelSubStrongStyle and menuLabelStrongLargeStyle.
+- Includes a DamageResistancePanel as a subcomponent.
+- Static `fontScale` and `scaleY` are used for layout/text scaling.
+
+Confirmed data sources used in `show(CharacterSheet)`:
+- CharacterSheet, CharacterInventory, SheetEffect, Character, GameData, GameStats, Quests and Fame.
+- Also reads weapon summaries, defense/block data, perception, device/trap/search/gossip values, XP bonus, play time, quest completion, secrets, enemy kills and score components.
+- Rebuilds the table via `clearChildren()` and populates current values.
+
+Localization:
+- `ui/strings/strings.txt` contains Russian entries for STATS_TITLE, TIME_PLAYED, QUESTS_COMPLETED, STATS_ENEMIES and SCORE_XP, among the other stat keys.
+
+Interpretation:
+- StatsWindow is a broad aggregation view. Its layout primitives are reusable, but the data aggregation belongs to several gameplay systems and should not be copied as a monolithic feature.
+
+### UI architecture conclusions from this pass
+
+The three windows illustrate three distinct patterns:
+1. Quest Journal: a filterable, scrollable view over several world-data providers.
+2. Quick Slots: a modal command surface that delegates state changes to Player and uses InventoryWindow for selection.
+3. Stats: a scrollable aggregation view with reusable row and subpanel components.
+
+For future mod UI, prefer the QuickSlotWindow's ownership boundary: UI captures user intent, calls the subsystem that owns the state, then refreshes from authoritative data. For ItemManager specifically, do not bind a quickbar cell directly to an item object unless the active design explicitly defines that identity/slot relationship.
+
+No active source comparison, code edits, build, or runtime test was performed in this pass.
