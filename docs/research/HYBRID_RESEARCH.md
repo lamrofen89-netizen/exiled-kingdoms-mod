@@ -1082,7 +1082,7 @@ Most triggers are therefore quest/conversation state transitions, not combat enc
 - `D9_crypt.tmx`: sets `TMP_D9_ambush`, spawns group `ambush`, activates `grate1`.
 - `I3_ark2.tmx`: sets `TMP_ark_ambush`, spawns `ambush`, activates `beam_ambush`.
 - `E9.tmx`: when Liserpix is in party and `safe_passage=10`, advances quest state, spawns `outlaws`, and starts conversation with `outlaw_chief`.
-- `H10_mine.tmx`: a named trigger `teram` spawns Teram when `goblin_hunt2=10) and Teram is not already in the area.
+- `H10_mine.tmx`: a named trigger `teram` spawns Teram when `goblin_hunt2=10 and Teram is not already in the area.
 
 Trigger condition families are dominated by VariableLower (69) and VariableEqual (44), followed by NPCIsInParty (15), NPCinArea (10), PlayerIsLevel (9), and related party/area/state checks. This reinforces that these are deterministic quest-state encounters rather than a general random-room event director.
 
