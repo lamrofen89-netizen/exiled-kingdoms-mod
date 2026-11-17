@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-17  
+**Last updated:** 2026-11-17 (release-focus checkpoint)  
 **Current authoritative status:** this file and the linked current documents. Historical notes must not override the latest source archive or newer runtime evidence.
 
 This is the entry point for a new ChatGPT conversation after an unexpected loss of the active dialogue. Read this file first, then the linked documents. The repository is for the Exiled Kingdoms: Enhanced Edition Android/Smali mod only.
@@ -84,7 +84,7 @@ This supersedes the baseline recorded in the 2026-11-13 audit. Never use old Sma
 
 The [patch registry and Smali change ledger](itemmanager-audit/PATCH_CHANGE_LEDGER.md) records exact patch hashes and file-level source matches. The [finding status crosswalk](itemmanager-audit/FINDING_STATUS_CROSSWALK.md) maps historical findings to later changes and identifies still-open items and stale register entries. Use it before treating an old finding as current or reapplying any patch.
 
-The full audit source archive is now stored at [docs/itemmanager-audit/](itemmanager-audit/README.md). Start with its [AI-agent audit protocol](itemmanager-audit/protocol/README_ItemManager_Audit_Protocol_AI_Agents.md) and [source-baseline matrix](itemmanager-audit/BASELINE_MATRIX.md). The archive includes all 19 documents from the Library folder, the separate v1.31/v1.32 continuation files, both InstanceId eligibility ADRs, dated finding updates, LoadLifecycle notes, all three roadmap snapshots, and the chronology correction handoff. Duplicate unversioned copies of roadmap v1 were content-matched and stored once.
+The [latest release-focus checkpoint](itemmanager-audit/updates/ItemManager_Release_Focus_2026-11-17.md) narrows current work to demonstrated ItemManager identity defects and persistence/rebind; it explicitly excludes unrelated quest/loot-generation research.\n\nThe full audit source archive is now stored at [docs/itemmanager-audit/](itemmanager-audit/README.md). Start with its [AI-agent audit protocol](itemmanager-audit/protocol/README_ItemManager_Audit_Protocol_AI_Agents.md) and [source-baseline matrix](itemmanager-audit/BASELINE_MATRIX.md). The archive includes all 19 documents from the Library folder, the separate v1.31/v1.32 continuation files, both InstanceId eligibility ADRs, dated finding updates, LoadLifecycle notes, all three roadmap snapshots, and the chronology correction handoff. Duplicate unversioned copies of roadmap v1 were content-matched and stored once.
 
 **Compatibility warning:** the original Library audit set is tied to historical Smali SHA-256 `1281c5f10079c48761756456b9c1bab6e669bb26e41c5b593502ab74e28720f0` (2026-11-14/15), not the current 2026-11-17 source SHA `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`. Historical audit text is preserved unchanged. Recheck every code-level observation against the current archive before implementation.
 
