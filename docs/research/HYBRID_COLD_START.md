@@ -260,3 +260,24 @@ Next:
 - Nemesis card has a separate pending slot and priority over the normal queue; it uses Nemesis.story().
 - Opening a card pauses gameplay and records discovery keys. UI depends on MobIntroDialog plus CardFx Backdrop/AuraImage/Swarm and GameHud integration.
 - Armor sets remain out of scope until ItemManager and equipment upgrades are complete.
+
+
+## Latest input: Hybrid TMX map archive (2026-11-17)
+
+Archive `tmx_EK_Hybrid.zip` inspected:
+- 137 TMX maps, 82 TSX tilesets, 101 PNG assets.
+- SHA-256: `1bac8f23e8d0d77a8138295d4a213a046f7d7b22023e42ade546c03a6b40ccd0`.
+
+Key finding: the previous assumption that Hybrid WorldEvents were only overworld encounters was incorrect. The 38 unique `event_location` IDs in TMX markers match all 38 records in `world/event_locations.txt`; the marker set includes dungeon interiors (caves, tombs, mausoleum, abbey). The 17 world event definitions can select these indoor locations. Runtime verified in GameScreen -> MonsterSpawn.setEventLocation -> DynamicEvent -> GameData.updateDynamicEvents. At event spawn points, MonsterSpawn replaces the marker's ordinary spawn with the event's primary spawn and can instantiate secondary spawn IDs.
+
+Separate TMX triggers (99 total) handle local scripted progression/ambushes. Trigger actions include StartConversation, SetVariable, ItemActivate and four NPCSpawn actions. Verified examples: D9 crypt ambush, I3 Ark ambush, E9 outlaw encounter, H10 mine Teram spawn, tomb trap activations. This is distinct from DynamicEvent and ordinary SpawnTables.
+
+No separate random-room event director identified. Dungeon events exist through DynamicEvent anchor points and quest/map triggers.
+
+Armor-set research is paused per user instruction until ItemManager is complete and equipment upgrades are implemented. Do not continue armor-set audit for now.
+
+Next research:
+1. Deeply classify dungeon TMX spawn/trigger conditions and identify reusable scripted encounter patterns.
+2. Compare active-map data when supplied; current active snapshot has no TMX archive.
+3. Continue Champions/Nemesis/MobIntro analysis and keep AIWrapper consumable preservation invariant.
+4. Do not edit active Smali or port code without a fresh target archive and explicit selection.
