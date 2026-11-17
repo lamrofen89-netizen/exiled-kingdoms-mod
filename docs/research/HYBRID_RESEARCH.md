@@ -1338,3 +1338,53 @@ The following are static runtime fields, not fields of `GameData` or `Settings.g
 - Nemesis' long-term counters/adaptation keys are stored separately in global variables and rank-based features are re-applied by `Nemesis.setUp()`.
 
 No code changes, APK build, or runtime save/reload test performed.
+
+
+## Follow-up: respawn queue, runtime reconstruction, and event loot seed (2026-11-17)
+
+### Timed NPC respawn messages survive a normal save/load
+
+The previous respawn analysis is now connected to the save wrapper:
+- `Serializer.saveGame()` assigns `MessageRouter.getList()` to `SaveGameData.queue`.
+- `SaveGameData.queue` is an `ArrayList<Message>` and is serialized with the save wrapper.
+- During `Serializer.loadGame()`, after loading `GameData` and `GameLevelData`, the saved queue is restored with `MessageRouter.setList(queue)` (unless the level-data recovery flag indicates the map had to be rebuilt).
+- NPC death schedules the timed `RESPAWN` message through `NPC.sendMessage()`.
+
+Therefore a pending timed respawn is part of the normal serialized game state. Caveat: if the map data is rejected and the loader takes the recovery/rebuild branch, the saved queue is not restored in that branch; the exact recovery consequences need separate review.
+
+### MobAbilities reconstruction is mostly repeatable, but not fully deterministic
+
+- `NPC.update()` calls `MobAbilities.ensure(NPC)` for living NPCs before its regular AI update path.
+- `CharacterEffects.mob` is transient, so after load `ensure()` creates a new `MobAbilities$Mob` runtime model.
+- `MobAbilities.stableRoll()` hashes `spawn_id`, current map, NPC unique ID, spawn position, and a named roll key. `MobQuirks.setUp()`, elite affix selection, and `WorldAnswer.setUp()` use named stable rolls for their corresponding setup choices.
+- `Nemesis.setUp()` reapplies the persisted Nemesis rank, learned quirks, HP scaling, and level adjustment when the runtime model is rebuilt.
+- Important exception: `ensure()` initializes `skillEagerness` using a fresh `FDUtils.random(0,50)` roll, scaled to 0.80–1.30. `AISkillUsage` reads this field. Therefore a save/load can change the NPC's skill-use eagerness even when its stable affix/quirk/item setup is reproduced.
+- Other runtime-only fields such as cooldowns, pending ability state, damage-by-type counters, and engagement/read state are rebuilt/reset rather than restored. Nemesis long-term adaptation is persisted separately, but the transient per-NPC damage sample used during the current encounter is not.
+
+### DynamicEvent lootseed controls item-loot preset rolls, not every random reward
+
+Verified call chain:
+1. `DynamicEvent` constructor creates `lootseed` in range 1..999.
+2. The primary event NPC receives `eventSpawnLocation`; secondary event group NPCs do not receive this marker in the inspected spawn branch.
+3. On primary NPC death, `NPC.die()` calls `GameData.rollEventLoot(location)` before its loot-table loop.
+4. `rollEventLoot()` finds the DynamicEvent and copies `lootseed` into `GameData.lastRoll`.
+5. Each `Rules.rollItemLoot()` call advances `lastRoll` via `GameData.nextLootRoll()` and obtains a preset value through `FDUtils.getPresetRoll()`.
+
+This makes item-table loot rolls for the primary event NPC reproducible from the event's saved seed and the order of loot-table calls. The inspected `Rules.rollGoldLoot()` path instead uses `LootItem.rollDropChance()` and `FDUtils.rollDice()`; it does not consume `GameData.lastRoll`. Do not describe the event seed as controlling all gold or all rewards.
+
+### Primary/secondary event death ordering
+
+- Only the primary event spawn (`eventSpawn == 1`) is assigned `NPC.eventSpawnLocation` by the inspected `MonsterSpawn` branch.
+- Therefore only its death triggers both event-seeded item loot and `GameData.removeEventsAt(location)`, followed by the additional level-based XP reward.
+- Secondary NPCs have no such marker. If a secondary dies first, it uses ordinary loot-roll state and does not remove the DynamicEvent. If the primary dies first, the event is removed even if secondary NPCs remain alive; those surviving secondaries no longer have an active event record to seed their later loot.
+- This is a source-level behavior finding; no runtime group-order test has been performed.
+
+### Archive identity used for this pass
+
+- Hybrid Smali: `smali_EK_Hybrid.zip`, SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`.
+- Hybrid TMX: `tmx_EK_Hybrid.zip`, SHA-256 `1bac8f23e8d0d77a8138295d4a213a046f7d7b22023e42ade546c03a6b40ccd0`.
+- Hybrid quests: `quests_EK_Hybrid.zip`, SHA-256 `004e911e5f6106ace0f7a20ac585f3d7f926ade86964af77ef5aa40fdbbaff66`.
+- Hybrid rules: `rules_EK_Hybrid.zip`, SHA-256 `6e48b1dd46bbd214a593d8447ffe6a360c2786f282095db88952901874a79193`.
+- Hybrid world: `world_EK_Hybrid.zip`, SHA-256 `902a9a7ffd3ed333301e62e690ec5371368eb91f5be3b4caf3b94d6c0bd89910`.
+
+No code changes, APK build, or runtime save/reload or group-order test performed.
