@@ -622,3 +622,68 @@ Do not classify these assets as missing solely because a filename search did not
 4. Search all Hybrid world/rules/quest files for dungeon-only triggers beyond DungeonTrials.
 5. Inspect SetEffects token parsing and enumerate exact token-to-stat/effect mappings.
 6. Continue to preserve the active enemy potion AI invariant; no AI replacement or patch is authorized.
+
+
+## Active-vs-Hybrid method comparison: CompanionAI and WorldEvents (2026-11-17)
+
+Comparison bases:
+- Hybrid: `smali_EK_Hybrid.zip`, SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`.
+- Active: `smali(20261117-044445).zip`, SHA-256 `ba88953d179f5b6e37980cc89bf252a437253ece5ea6bebbd8d470c8dcdbb3de`.
+
+### CompanionAI
+
+Both archives contain the same class descriptor and superclass:
+`net/fdgames/GameEntities/AI/CompanionAI extends AI`.
+Both also retain the `targetActorID` and `trap` fields and both constructors.
+
+Method shape:
+- Hybrid has named methods for `getTargetId()`, `isCompanion()`, `isCompanionAI()`, `requestState(NPCState)`, `retarget(int)`, `setState(NPCState)`, `update(int)`, and `updateFor(int)`, in addition to constructors.
+- Active Smali has the corresponding obfuscated surface with `a(int)`, `a(NPCState)`, and `b()`, plus constructors. The active implementation's main update method is `a(int)`; the method names are obfuscated, not evidence that the class is unrelated.
+
+Main update comparison:
+- Active `a(int)` is 374 Smali lines; Hybrid `update(int)` is 697 lines.
+- Both retain core companion AI responsibilities such as state transitions, targetActorID handling, and trap-related logic.
+- Hybrid's update method explicitly calls `CompanionBrain.dodge(NPC)`, `next(NPC, targetId)`, `combat(NPC, targetId)`, `skills(NPC, targetId)`, `engage(NPC)`, and `idle(NPC)` at different decision points.
+- The active `a(int)` method contains no calls to `CompanionBrain`; the active archive also has no `Rules/CompanionBrain` descriptor.
+- Hybrid therefore adds a substantial tactical decision layer to the existing companion state machine. It is not a simple renamed or isolated helper addition.
+- The active companion state machine should be treated as the compatibility base. A future integration should insert narrowly selected decision hooks and retain the active trap/state behavior, rather than replacing the entire class with Hybrid's longer update method.
+
+Status:
+- CONFIRMED: the active class lacks the Hybrid CompanionBrain calls and named CompanionBrain class; Hybrid adds multiple tactical decision branches.
+- NOT YET VERIFIED: every individual behavior difference inside the 374-line active state machine versus the corresponding sections of the 697-line Hybrid method. A full control-flow alignment is still needed before selecting individual hooks for a port.
+
+### WorldEvents
+
+Both archives contain `net/fdgames/GameWorld/WorldEvents` with the same two static list roles:
+- list of `WorldEvent`
+- list of `EventLocation`
+
+The method descriptors have matching parameter/return shapes despite obfuscation in the active archive:
+- Hybrid `describeLocation(String, int): String` ↔ active `a(String, int): String`
+- Hybrid `pickEvent(FDUtils.Rarity): WorldEvent` ↔ active `a(FDUtils.Rarity): WorldEvent`
+- Hybrid `getEvent(String): WorldEvent` ↔ active `a(String): WorldEvent`
+- Hybrid `pickRandomEvent(): WorldEvent` ↔ active `a(): WorldEvent`
+
+Both constructors load the same data paths:
+- `data/world/event_locations.txt`
+- `data/world/events.txt`
+
+The Hybrid constructor parses those two files into the location and event lists. The active constructor also references both paths and retains the same broad parser/list structure. Hybrid's deobfuscated method names make the API easier to read, but this comparison does not show that WorldEvents is a new Hybrid feature missing from the active project.
+
+Hybrid data snapshot:
+- `world/events.txt`: 17 event records plus header.
+- `world/event_locations.txt`: 38 location records plus header.
+- Event records include rarity, name table, one or more spawn IDs, location IDs, minimum/maximum level, title and announcement text.
+- Location records include localized descriptive text for the event location.
+- The Hybrid world archive's location table includes entries for caves/tombs and outdoor regions; the event records can therefore describe roaming encounters at both kinds of location.
+
+Active-data limitation:
+- The active Smali snapshot proves that the runtime class loads the same two relative data paths, but the active world data archive was not among the comparison files inspected in this pass. Do not assume the active event list is byte-identical to Hybrid's.
+- Preliminary conclusion: WorldEvents runtime architecture is already present in active. The remaining question is whether Hybrid adds or changes event definitions, locations, rarity, or spawn content in its world data. This is a data comparison task, not a reason to port the Hybrid WorldEvents class wholesale.
+
+## Updated research conclusions
+
+1. Companion AI is a real Hybrid enhancement over the active class: the core state machine exists in both, but Hybrid inserts a CompanionBrain tactical layer at multiple decision points.
+2. WorldEvents is not a newly missing runtime subsystem in active. Both versions load the same event/location data paths and expose matching method shapes under different names. Compare data before considering any changes.
+3. The enemy potion-use preservation rule remains specific to the enemy PatrollerAI path; it does not justify replacing or modifying companion AI consumable logic.
+4. No code changes, APK build, or runtime test were performed in this comparison.
