@@ -505,3 +505,120 @@ Active-project comparison:
 - Blood Moon: medium/high. Fewer gameplay hooks, but requires clock, rendering, kill/XP/loot and new item/icon/localization data.
 
 These are static architecture estimates, not implementation or runtime-test results.
+
+
+## Mob Quirks: catalog and effect routing (2026-11-17)
+
+Source files inspected:
+- Hybrid `smali/net/fdgames/Rules/MobQuirks.smali`
+- Hybrid `ui/strings/strings.txt`
+- Hybrid `smali/net/fdgames/Rules/MobAbilities$Mob.smali`
+
+The `MobQuirks.KEYS` array contains 40 entries including ID 0 = empty/none. The 39 named traits occupy IDs 1–39. The localized strings file supplies a name and player-facing description for each trait. The descriptions below summarize the source text; they are not a claim that every edge case has been runtime-tested.
+
+| ID | Key | Localized gameplay meaning |
+|---:|---|---|
+| 1 | hardy | Much more health than its kin. |
+| 2 | vicious | Hits harder than usual. |
+| 3 | nimble | Moves faster. |
+| 4 | scarred | Takes less damage from all sources. |
+| 5 | limping | Moves slower. |
+| 6 | old | Slower, weaker attacks, and takes more damage. |
+| 7 | thief | Steals gold on hit and attempts to flee; killing it returns the gold. |
+| 8 | coward | Flees when badly hurt. |
+| 9 | rock | Throws stones at range. |
+| 10 | rabid | Bite can poison. |
+| 11 | lone | Fights harder when no kin are nearby. |
+| 12 | frenzy | Attacks faster below half health. |
+| 13 | thickhide | Reduces weapon damage; magic/elemental damage is not reduced by the described effect. |
+| 14 | potent | Every hit poisons. |
+| 15 | skittish | Very quick and difficult to pin down. |
+| 16 | veteran | Reduces close-range weapon damage; ranged/magic attacks are more effective. |
+| 17 | berserk | Deals more damage when wounded. |
+| 18 | loose_bones | Reassembles after being killed, more than once. |
+| 19 | rusty | Hits temporarily weaken the target's armor. |
+| 20 | bloated | Death releases a poison cloud. |
+| 21 | wailing | A wail chills and slows the target. |
+| 22 | fading | Physical blows can pass through; magic is more effective. |
+| 23 | fastheal | Regenerates health; fire or poison temporarily suppresses healing. |
+| 24 | unstable | Explodes on death. |
+| 25 | overcharged | Attacks faster and can shock on hit. |
+| 26 | ancient | Very large health increase. |
+| 27 | manashield | A shield absorbs incoming damage before HP. |
+| 28 | brittle | Takes more damage from weapons. |
+| 29 | rotten | Takes greatly increased fire damage. |
+| 30 | mimic (localized name: Battle-reader) | Tracks repeated player/companion moves and can anticipate a move after repeated use. |
+| 31 | deserter | Vanishes when badly wounded and may return stronger later. |
+| 32 | summoner | Calls kin into the fight; the description says twice per fight. |
+| 33 | avenger | Nearby ally deaths increase its anger, healing it and increasing its damage. |
+| 34 | packleader | Nearby pack members deal more damage while it lives; its death briefly routs the pack. |
+| 35 | banner | Plants a banner that strengthens and protects nearby allies. |
+| 36 | undying | Rises after a lethal blow unless killed by fire or holy damage. |
+| 37 | reflector | Reflects one quarter of incoming spell damage to the caster. |
+| 38 | shell | Reduces damage from the current opponent's frontal attacks; vulnerable from side/rear. |
+| 39 | fearfire | Fire makes it flee briefly. |
+
+### Code-level routing confirmed
+
+The implementation is centralized rather than one class per trait:
+- `setUp(NPC, Mob, boolean)` assigns traits and applies eligibility/weighting rules.
+- `offense(...)`, `defense(...)`, `attackSpeed(...)`, `moveSpeed(...)`, `xpMultiplier(...)`, and `weaknesses/strengths(...)` feed trait modifiers into combat/stat calculations.
+- `onHit(...)` handles hit-triggered effects.
+- `onDeath(NPC)` handles death-triggered effects.
+- `tick(NPC, Mob, delta)` handles periodic effects.
+- `fightTick(...)` handles combat-state effects such as summon/banner/desert-related logic.
+- `read(...)` implements Battle-reader behavior.
+- `shield(...)` implements Mana Shield absorption.
+- `plantBanner(...)` and `bannerGuard(...)` implement banner placement and nearby ally protection.
+- `summon(...)` creates kin NPCs; `desert(...)` returns stolen gold, notifies Nemesis of escape, dismisses minions, and removes the deserter.
+- `avenge(...)` and `hostilesAround(...)` support nearby-death/group behavior.
+
+A few numerical effects are directly visible in Smali:
+- Nimble: movement multiplier 1.15.
+- Skittish: additional movement multiplier 1.25.
+- Limping: movement multiplier 0.75.
+- Old: movement multiplier 0.90 and attack-speed penalty 0.10.
+- Overcharged: attack-speed bonus 0.20.
+- Frenzy: attack-speed bonus 0.30 when current HP is below half maximum.
+- Champion XP multiplier: 1.5. A non-weakness quirk can also yield 1.15 XP multiplier.
+- Mana Shield initializes its shield pool to 20% of max HP, with a minimum of 5, and absorbs damage before HP until depleted.
+
+### Important implementation nuance
+
+The localized description is the player-facing contract, while Smali determines actual behavior. Some descriptions are broader than a single helper method and rely on several hooks. For example, Thief uses hit/death/escape persistence; Banner uses fight-tick placement plus a spatial guard calculation; Summoner creates NPCs and has separate minion-dismissal paths. Any future port must preserve these multi-hook lifecycles rather than implementing the descriptions as isolated stat modifiers.
+
+### Champion registry distinction
+
+- `CHAMPIONS` is a named-spawn-to-quirk-array registry.
+- `DIRECT` is a base-spawn-to-level-bounded-variant mapping used by `directChampion`.
+- `THIRD` maps selected named champion spawn IDs to a third quirk/trait.
+- These registries are separate from ordinary random trait assignment performed during setup.
+- The source contains a fixed list of named champion records; direct variant generation is a separate 1% roll path. Do not infer that every named champion is generated through the random path.
+
+## Enemy-card and Blood Moon resource inventory (2026-11-17)
+
+Hybrid resource archives were searched by filename and the UI code was checked for explicit image-path strings.
+
+Observed:
+- `ui_EK_Hybrid.zip` contains generic `ui/intro/intro_1.png` through `intro_11.png`, UI skins, fonts, and localized strings.
+- `graphics_EK_Hybrid.zip` contains general packed atlases including `graphics/items.pack` + `items.png`, `items2.png`, `items3.png`, and `items_1174.png`; no standalone file with a filename explicitly identifying a Blood Shard, mob card, champion, quirk, or Nemesis was found.
+- `particle_EK_Hybrid.zip` contains `particle/blood.p` and `particle/blood.png`, but the filename alone does not establish that these assets belong to Blood Moon.
+- `MobIntroDialog.smali` contains no explicit named card/champion/quirk image path. It uses UI drawing/atlas and dynamic card data; a generic `.png` string is present, but it is not enough to identify a dedicated asset.
+- Hybrid localization includes `BLOOD_MOON_RISE`, `BLOOD_MOON_FALL`, all 39 quirk names/descriptions, champion/elite/Nemesis card text, and card settings strings.
+
+What remains unverified:
+- Whether Blood Shard icon is a region inside the packed item atlas, and its exact region key.
+- Whether the `intro_1..11` images are used by MobIntro cards or belong to a separate introductory/tutorial UI.
+- Whether card visuals are assembled entirely from existing UI skin/portrait/atlas regions.
+- Exact asset equivalence against the active mod cannot be established because active graphics/UI archives were not included in the comparison snapshot.
+
+Do not classify these assets as missing solely because a filename search did not find a descriptive filename. Atlas region names and runtime texture lookup need a separate inspection.
+
+## Remaining research tasks after this pass
+
+1. Finish the method-by-method comparison of active vs Hybrid `CompanionAI` and `WorldEvents`.
+2. Inspect Hybrid `graphics/items.pack` and item atlas region metadata to identify Blood Shard's icon key.
+3. Trace MobIntroDialog's dynamic texture/portrait selection and determine the purpose of `ui/intro/intro_1..11.png`.
+4. Search all Hybrid world/rules/quest files for dungeon-only triggers beyond DungeonTrials.
+5. Inspect SetEffects token parsing and enumerate exact token-to-stat/effect mappings.
+6. Continue to preserve the active enemy potion AI invariant; no AI replacement or patch is authorized.
