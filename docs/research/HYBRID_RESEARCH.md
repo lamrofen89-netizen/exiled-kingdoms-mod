@@ -2437,3 +2437,77 @@ Evidence:
 - CONFIRMED: modal/movable flags, Back touchDown listeners, hide-vs-remove behavior, singleton caching, show refresh behavior, button listener routing/guards, GameScreen keyDown return value.
 - INTERPRETATION: the windows are intended as persistent Stage actors toggled visible, and their input handling is primarily touch-oriented.
 - NOT VERIFIED: runtime event blocking between overlapping modal windows, controller focus behavior for Back buttons, Android system Back behavior, and exact focus state after closing. No build/device test.
+
+
+## Scroll, touch gesture and controller interaction comparison (2026-11-17)
+
+Sources:
+- Active `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`.
+- Supplied Hybrid Smali archive and UI archive.
+
+### Input processor order: active vs Hybrid
+
+Both GameScreen implementations register the Stage before GameScreen itself in their InputMultiplexer. Both also register a GestureDetector before the Stage in the desktop/controller-enabled branch:
+- Active: `Le/a/b/b` (source `GameScreen.java`) adds a GestureDetector using `GameHUD.getLogGestureTable()` when `ExiledKingdoms.h` is true, then the Stage from `Le/a/d/y`, then GameScreen.
+- Hybrid: `GameScreen` adds the GestureDetector for the HUD log under its desktop branch, then HUD Stage, then GameScreen.
+- Active additionally calls `Gdx.input.setCatchBackKey(true)` in the GameScreen constructor.
+- Active GameScreen `scrolled(int)` returns false; its `touchDragged` handles world camera/map drag only under specific HUD modes and desktop/mobile conditions. The Stage therefore remains the primary UI event processor.
+
+### Hybrid FactionWindow / StatsWindow ScrollPane
+
+- Both construct a ScrollPane around a content Table.
+- Both call `setForceScroll(boolean, boolean)` and `setScrollbarsOnTop(boolean)`.
+- Desktop branch replaces the ScrollPane with the Skin-based constructor and sets `setFadeScrollBars(false)`.
+- The code does not establish a custom per-window drag listener or a separate gesture detector for list scrolling. ScrollPane uses standard Scene2D behavior.
+- Their Back button InputListener handles touchDown; it does not implement scrolling or controller focus logic.
+- Do not infer the exact force-scroll axes from method presence alone; the constructor's register values are set in nearby branches and should be rechecked if exact behavior is needed for a port.
+
+### Active Grimoire vertical scrolling
+
+Active `GrimoirePageV5.createScrollPane(...)` builds a custom `ScrollPaneStyle` using the Grimoire art drawables:
+- Vertical scroll knob is tinted from the `bar_fill` drawable.
+- Horizontal scrolling is disabled; vertical scrolling remains enabled.
+- Scrollbars fade.
+- Overscroll is disabled horizontally and enabled vertically.
+- ScrollPane receives a name, allowing the Grimoire to distinguish its scroll areas.
+This is an explicit, custom visual/behavior style, not the same as Hybrid's shared Skin ScrollPane.
+
+### Active Grimoire horizontal page-swipe arbitration
+
+Active `GrimoireV5$2` is an InputListener attached to the Grimoire's page-level gesture surface:
+- It checks OPENING/CLOSING animation state first and consumes those touches while completing/advancing the animation.
+- It excludes companion bag slots via `CompanionBagSwipeGuard.isBagSlot(target)`; those touches are left to item interaction rather than page-swipe handling.
+- It checks whether the touch is in the allowed page-swipe region, then excludes protected/interactive actor targets before starting a page gesture.
+- It records pointer/start coordinates and companion section state for the gesture.
+- The current implementation includes detailed debug logging and a freeze of the companion's starting section across the entire gesture.
+This is a critical interaction boundary: new overlay panels or scrollable actors inside the Grimoire must not be indiscriminately treated as page-swipe surfaces.
+
+Active `GrimoireV5$3` handles keyboard Back/Escape key codes 4 and 0x6f by calling `GrimoireV5.close()`. Its touchDown and scrolled callbacks return true. This listener is part of the Grimoire, not a global handler for all windows.
+
+### Active Grimoire focus management
+
+- Opening Grimoire adds it to Stage and calls `Stage.setKeyboardFocus(grimoire)`.
+- Closing checks whether current keyboard focus and scroll focus are descendants of the Grimoire. If so, it clears those focus references before removing the Grimoire.
+- This is a stronger explicit focus cleanup path than the Hybrid FactionWindow/StatsWindow close handlers inspected earlier.
+- Do not globally clear Stage keyboard/scroll focus when closing another window; only clear focus owned by that window.
+
+### Controller behavior
+
+- Active GameHUD polls controller state separately from Stage input and has explicit HUD mode logic. Hybrid does likewise via `handleControllerInput()`.
+- No evidence in the inspected FactionWindow/StatsWindow classes proves their ScrollPane has custom controller-driven scroll navigation.
+- The Grimoire's focus assignment is explicit, but that alone does not prove every nested scroll pane is controller-navigable.
+- New mod windows requiring controller navigation must implement/test their own focus and scroll input behavior, rather than relying on the mere presence of a ScrollPane.
+
+### Safe integration rules for new windows
+
+1. Use Scene2D ScrollPane's normal drag/scroll handling for ordinary information lists; do not add a global GestureDetector unless a specific gesture is required.
+2. Keep horizontal Grimoire page-swipe and vertical content-scroll gestures separate. Preserve the existing page-swipe guard and interactive actor exclusions.
+3. For scrollable panels inside Grimoire, use the existing GrimoirePageV5-style vertical-only configuration as a reference, but do not reuse its private style/drawables without checking lifecycle.
+4. Set keyboard/scroll focus only for the new window's own controls. On close, clear focus only if the focused actor is a descendant of that window, then restore the previous valid focus if the design requires it.
+5. Do not intercept Back/Escape globally for every window. Define close priority for nested modal windows explicitly.
+6. Keep the active InputMultiplexer processor order unchanged; a new window should be an Actor on the existing Stage.
+
+Evidence:
+- CONFIRMED: active and Hybrid processor order, active catchBackKey, active ScrollPane flags, active Grimoire swipe exclusions/focus cleanup, and active/Hybrid controller separation.
+- INTERPRETATION: ordinary new information windows can rely on Stage + ScrollPane without new global input processors.
+- NOT VERIFIED: device-level touch arbitration, controller scrolling inside ScrollPane, overlapping modal event behavior, and runtime gesture conflicts. No code/build/device test.
