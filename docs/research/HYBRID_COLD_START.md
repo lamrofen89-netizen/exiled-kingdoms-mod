@@ -396,3 +396,16 @@ Next:
 3. Continue WorldAnswer and MobIntro dependencies.
 4. Keep armor sets deferred until ItemManager and equipment upgrades are complete.
 5. Preserve active AIWrapper potion logic; no AI replacement.
+
+
+Latest call-order verification:
+- Desert is checked by MobQuirks.fightTick() below 25% HP but above 0 HP. For a live Nemesis, the branch is allowed only for the matching spawn ID and rank < 5.
+- Desert returns stolen gold as ground loot, calls Nemesis.escaped(), dismisses minions, vanishes and marks the NPC destroyed. It does not enter normal MobTactics.onDeath(); no double rank increment was found in this call path.
+- Normal MobTactics.onDeath() order: Nemesis.onDeath -> MobQuirks.avenge -> TraitGrowth.onDeath -> WorldAnswer.onDeath (deathHandled guard) -> MobQuirks.onDeath.
+- remember(..., false) records fled and dominant damage adaptation; escaped() records a separate escaped counter and does not update damage adaptation.
+- MobAbilities integration footprint: 42 external mob() references across at least 12 classes and 11 ensure() call sites. Its defense and combatTick paths orchestrate several other systems, confirming that a wholesale port is high risk.
+
+Next:
+1. Continue mapping WorldAnswer setup/tick/onHit/onDeath and its persistent versus transient fields.
+2. Map exact MobIntro discovery state and how it exposes Nemesis rank/adaptation.
+3. Compare active target hooks only after reopening the current active Smali archive; the previous active snapshot is a reference, not a substitute for the next implementation target.
