@@ -2757,3 +2757,44 @@ This confirms that the active project already has all three principal player bar
 Evidence:
 - CONFIRMED: player HP and mana mapping by paired numeric label text; player XP formula by level-threshold calculation; companion HP/mana source object from `Party.c()`; companion mana visibility guard; update method and field references.
 - UNRESOLVED: exact semantic purpose and visibility conditions of field `A`; whether any other UI bar is created dynamically outside the main HUD constructor.
+
+
+## Skill-button cooldown and Quickbar feedback comparison (2026-11-17)
+
+Exact source snapshots were rechecked before this pass:
+- Active `smali.zip`: SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`.
+- Hybrid `smali_EK_Hybrid.zip`: SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`.
+
+### Active skill actor is a close descendant of Hybrid SkillButton
+
+- Hybrid: `net/fdgames/UI/SkillButton.smali`, 95,660 bytes.
+- Active: `Le/a/d/m1.smali`, 107,267 bytes.
+- Both extend Scene2D `Image` (the active source uses the obfuscated Actor/Image descriptors), keep a skill identifier, a cooldown fraction, a last-refresh game-time value, a NinePatch background, an icon Drawable, and a custom draw method.
+- Both calculate cooldown from the player's SkillSet on a throttled update no more frequently than every 0.2 game-time units, add a 0.07 visual margin when cooldown is positive, clamp the displayed fraction to 1.0, tint the button while cooling down, and draw the cooldown overlay as a proportional section of the button background.
+- Both use the same broad state priority: weapon mismatch forces the cooldown overlay to full; otherwise cooldown tint takes precedence over the highlighted/selected state; otherwise the normal background color is restored.
+- Both draw the skill icon above the background and can display desktop key hints under desktop/non-paused/HUD-mode conditions.
+- The active class adds explicit special handling for `blood_contract` and its HP threshold, and contains the active project's own skill listener. These paths must be preserved.
+- The active actor's fields `h` and `i` correspond to the requires-melee/requires-ranged flags by their use in draw; `d` is the cooldown fraction; `c` is the last refresh time; `j` is a highlight flag. This is a behavioral mapping from method use, not a recovered source-level field naming.
+- No clear Hybrid-only skill-button visual behavior was found in the inspected draw path that would justify replacing or rewriting the active actor. The main design is already present.
+
+### Quickbar actor and the active cooldown-counter extension
+
+- Hybrid's QuickSlotWindow is a standalone modal window used to assign/clear/select quick slots. Its `ItemSlotImage` actors render item icon, quantity/price and slot presentation.
+- The active quick-slot actor is `Le/a/d/e/r.smali`, a custom Scene2D Image actor with item ID, quantity/state and drawable/font fields.
+- The active quick-slot actor's `draw(Batch,float)` explicitly calls `CooldownCounterHooks.drawQuickSlotCounter(batch, this)`. This is a project-specific overlay hook; no equivalent helper call is present in the Hybrid QuickSlotWindow/ItemSlotImage architecture inspected.
+- `CooldownCounterHooks.getRemaining(Player,itemId)` checks whether the item is a cooldown consumable, reads the player's `lastItemUsed` game-time marker, adds a 4.0 game-time cooldown window, subtracts current game time, and rounds remaining time upward to an integer.
+- `isCooldownConsumable(itemId)` requires a valid Rules Item with a non-null OnEquip action set and excludes items for which `Item.k()` returns true. The exact game-rule meaning of that predicate should be checked against the item class before changing the filter.
+- The overlay is drawn in white using the shared GameAssets bitmap font at the upper-right area of the quick-slot actor. The font's prior color is copied and restored after drawing.
+- The same helper exposes `markUsed(Player)` and `canUseItem(Player)`. The former records realtime and `lastItemUsed`; the latter delegates to the Player's `d0()` check. The current remaining-time calculation is game-time based; the stored realtime fields are not read by `getRemaining` in this class.
+- `CompanionCooldownCounterActor` reuses the same calculation and font rendering for a companion quickbar cell, keyed by item ID. This keeps the displayed counter logic centralized.
+
+### Interaction with existing project features
+
+- The active skill button cooldown overlay and the consumable Quickbar counter are separate systems: skills query SkillSet cooldown fractions; item counters query `lastItemUsed` and the item rule.
+- Do not merge these into one cooldown manager. Their sources, units, eligibility rules and rendering targets differ.
+- The active companion quickbar/cooldown actor and `CooldownCounterHooks` are already project-specific behavior. A Hybrid HUD/QuickSlotWindow replacement would risk removing this integration.
+- No new Hybrid-only skill-button effect was found in this comparison. The most useful remaining work is validation of active item eligibility and exact hook placement, not porting Hybrid's skill button.
+
+Evidence:
+- CONFIRMED: active/Hybrid skill-button fields and draw logic, 0.2 game-time refresh throttle, 0.07 visual margin, cooldown overlay tint/draw, active `blood_contract` branch, active quick-slot actor call to `CooldownCounterHooks`, remaining-time formula, item eligibility checks, companion counter actor.
+- NOT VERIFIED: in-game timing/visual correctness, exact semantic meaning of `Item.k()` without tracing its implementation, and whether all item-use paths call `markUsed`. No code, APK or device test performed.
