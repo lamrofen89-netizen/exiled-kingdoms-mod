@@ -1267,3 +1267,23 @@ The four explicit TMX `NPCSpawn` trigger actions are a small subset of the map's
 ### Scope and caveats
 
 All findings above are from the supplied Hybrid TMX and Smali archives. No active-mod TMX/world-data comparison has been performed. The numeric `respawn` property is passed to spawned NPCs through `NPC.setRespawnTime()`; its full timing/respawn scheduler behavior remains a separate pending trace. No code changes, APK build, or runtime test performed.
+
+
+### Numeric spawn respawn: timer and reward semantics verified
+
+The TMX `respawn` integer is copied into the spawned NPC through `MonsterSpawn.spawn() -> NPC.setRespawnTime(int)`. On NPC death, `NPC.die()` sends a delayed `RESPAWN` message to its `spawnerID`, with the stored respawn value as the delay. `GameObject.sendMessage()` routes nonzero-delay messages through `MessageRouter`, which sets `deliveryTime = GameLevel.getGameTime() + delay`; `GameLevel.update()` calls `MessageRouter.deliverPending()` to deliver due messages.
+
+On `MonsterSpawn.handleMessage("RESPAWN")`, the spawner checks:
+- the party does not currently contain a follower matching the spawn ID and tag;
+- the original spawn ConditionsSet still evaluates true.
+
+If both checks pass, the spawner sets `markRespawn=true` and calls `spawn()`. The resulting NPC is marked `respawned=true`.
+
+Respawned NPCs have reduced rewards:
+- `NPC.die()` divides their calculated XP by 10;
+- `NPC.rewardsLoot()` returns false for respawned NPCs.
+
+This prevents ordinary map respawns from repeatedly producing full XP and loot. The delay uses GameLevel game-time units; do not assume real-world seconds.
+
+The dynamic quest refresh path is separate: `respawnForQuest()` destroys the old NPC instance for the quest spawner and sends an immediate `SPAWN` message. That message also checks follower presence and spawn conditions, but does not set `markRespawn` through the timed-respawn branch.
+
