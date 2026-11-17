@@ -12,13 +12,12 @@ In `smali/net/fdgames/Helpers/Serializer.smali`, the successful load path perfor
 1. `GameLevelData.s()` → `GameLevelData.c()`.
 2. `GameLevelData.s()` → `GameLevelData.l()`.
 3. Marks `Serializer.e = true`.
-4. Calls `GameLevelData.s()` → `GameLevelData.b()`.
-5. Logs the successful load message.
-6. Calls `GameLevelData.s()` → `GameLevelData.b()` (the current source call at lines 656–660 is the level post-load method; this is separate from the item identity helper).
-7. Reads `SaveGameData.itemManagerData`.
-8. Calls `ItemManagerPersistence.restore(Data)` at line 664.
-9. Logs `LOAD_SUCCESS` and dumps `LOAD_SUCCESS_POST_SNAPSHOT`.
-10. Returns.
+4. Logs the successful load message.
+5. Calls `GameLevelData.s()` → `GameLevelData.b()` at lines 656–660.
+6. Reads `SaveGameData.itemManagerData`.
+7. Calls `ItemManagerPersistence.restore(Data)` at line 664.
+8. Logs `LOAD_SUCCESS` and dumps `LOAD_SUCCESS_POST_SNAPSHOT`.
+9. Returns.
 
 The current `Serializer.LoadGame` path contains no call to `HeroItemManagerBridge.syncCurrentHero(GameData)` and no post-restore call to `GroundLootBridge.bindLevel(GameLevelData)`.
 
