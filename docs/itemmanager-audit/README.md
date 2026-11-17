@@ -4,7 +4,7 @@ This directory contains the complete source-document archive transferred from th
 
 ## Start here
 
-- [Patch registry and Smali change ledger](PATCH_CHANGE_LEDGER.md) — exact ZIP hashes, source-archive comparisons, integration status and finding impact.
+- [Patch registry and Smali change ledger](PATCH_CHANGE_LEDGER.md) — exact ZIP hashes, source-archive comparisons and integration status.\n- [Finding status crosswalk](FINDING_STATUS_CROSSWALK.md) — what later patches changed, what remains open, and stale/conflicting finding-register entries.
 
 1. [Audit protocol for AI agents](protocol/README_ItemManager_Audit_Protocol_AI_Agents.md)
 2. [Current source/version matrix and compatibility warning](BASELINE_MATRIX.md)
