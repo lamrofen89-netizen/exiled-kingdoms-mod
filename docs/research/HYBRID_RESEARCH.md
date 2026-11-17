@@ -1188,3 +1188,82 @@ The final stage of the event anchor was traced in `MonsterSpawn.spawn()`:
 - Secondary NPC coordinates are randomized independently within ±50 map units of the primary NPC.
 
 Therefore the event table's secondary spawn list is not merely descriptive: it is instantiated at runtime around the primary event creature. The TMX event anchor supplies the location and primary/secondary slot marker; the active WorldEvent record supplies the actual creature composition.
+
+
+## TMX spawn lifecycle and dynamic-event execution audit (2026-11-17)
+
+### Archive inventory (TMX object properties)
+
+The supplied `tmx_EK_Hybrid.zip` contains 137 TMX maps. Parsed object inventory:
+- 4,856 objects of type `spawn`;
+- 24 distinct `spawntable` names referenced by map spawn anchors;
+- 340 distinct fixed `spawn` IDs;
+- 80 distinct `quest_location` IDs;
+- 38 distinct `event_location` IDs (40 placements; two additional placements are in `I12_tmp.tmx`);
+- 81 objects carry `quest_spawn` (1 or 2) and 237 carry `quest_spawn=2`? Correction: exact counts from the archive are 81 with marker 1 and 237 with marker 2, total 318.
+- 40 event anchor placements use `event_spawn=1`.
+
+The map's spawn objects are data anchors. `GameScreen.respawnMap()` reads their properties and constructs `MonsterSpawn` runtime objects. `GameMap.preloadSpawns()` separately collects spawn-table identifiers (including `spawn_u` and `spawn_r` variants) to preload data.
+
+### SpawnTableEntry selection: verified exact filters
+
+The earlier summary that SpawnTables filter by level, rarity and conditions is confirmed directly in `SpawnTableEntry.matches(Rarity)`:
+1. `isLevelInRange()` compares hero level inclusively against `minLevel` and `maxLevel`.
+2. Entry rarity must equal the requested rarity.
+3. A new `ConditionsSet` is built from `spawnData.e` and evaluated; false rejects the entry.
+
+`SpawnTable.pickEntry(Rarity)` gathers entries passing `matches`, chooses one randomly, then falls back down rarity tiers when no entry exists: ULTRA_RARE → RARE → UNCOMMON → COMMON. `pickRandomEntry()` first calls `FDUtils.rollRarity()`. `SpawnTables.pickEntry(name)` resolves the named table and calls its `pickRandomEntry()`.
+
+Thus conditions are evaluated at selection time, not merely parsed as display metadata.
+
+### DynamicEvent generation and persistence lifecycle
+
+Direct Smali trace:
+- `GameData.advanceTime(float)` calls `updateDynamicEvents()`.
+- `updateDynamicEvents()` initializes the event list if null, removes expired entries whose `expirationDate` has been reached, then rolls an integer 1..100.
+- Generation requires player level >= 11, fewer than two active dynamic events, and roll <= 3 (3% on each invocation).
+- It constructs a random `DynamicEvent`, retries duplicate events up to 100 attempts, and accepts only if the selected location is not already occupied by a live event.
+- `DynamicEvent` chooses a random `WorldEvent` and one of its configured location IDs, generates a random monster name, loot seed, and dates.
+- Expiration is generation time plus a random 4..8 multiplied by 1080 game-time units.
+- The event list is held in the `GameData.dynamicEvents` field and exposed by `getDynamicEvents()`; save/load persistence is through the serialized GameData object, not a separate event text-state file.
+
+WorldEvent selection filters by hero level inclusive between minlevel/maxlevel and requested rarity, with fallback ULTRA_RARE → RARE → UNCOMMON → COMMON.
+
+### Dynamic-event map anchors
+
+In `MonsterSpawn.spawn()`, when an event anchor has `eventSpawn > 0` and an active event exists at its `eventLocation`, the anchor's placeholder spawn ID is replaced with the event's primary spawn ID and its name with the generated event name. The created primary NPC receives `eventSpawnLocation`. If the event has secondary IDs, each is instantiated as an additional NPC, positioned with independently randomized x/y offsets from -50 to +50 map units, given the primary NPC's faction array, and assigned its own AI.
+
+The anchor is therefore a location/slot marker. The WorldEvent record controls the actual creature IDs.
+
+### Quest spawn markers: precise behavior
+
+TMX data contains 80 distinct quest-location identifiers. `MonsterSpawn.spawn()` resolves an active DynamicQuest at that location:
+- Item quests use the location's spawn as a Guardian, adjust level from quest difficulty, and apply the Guardian name.
+- Bounty quests use `quest_spawn=1` for the primary target and `quest_spawn=2` for the secondary spawn ID from the selected QuestVariation.
+- Bounty targets receive the dynamic quest level/faction and a `DQ_<id>` tag.
+- `GameMap.refreshSpawns()` iterates map spawners and calls `respawnForQuest()`; `QuestBoardWindow$4` invokes `refreshSpawns()` after a quest-board change.
+- `respawnForQuest()` checks for an active quest at the spawner's questLocation, marks currently spawned NPCs tied to that spawner as destroyed, then sends the spawner a `SPAWN` message. This is the dynamic-quest target refresh path, separate from the numeric TMX `respawn` property.
+
+### Direct Champion integration boundary
+
+`MonsterSpawn.spawn()` invokes `MobQuirks.directChampion(baseSpawnId, playerLevel)` only in the ordinary/default spawn branch, after `rollRareVariant()`. Active DynamicEvent anchors and active bounty-quest spawns take earlier branches and bypass that directChampion call. Item quests do call `rollRareVariant()`, but do not pass through the directChampion call site.
+
+This is a verified current Hybrid execution boundary. It should not be generalized into a rule that all champion types are excluded from events/quests; MobAbilities' separate elite/quirk setup has its own runtime path and must be analyzed independently.
+
+### TMX trigger behavior
+
+The 99 TMX trigger objects contain 82 distinct action strings. Command counts across actions:
+- `StartConversation`: 79
+- `SetVariable`: 52
+- `ItemActivate`: 7
+- `NPCSpawn`: 4
+- `SaveGame`: 2
+- one each: `IncVariable`, `ItemDeactivate`, `StartItemConversation`, `ItemHide`, `ItemWalkable`, `LoseItem`.
+
+`Trigger.tryActivate()` checks its cooldown against GameData game time, evaluates its `ConditionsSet`, executes `ActionsSet` when true, and records the activation time. `GameMap.isOnActiveTrigger(x,y)` checks overlap with the player's 32x32 probe rectangle and calls `tryActivate()`. Thus the trigger system is spatially player-activated, condition-gated, and cooldown-limited; most current map triggers start conversations or update quest variables rather than directly spawning combat.
+
+The four explicit TMX `NPCSpawn` trigger actions are a small subset of the map's combat creation mechanisms. Other combat groups are represented by fixed spawn objects, SpawnTables, quest spawn markers, and DynamicEvent anchors.
+
+### Scope and caveats
+
+All findings above are from the supplied Hybrid TMX and Smali archives. No active-mod TMX/world-data comparison has been performed. The numeric `respawn` property is passed to spawned NPCs through `NPC.setRespawnTime()`; its full timing/respawn scheduler behavior remains a separate pending trace. No code changes, APK build, or runtime test performed.
