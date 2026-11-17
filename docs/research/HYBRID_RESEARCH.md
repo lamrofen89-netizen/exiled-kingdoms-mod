@@ -687,3 +687,99 @@ Active-data limitation:
 2. WorldEvents is not a newly missing runtime subsystem in active. Both versions load the same event/location data paths and expose matching method shapes under different names. Compare data before considering any changes.
 3. The enemy potion-use preservation rule remains specific to the enemy PatrollerAI path; it does not justify replacing or modifying companion AI consumable logic.
 4. No code changes, APK build, or runtime test were performed in this comparison.
+
+
+## Armor-set token grammar and signature-effect catalog (2026-11-17)
+
+### Tier-token grammar
+
+The Hybrid `ItemSets.parse(String)` implementation confirms the data format:
+- A row is tab-separated: set ID, comma-separated item IDs, tier definitions, signature definition.
+- A tier is encoded as `pieceCount:token|token|...`.
+- A token is either a boolean flag (for example `guard`, `stability`, `stunimmunity`) or a key/value integer (for example `hp=10`, `rfire=10`).
+- The parser applies every tier whose piece threshold is met; bonuses from multiple tiers accumulate.
+- The complete-set signature is stored separately and becomes active only when the worn count reaches the set's full `slots` count.
+- Signature parameters are colon-separated integers and are stored in `ItemSets$ItemSet.fxParams`.
+
+Direct tier token fields confirmed in `ItemSets$Totals` / `ItemSets.apply`:
+- Attributes: `str`, `end`, `agi`, `int`, `awa`, `per`.
+- Resistances: `rfire`, `rcold`, `rshock`, `rdeath`, `rtoxic`, `rspirit`.
+- Other numeric totals: `armor`, `hp`, `mana`, `detect`, `devices`, `gossip`, `crit`, `aspd`, `mspeed`, `dodge`.
+- Boolean flags: `guard`, `stability`, `stunimmunity`.
+
+### Signature-effect catalog from Hybrid localization
+
+The UI string table documents the following 34 signature keys and their intended player-facing effects. These descriptions are localization evidence; runtime hooks are routed through `SetEffects` and must be verified against the code when implementing any particular effect.
+
+| Signature key | Intended effect from localized description |
+|---|---|
+| fleet | Increased movement speed. |
+| scrapper | After taking a hit, the next blow within a time window deals bonus damage. |
+| rings | Chance to halve a physical hit. |
+| bulwark | Bonus armor while standing still. |
+| forest | Chance to evade arrows and other ranged attacks. |
+| grace | Each kill restores mana and a percentage of health. |
+| troll | Regenerates health during combat, faster below 30% health. |
+| cryptward | Bonus damage to undead and reduced damage received from undead. |
+| holywrath | Melee attackers take spirit damage. |
+| shadowstrike | Bonus damage against enemies at full health. |
+| unbroken | Reduces heavy blows above a health-relative threshold. |
+| skirmish | A kill grants temporary attack speed. |
+| thorns | Melee attackers receive a percentage of the damage they deal. |
+| frostbite | Chance for a hit to slow the target. |
+| execute | Bonus damage against enemies below a health threshold. |
+| arcforge | Part of incoming damage returns as mana/adrenaline. |
+| ashburst | Chance to burn an attacker when hit. |
+| diligence | Restores mana periodically. |
+| charge | Every Nth hit adds shock damage. |
+| soulsip | Each kill restores a percentage of maximum mana. |
+| glory | Each kill adds temporary damage stacks up to a cap. |
+| forgefire | Weapon hits add fire damage. |
+| beasthunter | Bonus damage against beasts. |
+| lucky | Chance for an enemy hit to miss completely. |
+| undying | A lethal blow leaves the wearer at 1 HP, subject to a cooldown. |
+| smite | Critical hits stun the target. |
+| trapsense | Reduces damage taken from traps. |
+| energyshield | Periodically creates a barrier that absorbs part of the next hit. |
+| storm | Chance for a hit to call lightning and deal shock damage. |
+| hex | Chance to curse a target, reducing its outgoing damage temporarily. |
+| wilds | Regeneration outside combat. |
+| madness | Chance for a damage surge, with a separate chance of self-damage. |
+| manashield | Part of incoming damage is paid from mana while mana remains. |
+| bladesip | Weapon hits restore mana. |
+
+### Runtime hook distribution
+
+Directly observed in `SetEffects.smali`:
+- `afterContactSets`: holywrath, thorns, bladesip, arcforge, scrapper, smite, frostbite, ashburst, hex.
+- `afterDamageSets`: undying.
+- `armorBonusSets`: bulwark.
+- `attackSpeedSets`: skirmish.
+- `modifyIncomingSets`: scrapper, manashield, beasthunter, unbroken, shadowstrike, trapsense, rings, execute, energyshield, madness, cryptward, beast, lucky, forest.
+- `moveSpeed`: fleet.
+- `onCreateDamage`: forgefire, charge, storm.
+- `onKill`: skirmish, soulsip, grace, glory.
+- `tickSets`: wilds, troll, diligence, bulwark.
+- Other public helpers include crit bonus, damage bonus, poison/bleed checks and cleansing, state/totals access, and a general `has(sheet, key)` query.
+
+Implementation implication:
+- The signature system is not one generic callback. Effects are distributed across multiple combat and periodic hooks.
+- Some keys appear in more than one hook because their behavior has both an incoming-damage and follow-up/trigger component.
+- The UI descriptions and token parser are useful for data-driven design, but a port needs the full SetEffects hook surface and matching active CharacterSheet/Character damage call sites.
+
+## Blood Shard icon: atlas key confirmed (2026-11-17)
+
+The earlier filename-only search could not establish whether the shard icon existed. A direct atlas metadata check resolves this:
+- Hybrid `graphics/items.pack` contains a region named `blood_shard`.
+- Hybrid `rules/items.txt` defines item ID `8870` as `Blood Shard`, category `general`, with icon key `blood_shard`.
+- The item row and atlas region therefore match by exact icon key.
+- This confirms that Hybrid's supplied graphics archive includes the named icon region. It does not establish whether the active mod's graphics atlas already contains an equivalent region; the active graphics archive has not been compared.
+
+## Research status update
+
+- Mob Quirks: all 39 named trait keys and localized descriptions catalogued; central method routing and several numerical values confirmed statically.
+- Companion AI: active-vs-Hybrid main update comparison completed at the hook-presence level; full branch-by-branch control-flow alignment remains pending.
+- WorldEvents: matching runtime API/data paths confirmed; active world event data still needs direct comparison.
+- Armor sets: tier token grammar, totals fields, 34 signature descriptions, and runtime hook distribution documented.
+- Blood Shard: Hybrid item icon key confirmed in the packed atlas.
+- No code changes, APK build, or runtime test performed.
