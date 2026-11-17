@@ -32,4 +32,9 @@ Both helper methods already exist in the base archive. The insertion uses the ex
 - Python diff confirms the only insertion is the two helper calls and comments after `restore()`.
 - Method register declaration remains `.locals 12`; all used registers are within the declared local range.
 - Both helper signatures were verified in the same base Smali archive.
-- **APK assembly and runtime testing have not been performed.** Treat this as a candidate patch until the load-time regression checks in the F-012/F-017 review are completed.
+- User installed the patch and supplied `item_manager_debug_4.txt` for runtime verification.
+- Log 4 confirms F-012 on the tested path: Hero backpack and equipment are bound to `HERO:PLAYER` before `LOAD_SUCCESS_POST_SNAPSHOT`, without opening Hero Grimoire.
+- Log 4 confirms preservation of valid persisted Ground Loot state: 36 Ground Loot records across 13 owners are identical before and after the post-restore calls. All 109 records in the second-load snapshots have unique InstanceIds.
+- The deliberately omitted-record fallback case for F-017 remains untested.
+- A separate F-016 residual is visible: orphan records remain in empty equipment slots and are still captured. This is not introduced or fixed by this patch.
+- APK assembly was performed by the user as part of installation; no claim is made that the assistant built the APK.
