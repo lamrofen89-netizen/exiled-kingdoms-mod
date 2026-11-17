@@ -58,12 +58,13 @@ This crosswalk does not rewrite the historical findings register. It records whi
 
 ## Next audit actions
 
-1. Reconcile F-023 and F-027 from the original continuation documents before using either ID.
-2. Re-audit current `ContainerIdentitySeed` plus every mutation path that can add/remove/replace slots in the same WORLD/MAP Items object.
-3. Test empty container → first getter/seed → later item insertion → second getter → ItemRecord/InstanceId state.
-4. Test F-005 by loading a legacy save with the same eligible itemId in the same Hero backpack slot after a current save in the same process; compare InstanceIds after Hero sync.
-5. Runtime-test the active post-load Companion Exchange routes for F-014 and F-015 without opening Hero Grimoire first; capture owner keys, source/destination slots and InstanceIds before/after save/load.
-6. Evaluate a combined restore correction: clear stale owners for null/unknown data, preserve valid imported records, then bind/sync Hero and reseed Ground Loot. Do not apply a standalone `syncCurrentHero()` hook.
-7. Test F-017 only with a valid version-1 snapshot that is known to omit an eligible Ground Loot record; distinguish this conditional migration case from ordinary complete snapshots.
-8. Re-audit F-013/F-024 with exact source/destination slots and record state before and after their guarded failure branches.
-6. Classify every remaining grant caller for F-019 by actual item category and stackability; do not assume the GainItem hook covers all callers.
+1. Validate candidate patch v1 for F-012/F-017 in a user-built APK: load a valid version-1 save without opening Hero Grimoire first; verify Hero backpack/equipment owners and eligible InstanceIds immediately after load, then verify Ground Loot IDs remain unchanged and missing eligible records are seeded.
+2. Keep F-005 separate. Reconcile the user's already-performed multi-save test with Log 1 and compare numeric InstanceIds if available. Do not request a repeat without identifying a specific missing measurement.
+3. Keep F-014/F-015 successful paths closed for the scenarios in logs 2/3. Only run a new post-load exchange test if it specifically verifies the F-012 lifecycle condition before Hero Grimoire is opened.
+4. Keep F-013 conditional; do not repeat ordinary Ground Loot pickup tests unless a stale ItemRecord is actually observed in an empty Hero destination slot.
+5. Keep F-024 conditional/deprioritized; do not inject failures or patch rollback cleanup until a natural stale destination record or reachable failure path is identified.
+6. Keep F-022 conditional/deprioritized; resume only if a concrete exact-version caller for `alchemy_chest` or a runtime log is found.
+7. Keep F-023 closed for the checked `tmx(4).zip` archive; reopen only for a different map-resource build.
+8. F-025 is cancelled by the user. Do not schedule repeated-seed analysis, tests or patches under F-025 unless explicitly reopened.
+9. Reconcile F-027 only if the missing historical continuation documents v1.18–v1.41 are recovered.
+10. Classify any future grant caller by actual item category and stackability before adding identity hooks; do not assume the GainItem hook covers unrelated paths.
