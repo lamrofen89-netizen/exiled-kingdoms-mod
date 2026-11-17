@@ -1923,3 +1923,17 @@ Reusable mod components worth considering later:
 Compatibility status:
 - These findings are from Hybrid source only. The active project's corresponding classes, signatures, asset lifecycle and current ItemManager slot model have not been revalidated against a fresh active Smali archive.
 - No code/resource port, build, or runtime test was performed.
+
+
+## UI asset infrastructure: Assets, atlases, AnimationSet and CardFx (2026-11-17)
+
+Hybrid-only source trace:
+- Assets.getIcon() resolves icons in this order: V3 skill icon atlas; V3 skill animation first frame for SkillEngineV3 skills; items; activables; skills; random skills; flags; UI icons; plants; projectiles.
+- getUiIcon() checks only the UI-icons atlas. On miss it logs and constructs a TextureRegion from getUiTexture(). getUiTexture() looks for data/ui/<key>.png in AssetManager, otherwise falls back to the first male portrait texture. This is observed behavior, not a safe fallback to copy blindly.
+- graphics_EK_Hybrid.zip contains atlas/texture groups for activables, flags, items, map thumbnails, map items, plants, random skill icons, skill icons V3, skills and UI icons, plus secondary texture pages and portraits.
+- AnimationSet loads data/sprites/<name>.png through AssetManager. Assets.loadSpriteTexture() queues it if needed, calls finishLoading(), then returns it. This may synchronously block. AnimationSet unloads through AssetManager.unload(), including optional ranged sheets.
+- CardFx lazily creates cached 4x4 white, 16x16 radial dot and 128x128 vignette textures from Pixmaps; it disposes temporary Pixmaps and later disposes/reset textures through disposeResources(). It also supplies Scene2D actions for pop-in, stagger, shake, seal, swarm, count-up and skip-on-tap.
+
+Three separate resource ownership paths are confirmed: AssetManager-managed textures; GameAssets.own()/disposeAll() common resources; CardFx static textures disposed by CardFx.disposeResources(). Do not merge these lifetimes casually. TextureRegion references must not outlive their underlying texture. Avoid sprite loading/finishLoading from draw or frequent interaction paths.
+
+Compatibility caveat: these are Hybrid findings only. Active atlas contents, lookup order and resource lifetime must be checked against a fresh active archive before adaptation. No code, build or runtime test was performed.
