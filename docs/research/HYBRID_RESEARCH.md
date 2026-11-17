@@ -1468,3 +1468,36 @@ A scan of Hybrid Smali call sites found:
 This call-site footprint supports the 8/10 MobAbilities and 9/10 MobQuirks/Nemesis complexity estimates.
 
 No code changes, APK build, or runtime test performed.
+
+
+## WorldAnswer: adaptive enemy scaling and carried item subsystem (2026-11-17)
+
+### What WorldAnswer does
+
+WorldAnswer is a distinct enemy-scaling/equipment interaction layer, not just another Champion affix:
+- It reads the hero's current worn ItemPowers and derives a cached power bonus (capped at +4).
+- The derived power is hero level plus that gear-based bonus.
+- Spawn level selection can be adjusted against this power; depending on difficulty mode, a soft cap can raise suitable NPCs above their Spawn base level.
+- Hostile NPCs receive additional HP and damage based on the gap between hero power and NPC level, with mode-dependent scaling.
+- It adjusts elite chance by difficulty mode and derived player power.
+- It has tenacity/steadfast handling against control effects, including tracking crowd-control windows.
+- Selected enemy families can become carriers of powered items. The carried item is selected from ItemPowers' catalog based on NPC family, tier/champion/Nemesis status, NPC level/value range, and item suitability.
+- Carrier item powers are converted into a Mob boon model. Boons can add elemental damage, fury, guard, hardy, leech, or slow-like effects; item-power rules can produce additional combat procs.
+- The carrier announces the item/boon, and on death drops the carried item if NPC.rewardsLoot() allows loot.
+
+### Important dependencies
+
+- WorldAnswer is approximately 89.5 KB of Smali.
+- ItemPowers is approximately 602.4 KB of Smali and contains a large rule engine, rule application/effect text, item state, triggers, cooldowns, and worn-item queries.
+- WorldAnswer.setUp() calls ItemPowers.OFF, ItemPowers catalog/pool functions and ItemPowers.Power data. It selects a carrier item using MobAbilities.stableRoll() and derives its boon from the selected Power.rules.
+- WorldAnswer.powerBonus() calls ItemPowers.worn(hero), ItemPowers.awake(), and ItemPowers.factor(). Therefore player equipment progression directly changes the derived enemy power.
+- WorldAnswer.onHit() can apply the carrier's boon as additional damage using NPC HIT messages; WorldAnswer.onDeath() drops the carrier item.
+- This is not an armor-set dependency: it is specifically coupled to ItemPowers. Do not conflate ItemSets with ItemPowers or assume they share the same data model.
+
+### Porting complexity update
+
+WorldAnswer: 9/10 if ported faithfully, because it depends on the ItemPowers catalog/runtime, player equipment state, MobAbilities state, NPC spawn/level calculation, damage callbacks, HIT message routing, loot, localization and difficulty modes. A limited subfeature such as enemy level scaling may be separable, but that would be a new scoped design requiring exact active hook mapping rather than a wholesale WorldAnswer port.
+
+The ItemPowers dependency is especially relevant to the project's planned equipment-upgrade work. Keep implementation deferred until the active ItemManager/equipment upgrade architecture is finalized. Continue research only; do not port ItemPowers or WorldAnswer now.
+
+No code changes, APK build, or runtime test performed.
