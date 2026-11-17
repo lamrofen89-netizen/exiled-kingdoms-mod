@@ -1786,3 +1786,55 @@ The three windows illustrate three distinct patterns:
 For future mod UI, prefer the QuickSlotWindow's ownership boundary: UI captures user intent, calls the subsystem that owns the state, then refreshes from authoritative data. For ItemManager specifically, do not bind a quickbar cell directly to an item object unless the active design explicitly defines that identity/slot relationship.
 
 No active source comparison, code edits, build, or runtime test was performed in this pass.
+
+
+## UI research continuation: lifecycle, scaling, input routing and window effects (2026-11-17)
+
+Read-only trace in the supplied Hybrid Smali archive. This section describes Hybrid's observed implementation; it is not a compatibility claim for the active mod.
+
+### GameHud stage and input lifecycle
+
+- `GameHud` is a singleton with a `Stage` created in its private constructor.
+- During GameScreen initialization, an `InputMultiplexer` is assembled. On desktop, a GestureDetector for the log gesture is added first; then the GameHud Stage; then GameScreen itself. The multiplexer is installed through `Gdx.input.setInputProcessor()`.
+- This ordering means Scene2D stage input gets a chance before GameScreen's own InputProcessor. Desktop gesture processing is inserted ahead of both.
+- GameHud.draw() calls `WindowFx.tick(stage)` and then `stage.draw()`.
+- GameScreen.render() calls `GameHud.handleControllerInput()` as part of its update path.
+- GameScreen.resize(int,int) is empty in the inspected Hybrid class. Do not assume a conventional resize callback rebuilds the UI; the inspected layout instead has explicit refresh/scaling paths.
+
+### HUD scaling and safe-area handling
+
+- GameHud static initialization calculates `uiScale = min(screenHeight / 720, screenWidth / 1280)`.
+- `applyScale(float)` stores cameraScale, reads current screen width/height, sizes and positions HUD actors, and accounts for safe-area offsets.
+- `refreshLayout()` reads controller presence, Settings.showControls, controls size, low-controls offset and side-controls offset; it updates visibility and reapplies scale/layout. It also refreshes the player portrait button style.
+- `handleControllerInput()` changes quick-slot selection visibility/highlight based on controller mode and whether the HUD is in gameplay mode.
+- GameHud.reset() resets UiTimer, returns to mode 0, refreshes the area label and hides/refreshes quick-slot UI.
+- Calls to `refreshLayout()` exist in GameScreen, GameHud, DonationCloseListener, LicenseCloseListener and InventoryWindow. This indicates layout refresh is an explicit lifecycle operation, not just a one-time constructor step.
+
+### WindowFx: shared entrance and button feedback
+
+Class: `net/fdgames/UI/WindowFx.smali`.
+
+Confirmed behavior:
+- GameHud.draw() ticks WindowFx once per frame before Stage.draw().
+- WindowFx scans top-level Stage actors for Window instances. When a previously invisible Window becomes visible, it starts a WindowFx animation unless that window is one of the explicitly excluded dialog types.
+- `start(Window)` collects up to eight visible child actors from nested Groups into an animation row list, creates a WindowFx.Anim record and starts its step sequence.
+- Animation time is measured with `System.nanoTime()`, not game time.
+- WindowFx also tracks button press feedback through a separate PRESSES list and stepPresses().
+- Explicit exclusions from the shared Window entrance effect are MobIntroDialog, DungeonDialog and TraitDialog; these own their presentation/animation behavior.
+- Runtime exceptions in WindowFx.tick() are caught; the class prints a diagnostic and forces pending animations to their terminal step before clearing the running list.
+
+Interpretation:
+- Hybrid has a shared lightweight window entrance/button feedback layer plus bespoke animation for selected dialogs.
+- This separation is a useful pattern for a future mod UI kit: ordinary windows can share one effect, while feature cards/dialogs can own richer presentation.
+- No measured frame cost or runtime stability conclusion is available from static Smali alone.
+
+### Implications for future active-mod UI
+
+1. Keep the existing Grimoire appearance. Its Properties tab remains a separate targeted task.
+2. New windows should be designed around the active project's actual Stage/InputMultiplexer lifecycle, not copied blindly from Hybrid.
+3. Use a single documented scaling policy and explicitly handle safe areas, orientation and controller mode where supported.
+4. Keep UI state changes delegated to the gameplay subsystem; refresh widgets from authoritative state.
+5. If adding shared window effects, make the effect opt-in or limited to new windows initially. Avoid global hooks that change original dialogs.
+6. Verify the active project's resize, stage, input and settings paths against the latest Smali snapshot before any implementation.
+
+No active files were changed. No APK build or runtime test was performed.
