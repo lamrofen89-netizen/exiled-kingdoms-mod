@@ -482,3 +482,16 @@ Read-only findings from Hybrid Smali/UI archives:
 - `StatsWindow`: rebuilds a scrollable table from CharacterSheet, inventory/effects, GameStats, Quests and Fame; uses createRow helpers and embeds DamageResistancePanel.
 
 Architecture lesson: UI should capture user intent, call the subsystem that owns state, then refresh from authoritative data. Do not create duplicate item/quickbar state inside UI. No active source comparison or code edits were performed. Detailed call-path notes are in HYBRID_RESEARCH.md.
+
+
+## UI lifecycle and shared effects (2026-11-17)
+
+Hybrid UI lifecycle findings from Smali:
+- GameHud is a singleton owning a Scene2D Stage. GameScreen installs an InputMultiplexer with desktop GestureDetector first (desktop only), then HUD Stage, then GameScreen.
+- GameHud.draw() calls WindowFx.tick(stage) before stage.draw(). GameScreen.render() calls GameHud.handleControllerInput().
+- GameHud.uiScale is initialized as min(screenHeight/720, screenWidth/1280). applyScale() and refreshLayout() account for Settings control size/offsets, safe areas, controller presence and control visibility.
+- GameScreen.resize(int,int) is empty in the inspected class; explicit refreshLayout paths are used. Do not assume a normal resize callback refreshes all UI.
+- WindowFx provides shared entrance animation for newly visible top-level Window actors and button-press feedback. MobIntroDialog, DungeonDialog and TraitDialog are excluded because they own custom presentation. Animation uses System.nanoTime().
+- Static analysis only: no runtime performance or stability claims.
+
+For active adaptation, preserve the accepted Grimoire and avoid global UI hooks. Build any shared visual effects for new windows first, after checking the current active Stage/input/resize paths. Full details are in HYBRID_RESEARCH.md.
