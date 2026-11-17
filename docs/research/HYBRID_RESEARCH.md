@@ -2385,3 +2385,55 @@ Evidence:
 - CONFIRMED: class sizes, inheritance, exact dimensions/scaling, style names, column widths, row padding/spacing, ScrollPane settings and content grouping are directly visible in Hybrid Smali.
 - INTERPRETATION: the composition patterns are portable as UI design patterns, not as copy-paste classes.
 - UNRESOLVED: pixel-level parity and exact active resource availability; active UI resources were not supplied. No implementation/build/runtime test performed.
+
+
+## Hybrid window input, modal behavior and focus findings (2026-11-17)
+
+Directly traced `FactionWindow`, `StatsWindow`, their inner listeners, button listeners, `GameScreen`, `GameHud` and bundled Scene2D `Dialog/Stage` implementations.
+
+### FactionWindow and StatsWindow close behavior
+
+- Both windows extend `Window`, set `setMovable(false)` and `setModal(true)`.
+- Their Back buttons each have a custom `InputListener` inner class. The listener closes the window by calling `setVisible(false)` and returns true from `touchDown()`.
+- FactionWindow's Back listener additionally calls `GameHud.updateSkillButtons()`; StatsWindow's Back listener only hides itself.
+- The listeners do not call `remove()`, `hide()`, `Dialog.cancel()` or `resetInstance()`. The window actor and singleton instance are retained for reuse.
+- `FactionWindow.show()` refreshes its localized Back label and rebuilds the faction table; at the end it sets the window visible. `StatsWindow.show(CharacterSheet)` sets visible immediately, stores the passed CharacterSheet and rebuilds the stats table.
+- Their `getInstance()` methods lazily create and cache one instance. `resetInstance()` only nulls the static reference; it does not remove the actor from Stage or dispose resources. It must not be treated as a close operation.
+
+### Modal semantics and limits of the evidence
+
+- The two classes are Scene2D `Window` actors, not `Dialog` subclasses. They explicitly set the Window modal flag, which is relevant to Stage touch focus/event blocking.
+- Their custom Back handlers only implement touchDown. No Escape/Back-key handler is present in either window or its inner listener.
+- Hybrid `GameScreen.keyDown(int)` returns false unconditionally. Therefore no Escape handling is implemented there.
+- The bundled Scene2D `Dialog` class has its own keyboard/scroll-focus setup, but that behavior must not be attributed to FactionWindow/StatsWindow because they extend Window directly.
+- No direct evidence was found that these windows explicitly set keyboard focus or scroll focus when shown. ScrollPane behavior is left to its own Scene2D listener/default behavior.
+- Since no custom Escape path is visible in these classes or GameScreen, do not claim that Back/Escape closes them. The confirmed close path is the on-screen Back button.
+
+### Opening and actor registration
+
+- Inventory's `FactionButtonListener` and `StatsButtonListener` retrieve the cached singleton and invoke `show()`.
+- The listeners do not add the window to Stage at click time. The actual actor registration is done elsewhere in the HUD construction path; the windows are retained as HUD actors and toggled visible/invisible.
+- Faction button path first checks whether a QuickSlot selection is active and returns false if so. It also routes to Grimoire Chronicle when `GrimoireV5.routes(player)` is true; otherwise it opens FactionWindow.
+- Stats button path also blocks while QuickSlot selection is active. If the Grimoire route is active it opens the Grimoire Hero section; otherwise it opens StatsWindow with the selected character's CharacterSheet. Desktop mode additionally positions StatsWindow relative to InventoryWindow.
+- This is an important modal/navigation rule: the legacy windows are not always opened; routing can send the user to Grimoire instead.
+
+### Controller and keyboard implications
+
+- GameScreen registers the Stage in the InputMultiplexer before GameScreen itself. GameScreen.keyDown is empty, so keyboard interaction for actors depends on Stage and actor focus/listeners.
+- Hybrid's HUD separately polls controller input from GameScreen.render through GameHud.handleControllerInput(). This is not the same as Scene2D keyboard focus.
+- The FactionWindow/StatsWindow Back buttons use ordinary TextButton + InputListener touchDown, not an explicit controller command in these classes.
+- ControllerTextButton supplies hover/disabled/keyboard-hint presentation, but the existence of that helper does not prove that these particular Back buttons have controller-specific navigation wired here.
+
+### Safe adaptation guidance
+
+1. Preserve actor reuse: create/cache a window once, refresh content in `show()`, then toggle visibility. Do not allocate a new window on every open unless its disposal/removal path is explicit.
+2. Distinguish close from destroy: `setVisible(false)` hides the window but leaves it in Stage; singleton reset is not a substitute for actor removal.
+3. If a new mod window needs Escape/Android Back support, implement and test that behavior explicitly. Do not assume `setModal(true)` automatically closes a Window on Escape.
+4. If keyboard/controller navigation is required, explicitly define focus entry, scroll focus, close action and focus restoration. The inspected Hybrid Faction/Stats windows do not establish a complete focus-restoration pattern.
+5. Keep modal windows from overlapping unintentionally. The inspected code proves modal flags, but a full global modal-window coordinator was not found in these two classes.
+6. Respect navigation routing through Grimoire and QuickSlot selection guards; do not bypass them when adding new buttons to inventory UI.
+
+Evidence:
+- CONFIRMED: modal/movable flags, Back touchDown listeners, hide-vs-remove behavior, singleton caching, show refresh behavior, button listener routing/guards, GameScreen keyDown return value.
+- INTERPRETATION: the windows are intended as persistent Stage actors toggled visible, and their input handling is primarily touch-oriented.
+- NOT VERIFIED: runtime event blocking between overlapping modal windows, controller focus behavior for Back buttons, Android system Back behavior, and exact focus state after closing. No build/device test.
