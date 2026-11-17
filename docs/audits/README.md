@@ -1,0 +1,14 @@
+# Audit index
+
+Current audits and historical records for the Exiled Kingdoms Android/Smali project.
+
+## Current
+
+- [Deepfrost Cognac Ground Loot / InstanceId eligibility — 2026-11-17](ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md) — resolved and runtime-confirmed by the project owner.
+
+## Historical
+
+- [ItemManager Logs 67, 69 and 73 — 2026-11-13](ITEMMANAGER_LOG67_69_73_2026-11-13.md) — tied to the 2026-11-13 Smali baseline; retain as evidence history, not current source truth.
+- [Stackable InstanceId guard v1](ITEMMANAGER_NO_STACKABLE_INSTANCEID_GUARD_v1.md) — historical patch audit; consult current source before reusing implementation details.
+
+Historical audits must not be silently rewritten. When new evidence supersedes an old conclusion, update the current status documents and add a new dated audit.
