@@ -1,0 +1,41 @@
+# ItemManager audit source-baseline matrix
+
+**Updated:** 2026-11-17
+
+## Current Smali source supplied in this conversation
+
+- File: `smali.zip`
+- SHA-256: `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`
+- Size: 5,626,181 bytes
+- ZIP entries: 4,936
+- Smali files: 4,719
+- ZIP CRC test: passed.
+
+This is the current source archive for new Smali inspection and changes.
+
+## Historical source described by the original Library audit set
+
+The original passport and CORE audit document identify the audit source as:
+
+- `smali(20261114-172043).zip` (the passport also associates the same source hash with `smali(20261115-004450).zip`)
+- SHA-256: `1281c5f10079c48761756456b9c1bab6e669bb26e41c5b593502ab74e28720f0`
+- Size: 5,618,137 bytes
+- ZIP entries: 4,934
+- Smali files: 4,717
+- ZIP CRC test: passed.
+
+The Library archive documents are historical snapshots tied to this earlier source baseline unless a document explicitly states otherwise. They were imported unchanged to preserve the audit trail. Do not cite their old Smali observations as current facts without checking the 2026-11-17 archive.
+
+## Dated updates and attachments
+
+The separately attached files dated 2026-11-17 have been retained in `adr/`, `updates/`, `roadmap/` and `chronology/`. Their contents and claims remain attributed to those source documents. This matrix does not assert that every statement in them was independently revalidated against the current archive.
+
+The most recent explicit decision record is [InstanceId eligibility ADR v2](adr/ItemManager_ADR_InstanceId_Eligibility_2026-11-17_v2.md). The most recent roadmap snapshot is [v3](roadmap/ItemManager_Project_Status_Roadmap_2026-11-17_v3.md).
+
+## Critical compatibility rule
+
+The two source archives are different. A class/method/field observation, register layout, call path or patch compatibility claim from the historical audit must be rechecked against the current archive before implementation. The current uploaded Smali takes precedence over deobfuscation/decompiled references and older audit notes.
+
+## Confirmed current principle
+
+Physical stackability and InstanceId eligibility are distinct. Deepfrost Cognac (itemId 5037) is a confirmed non-stackable potion that must not be assigned an equipment InstanceId. The eligibility gate and physical merge checks must not be conflated. See the current cold-start handoff and the dated Cognac audit in `docs/audits/`.
