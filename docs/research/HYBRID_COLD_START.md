@@ -348,3 +348,20 @@ Next:
 2. Trace MobAbilities.ensure call timing after loading a saved map and identify which transient Mob state is intentionally reconstructed vs lost.
 3. Inspect DynamicEvent loot-seed flow and whether primary/secondary group death ordering changes event cleanup.
 4. Continue Champion/Nemesis behavior analysis without modifying active AI or its potion logic.
+
+
+## Continuation update (2026-11-17): respawn queue and event loot
+
+New verified findings:
+- Pending timed NPC `RESPAWN` messages are saved in `SaveGameData.queue` and restored by `Serializer.loadGame()` via `MessageRouter.setList()`, except the map-recovery branch where queue restoration is skipped.
+- `NPC.update()` calls `MobAbilities.ensure()` for living NPCs after load. The transient Mob model is rebuilt; stableRoll-driven affix/quirk/item setup is reproducible for unchanged identity inputs.
+- `skillEagerness` is an exception: it is freshly randomized during Mob model reconstruction (0.80–1.30), and `AISkillUsage` consumes it. Runtime cooldown/pending/damage-sample fields are also reset.
+- DynamicEvent `lootseed` seeds `GameData.lastRoll` only for the primary event NPC's item-loot table rolls. Gold loot follows a separate random path.
+- Only eventSpawn=1 receives `eventSpawnLocation`. Primary death removes the event and awards extra XP; secondary deaths do not. If the primary dies first, surviving secondary NPCs remain without the event record/seed.
+- Archive hashes for the supplied Hybrid Smali/TMX/quests/rules/world sources are recorded in the research journal.
+
+Next:
+1. Inspect the map-recovery branch to determine what happens to pending MessageRouter queue entries when level data is rejected.
+2. Trace whether Nemesis encounter adaptation is applied to future NPCs and distinguish persisted adaptation from transient current-fight damage sampling.
+3. Inspect WorldAnswer/loot interactions for primary event NPCs and champions, without changing active AI or potion logic.
+4. Keep armor-set research deferred until ItemManager and equipment upgrades are complete.
