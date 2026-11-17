@@ -59,3 +59,42 @@ Earlier wording implied that the lack of `syncCurrentHero()` alone established a
 - Highest-value test: load a legacy save without `itemManagerData` after a current save in the same app process, then verify whether any retained records disagree with physical itemId/slot contents.
 - For F-012, trace the first normal hero backpack/equipment operation after Serializer load and determine whether binding happens before the first ItemStatusManager lookup/mutation. Do not add a redundant sync hook unless this trace or a runtime test demonstrates a gap.
 - Keep quest/loot generation internals out of scope; only verify whether an eligible item receives and retains its InstanceId through existing ItemManager entry points.
+
+
+---
+
+## Addendum — F-005 stale-owner reuse risk revalidated against 2026-11-17 Smali
+
+### Current-source facts
+
+- `ItemManagerPersistence.restore(null)` logs `RESTORE_NULL` and returns without clearing `ItemStatusManager.owners`.
+- `restore(unknownVersion)` also returns without clearing that map.
+- The valid version-1 path does clear `ItemStatusManager.owners` before importing records.
+- `ItemStatusManager.resetForNewGame()` and `ItemOwnerRegistry.resetForNewGame()` are called from `GameData.a(PlayerCreation, I)`, the new-player/new-game initialization path.
+- The ordinary Serializer load path replaces the active GameData singleton with the deserialized `SaveGameData.gamedata` object, then calls `restore(itemManagerData)`. It does not call either new-game reset method.
+- The canonical `ItemOwnerRegistry.owners` map is not cleared on `RESTORE_NULL` or `RESTORE_UNKNOWN_VERSION`. A later binding of a newly deserialized Items object can therefore resolve to the same canonical OwnerToken while the previous ItemStatusManager records remain in memory.
+
+### Concrete conditional failure mechanism
+
+If a current save first creates an ItemRecord for an eligible equipment item at Hero backpack slot N, then a legacy save without `itemManagerData` is loaded in the same process with a different physical instance of the same itemId at the same slot N, the stale record can be reused:
+
+1. `restore(null)` leaves the prior canonical owner records in `ItemStatusManager.owners`.
+2. The new deserialized Hero backpack object is later bound to the existing `HERO:PLAYER` OwnerToken.
+3. `HeroItemManagerBridge.sync()` calls the normal InstanceId lookup for the physical item at slot N.
+4. `getRecord()` returns an existing record when its stored itemId equals the current physical itemId; it does not know that the record came from a different save.
+5. The new physical item can inherit the previous save's InstanceId and statuses.
+
+This is a static conditional mechanism. Existing logs showing records after `RESTORE_NULL` establish retention, but do not by themselves prove that the retained record was reused by a different physical item.
+
+### Targeted natural test
+
+1. In the current mod, place an eligible non-stackable equipment item with itemId X in Hero backpack slot N and save. Record its InstanceId.
+2. Without restarting the app, load an original/legacy save that has no `itemManagerData` and has a separate physical item with the same itemId X in the same Hero backpack slot N.
+3. Open Hero Grimoire to trigger the normal lazy binding/sync.
+4. Compare the InstanceId after sync with the first save's InstanceId.
+
+Expected result if F-005 manifests: the second physical item reuses the first save's InstanceId. A different itemId or different slot would not prove this specific reuse case.
+
+### Disposition
+
+F-005 remains OPEN / STATIC-CONFIRMED conditional stale-state risk. No runtime reproduction has been claimed. Do not add a post-restore Hero sync in isolation until the null/unknown restore policy is decided; otherwise sync may legitimize stale records. The combined load correction must distinguish valid imported snapshots from absent/unsupported data, clear stale ItemStatusManager records when no compatible snapshot exists, then bind/sync current Hero objects and reseed loaded Ground Loot as required by F-017.
