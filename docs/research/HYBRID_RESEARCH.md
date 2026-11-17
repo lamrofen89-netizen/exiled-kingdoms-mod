@@ -1960,3 +1960,28 @@ Evidence classification:
 - CONFIRMED: class size, literal localization keys, sprite path reference, CardFx integration points, and the separation of ordinary/Nemesis card paths are directly visible in the supplied Smali.
 - INTERPRETATION: the card is best treated as a reusable visual composition only after providing an adapter for the active project's NPC presentation and data model.
 - NOT VERIFIED: active-project compatibility, exact texture lifetime behavior at runtime, and visual performance on device. No active archive was available in the current workspace for a fresh comparison; no port/build/test was performed.
+
+
+
+## Active Smali target refresh (2026-11-17, user-supplied)
+
+The owner supplied a fresh active-project archive `smali.zip`. This snapshot supersedes the earlier active Smali comparison base for all future compatibility checks.
+
+- Filename: `smali.zip`
+- Size: 5,626,181 bytes
+- ZIP entries: 4,936
+- Smali files: 4,719
+- Parsed class descriptors: 3,871
+- SHA-256: `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`
+- ZIP integrity: Python ZipFile.testzip() returned no corrupt member.
+
+Initial UI presence check against this exact archive:
+- No matching named descriptors/files were found for Hybrid `MobIntroDialog`, `CardFx`, `WindowFx`, `ControllerImageButton`, `ItemSlotImage`, `Puppet`, `FactionWindow`, `SetsWindow`, `TraitsPanel`, `ItemDetailsPanel`, `ItemHeaderPanel`, `DamageResistancePanel`, `StatsWindow`, `QuestJournalWindow`, `QuickSlotWindow`, or `DungeonDialog`.
+- Active project does contain its own `GameAssets` (150,583 bytes), `Assets` (92,004 bytes), `AnimationSet` (34,339 bytes), and `GameHud` (2,426 bytes).
+- Active Grimoire classes remain present: `GrimoireHeroV5` (67,340 bytes) and `GrimoireV5` (210,289 bytes). This confirms the prior observation that the accepted Grimoire is a distinct adapted implementation, not that the rest of Hybrid's UI toolkit is present.
+- The active UI directory contains 112 Smali files. Named active components include `GrimoireArtV5`, `GrimoirePageV5`, `GrimoireTraitsV5`, `GrimoirePerksV5`, `UiBits`, `ControllerTextButton`, `InventoryWindow`, `CompanionItemDialog`, and `InfoDialogBase`.
+
+Interpretation and limits:
+- The absence of Hybrid class names is only a descriptor/name-level result. It does not establish that no equivalent behavior exists under another class or in the game's base UI framework.
+- The shared resource managers and AnimationSet do exist in the active project, so later comparison should focus on their actual APIs/lifecycle rather than assuming Hybrid's versions can be copied.
+- This is an initial inventory, not a full method/signature compatibility audit. No files were modified, no patch was prepared, and no APK build or runtime test was performed.
