@@ -1225,7 +1225,7 @@ Direct Smali trace:
 - It constructs a random `DynamicEvent`, retries duplicate events up to 100 attempts, and accepts only if the selected location is not already occupied by a live event.
 - `DynamicEvent` chooses a random `WorldEvent` and one of its configured location IDs, generates a random monster name, loot seed, and dates.
 - Expiration is generation time plus a random 4..8 multiplied by 1080 game-time units.
-- The event list is held in the `GameData.dynamicEvents` field and exposed by `getDynamicEvents()`; save/load persistence is through the serialized GameData object, not a separate event text-state file.
+- The event list is held in the `GameData.dynamicEvents` field and exposed by `getDynamicEvents()`. The exact save serialization path for this private field has not yet been traced; no separate event text-state file was identified in the supplied archive.
 
 WorldEvent selection filters by hero level inclusive between minlevel/maxlevel and requested rarity, with fallback ULTRA_RARE → RARE → UNCOMMON → COMMON.
 
