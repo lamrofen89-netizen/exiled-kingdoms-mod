@@ -458,3 +458,17 @@ Confirmed asset groups:
 Important: the shared skin alone does not reproduce the full Hybrid visual style. The appearance combines generic skin styles, dedicated textures/atlases/fonts, and custom per-window drawing. Complete window adaptation also requires runtime data, localization, graphics/animation assets and lifecycle wiring.
 
 No UI code/assets have been copied or modified. Current active UI/resource compatibility has not yet been revalidated. See the detailed section in `HYBRID_RESEARCH.md`.
+
+
+## UI owner preference and next research direction (2026-11-17)
+
+The active mod's Grimoire overall appearance is accepted. Do not redesign or replace it. The Properties tab is the only currently identified Grimoire area for a future targeted correction; its exact issues are not yet specified, so do not infer changes.
+
+Continue researching Hybrid UI as a reusable style/toolkit for new mod windows:
+- Scene2D table-based layout patterns;
+- shared title/section/label/button styles;
+- localized font-role mappings (Immortal vs Tahoma);
+- reusable item header/details/resistance subpanels;
+- scrollable faction/stats/set information windows.
+
+Inspected examples: FactionWindow, SetsWindow, TraitsPanel, TraitPointsWindow, ItemDetailsPanel, ItemHeaderPanel, DamageResistancePanel and StatsWindow. These are composition references only. Do not port their gameplay data models without separate approval and compatibility checks. In particular, defer ItemSets gameplay integration until ItemManager and equipment-upgrade architecture are complete, and do not replace active Skills/Schools with Hybrid trait progression.
