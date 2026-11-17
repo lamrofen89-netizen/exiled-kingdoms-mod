@@ -1,11 +1,22 @@
 # ItemManager architecture, invariants and current audit status
 
-**Last consolidated:** 2026-11-13  
-**Detailed latest journal:** [Logs 67, 69 and 73](audits/ITEMMANAGER_LOG67_69_73_2026-11-13.md)
+**Last consolidated:** 2026-11-17  
+**Current source baseline:** `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`  
+**Latest audit:** [Deepfrost Cognac Ground Loot audit](audits/ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md)
 
 ## Purpose
 
-Track individual identity for non-stackable items using ItemRecord / InstanceId while items move between supported owners and slots. ItemManager is a universal identity and ownership foundation. Future item upgrading / smithing mechanics belong in separate systems and are outside this audit.
+Track individual identity for eligible non-stackable equipment using ItemRecord / InstanceId while items move between supported owners and slots. ItemManager is a universal identity and ownership foundation. Future item upgrading / smithing mechanics belong in separate systems and remain outside this audit.
+
+## Core distinction: physical stacking vs InstanceId eligibility
+
+These are separate rules and must never be conflated:
+
+- Physical stackability controls whether multiple items may merge in one inventory slot.
+- InstanceId eligibility controls whether an individual item receives an ItemManager identity record.
+- Not every non-stackable item is eligible for an InstanceId. Deepfrost Cognac (itemId 5037) is a confirmed example: it is a non-stackable potion but is not eligible for an equipment InstanceId.
+- Use the existing central eligibility method `ItemStatusManager.shouldSkipInstanceId(I)Z` where an InstanceId decision is required. Do not replace physical stackability checks with this method in code paths where the actual question is whether items can physically merge.
+- Keep item category, physical stackability, and identity eligibility as independent properties.
 
 ## Owner model
 
@@ -17,72 +28,63 @@ Owner tokens observed in the project include:
 - `WORLD_CONTAINER:<id>`
 - `COMPANION:<npc>` (exact owner ID format must be verified against current Smali)
 
-## Non-stackable-only identity invariant
+## Identity and transfer invariants
 
-- One physical non-stackable item has one InstanceId. That ID follows the item through transfers.
-- Stackable items are tracked by itemId and quantity in the slot; they must not receive individual InstanceIds.
+- One eligible physical equipment item has one InstanceId. That ID follows the item through transfers.
+- Items not eligible for individual identity are not assigned InstanceIds, even if they are physically non-stackable.
 - Do not regenerate an existing valid InstanceId during owner binding, save/load, reorder or transfer.
-- The central creation gate is `ItemStatusManager.getRecord(Object;IIZ)ItemRecord`; the current v1 guard prevents create-capable requests from assigning InstanceIds to stackable items.
-- Do not duplicate stackable checks across every caller unless a new path bypasses the central gate.
+- Capture the source record before physical mutation; confirm the exact destination slot after mutation; preserve the existing ID.
+- Do not infer a destination slot from an add method's boolean return value.
+- For physical stack merges, identify the pre-existing destination stack slot and preserve the vanilla merge behavior.
+- `bindItems` performs owner binding/migration, not automatic record creation unless a separately verified implementation says otherwise.
+- Keep companion ownership distinct from `HERO:PLAYER`.
+- Use exact-slot removal when identity depends on slot position; item-ID-only removal can remove the wrong matching item.
 
-## Transfer principles
+## Latest confirmed issue: Deepfrost Cognac ground loot
 
-1. Capture the source record before physical mutation.
-2. Confirm the physical destination and exact slot after mutation.
-3. Move the existing record and preserve its InstanceId.
-4. Do not infer a destination slot from an add method's boolean return value.
-5. For stackable merge, identify the pre-existing destination stack slot.
-6. For physically empty slots, ensure no useful stale status record remains before binding or transferring.
-7. If postconditions fail, preserve diagnostic evidence rather than deleting the source record blindly.
+- Item: Deepfrost Cognac, itemId 5037.
+- Symptom: empty/unusable bag in Ground Loot.
+- Root cause: ground-loot merge code used physical non-stackability as a proxy for InstanceId eligibility and attempted an ineligible identity transfer.
+- Fix: separate physical merge decisions from InstanceId eligibility using `shouldSkipInstanceId(I)Z`.
+- Patch: `DeepfrostCognac_GroundLoot_InstanceEligibility_patch_v1.zip`.
+- Patch SHA-256: `15a6e7d923ba593f26e3a9479fc87bdd3ae2f5973e088650221ff35c8dac84e9`.
+- Runtime confirmation: user loaded a save in the previously empty bags; Cognac appeared and all tested operations worked. See the [audit journal](audits/ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md).
 
-## Important observed API semantics
+## Current source baseline
 
-- `Items.i(itemId)` removes the first slot matching an item ID; it is not a caller-selected slot.
-- `Items.j(slot)` is the exact-slot removal path.
-- `Items.a(II)Z` returns a boolean, not a destination slot index.
-- `ItemStatusManager.transferSlotIfMatches` requires a matching source record and an empty destination status slot.
-- `ItemOwnerRegistry.bindItems` performs owner binding/migration; it does not itself create item records.
-- `clearOwner` and `clearOwnerType` have different cleanup behavior; verify exact implementation before relying on either.
+- Archive: `smali.zip`
+- Size: 5,626,181 bytes
+- ZIP entries: 4,936
+- Smali files: 4,719
+- ZIP CRC: passed.
+- SHA-256: `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`
+- `GroundLootBridge.smali` SHA-256: `857e79cbd7caa5d6766fd7c71a314566c52100c673b35bb34daf544d97c207c2`
+- `ItemStatusManager.smali` SHA-256: `5285ca0a59ee2deea6fd259cfe6bd503a6c21c712fd171569e849653df3b5f5b`
+- `GroundLootPickupBridge.smali` SHA-256: `6440decf212f13d5841503ac33091431dafbcf831038625380cf571b56e640cf`
 
-## Narrow bridge responsibilities
+This baseline supersedes the 2026-11-13 archive. Older audits tied to earlier hashes remain historical and must not be treated as current source truth.
 
-- `GroundLootPickupBridge`: only non-stackable Ground Loot → Hero backpack pickup.
-- Ground Loot owner binding and lazy identity initialization are separate responsibilities.
-- Companion exchange, companion drop, equipment, shop sale, containers and TAKE ALL are distinct flows. Use separate narrow hooks rather than broadening an unrelated bridge.
-- GroundLootCapacityGuard limits manual Grimoire drop to 20 occupied Ground Loot slots. It does not block automatic TAKE ALL overflow.
+## Remaining audit work
 
-## Latest confirmed evidence
+The older 2026-11-13 journal listed Ankh of Life and Black Shard cleanup as open paths. Those findings must be rechecked against this 2026-11-17 source and current runtime evidence before they are treated as active defects. Do not blindly carry them forward.
 
-- STORE, single-item container TAKE, MapContainer TAKE ALL (including Hero backpack overflow to Ground Loot), and Ground Loot TAKE ALL fixes have prior runtime confirmations recorded in the historical audit journal.
-- Ground Loot manual 20-slot guard: warning and refusal confirmed by the user in game.
-- Log 73 (2026-11-13) exposed a new gap: a fresh spider drop, itemId 575 (Dagger of Poison), entered Ground Loot without an InstanceId and then reached the Hero backpack via TAKE ALL without one.
-- Root cause: `GroundLootBridge.bindLoot(Loot)` binds the owner but does not create missing ItemRecords; `TakeAllIdentityTransfer` only transfers an existing source record.
-- The latest supplied Smali baseline does not yet contain the proposed lazy initialization pass.
+Continue the broader ItemManager audit across:
+- Hero and Companion inventory/equipment ownership.
+- Exchange, STORE/TAKE and slot movement.
+- Ground Loot drop, pickup and TAKE ALL.
+- MapContainer and WorldContainer.
+- Persistence, save/load and owner rebind.
+- Destructive item consumption/removal and stale-record cleanup.
+- Quickbar references and item-instance binding.
 
-## Current baseline
+Armor-set auditing remains paused until ItemManager is finalized and the equipment-upgrade system is implemented. Do not spend current audit time on armor sets.
 
-- Archive: `smali(20261113-044839).zip`
-- SHA-256: `6d4e0a1a1a747f42862a5954ade8a037d3785825f7e78d909dff7fbe6fee6700`
-- 4,918 ZIP entries; ZIP CRC passed.
-- GroundLootBridge SHA-256: `3c9f800e1db57e08cc1ed62222cc1bfbe995f21f57624ad8072105f2a8f23bf1`.
+## Workflow and release rules
 
-## Remaining actionable audit gaps
-
-1. Fresh Ground Loot non-stackable drops must receive InstanceIds at owner initialization, before TAKE / TAKE ALL.
-2. Ankh of Life consumption (itemId 2613) uses destructive ID-based removal without verified exact-slot ItemRecord cleanup.
-3. Black Shard cleanup (itemIds 2600 and 2601) removes items from WorldContainer, Hero backpack and lostBackpack without explicit per-slot ItemRecord cleanup.
-
-Conditional / deferred:
-- `Items.ekPurge()` can leave a stale ItemRecord if an invalid item definition is purged; no ordinary gameplay reproduction is established.
-- Loot merge destination overflow remains a low-priority stress-case failure-propagation concern.
-- Do not patch speculative paths without current Smali verification and runtime evidence.
-
-## Required workflow
-
-- Before any Smali change, inspect the exact current `smali.zip` and verify every method/field signature and register constraint.
-- Prefer a new helper and minimal hooks; do not globally alter shared removal methods.
-- Use Python for Smali archive analysis and patch construction.
-- Patch ZIPs must contain only new or modified files.
-- Keep static inspection, Apktool build, and in-game runtime confirmation as separate statuses.
+- Before every Smali change, inspect the exact current archive and verify every method/field signature and register constraint.
+- Use Python for Smali archive analysis, edits, patch construction and validation.
+- Prefer new helper classes and minimal hooks; avoid broad edits to original classes.
+- Patch ZIPs contain only new/modified files.
+- Keep static inspection, APK build, installation, launch and scenario-specific runtime confirmation separate.
 - Never claim an APK was built or tested unless it actually was.
-- Keep raw debug logs out of this repository; publish audit summaries and SHA-256 hashes instead.
+- Keep raw debug logs out of GitHub; publish summarized evidence and SHA-256 hashes.
