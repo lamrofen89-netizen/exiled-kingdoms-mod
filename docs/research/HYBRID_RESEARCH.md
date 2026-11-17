@@ -1642,3 +1642,62 @@ Preliminary scope distinction:
 - CONFIRMED: UI archive inventory/checksum; skin definitions and font variants; exact GrimoireArtV5 and SkillTreeArtV5 resource references; MobIntroDialog/CardFx/DungeonDialog class sizes and observed resource/data call paths; localized key groups in strings.txt.
 - INTERPRETATION: Hybrid's newer-window appearance is produced by a combination of a shared Scene2D skin, specialized textures/atlases/fonts, and per-window custom rendering. Copying only uiskin files would not reproduce the complete style.
 - UNRESOLVED: source and compatibility of ruslan_display64.fnt; exact UI resource overlap with the current active mod; full asset/call-flow audit for each listed window; runtime visual behavior across Android screen sizes.
+
+
+## UI follow-up: reusable information-window patterns (2026-11-17)
+
+Owner preference clarification:
+- The overall appearance of the active mod's Grimoire is considered satisfactory.
+- Do not redesign or replace the Grimoire's overall visual style.
+- The Grimoire Properties tab is the only currently identified area for a later targeted correction. Its exact defects and desired behavior have not yet been specified; do not infer or implement a redesign from this note.
+- Hybrid UI research should focus on visual patterns that can be reused by future/new windows, not global restyling of existing windows.
+
+### Shared construction pattern
+
+The inspected windows are built primarily with LibGDX Scene2D tables and standard widgets, but compose them individually:
+- `FactionWindow`: Window, nested Tables, ScrollPane, Labels, TextButtons, Images; reads WorldFaction/WorldFactions data.
+- `SetsWindow`: Window, ScrollPane, nested Tables and item-set cards; reads CharacterInventory, ItemSets and item ownership state.
+- `TraitsPanel`: compact embedded Table with many Labels and one TextButton; updates from CharacterSheet.
+- `TraitPointsWindow`: Window, Labels, Images, TextButtons and five TraitDescriptionPanel instances; owns stage/window visibility and refresh flow.
+- `ItemDetailsPanel`: dense embedded Table with many Labels and Images; computes item damage/armor/trait/resistance/requirement details from Item, CharacterSheet, CharacterResistances and PlayerRequirements.
+- `ItemHeaderPanel`: compact Table with item icon/slot and Labels; delegates detailed content to ItemDetailsPanel.
+- `DamageResistancePanel`: compact Table with damage-type icons and labels; reads CharacterSheet/CharacterEffects/CharacterInventory and DamageData.
+- `StatsWindow`: Window with a large nested Table and ScrollPane; aggregates CharacterSheet, GameStats, Quests, Fame and other progression data.
+
+This supports a practical design-system approach: reusable visual primitives can be small, while each window remains responsible for its own data and layout.
+
+### Skin and typography details
+
+The standard and Russian skin files are not merely aliases:
+- `uiskin.json` maps menu styles to Immortal fonts (for example immortal24, immortal26bold, immortal29bold, immortal30bold, immortal36bold, immortal40 and immortal45).
+- `uiskin_ru.json` maps corresponding menu roles to Tahoma fonts (for example tahoma20white, tahoma24bold, tahoma26bold, tahoma27bold, tahoma32bold and tahoma32).
+- Both define the same named label hierarchy: menuLabelStyle, menuLabelSmallStyle, menuLabelStrongStyle, menuLabelStrongMidLargeStyle, menuLabelStrongLargeStyle, menuLabelStrongVeryLargeStyle, menuLabelSubStrongStyle, menuLabelBlueStrongStyle and menuLabelGreenStrongStyle.
+- Button roles use brown/orange up/down drawables; label roles use brown/light-brown, with blue/green reserved for selected semantic emphasis.
+- Generic WindowStyle uses the default-window drawable; the generic skin is a toolkit baseline, not the complete custom window appearance.
+
+### Item and character information layout
+
+ItemDetailsPanel is the most resource/data-dense of the inspected information panels. It composes many Image/Label cells and reads item and character state to calculate displayed bonuses and requirements. ItemHeaderPanel is intentionally smaller and delegates the details body to ItemDetailsPanel. DamageResistancePanel is another focused subpanel and can be embedded in larger windows.
+
+This is a useful architectural precedent for future mod UI: separate the header, detail body, and resistance/stat subpanels rather than building every item/character screen as one monolithic window. However, exact reuse still requires active-project signature and asset checks.
+
+### Faction / sets / stats screens
+
+FactionWindow and StatsWindow are scrollable information windows. SetsWindow is a data-driven collection of set cards, but its runtime depends on the Hybrid ItemSets rules system, which remains deferred until ItemManager and equipment-upgrade work are complete. Its visual layout may be studied independently; its gameplay data model must not be copied prematurely.
+
+TraitsPanel and TraitPointsWindow are tightly linked to Hybrid's trait point allocation flow. The owner has not authorized replacing the active mod's Skills/Schools system; inspect these only as UI composition references, not as a progression-system port.
+
+### Current conclusion
+
+A future mod UI kit can likely be built around:
+1. title/header row;
+2. section heading and semantic label styles;
+3. item/character detail row;
+4. icon + value pair;
+5. scrollable content container;
+6. primary/secondary action buttons;
+7. localized font-role mapping.
+
+Prefer implementing this kit for new windows first. Do not restyle the accepted Grimoire globally. Treat the Properties tab as a separate, narrowly scoped future task after its current active implementation and exact desired corrections are reviewed.
+
+No active Smali/UI resources were changed, and no compatibility claim is made for the current active archive in this pass.
