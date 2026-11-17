@@ -2798,3 +2798,83 @@ Exact source snapshots were rechecked before this pass:
 Evidence:
 - CONFIRMED: active/Hybrid skill-button fields and draw logic, 0.2 game-time refresh throttle, 0.07 visual margin, cooldown overlay tint/draw, active `blood_contract` branch, active quick-slot actor call to `CooldownCounterHooks`, remaining-time formula, item eligibility checks, companion counter actor.
 - NOT VERIFIED: in-game timing/visual correctness, exact semantic meaning of `Item.k()` without tracing its implementation, and whether all item-use paths call `markUsed`. No code, APK or device test performed.
+
+
+## Combat feedback, character-effect state and floating combat text (2026-11-17)
+
+Sources: the exact active `smali.zip` and supplied Hybrid `smali_EK_Hybrid.zip` archives. Read-only comparison with Python.
+
+### CharacterEffects is not a safe replacement target
+
+Both archives contain `GameEntities/CharacterSheet/CharacterEffects.smali`, but their state models differ materially.
+
+Active-only state fields include:
+- elemental/status flags and bonuses: `cold/coldBonus`, `fire/fireBonus`, `shock/shockBonus`, `spirit/spiritBonus`, `death/deathBonus`;
+- additional existing combat flags including `stab`, `stealth`, `stunned`, `slowed`, `shielded`, `speed`.
+
+Hybrid-only fields include:
+- `adrenalineCombatAt`, `adrenalineTick`;
+- `hardenedExpiresAt`, `hardenedStacks`;
+- `ordinaryStun`;
+- `secondWindReadyAt`;
+- `setState`, `mob`;
+- multiple `skill*Visual*`, `skill*Resistance*`, and `skillV2*` transient fields used by its skill/visual architecture.
+
+Some common fields also differ in transient/persistence annotations. The two classes therefore represent divergent combat-state models. Replacing the active class would remove active-only fields and potentially break serialization or existing combat logic. Any future feature must use narrowly scoped hooks/new helper state and preserve the active schema.
+
+### SheetEffects: shared timed-effect container
+
+Both versions contain `SheetEffects` and `SheetEffect`. The container stores timed entries keyed by `SheetEffectType`; adding an effect removes an existing entry of the same type before adding the replacement. The active method names are obfuscated, but the data structure and replacement behavior match the Hybrid implementation in the inspected methods.
+
+The active `SheetEffect$SheetEffectType` is much smaller than Hybrid's enum. Hybrid exposes a broader named type set, while active currently has a limited type set (including XP bonus). This is a potential data-model difference, not evidence of missing visible status icons. No status-icon renderer or HUD status strip was identified from this container alone.
+
+### Hybrid CombatFx: hit flash and camera shake
+
+Hybrid-only named class: `Render/CombatFx.smali` (15,870 bytes; 10 methods). No matching named descriptor exists in active.
+
+Confirmed behavior:
+- `onHit(target, attacker, damage, critical)` ignores disabled state, null targets and non-positive damage; records a flash for the target in a WeakHashMap.
+- Critical hits use flash intensity 1.0; ordinary hits use 0.65.
+- A sufficiently large hit against the player can trigger a camera shake based on damage relative to maximum HP (the inspected branch compares damage × 100 against maxHP × 12).
+- `onKill(npc, qualifying)` triggers a shake with amplitude 5.0 and duration 0.35 seconds when enabled and qualifying.
+- `drawFlash` applies a temporary silhouette shader/flash while preserving and restoring the Batch shader, blend functions and color.
+- Camera shake offsets are applied to the OrthographicCamera and later explicitly removed by `restoreShake`; shake amplitude decays quadratically over its configured duration.
+- The helper maintains hit/shake counters, allowing diagnostics/telemetry of triggered effects.
+
+This is a bounded combat-feedback subsystem, but its actual call sites and renderer insertion points must be traced before porting. The active archive has a tiny named `Render/GameLevelRenderer` bridge and a large obfuscated renderer elsewhere; absence of the named CombatFx class does not prove there is no existing hit tint or camera shake under another implementation.
+
+### Hybrid FloatingText
+
+Hybrid has `UI/FloatingText.smali` (11,389 bytes; 7 methods); no exact class descriptor exists in active.
+
+Confirmed behavior:
+- Each instance is attached to a map actor ID and caches the actor reference.
+- It stores text, primary/secondary colors, size, rise speed, start time and expiry time.
+- Position is derived from the map actor's coordinates, then adjusted by a rising Y offset.
+- Rise motion and expiration use game-time values; the actor being destroyed also expires the text.
+- It computes visible text length while accounting for markup tags, then draws with the game's font/rendering path.
+- Text is therefore world-anchored combat/feedback text, not a HUD Stage label.
+
+The active archive may contain an equivalent under an obfuscated name or use a different renderer path. That mapping has not yet been established, so do not classify FloatingText as a confirmed missing feature.
+
+### Hybrid skill visual pipeline is broader than status feedback
+
+Hybrid contains `SkillVisualSystem` (216 KB), `SkillVisualPainter`, `OwnerSkillEffectPainter`, `OwnerSkillEffectTemplate`, and `SkillVisualCue`, plus `CombatFx`. The system queues skill visual cues and renders ground effects, projectiles, character auras, skill effects, foreground and V5 events. This is tied to Hybrid's V2/V3/V5 skill engines and visual profile/catalog assets.
+
+The active archive does not contain these named SkillVisualSystem/Painter classes. However, this is a broad alternate skill-VFX architecture, not a simple status icon feature. It should remain a reference for future visual design rather than be ported as a whole into the active Skills/Schools system.
+
+### Current assessment
+
+| Feature | Finding | Decision |
+|---|---|---|
+| CharacterEffects model | Both versions differ materially; active has several active-only states | Never replace wholesale |
+| SheetEffects timed container | Core add/replace behavior shared | Preserve active; inspect type enum only if needed |
+| CombatFx hit flash | Hybrid helper confirmed; active named class absent | Trace active renderer/call sites before considering hook |
+| CombatFx camera shake | Hybrid helper confirmed | Candidate only after camera lifecycle audit |
+| FloatingText | Hybrid world-anchored text confirmed; active mapping unresolved | Do not call it missing yet |
+| SkillVisualSystem | Large Hybrid-specific skill VFX pipeline | Reference only; no wholesale port |
+
+Evidence:
+- CONFIRMED: exact field inventories for both CharacterEffects classes; SheetEffects replacement behavior; Hybrid CombatFx hit/kill/flash/shake logic; FloatingText timing/actor anchoring; Hybrid SkillVisualSystem public render/cue APIs.
+- UNRESOLVED: active obfuscated equivalents for FloatingText and CombatFx; active hit-flash/camera-shake insertion points; complete status-icon presentation; exact runtime visuals and performance.
+- No Smali, assets, APK or gameplay state modified/tested.
