@@ -4,9 +4,12 @@
 
 - Current source: `smali.zip`
 - SHA-256: `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`
-- Scope: re-check of F-005 and F-012 against the current source. Static analysis only; no APK build or runtime test performed.
+- Scope: re-check of F-005 and F-012 against current Smali and available runtime logs.
+- No APK build or new runtime test was performed during this follow-up.
 
 ## F-005 — restore with absent/unknown ItemManager data
+
+### Static source evidence
 
 Verified in `ItemManagerPersistence.restore(Data)`:
 
@@ -16,27 +19,43 @@ Verified in `ItemManagerPersistence.restore(Data)`:
 4. `Serializer.LoadGame()` calls restore only after the ordinary game and level state have loaded.
 5. New-game initialization separately calls `ItemStatusManager.resetForNewGame()` and `ItemOwnerRegistry.resetForNewGame()`.
 
-Assessment: the stale-record condition is statically real for a null/unknown ItemManager snapshot. A harmful collision with a newly loaded legacy save is not yet runtime-proven. The likely risk is process/session-local: records from a previous loaded game can remain associated with stable owner keys and slot numbers. Do not label this a confirmed player-visible loss/corruption without a reproducer.
+### Runtime-log evidence
+
+- `item_manager_debug_6.txt`: a load begins with 3 registry owners, 3 Items bindings and 3 status owners. The load then emits `RESTORE_NULL`. The post-restore snapshot still contains those 3 owners and their records (including HERO:PLAYER and two companion owners). The subsequent LOAD_SUCCESS snapshot retains them.
+- `item_manager_debug_8.txt`: a different load follows a GameData reset. Its pre-load registries are empty; after `RESTORE_NULL`, the post-restore registries remain empty. A later `INV_PURGE`/owner-binding sequence creates the hero owner binding.
+
+This confirms at runtime that the null-restore path preserves whatever ItemManager records are already resident in the process. It does **not** prove those retained records were wrong for the newly loaded game, nor does it show a player-visible InstanceId corruption. The stale-state risk is real; its harmful outcome remains unproven.
+
+### Assessment
+
+F-005 remains open as a lifecycle risk. A targeted test is needed: load a legacy save without `itemManagerData` after a current save with known, distinct hero/companion items in the same app process, then compare physical slot contents against the surviving ItemManager records and InstanceIds. Restarting the app between the saves would not test this specific risk.
 
 ## F-012 — hero post-load binding/synchronization
 
-Verified:
+### Static source evidence
 
 - `HeroItemManagerBridge.syncCurrentHero(GameData)` exists.
 - There are zero callsites of `syncCurrentHero` in the current Smali archive.
 - `HeroItemManagerBridge.sync(...)` has callsites in `GameData`, `Player`, and `GrimoireGearV5`.
-- The `Player.y0()` callsites are in `GameData.d()` and `ScriptedAction`; the method binds the hero backpack/equipment and then resets/rebuilds inventory state. These are not demonstrated to be normal Serializer post-load hooks.
+- The `Player.y0()` callsites are in `GameData.d()` and `ScriptedAction`; the method binds the hero backpack/equipment and then resets/rebuilds inventory state. They are not demonstrated to be normal Serializer post-load hooks.
 - `Serializer.LoadGame()` calls `ItemManagerPersistence.restore()` after loading, but does not explicitly call `syncCurrentHero()`.
 
-Assessment: the explicit post-load sync hook is absent. However, absence of that particular call is not proof of lost InstanceIds: owner binding can also occur through other methods, and the exact first post-load inventory access path remains to be traced. F-012 stays open as an integration/provenance question, not a confirmed runtime defect.
+### Runtime-log evidence
+
+- In `item_manager_debug_6.txt`, the post-`RESTORE_NULL` and LOAD_SUCCESS snapshots contain HERO:PLAYER owner state and a binding for the hero CharacterInventory. This demonstrates that a hero binding exists by the time those snapshots are emitted, but it does not establish whether it was reconstructed for the newly loaded objects or retained from the pre-load session.
+- In `item_manager_debug_8.txt`, the post-restore snapshot is empty; shortly afterwards `INV_PURGE` and `OWNER_BIND_BEGIN` occur, followed by hero inventory audit activity. This is consistent with a later lazy binding path.
+
+### Assessment
+
+The explicit post-load `syncCurrentHero()` hook is absent. However, runtime logs show that hero owner state/binding can be present after loading, including via later lazy operations. Absence of that particular call is not proof of lost InstanceIds. F-012 remains an integration/provenance question, not a confirmed runtime defect.
 
 ## Important correction to prior notes
 
-Earlier wording implied that the lack of `syncCurrentHero()` alone established a post-load hero identity loss. That conclusion was too strong. Current evidence establishes an absent explicit hook only. Runtime impact remains unverified.
+Earlier wording implied that the lack of `syncCurrentHero()` alone established a post-load hero identity loss. That conclusion was too strong. Current evidence establishes an absent explicit hook only; available logs show post-load hero binding state but do not distinguish retained from newly reconstructed state.
 
 ## Release focus
 
 - Do not patch yet.
-- Next narrow check: trace the first normal hero backpack/equipment access after Serializer load, and determine whether `bindItems` / hero sync happens before any ItemStatusManager lookup or mutation.
-- Separately, decide whether legacy saves without `itemManagerData` are expected to be loaded in a session that already contains live ItemManager records. If yes, add a targeted regression test for loading a legacy save after a current save without restarting the app.
-- Keep quest/loot generation internals out of scope; only verify whether an item that is eligible for InstanceId receives and retains its record through existing ItemManager entry points.
+- Highest-value test: load a legacy save without `itemManagerData` after a current save in the same app process, then verify whether any retained records disagree with physical itemId/slot contents.
+- For F-012, trace the first normal hero backpack/equipment operation after Serializer load and determine whether binding happens before the first ItemStatusManager lookup/mutation. Do not add a redundant sync hook unless this trace or a runtime test demonstrates a gap.
+- Keep quest/loot generation internals out of scope; only verify whether an eligible item receives and retains its InstanceId through existing ItemManager entry points.
