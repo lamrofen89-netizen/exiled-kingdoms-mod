@@ -2185,3 +2185,67 @@ Evidence:
 - CONFIRMED: active dialog inheritance/constructor/show behavior, CompanionItemDialog's ownership references, Hybrid panel inheritance/method signatures, active GrimoireGear item display/resistance helper methods and descriptor absence.
 - INTERPRETATION: active GrimoireGear contains the functional equivalent of much of Hybrid's item-detail presentation, but with tighter coupling.
 - UNRESOLVED: exact visual parity between the panels, all active item stat formulas, and whether any active display helper can be safely extracted without behavior changes. No code/assets modified; no build or runtime test.
+
+
+## Hybrid Faction / Stats / Sets windows: active-model compatibility (2026-11-17)
+
+Comparison source: supplied Hybrid Smali archive and latest active `smali.zip` (SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`).
+
+### FactionWindow
+
+Hybrid `FactionWindow`:
+- Extends Scene2D `Window`, is a cached singleton with `getInstance()/resetInstance()`.
+- Uses a fixed window frame, back button, flag image and scrollable table.
+- Its `show()` rebuilds rows from `GameWorld.worldFactions.getFactionList()`.
+- Each row reads faction name, description, flag, major/minor status and reputation text/value.
+- It uses the shared Skin, GameAssets NinePatch, ControllerTextButton and GameString localization.
+
+Active compatibility:
+- The active archive has no `FactionWindow` descriptor.
+- It does contain `WorldFaction` (13,471 bytes / 13 methods) and `WorldFactions` (22,195 bytes / 12 methods), so the faction data model exists.
+- The active methods are obfuscated, but the model exposes the faction list, lookup by id/name, reputation mutation/query, hostility relations and flag TextureRegion access through methods/fields.
+- This makes FactionWindow a comparatively clean UI candidate: the data layer is present, but method mapping and localization-key parity must be verified before implementation.
+- Do not assume the active faction data methods have the same signatures as Hybrid; the descriptors match, the APIs are obfuscated.
+
+### StatsWindow
+
+Hybrid `StatsWindow`:
+- Extends `Window`, cached singleton, uses a scrollable table and helper `createRow(label,value[,style])`.
+- Its `show(CharacterSheet)` builds a broad read-only summary: armor/defense, weapon damage, perception/devices/gossip, XP bonuses, play time, completed quests, secrets, fame, enemy kill counts and score/achievement totals.
+- It embeds `DamageResistancePanel` and reads from CharacterSheet, CharacterInventory, GameData/GameStats, Quests, Fame and GPGSUpdate.
+- The window's refresh path clears and rebuilds its content table; it is presentation over existing game models, not an independent stats store.
+
+Active compatibility:
+- No active `StatsWindow` descriptor was found.
+- The active archive contains CharacterStats, CharacterSheet, GameStats, Quests and Fame data classes, and its Grimoire already presents many character combat/item properties. Thus absence of the Hybrid window does not mean absence of the underlying data.
+- No active `DamageResistancePanel` descriptor was found. Resistance rendering/calculation is currently elsewhere (including GrimoireGearV5 item display helpers); exact hero resistance UI path requires a separate trace.
+- Hybrid StatsWindow should be treated as a layout/content reference, not copied wholesale. Its GPGSUpdate score/achievement section is platform-service-specific and must not be assumed to fit a mod-only stats window.
+
+### SetsWindow
+
+Hybrid `SetsWindow`:
+- Extends `Window`, cached singleton, scrollable list of set cards.
+- Each card shows set name, worn/owned piece counts, item icons and tier descriptions.
+- It reads equipped item IDs from CharacterInventory, ownership from GameData.backpack, and set definitions/tiers from `Rules.ItemSets`.
+- The UI is tightly coupled to the Hybrid ItemSets data model and its `all()/worn()/piecesText()/tiersText()` APIs.
+
+Active compatibility:
+- No active `SetsWindow` descriptor exists.
+- Active `Rules.ItemSets` is only a placeholder (1,157 bytes): `all()` returns an empty List; `isWorn()` false; name/piece/tier helpers return empty/default values. The active archive does not include a working set catalogue.
+- Therefore porting SetsWindow alone would produce an empty or misleading window. Keep it deferred until ItemManager and equipment-upgrade architecture are complete, then implement/reconcile the set model and UI as a single planned feature.
+- The active `BonusSet` class is not a substitute for Hybrid ItemSets; do not connect the window to it by assumption.
+
+### Prioritization from this comparison
+
+- FactionWindow: low-to-medium UI adaptation candidate; active faction model exists.
+- StatsWindow: medium adaptation candidate; much of the data exists, but resistance presentation and platform-specific score content need decisions.
+- SetsWindow: blocked by missing active set data/runtime; defer as previously agreed.
+
+### UI ownership note
+
+All three Hybrid screens are ordinary Scene2D Windows with their own content tables and scroll panes. They do not require replacing the HUD Stage. Their singleton `resetInstance()` methods only clear the cached window reference; they are not general resource disposal methods. The active adaptation should follow its own Stage actor add/remove path and avoid clearing unrelated actors.
+
+Evidence:
+- CONFIRMED: Hybrid class inheritance, method signatures, model calls, active descriptor presence/absence, active WorldFaction/WorldFactions API structure, active ItemSets stub behavior.
+- INTERPRETATION: FactionWindow is the cleanest of these three candidates; StatsWindow is feasible as a read-only view; SetsWindow cannot be meaningfully ported before set data exists.
+- UNRESOLVED: exact active faction method mapping, full active hero resistance presentation, and visual/runtime behavior. No source files changed, no build or device test.
