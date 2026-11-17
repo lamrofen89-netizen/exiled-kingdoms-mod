@@ -211,3 +211,13 @@ Current unresolved work:
 6. No porting or code edits are authorized yet.
 
 Important preservation invariant remains unchanged: active enemy AI must retain AIWrapper, per-NPC consumable inventory/counts, healing/mana thresholds, 3-second cooldown, logging, bestiary data and the PatrollerAI callsite. Hybrid MobTactics' generic one-time heal must not be added unchanged.
+
+
+## Latest research update (2026-11-17)
+
+- Dungeon-specific scan found no second dedicated dungeon-room event manager in the supplied Hybrid Smali. `DungeonTrials` is the only dedicated dungeon challenge subsystem identified. General `SpawnTables` are spawn-selection infrastructure, not evidence of room events. This negative finding does not cover map scripts/quests or unprovided assets.
+- Hybrid world data contains 17 `world/events.txt` records and 38 `world/event_locations.txt` records. Active Smali contains matching WorldEvents/DynamicEvent/WorldEvent/EventLocation classes and method shapes, but active world data was not present in the Smali-only comparison archive.
+- MobIntro portrait source is the NPC's own `Spawn.spriteName` animation (IDLE/LD first frame), trimmed and cached as `data/sprites/<spriteName>.png`; it is not a separate champion portrait set.
+- Hybrid `ui/strings/strings.txt` contains MobIntro, affix, quirk and mob-stat strings with Russian translations. The role of `ui/intro/intro_1..11.png` is still unverified.
+- Active Smali lacks named DungeonTrials/MobIntro/MobIntroDialog/CardFx classes; this does not prove there are no obfuscated equivalents.
+- Continue: compare active world data when supplied; inspect map/quest scripting for dungeon events; map MobIntro CardFx and intro images; compare active graphics/UI archives for required assets.
