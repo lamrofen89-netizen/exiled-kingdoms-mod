@@ -3129,3 +3129,39 @@ Evidence:
 - CONFIRMED: CharacterStats.a(I)V arithmetic; CharacterStats.d(I)V healing/clamp; CharacterSheet.a(Damage;)I damage mitigation and missingHP update; all active Smali references to missingHP; aggregate snapshot/delta location; proc processing occurs after the delta.
 - INTERPRETATION: positive aggregate delta is a robust measure of missingHP increase during this HIT's Damage list and is preferable to raw Damage.hp.
 - NOT VERIFIED: all special self-damage and source-less cases; whether all lethal-hit state transitions occur before or after the aggregate hook; device-level correlation with actual HP bars. No source, APK, assets or gameplay state modified/tested.
+
+
+## Active NPC death transition, killer classification and reward lifecycle audit (2026-11-18)
+
+### Central state transition
+
+`MapActor.a(ActorState)` is the central state setter: it writes `state`, invokes `W()`, then checks whether the new state is `ActorState.DEAD`. The active mod already has a hook in this method: for an object that is an instance of `Final/NPC`, it calls `PassiveSchoolXP.onFuryNpcDeathObserved(NPC)` after the state field has been set to DEAD. This is a state-transition observation, not a killer attribution event.
+
+`MapActor.E()` is the death-state transition helper. It checks `N()` and, when the actor is not already in a terminal state, calls the central state setter with DEAD and sets `movementBlocked = true`.
+
+### Damage-to-death call chain
+
+The active `Character.a(Damage;IZI)V` per-component damage handler calls the virtual `MapActor.E()` when its lethal-damage path determines that the receiving actor is no longer alive. For an NPC, virtual dispatch first enters `Final/NPC.E()` rather than immediately entering the base implementation.
+
+`Final/NPC.E()` performs NPC death/reward processing. It handles regeneration/immortal/companion-spawn exceptions, updates AI state, clears conversation state, evaluates loot/reward conditions, and ultimately calls `MapActor.E()` via `invoke-super`. The base method then changes the actor state to DEAD through `MapActor.a(ActorState)`, where the existing PassiveSchoolXP death-observation hook runs.
+
+Thus the sequence is: lethal damage component -> virtual MapActor.E() -> NPC.E() reward/death processing -> invoke-super MapActor.E() -> state setter writes DEAD -> PassiveSchoolXP death observer.
+
+### Killer classification
+
+The active Character class has a `killedByNPC` boolean. The per-component damage/death handling path resolves the source actor from the damage source ID (`p2`) through `GameLevel.b(sourceId)` and classifies the source. In the inspected branch, a resolved NPC whose `NPC.P()` returns true is treated as a non-NPC/party-side source for this flag; source ID 1 is also treated as the non-NPC case. Otherwise `killedByNPC` is set true. The flag is consumed by `Final/NPC.E()` when deciding whether normal NPC rewards should be processed, with `alwaysReward` as an exception.
+
+This flag is a coarse reward-eligibility classification, not a durable record of the exact killer object. It does not preserve a killer reference or distinguish Player from companion for visual kill attribution. The source actor is available transiently during damage processing, but the death/reward handler primarily relies on the boolean.
+
+### Consequences for HitFlash and CameraShake
+
+- The central `MapActor.a(ActorState)` hook is already occupied by the existing Fury death observer. It is a useful exactly-once-ish state transition point for observing NPC death, but it cannot by itself decide whether Player, companion, another NPC or environment caused it.
+- The per-component damage method knows the source ID and target at the time damage is applied. However, adding a kill effect there risks triggering before the full DamageData list and its aggregate missingHP delta have completed, and could be called more than once for a multi-component hit.
+- The aggregate HIT delta remains the safer hit-flash trigger candidate. For kill camera shake, a robust design needs a transient source attribution captured during lethal damage and correlated with the later NPC death transition, with cleanup for nonlethal hits, repeated damage, respawn/recovery and source-less effects.
+- Do not use `killedByNPC == false` as proof that the Player personally killed the NPC: the inspected classification includes a companion/party-side path and is designed for reward eligibility.
+
+### Evidence and confidence
+
+- CONFIRMED: MapActor state setter and existing PassiveSchoolXP hook; MapActor.E() base transition; Character per-component lethal path invoking MapActor.E(); NPC.E() override and its invoke-super ordering; `killedByNPC` field reads/writes; source ID resolution through GameLevel.b(int); NPC.P() classification check; NPC reward gate.
+- INTERPRETATION: `killedByNPC` is a reward classification rather than a killer identity; the central DEAD setter is appropriate for observing death but not attributing it.
+- NOT VERIFIED: exact semantic meaning of NPC.P() without deobfuscation/source cross-check; all source-less and periodic damage paths; all resurrection/respawn edge cases; whether the state setter can be entered by non-lethal scripted transitions. No source, APK, assets or gameplay state modified/tested.
