@@ -3027,3 +3027,44 @@ Evidence:
 - CONFIRMED: active MapSprite abstract draw contract; MapActor abstract status; Character concrete draw implementation inherited by NPC/Player; existing scene tint/global alpha/NPC dark tint and color restoration; base and NPC t0 implementations.
 - INTERPRETATION: active code has no per-hit flash in the inspected common Character draw path; Character draw is the narrowest shared insertion point for a future effect.
 - NOT VERIFIED: every other actor class outside Character; all unusual draw exits under runtime conditions; visual compositing under all scene tint/global alpha states; runtime behavior. No source, APK or device test performed.
+
+
+## Hybrid CombatFx hit-flash timing, damage hook and renderer integration audit (2026-11-18)
+
+### Per-hit event source
+
+Hybrid Character.smali calls CombatFx.onHit(target, attacker, damage, critical) from the SkillContactResolution processing path, only when resolved damage is positive. The call is immediately before CombatPassives.afterHitTaken(...) in the same positive-damage branch. The target is the current Character; the attacker is resolved from the source ID and may be null if it does not resolve to a Character.
+
+onHit ignores disabled FX, null targets and non-positive damage. It increments the diagnostic hit counter and replaces the target's WeakHashMap entry with {startTime, intensity}. Ordinary hits use intensity 0.65; critical hits use 1.0. A new hit refreshes the flash rather than accumulating intensity.
+
+### Flash duration and drawing
+
+- The clock is elapsed wall-clock time from System.nanoTime(), normalized to seconds. It is independent of game-time scaling and pause state.
+- Flash lifetime is 0.16 seconds. Intensity decays linearly to zero; expired entries are removed from the WeakHashMap when queried by the draw path.
+- Character.smali calls CombatFx.drawFlash(batch, this, GameAssets.array, x, y, size, facingLeft) in the common Character sprite-rendering method. The helper redraws the same TextureRegions over the actor, rather than tinting a Stage/UI overlay.
+- The helper snapshots the current Batch Shader, blend source/destination functions and Color. It attempts to obtain SkillVisualSystem.silhouetteShader(); if unavailable, it falls back to a lower-alpha blend-only treatment. It restores all three Batch properties on normal completion and in its catch-all exception path.
+- With the silhouette Shader, the flash alpha multiplier is 0.85; without it, 0.45. The flash draw uses white RGB and computed alpha. Critical/ordinary distinction is represented by stored intensity.
+
+### Camera shake integration
+
+onHit also conditionally triggers camera shake:
+- If the target is the Player, shake is triggered only when damage is at least 12% of the Player's maximum HP. Amplitude is min(7, damage * 30 / maxHP) + 3 and duration is 0.28 seconds.
+- If the attacker is the Player and the hit is critical, it requests amplitude 2.5 for 0.16 seconds.
+- A qualifying kill invokes CombatFx.onKill(NPC, true) from MobTactics; this requests amplitude 5 for 0.35 seconds.
+
+The shake uses the same System.nanoTime()-based clock. Its envelope is quadratic decay ((1 - elapsed/duration)^2), with sinusoidal X and cosine Y offsets. The Y component is scaled to 0.7. The offset is also multiplied by camera zoom.
+
+The renderer applies the offset to OrthographicCamera.position immediately before camera.update() and subtracts the same offset immediately afterward. This is designed to avoid accumulating positional drift in the camera's persistent position while retaining the shaken camera matrix for the current render pass. A larger new shake replaces a weaker remaining shake; a weaker request is ignored while a stronger envelope remains.
+
+### Porting implications for the active mod
+
+1. The Hybrid event hook is downstream of positive skill-contact damage resolution, not a generic animation callback. This avoids flashing on misses or zero-damage contacts.
+2. The active mod's corresponding Character draw path is suitable for a narrow helper call, but its existing scene tint/global alpha/NPC dark tint must be preserved. Hybrid's draw helper snapshots Batch state; a port must additionally verify composition with the active renderer's current tint rather than blindly copying Hybrid's white RGB assignment.
+3. Wall-clock timing means pause behavior will match Hybrid only if the active implementation also uses a monotonic real-time clock. Game-time timers would behave differently.
+4. Camera shake and sprite flash are independent effects and should remain independently switchable/testable. Camera shake needs careful renderer placement and guaranteed offset restoration.
+5. The Hybrid implementation is a reference, not a drop-in patch. Its classes, shader provider and call-site signatures must be checked against the active archive before any port.
+
+Evidence:
+- CONFIRMED: Hybrid CombatFx fields and methods; exact Character positive-damage callsite; exact common Character draw callsite; exact MobTactics kill callsite; renderer apply/update/restore sequence; numerical thresholds, intensities, durations and clock source.
+- INTERPRETATION: camera matrix retains the temporary shake for the current render pass while the camera's stored position is restored; the implementation appears designed to avoid cumulative drift.
+- NOT VERIFIED: whether every onKill caller/qualifying flag covers all intended kill cases; actual visual result and pause behavior on device; shader availability on all target devices; performance impact. No source, APK, assets or gameplay state modified/tested.
