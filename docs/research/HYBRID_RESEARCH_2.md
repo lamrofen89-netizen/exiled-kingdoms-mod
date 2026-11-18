@@ -466,3 +466,44 @@ Evidence:
 - CONFIRMED: complete CharacterEffects fields and all three methods; SheetEffects storage/getter/expiry/add behavior; SheetEffect fields and xpbonus string mapping; correct Helpers.Damage descriptor and NPC/Player overrides; external direct-damage callsites in MapEffect and ScriptedAction.
 - INTERPRETATION: CharacterEffects and SheetEffects are not periodic damage engines; they do not currently supply a separate status-damage event source.
 - NOT VERIFIED: every producer of damage routed through other helper/message methods; whether any periodic damage is encoded in external scripts/data and dispatched through MapEffect or ScriptedAction; exhaustive runtime damage source coverage. No source, APK, assets or gameplay state modified/tested.
+
+
+## Active DamageData.procs execution, secondary damage and custom StormStrike audit (2026-11-18)
+
+### DamageData and proc data model
+
+`DamageData` owns two independent ArrayLists: `damages` (`Helpers.Damage`) and `procs` (`Helpers.DamageEffect`), plus `critical`, `surprised` and `weapon_item_id`. A DamageEffect stores `type`, `level` and private `chance`. Its `a()Z` method rolls `FDUtils.a(1,100)` and succeeds when the roll is strictly less than `chance` (therefore the actual comparison is `roll < chance`, not `<=`). A chance of 100 is not literally guaranteed because the random result can be 100; a chance of 1 never succeeds with the 1..100 roll. This exact off-by-one behavior should be retained if reproducing the helper.
+
+EffectType enum values are STUN, SLOW, CRUSADER, PARALYZE and EMP. The active HIT handler first processes every Damage component, calculates the aggregate missingHP delta and calls the existing PassiveSchoolXP hooks. Only after that does it check `MapActor.N()` and, if the target is still alive and the proc list is non-empty, iterate the proc list. Each entry independently calls DamageEffect.a() before its effect is applied.
+
+### Proc effect behavior
+
+The active Character HIT handler maps the enum ordinals as follows:
+- STUN: records the current effect through the existing PassiveSchoolXP.setCurrentArcheryStunEffect hook, applies `Character.m(level * 2)` and clears the temporary hook context.
+- SLOW: applies `Character.d(level * 2 + 3)`.
+- CRUSADER: only applies to targets whose CharacterSheet has the `undead` tag; constructs a Spirit Damage component (`DamageType.Spirit`) with `level * 2` and directly calls `Character.a(Damage;IZI)V`.
+- PARALYZE: applies `Character.k(level)`.
+- EMP: if the Player has the required skill/rank, creates floating combat text, calls `Character.e0()`, directly applies random Death damage (`DamageType.Death`) from 35 through 75, and consumes the corresponding Player skill charge via `CharacterSheet.m(0x3fe)`.
+
+The proc list is processed only after the initial DamageData.damages loop and the aggregate missingHP delta. Therefore the CRUSADER and EMP secondary damage is not included in that aggregate delta or in the existing PassiveSchoolXP hit callbacks. The initial `MapActor.N()` check also means procs are skipped if the primary damage already killed the target. The handler does not re-check N() between every proc entry; subsequent entries may still be visited after an earlier proc's direct damage, although the damage method itself has its own state/death handling.
+
+### Proc creation sources
+
+- Normal weapon/character attack data: `CharacterSheet` builds DamageData and assigns `procs` from `SheetBonus.a(CharacterSheet, weaponType)`.
+- Weapon proc metadata: `CharacterInventory.p()` constructs a DamageEffect from weapon/item proc type, level and chance.
+- Skill and equipment bonuses: `SheetBonus` constructs STUN and SLOW entries, obtains CRUSADER/PARALYZE entries from `SkillActions.a(I)` / `SkillActions.b(I)`, and includes item proc data. The active mod's Archery hooks wrap selected STUN-effect creation sites but do not replace the proc engine.
+- Lightning Bolt special path: `Character` constructs a DamageData with a proc copied from the selected lightning bolt WeaponStats and sends it through the normal projectile/message path.
+- Existing custom mod extension: `MyMod.stormStrike(DamageData, Character, Character, int)` is called from the lightning bolt chain path. It modifies the first base Damage amount, may append STUN/PARALYZE/SLOW procs, may heal the caster, and creates additional shock effects/projectiles for nearby hostile NPCs. This is existing active-mod behavior and must not be removed or overwritten during any visual-feedback integration.
+
+### HitFlash and kill-attribution implications
+
+1. The aggregate HIT delta represents only the initial `damages` list, not proc-generated secondary damage. A target may therefore receive additional HP loss after the candidate HitFlash hook has already been called.
+2. A proc can cause the final lethal damage after the primary damage phase. Since the initial `N()` gate is checked before proc processing, a target that survives primary damage can die from CRUSADER/EMP secondary damage during the proc loop. The later death transition can therefore occur after the aggregate hit-delta and School XP callbacks.
+3. The current aggregate delta remains appropriate for one flash per primary HIT, but it does not represent all HP loss caused by that HIT. If visual design requires the proc damage to produce a separate flash, that should be an explicit secondary-damage event, not an accidental duplicate from the generic Damage method.
+4. Kill attribution must remain available through the proc loop as well as the primary Damage loop. A source captured only at the aggregate delta point may be too early if the proc is the lethal component, though the enclosing HIT sender ID remains in the handler parameters.
+5. Do not instrument every DamageEffect execution as a hit: STUN/SLOW/PARALYZE are control effects and do not necessarily cause HP loss; CRUSADER/EMP only cause additional damage under their explicit conditions.
+
+Evidence:
+- CONFIRMED: DamageData fields and constructors; DamageEffect chance roll and comparison; all five EffectType enum names; exact HIT order (primary damage list -> aggregate delta and PassiveSchoolXP -> alive check -> proc list); per-proc effect mapping and values; proc creation paths in CharacterSheet, SheetBonus, CharacterInventory, SkillActions and Character lightning bolt; MyMod.stormStrike callsite and its mutation/chain behavior.
+- INTERPRETATION: the aggregate delta is a primary-damage-only measure; CRUSADER/EMP can cause later HP loss and may be the lethal phase; kill attribution needs to span both phases.
+- NOT VERIFIED: device-level proc probability distribution; all data-driven weapon/item rows that select each proc; whether every direct secondary damage path can trigger all death/reward side effects identically. No source, APK, assets or gameplay state modified/tested.
