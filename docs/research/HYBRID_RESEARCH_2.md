@@ -507,3 +507,39 @@ Evidence:
 - CONFIRMED: DamageData fields and constructors; DamageEffect chance roll and comparison; all five EffectType enum names; exact HIT order (primary damage list -> aggregate delta and PassiveSchoolXP -> alive check -> proc list); per-proc effect mapping and values; proc creation paths in CharacterSheet, SheetBonus, CharacterInventory, SkillActions and Character lightning bolt; MyMod.stormStrike callsite and its mutation/chain behavior.
 - INTERPRETATION: the aggregate delta is a primary-damage-only measure; CRUSADER/EMP can cause later HP loss and may be the lethal phase; kill attribution needs to span both phases.
 - NOT VERIFIED: device-level proc probability distribution; all data-driven weapon/item rows that select each proc; whether every direct secondary damage path can trigger all death/reward side effects identically. No source, APK, assets or gameplay state modified/tested.
+
+
+## Active direct Damage application, proc-lethal death and reward-path equivalence audit (2026-11-18)
+
+### Shared damage method owns the lethal transition
+
+The active `Character.a(Helpers.Damage;IZI)V` method applies one Damage component through `CharacterSheet.a(Damage;)I`, then performs the remaining per-component handling. Its lethal branch checks the target's current alive state and relevant regeneration/immortal/party exceptions. When the actor must die, it invokes virtual `MapActor.E()`.
+
+For an NPC target, virtual dispatch enters `Final/NPC.E()`. That method handles companion-spawn, regeneration and immortal exceptions, party removal, AI/conversation cleanup, reward eligibility, loot, XP and statistics, then eventually invokes the base death transition. The base `MapActor.E()` calls `MapActor.a(ActorState.DEAD)` and blocks movement. The active PassiveSchoolXP death observer is invoked by the central state setter after the DEAD state has been written.
+
+The `Final/NPC.a(Helpers.Damage;IZI)V` override calls `invoke-super Character.a(Helpers.Damage;IZI)V` first, then updates NPC aggro/detection state using the source actor ID. It does not replace the shared damage/death implementation. `Final/Player` also has an override, but its behavior must be kept separate from NPC reward semantics.
+
+### Proc-generated damage preserves the enclosing HIT source ID
+
+Inside the active Character HIT handler, each primary Damage component is passed to `Character.a(Damage;IZI)V` with `p2` (the original HIT sender ID), the DamageData critical flag and the existing per-component parameter. Proc-generated CRUSADER and EMP Damage components are also passed to the same method with the original `p2` sender ID, but with critical=false and the final integer argument set to zero.
+
+Therefore, if a proc component is lethal, it still reaches the same Character lethal branch, virtual NPC death override and reward/death pipeline. The source actor ID is not discarded between the primary and proc phases. However, proc damage deliberately does not inherit the original critical flag, and its secondary Damage component is not included in the primary aggregate missingHP delta.
+
+### Direct external damage paths and reward behavior
+
+MapEffect's ownerless fallback and ScriptedAction's direct Damage calls invoke the same virtual `Character.a(Damage;IZI)V` entry point. Consequently, if they cause lethal damage to an NPC, they also enter the common lethal transition and NPC.E() reward processing. Their source IDs and final integer parameters differ by producer and must be traced at each callsite; the fact that the shared damage method is used does not prove that the source represents a direct attacker.
+
+The reward gate in NPC.E() uses `killedByNPC` and `alwaysReward`; the flag is set during the lethal branch based on source resolution/classification. The death observer in MapActor's DEAD state setter sees the completed state transition, but no exact killer reference is stored there.
+
+### Updated architecture conclusions
+
+1. There is a shared damage/death core at `Character.a(Helpers.Damage;IZI)V`; proc, MapEffect fallback and ScriptedAction damage all converge there.
+2. Normal HIT has richer context (DamageData critical/procs and aggregate primary-damage delta) and should retain its own once-per-HIT observer.
+3. A future visual observer at the shared Damage method can cover direct and proc damage, but must deduplicate primary components, secondary proc components and one enclosing HIT. It also needs to distinguish a component event from a whole attack event.
+4. For death effects, a transient source context can be maintained across the complete shared Damage call and consumed at the central DEAD transition. The source ID is available as `p2` in the shared method, including the proc calls; source category/origin still needs producer-specific classification.
+5. The existing `NPC.E()` reward and PassiveSchoolXP death-observer logic should remain untouched. Any new observer should be additive and should not infer killer identity from `killedByNPC`.
+
+Evidence:
+- CONFIRMED: Character shared Damage method's damage calculation and lethal branch; virtual MapActor.E() call; NPC.E() reward/death logic; NPC Damage override calls super then performs source-based AI detection; HIT primary Damage calls preserve p2 and critical; CRUSADER/EMP secondary Damage calls preserve p2 but set critical false; MapEffect/ScriptedAction direct calls converge on the same virtual method; central DEAD state setter invokes existing PassiveSchoolXP observer.
+- INTERPRETATION: all these routes share the same NPC death/reward pipeline when they reach the lethal branch; a scoped source context can correlate component-level lethal damage with the later central DEAD transition.
+- NOT VERIFIED: every ScriptedAction caller's semantic source/origin category; Player override edge behavior; runtime timing when NPC.E() triggers nested effects or respawn; all other possible external Damage method producers. No source, APK, assets or gameplay state modified/tested.
