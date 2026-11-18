@@ -8,8 +8,8 @@ Goal: make Hero and Companion Grimoire item management behave consistently while
 - No previous complete Hero/Companion interaction-unification audit was found.
 - Current source baseline: `smali(20261117-201522).zip`, SHA-256 `e4fc577c81c6161daa8ecd81893231d0d96601066654deaacbfa89af3c60cbfd`.
 - Companion already had `BagDrag` for backpack↔backpack and backpack↔quickbar. It did not support equipment drag targets.
-- Companion equipment drag/drop v1 is prepared: [implementation update](updates/2026-11-18_companion_equipment_drag_v1.md).
-- **Not built or runtime-tested.** Do not treat the feature as accepted yet.
+- Companion equipment drag/drop v2 is prepared after fixing a six-word invoke register-list error: [implementation update](updates/2026-11-18_companion_equipment_drag_v1.md).
+- v2 fixes the user's Apktool M build error by staging six consecutive argument registers and using `invoke-direct/range`. ZIP CRC and invoke/register scans pass. **Not independently assembled or runtime-tested.**
 - The earlier `Grimoire_Unified_Bag_Movement_patch_v1.zip` was superseded/abandoned after review; do not install or combine it.
 
 ## Design boundary
