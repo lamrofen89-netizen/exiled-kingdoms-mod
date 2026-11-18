@@ -1,9 +1,11 @@
 # ItemManager patch registry and change ledger
 
-**Audit date:** 2026-11-17  
-**Current Smali:** `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`
+**Audit date:** 2026-11-19  
+**Current Smali:** `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d` (5,629,305 bytes; 4,936 ZIP entries; 4,719 Smali files; ZIP CRC passed)
 
 This registry separates patch-artifact presence, code integration in source archives, user-reported installation, and runtime confirmation. These are not interchangeable.
+
+**Latest source verification:** `Helpers/Serializer.smali` in this archive has SHA-256 `c01dabb31e059a5f4003ebe2854c8703d51afc8c7c91a062860d5559aaea36bb`, an exact match for the one-file payload recorded for `ItemManager_PostRestoreSync_F012_F017_patch_v1.zip`. The post-restore calls to `HeroItemManagerBridge.syncCurrentHero()` and `GroundLootBridge.bindLevel()` are present. This establishes source integration, not APK build or runtime status.
 
 ## Status vocabulary
 
@@ -24,7 +26,7 @@ This registry separates patch-artifact presence, code integration in source arch
 | `GainItem_CompanionGrimoire_patch_v1.zip` | `4c59a52808b281a7921a66c84b9516eafc39ebb01125bc3fe30e023042f2450e` | 2 | Both files exactly match 2026-11-17 11:11 and current archives | Integrated/current. Successful GainItem grants have runtime confirmation: four successful grants produced four distinct InstanceIds (Log 7). |
 | `ItemManager_InstanceId_EquipmentEligibility_patch_v1.zip` | `9f7e52bfaa65f8e2fa796655aa920f0b0cd63a2609f3e47ada925f5482423c55` | 2 | Both files exactly match current archive | Integrated/current source. Earlier roadmap statement “prepared, not installed” is a stale snapshot; current Smali contains both exact patch files. Runtime acceptance of the eligibility rule itself is not established by this match. |
 | `F019_Hero_PostRestore_Sync_patch_v1.zip` | `bf53a1400943759e98bce10ee48573b8868c1491bf13bc8ed3ac44d6809023d2` | 1 | Its post-restore sync insertion is absent from every supplied Smali snapshot, including current | Candidate only; not integrated/current. |
-| `ItemManager_PostRestoreSync_F012_F017_patch_v1.zip` | `1410d9b6f12dced2bc90ffc52d18ab31f1905a3d4354995f45070e0f16b008ac` | 1 | New candidate based on current SHA `229f1af9...`; not integrated into the current archive | Candidate only. Adds existing Hero sync and Ground Loot bind/seed calls immediately after persistence restore. ZIP integrity and one-file scope checked; APK build/runtime pending. See `updates/ItemManager_PostRestoreSync_F012_F017_patch_v1.md`. |
+| `ItemManager_PostRestoreSync_F012_F017_patch_v1.zip` | `1410d9b6f12dced2bc90ffc52d18ab31f1905a3d4354995f45070e0f16b008ac` | 1 | Exact `Helpers/Serializer.smali` match in the 2026-11-19 uploaded archive | INTEGRATED / EXACT MATCH in current source. Post-restore Hero sync and Ground Loot bind calls are present. APK build/runtime on this archive are not established. F-005 remains separate. See `updates/ItemManager_PostRestoreSync_F012_F017_patch_v1.md`. |
 | `ItemManager_LoadLifecycle_F005_F012_F019_patch_v1.zip` | `cac97414597315531924bdb6a1609fc75494ec5cead91c2179b4c44388ddc1db` | 2 | Candidate insertions are absent from current `ItemManagerPersistence.smali` and `Serializer.smali` | Candidate only; not integrated/current. Do not apply as-is: its Green Card registration intent predates the equipment-only eligibility decision and conflicts with the later classification of Green Card (2621) as GENERAL/no InstanceId. F-005/F-012 require a separately scoped correction. |
 | `DeepfrostCognac_GroundLoot_InstanceEligibility_patch_v1.zip` | `15a6e7d923ba593f26e3a9479fc87bdd3ae2f5973e088650221ff35c8dac84e9` | 7 | All 7 files exactly match current archive | Integrated/current and user runtime-confirmed: Cognac appeared in previously empty bags after save reload and tested operations worked (Log 10). |
 
@@ -52,7 +54,8 @@ The earlier notes also identify known partial failures: Ground Loot TAKE ALL byp
 | `smali(20261116-183816).zip` | `93300f1b9c051308c2d9190031a75364072ecb008f6f625371a4dd3d6c5c84b2` | 5,625,514 | 4,936 | 4,719 |
 | `smali(20261117-044445).zip` | `ba88953d179f5b6e37980cc89bf252a437253ece5ea6bebbd8d470c8dcdbb3de` | 5,625,519 | 4,936 | 4,719 |
 | `smali(20261117-111132).zip` | `1e169b205b5ed333bad9f783786895c4b30078685efb394f76898f40007042f5` | 5,626,163 | 4,936 | 4,719 |
-| `smali.zip` — current | `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9` | 5,626,181 | 4,936 | 4,719 |
+| `smali.zip` — previous current (2026-11-17) | `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9` | 5,626,181 | 4,936 | 4,719 |
+| `smali.zip` — latest uploaded (2026-11-19) | `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d` | 5,629,305 | 4,936 | 4,719 |
 
 All five ZIP archives passed integrity checks. These are actual supplied archives, distinct from the additional roadmap baseline SHA `da4a554b6e2118458ae5909d8a5727f9bbef09c82790f61d2ee995baf87df103`, whose corresponding 5,626,074-byte archive was referenced in the roadmap/ADR but is not among the currently mounted source archives. Do not fabricate a direct diff against that unavailable archive.
 
@@ -126,7 +129,7 @@ This evidence supports the owner's statement that v3 was part of the backup stat
 |---|---|---|
 | F-019 — GainItem | Post-add bridge is present in current source; Log 7 records four successful eligible grants with four distinct InstanceIds | Successful ScriptedAction GainItem subpath runtime-confirmed. Do not generalize to every CharacterSheet grant or Patching grant. |
 | F-019 — Patching / Green Card 2621 | Later eligibility decision classifies GENERAL as outside InstanceId scope | Green Card InstanceId subcase is removed from scope; this does not prove every other Patching grant is covered. |
-| F-005 / F-012 — restore lifecycle | Candidate clear/sync insertions are absent from current Serializer/Persistence | Still open; do not mark fixed by the uninstalled candidate patch. |
+| F-005 / F-012 — restore lifecycle | Latest uploaded `Helpers/Serializer.smali` exactly matches the F-012/F-017 post-restore candidate payload and contains Hero sync + Ground Loot bind calls after persistence restore. Separate F-005 null/unknown restore cleanup is not established by this match. | F-012 post-restore sync is INTEGRATED in current source; runtime confirmation remains tied to the APK/build actually tested. F-005 remains open. |
 | F-017 — Ground Loot restore order | No candidate patch in the supplied set establishes a complete correction | Still requires separate verification. |
 | F-025 — repeated container seed | Current source has a one-time cache not present in backup | Old repeated-seed mechanism is guarded statically; late additions to an already-seeded Items object remain a separate lifecycle risk and require runtime test. |
 | F-022 — duplicate alchemy_chest | No supplied patch/source transition resolves the duplicate-key/physical-container issue | Open; runtime reachability/cross-talk not proven. |
@@ -141,5 +144,5 @@ This evidence supports the owner's statement that v3 was part of the backup stat
 - Exact source-file equality proves code presence in a supplied Smali archive, not which APK was installed at a given time.
 - A patch ZIP hash proves the identity of the artifact, not its installation.
 - Runtime evidence applies only to the tested build and scenarios recorded in the project logs.
-- The 2026-11-17 current Smali is source, not a claim of APK assembly by the assistant.
+- The 2026-11-19 uploaded Smali is the latest inspected source, not a claim of APK assembly or runtime testing by the assistant.
 - The one-time cache is a concrete candidate in the regression chronology, not a confirmed sole root cause. Reproduce the late-add-after-seed scenario before changing it.
