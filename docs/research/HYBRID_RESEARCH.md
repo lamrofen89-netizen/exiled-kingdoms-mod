@@ -3068,3 +3068,34 @@ Evidence:
 - CONFIRMED: Hybrid CombatFx fields and methods; exact Character positive-damage callsite; exact common Character draw callsite; exact MobTactics kill callsite; renderer apply/update/restore sequence; numerical thresholds, intensities, durations and clock source.
 - INTERPRETATION: camera matrix retains the temporary shake for the current render pass while the camera's stored position is restored; the implementation appears designed to avoid cumulative drift.
 - NOT VERIFIED: whether every onKill caller/qualifying flag covers all intended kill cases; actual visual result and pause behavior on device; shader availability on all target devices; performance impact. No source, APK, assets or gameplay state modified/tested.
+
+
+## Active HIT dispatch and aggregate HP-loss insertion point audit (2026-11-18)
+
+### Active event chain
+
+The active Character.smali has a two-stage event path:
+1. `a(String;ILString;DamageData;)V` stores a non-null DamageData reference in `receivedDamage`, then delegates to `a(String;ILString;)V`.
+2. The latter method dispatches the `HIT` event. It checks that `receivedDamage` exists, processes its `damages` list, and routes each Damage component through `Character.a(Damage;IZI)V`.
+
+The per-component processing method calls `CharacterSheet.a(Damage;)I`. In CharacterSheet.smali, that method computes the damage after the applicable type/resistance/protection logic, calls `CharacterStats.a(I)V`, and returns the calculated amount. CharacterStats.a(I)V adds its argument to `missingHP`.
+
+### Existing aggregate measurement
+
+The HIT handler snapshots `CharacterStats.missingHP` before iterating the DamageData.damages list (Character.smali around lines 7294-7300). After the loop, it reads missingHP again and subtracts the earlier value (around lines 7358-7366). The resulting delta is passed to existing PassiveSchoolXP hooks, including onArcherySuccessfulHit, onFuryHit, onCleaveHit, onTwoHandedExpertHit and precision-related hooks.
+
+This is an aggregate delta for the complete HIT event, rather than a per-Damage component result. It is therefore a stronger candidate for a once-per-hit visual event than inserting a call into Character.a(Damage;IZI)V, which can be invoked multiple times for one HIT.
+
+### Candidate HitFlash hook and limits
+
+- Candidate location: immediately after the aggregate missingHP delta is calculated at Character.smali around line 7362, before the existing PassiveSchoolXP calls.
+- Candidate condition: positive aggregate delta only (`v13 > 0`). This avoids triggering on an event that did not increase missingHP.
+- DamageData.critical is available in receivedDamage and is already read in the same handler for component processing. The attacker/source actor ID is the event's p2 parameter.
+- The handler has an earlier invulnerability/vampire-related branch that clears receivedDamage and exits before the aggregate processing path; the candidate hook would not run on that early exit.
+- This remains a candidate, not an approved implementation. Verify all paths that mutate missingHP during the HIT event, the meaning of the aggregate delta under healing/absorbs/overkill, and the source actor ID resolution before using it as the flash/shake input.
+
+### Evidence and confidence
+
+- CONFIRMED: overload storing DamageData and delegation; HIT event dispatch; DamageData list iteration; per-component call to Character.a(Damage;IZI)V; CharacterSheet.a(Damage;)I invoking CharacterStats.a(I)V; CharacterStats.a(I)V incrementing missingHP; before/after missingHP reads and subtraction; existing PassiveSchoolXP hooks consuming that delta.
+- INTERPRETATION: the delta is the most suitable existing aggregate measure for one HIT event and is a stronger hook point than per-component damage processing.
+- NOT VERIFIED: whether every mutation of missingHP during this event is exclusively damage; all special cases involving healing, overkill, shields or multi-target effects; complete source-ID resolution behavior; runtime behavior. No source, APK, assets or gameplay state modified/tested.
