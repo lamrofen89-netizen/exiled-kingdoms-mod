@@ -8,6 +8,7 @@ This directory contains the complete source-document archive transferred from th
 - [Finding status crosswalk](FINDING_STATUS_CROSSWALK.md) — what later patches changed, what remains open, and stale/conflicting finding-register entries.
 - [Latest lifecycle follow-up: F-005 and F-012](updates/ItemManager_Lifecycle_F005_F012_2026-11-17.md) — current-source evidence and corrected conclusions.
 - [F-006 PhysicalAudit output recheck](updates/ItemManager_Audit_Update_2026-11-19_F006_PhysicalAudit_Output.md) — confirms the remaining line-concatenation defect and partial owner context from adjacent trace rows.
+- [F-008 Ground Loot capacity guard audit](updates/ItemManager_Audit_Update_2026-11-19_F008_CapacityGuard.md) — confirms the helper has no callsites and records the separate player/NPC loot creation routes.
 - [Latest lifecycle/transfer audit: F-012–F-017](updates/ItemManager_Audit_Update_2026-11-17_F012_F017_Companion_Transfer_Lifecycle.md) — active Companion Exchange paths, Hero owner-binding gap, orphan persistence and Ground Loot restore ordering.
 - [F-018 reachability check](updates/ItemManager_Audit_Update_2026-11-17_F018_CharacterWindow_Reachability.md) — closed as unreachable: current CharacterWindow opens the companion bag, not an existing Ground Loot object.
 - [F-013/F-014/F-015/F-024 runtime evidence](updates/ItemManager_Audit_Update_2026-11-17_F013_F014_F015_F024_Runtime_Evidence.md) — F-014 TAKE and F-015 STORE/swap paths confirmed in logs 2/3; F-013 and F-024 remain conditional without a natural trigger.
