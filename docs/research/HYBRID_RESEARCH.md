@@ -3099,3 +3099,33 @@ This is an aggregate delta for the complete HIT event, rather than a per-Damage 
 - CONFIRMED: overload storing DamageData and delegation; HIT event dispatch; DamageData list iteration; per-component call to Character.a(Damage;IZI)V; CharacterSheet.a(Damage;)I invoking CharacterStats.a(I)V; CharacterStats.a(I)V incrementing missingHP; before/after missingHP reads and subtraction; existing PassiveSchoolXP hooks consuming that delta.
 - INTERPRETATION: the delta is the most suitable existing aggregate measure for one HIT event and is a stronger hook point than per-component damage processing.
 - NOT VERIFIED: whether every mutation of missingHP during this event is exclusively damage; all special cases involving healing, overkill, shields or multi-target effects; complete source-ID resolution behavior; runtime behavior. No source, APK, assets or gameplay state modified/tested.
+
+
+## Active missingHP mutation audit and HitFlash delta qualification (2026-11-18)
+
+### Confirmed meaning of the aggregate delta
+
+The active `CharacterStats.a(I)V` method performs `missingHP += argument` without clamping. The active `CharacterSheet.a(Damage;)I` method calculates the post-mitigation value for a Damage component and passes that value to `CharacterStats.a(I)V`. For physical damage (DamageType.b), the method applies the relevant armor/protection calculation and a minimum-damage rule; for other damage types it uses the type resistance path and projectile reduction before updating missingHP.
+
+The HIT handler snapshots missingHP immediately before iterating `receivedDamage.damages`, processes the list, then calculates `afterMissingHP - beforeMissingHP`. Thus a positive delta is an increase in missing HP during the component-processing loop. It is not the raw incoming Damage.hp value and it already reflects the CharacterSheet mitigation calculation.
+
+### Other missingHP mutation paths
+
+A full active Smali reference scan found these additional mutation paths:
+- `CharacterStats.d(I)V` subtracts from missingHP and clamps the result to zero. This is a recovery/healing-style operation.
+- `CharacterSheet.q(I)V` directly assigns missingHP and caps it at 90% of the value returned by `CharacterSheet.B()`.
+- `CharacterSheet` method `s(I)V` (verified from its body around lines 4355-4395) adds a calculated amount to missingHP when its condition is met; it is not called from the inspected HIT damage-component loop.
+- Active `Character.smali` has a separate Vampire-weapon helper that reduces the attacker's missingHP by up to 5. It is called from the per-component damage-effect method, but targets the attacker resolved from the source ID, not the receiving Character in the normal attacker/target case.
+- `Rules.SkillActions` directly increments missingHP for a special skill/effect path. This is outside the inspected HIT component loop.
+- Constructor/load/save paths also assign or restore missingHP; these are not combat damage events.
+
+The aggregate snapshot is taken after an earlier special branch in the HIT handler, and the delta is calculated immediately after the DamageData.damages loop, before the subsequent DamageData.procs loop. Consequently, later proc side effects are not included in this delta. The scan does not prove that every possible unusual self-damage/source-equals-target case is excluded.
+
+### Updated recommendation
+
+The post-loop aggregate delta remains the best current candidate for a once-per-HIT flash trigger, with a positive-delta guard. It represents the increase in missingHP caused during the normal damage-component processing, including mitigation, rather than a raw incoming damage field. However, it should not yet be described as a universal proof of successful hostile damage: source-less damage, self-damage, unusual DamageData composition and lethal-hit lifecycle still need explicit tracing. Critical state is available from `receivedDamage.critical` at this point; source ID is the HIT handler's `p2` argument and must be resolved/validated before camera-shake logic uses it.
+
+Evidence:
+- CONFIRMED: CharacterStats.a(I)V arithmetic; CharacterStats.d(I)V healing/clamp; CharacterSheet.a(Damage;)I damage mitigation and missingHP update; all active Smali references to missingHP; aggregate snapshot/delta location; proc processing occurs after the delta.
+- INTERPRETATION: positive aggregate delta is a robust measure of missingHP increase during this HIT's Damage list and is preferable to raw Damage.hp.
+- NOT VERIFIED: all special self-damage and source-less cases; whether all lethal-hit state transitions occur before or after the aggregate hook; device-level correlation with actual HP bars. No source, APK, assets or gameplay state modified/tested.
