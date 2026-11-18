@@ -3202,3 +3202,36 @@ Evidence:
 - CONFIRMED: NPC.P() body; AI.b() base and CompanionAI override; Party active/hidden/follower matching; projectile HIT sender owner_id and ownerless branch; trap HIT sender p1 and DamageData factory; generic GameObject/MessageRouter sender-target forwarding; DamageData field inventory.
 - INTERPRETATION: NPC.P() is a party-companion identity test; trap source ID represents the triggering actor, not necessarily the damage origin.
 - NOT VERIFIED: exhaustive periodic/status-effect producer list; exact semantics of every projectile owner_id=0 path; all scripted deaths; runtime kill attribution for trap/periodic damage. No source, APK, assets or gameplay state modified/tested.
+
+
+## Active MapEffect periodic damage and direct scripted damage paths (2026-11-18)
+
+### MapEffect periodic damage
+
+Active `Helpers/MapEffect` stores `owner_id`, damage amount/type, target list and `timeSinceLastDamage`. Its update method `a(FF)V` runs only when the effect has been drawn and is fully active. It accumulates the first float parameter into its relative state time, then checks whether `timeSinceLastDamage + 0.5 < p2` and whether configured damage is positive. It queries Characters intersecting the effect collision rectangle and filters candidates before applying damage.
+
+For each eligible target it builds a new `DamageData` from the configured damage type and a randomized amount in the range from half the configured damage to the configured damage. Depending on global game flags, the amount can be multiplied by 1.2, multiplied by 0.6, or quartered for the glowing/undead interaction branch.
+
+The critical source distinction is at the end of the target loop:
+- If `owner_id > 0` and `GameLevel.d(owner_id)` resolves an object, the effect sends `HIT` to that owner object with target ID and DamageData. The normal message route can then deliver the HIT to the target Character.
+- If the owner ID is zero/non-positive or cannot be resolved, the effect directly calls `target.Character.a(Damage;IZI)V` with the generated Damage component. This bypasses the Character HIT event's aggregate before/after missingHP measurement and its PassiveSchoolXP hit hooks.
+
+`MapEffectEntity` supplies the caster ID to the MapEffect constructor as owner_id. A MapEffectEntity's message handler for incoming messages is empty, so the owner object is being used as the sender/relay identity for the outgoing HIT, not as a damage receiver. The static MapEffect manager `e/a/c/c.a(F)V` updates every MapEffect and supplies the current GameData time as the second argument.
+
+### Direct scripted damage
+
+A repository-wide search for calls to `Character.a(Damage;IZI)V` found 13 callsites. Besides the normal Character HIT handler and NPC/Player overrides, direct calls occur in MapEffect and in six consecutive ScriptedAction switch branches (around lines 4098-4280). Those ScriptedAction branches construct Damage objects of multiple DamageType enum values, obtain the current action actor from `CompanionItemUseContext.getTargetOrPlayer()`, resolve its GameObject ID, and apply the Damage directly to the selected Character. These are scripted/action damage paths, not the standard receivedDamage list dispatcher; they can therefore bypass the aggregate HIT delta and do not provide DamageData critical/proc metadata to that dispatcher.
+
+The Character HIT handler itself also invokes `Character.a(Damage;IZI)V` for each component in its DamageData list and for certain proc-generated secondary damage components. Those are internal to the HIT handler and must not be mistaken for separate external periodic producers.
+
+### HitFlash implications
+
+- Hooking only after the aggregate HIT delta will cover normal message-based damage, including MapEffect instances with a resolvable positive owner ID, but it will miss ownerless/unresolved MapEffect damage and direct ScriptedAction damage.
+- Hooking only `Character.a(Damage;IZI)V` would see those direct paths, but it is also called once per DamageData component and for secondary proc damage; a naïve hook can create duplicate flashes for one incoming hit.
+- A robust design needs two distinct event entry strategies or a central per-target damage-application observer with deduplication/context. It must preserve the normal HIT aggregate hook for once-per-HIT metadata such as critical state and attacker attribution.
+- The MapEffect interval is driven by the MapEffect manager's supplied game-time value, not by the CombatFx wall-clock timer. Repeated area damage can occur at intervals and should be treated as separate damage events.
+
+Evidence:
+- CONFIRMED: MapEffect constructor fields and caster-to-owner assignment; active/drawn gate; 0.5-second interval check; collision target query; randomized configured damage; global multipliers/quarter-damage branch; owner resolution and HIT dispatch; direct Character damage fallback; MapEffectEntity update/manager call; all 13 direct Character.a(Damage;IZI)V callsites; six ScriptedAction direct-damage branches and source actor resolution.
+- INTERPRETATION: ownerless MapEffect and ScriptedAction direct damage bypass the aggregate HIT delta; central damage-method instrumentation would need deduplication to avoid component/proc duplicates.
+- NOT VERIFIED: exhaustive MapEffect data row list and which live map effects are damaging in the current asset set; every possible damage producer outside the direct Character method call graph; device timing/visual behavior. No source, APK, assets or gameplay state modified/tested.
