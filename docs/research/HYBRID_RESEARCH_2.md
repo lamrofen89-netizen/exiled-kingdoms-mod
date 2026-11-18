@@ -543,3 +543,53 @@ Evidence:
 - CONFIRMED: Character shared Damage method's damage calculation and lethal branch; virtual MapActor.E() call; NPC.E() reward/death logic; NPC Damage override calls super then performs source-based AI detection; HIT primary Damage calls preserve p2 and critical; CRUSADER/EMP secondary Damage calls preserve p2 but set critical false; MapEffect/ScriptedAction direct calls converge on the same virtual method; central DEAD state setter invokes existing PassiveSchoolXP observer.
 - INTERPRETATION: all these routes share the same NPC death/reward pipeline when they reach the lethal branch; a scoped source context can correlate component-level lethal damage with the later central DEAD transition.
 - NOT VERIFIED: every ScriptedAction caller's semantic source/origin category; Player override edge behavior; runtime timing when NPC.E() triggers nested effects or respawn; all other possible external Damage method producers. No source, APK, assets or gameplay state modified/tested.
+
+
+## ScriptedAction direct Damage callers: companion item-action context audit (2026-11-18)
+
+**Archive:** active `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`. Python inspection only; no Smali edits.
+
+### Six elemental/direct Damage branches
+
+In `net/fdgames/GameLogic/ScriptedAction.smali`, six adjacent switch branches (callsites around lines 4125, 4156, 4187, 4218, 4249, 4280) construct `Helpers.Damage` and invoke `Character.a(Damage, senderId, critical, flags)`.
+
+| Branch | DamageType | Amount | projectile | sender ID |
+|---|---|---|---|---|
+| `:pswitch_50` | Death | parsed script integer | false | `Le/a/d/y.m().GameObject.m()` |
+| `:pswitch_51` | Cold | parsed script integer | false | same |
+| `:pswitch_52` | Fire | parsed script integer | false | same |
+| `:pswitch_53` | Shock | parsed script integer | false | same |
+| `:pswitch_54` | Toxic | parsed script integer | false | same |
+| `:pswitch_55` | Normal | parsed script integer | false | same |
+
+The final two call arguments are both the local zero/false register in these branches: critical is false and the final integer flag is zero. These branches do not construct a DamageData/proc list; they apply one Damage object directly.
+
+### Meaning of the actor and sender resolution
+
+- The damaged Character is obtained through `CompanionItemUseContext.getTargetOrPlayer()`.
+- That helper returns its temporary `target` when one is set; otherwise it falls back to `Le/a/d/y.m()`.
+- `Le/a/d/y.m()` delegates to `Le/a/d/e/h.j()`.
+- `h.j()` first asks `GrimoireV5.activeCompanion()`. If a companion grimoire is active, that companion is returned. Otherwise, if the relevant UI actor is visible, it returns the UI's `p` Character field; if hidden, it returns the Player.
+- The sender ID is independently read from `y.m()`, then `GameObject.m()`. It is not copied from the temporary `CompanionItemUseContext.target` local.
+
+### Context-setting callers
+
+The active archive has two direct `runActionsSet(actions, character)` callers:
+- `CompanionConsumableBridge.smali`: passes the companion Character as the temporary target while running the item's ActionsSet.
+- `GrimoireCompanionGearV5.smali`: passes the companion Character while running an item's OnEquip ActionsSet.
+
+Thus, during these companion item/equipment action flows, the Damage receiver is explicitly the passed companion. The sender ID is resolved separately through the UI actor accessor, which prefers the active companion while the companion grimoire is active. Under normal flow these should identify the same companion, but the code does not enforce equality; a stale/different UI selection would make them diverge. This is a real attribution caveat, not proof that divergence occurs in normal gameplay.
+
+### Separate earlier ScriptedAction callsite
+
+A further callsite around line 1193 invokes the NPC-typed overload directly on the NPC instance (`NPC.a(Damage, ...)`). It is in a different script branch: the branch parses a comma-separated payload, matches a MapObject tag, constructs a Normal Damage using a parsed integer, and applies it to that NPC. It is not one of the six companion-context branches above. The exact semantic meaning of the remaining integer arguments should not be inferred beyond their register values without tracing the complete branch inputs.
+
+### Attribution conclusions
+
+- CONFIRMED: all six elemental/direct branches use the shared Damage method and therefore can enter the same lethal NPC death/reward path previously documented.
+- CONFIRMED: their DamageType is explicit and can be retained as damage-origin detail; their `projectile` and `critical` values are false.
+- CONFIRMED: companion item and OnEquip ActionsSets establish a temporary target Character; the sender ID comes from a separate UI actor lookup.
+- INTERPRETATION: in intended companion-grimoire use, the sender ID is expected to resolve to that active companion. Do not treat this as guaranteed solely from the callsite.
+- NOT VERIFIED: the complete set of script action names/authoring syntax corresponding to these six switch branches; whether any other caller sets a temporary context around ScriptedAction; runtime behavior if the UI actor and temporary target differ.
+- IMPLEMENTATION CONSEQUENCE: a future attribution hook must capture both the actual receiver and the resolved sender ID. It must not substitute the current Player ID or assume that `CompanionItemUseContext.target` is itself the sender. DamageType should be recorded separately from source actor identity.
+
