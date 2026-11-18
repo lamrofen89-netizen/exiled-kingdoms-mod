@@ -2987,3 +2987,43 @@ Evidence:
 - CONFIRMED: active main renderer descriptor/source attribute/size/method count; camera fields and tracking/drag methods; render camera-follow/free-camera/zoom paths; particle and sprite effect collections and helper methods; global fade path; absence of shake-named symbols in active Smali.
 - INTERPRETATION: active renderer currently lacks a dedicated camera-shake subsystem; Hybrid CombatFx would add a new visual effect rather than replace an existing active feature.
 - NOT VERIFIED: per-character hit flash absence; runtime camera behavior during all HUD modes and level transitions; visual/performance impact. No source, assets, APK or gameplay state modified/tested.
+
+
+## Active Character sprite draw path and HitFlash insertion-point audit (2026-11-18)
+
+The active archive checksums were revalidated before tracing: active `smali.zip` SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`; Hybrid Smali SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`.
+
+### Active sprite draw ownership
+
+- `MapSprite` declares abstract `a(Batch)` and `a(float)` methods.
+- `MapActor` remains abstract and does not implement the Batch draw method.
+- The active concrete implementation is `Character.a(Batch)`, inherited by both `Final/NPC` and `Final/Player`.
+- Thus NPCs and the player share one Character-level sprite drawing path. This is a narrow, common insertion point for per-character visual treatment, but it is also a high-traffic method and must be modified conservatively.
+
+### Existing Character draw color behavior
+
+The active `Character.a(Batch)`:
+1. Draws selected/target-related markers in a separate branch.
+2. Obtains the current scene tint from `Le/a/c/a.f()` and applies it to the Batch.
+3. Applies global alpha from `GameAssets.b` when it is not 1.0.
+4. Iterates the actor's `GameAssets.a` TextureRegion list and draws each region at the actor's calculated map position and size.
+5. For the `t0()` condition, it temporarily applies a static semi-transparent black Color (RGBA 0,0,0,0.5) while drawing the sprite regions, then restores the scene tint after the loop.
+6. Restores the scene tint when the method finishes.
+
+The base `Character.t0()` returns false. `NPC.t0()` overrides it and returns `CharacterSheet.Y()`; Player does not override it in the inspected active source. This is an existing character-state tint path, not a damage flash.
+
+### HitFlash conclusion and insertion-point caution
+
+- The inspected active Character draw method has no damage timestamp, flash intensity, flash color, or per-hit animation state.
+- Its existing Batch color operations are shared with scene tint, global alpha and the NPC-specific dark tint. A HitFlash implementation that simply overwrites Batch color would interfere with those states and could tint all subsequent actors if the prior color is not restored.
+- A future implementation should compose the flash with the existing scene tint/alpha, apply it only around the target Character's sprite draw loop, and restore the exact previous Batch color/state even on exceptional or early-return paths.
+- No active HitFlash helper or matching named field was found in the Character/NPC/Player draw path inspected. This supports (but does not absolutely prove globally) that Hybrid CombatFx adds a new per-hit sprite effect.
+
+### Hybrid call-path note
+
+Hybrid's `CombatFx.drawFlash` is a rendering helper that must be called around the target actor's sprite draw operation; it is not a standalone Stage overlay. Hybrid's hit/kill event hooks and renderer restore path coordinate the flash and camera shake. The active Character-level draw method is the most direct corresponding sprite path identified so far, but the exact safest hook point and the state-composition implementation still require a prototype-level review before any edit.
+
+Evidence:
+- CONFIRMED: active MapSprite abstract draw contract; MapActor abstract status; Character concrete draw implementation inherited by NPC/Player; existing scene tint/global alpha/NPC dark tint and color restoration; base and NPC t0 implementations.
+- INTERPRETATION: active code has no per-hit flash in the inspected common Character draw path; Character draw is the narrowest shared insertion point for a future effect.
+- NOT VERIFIED: every other actor class outside Character; all unusual draw exits under runtime conditions; visual compositing under all scene tint/global alpha states; runtime behavior. No source, APK or device test performed.
