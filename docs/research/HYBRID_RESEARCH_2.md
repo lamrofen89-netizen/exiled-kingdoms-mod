@@ -437,3 +437,32 @@ Evidence:
 - CONFIRMED: MapEffect constructor fields and caster-to-owner assignment; active/drawn gate; 0.5-second interval check; collision target query; randomized configured damage; global multipliers/quarter-damage branch; owner resolution and HIT dispatch; direct Character damage fallback; MapEffectEntity update/manager call; all 13 direct Character.a(Damage;IZI)V callsites; six ScriptedAction direct-damage branches and source actor resolution.
 - INTERPRETATION: ownerless MapEffect and ScriptedAction direct damage bypass the aggregate HIT delta; central damage-method instrumentation would need deduplication to avoid component/proc duplicates.
 - NOT VERIFIED: exhaustive MapEffect data row list and which live map effects are damaging in the current asset set; every possible damage producer outside the direct Character method call graph; device timing/visual behavior. No source, APK, assets or gameplay state modified/tested.
+
+
+## Active CharacterEffects / SheetEffects audit and periodic-damage boundary (2026-11-18)
+
+### CharacterEffects is not a periodic damage scheduler
+
+The active `CharacterEffects` class is a data container for transient combat-state flags and modifiers: rooted, slowed, speed, stunned, evasion, shielded, holy shield, stealth, fury, rage, fatigued, stab, disintegrate, might, bloodlust, poison, fire, cold, shock, death, spirit, duel, flameAura, flurry and rapid_fire, plus their associated bonus values/resistances. Its only two methods beyond construction calculate grouped armor and attack bonuses. It contains no update/tick method, timer, target list, damage factory or direct damage application.
+
+### SheetEffects is a timed metadata collection, not damage-over-time
+
+`SheetEffects` stores `SheetEffect` entries with `type`, `expiration` and `level`. Its getter removes expired entries using `GameData.s()` and searches for a requested type. Its add method replaces an existing effect of the same type and appends the new one. `SheetEffect.a(String)` recognizes only the `xpbonus` token in the inspected active implementation. No Damage object is created or applied by these classes.
+
+Therefore, the names CharacterEffects and SheetEffects should not be interpreted as evidence of a generic status-effect damage engine. In this active version, these classes represent character modifiers and timed metadata; they are not themselves periodic damage producers.
+
+### Damage application boundary clarified
+
+The actual damage component type is `GameEntities/Helpers/Damage`, and the common method descriptor is `Character.a(Helpers.Damage;IZI)V` (not `CharacterSheet/Damage`). The method has overrides in `Final/NPC` and `Final/Player`. Direct external callsites found in the active archive are MapEffect and ScriptedAction; Character's own HIT dispatcher calls the method for each DamageData component and secondary proc components. This confirms that the previous producer audit should be read against the Helpers.Damage descriptor.
+
+### Implications
+
+- No separate periodic tick scheduler was found in CharacterEffects or SheetEffects.
+- The current identified external direct-damage producers remain MapEffect and ScriptedAction. Other status/periodic damage producers have not been established by this pass.
+- A central hook at `Character.a(Helpers.Damage;IZI)V` still requires an explicit event context/deduplication design because normal HIT dispatch can call it multiple times per message and proc-generated secondary damage can be nested in the same handling path.
+- Do not add a blanket damage-over-time subsystem based solely on the CharacterEffects field names; the active code does not support that interpretation.
+
+Evidence:
+- CONFIRMED: complete CharacterEffects fields and all three methods; SheetEffects storage/getter/expiry/add behavior; SheetEffect fields and xpbonus string mapping; correct Helpers.Damage descriptor and NPC/Player overrides; external direct-damage callsites in MapEffect and ScriptedAction.
+- INTERPRETATION: CharacterEffects and SheetEffects are not periodic damage engines; they do not currently supply a separate status-damage event source.
+- NOT VERIFIED: every producer of damage routed through other helper/message methods; whether any periodic damage is encoded in external scripts/data and dispatched through MapEffect or ScriptedAction; exhaustive runtime damage source coverage. No source, APK, assets or gameplay state modified/tested.
