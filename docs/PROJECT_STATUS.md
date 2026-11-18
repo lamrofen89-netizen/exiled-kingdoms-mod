@@ -18,10 +18,10 @@ This supersedes the older 2026-11-17 13:57 source baseline (`229f1af...`). It is
 - A repository review found prior partial Grimoire/UI research in [HYBRID_RESEARCH.md](research/HYBRID_RESEARCH.md) and companion ItemManager slot-operation analysis in the historical ItemManager core audit, but no completed audit/spec for Hero/Companion interaction parity.
 - Current source baseline remains `smali(20261117-201522).zip`, SHA-256 `e4fc577c81c6161daa8ecd81893231d0d96601066654deaacbfa89af3c60cbfd`.
 - Source inspection confirmed Hero uses `GearSlot$1` with full gear/pack/quickbar drag routing. Companion already has `GrimoireCompanionGearV5$BagDrag` for bag↔bag and bag↔quickbar, but no equipment drag targets.
-- New patch: `Grimoire_Companion_Equipment_Drag_patch_v1.zip`, SHA-256 `50ef1a54d0adb3d5910f692676d8dbee929ce95852dbb938a9177a2b638fb4fb` (see detailed [implementation update](grimoire-unification/updates/2026-11-18_companion_equipment_drag_v1.md)).
+- Corrected patch: `Grimoire_Companion_Equipment_Drag_patch_v2.zip`, SHA-256 `8f9e742a1c386b7d5f1c1399cd4979f83071e66f0554ac3ac50433af4945d540` (see [implementation update and build-fix notes](grimoire-unification/updates/2026-11-18_companion_equipment_drag_v1.md)). v1 failed Apktool M because one six-word invoke used the non-range form; v2 stages contiguous `v0..v5` and uses `invoke-direct/range`.
 - Patch changes only `GrimoireCompanionGearV5.smali` and `GrimoireCompanionGearV5$BagDrag.smali`. It adds equipment drag sources/targets, bag→explicit equipment-slot drop, and equipment→chosen empty bag-cell drop via existing companion operations.
-- Static checks passed: ZIP CRC, method balance, branch-label validation, in-archive method-reference validation, and register-range scan.
-- Not built with Apktool and not runtime-tested. Equipment→occupied bag swaps and Hero-equivalent accepted-target highlighting remain pending.
+- Static checks passed: ZIP CRC, method balance, branch-label validation, in-archive method-reference validation, register-range scan, and scan for non-range invokes with more than five register words.
+- Not independently assembled with Apktool and not runtime-tested. Equipment→occupied bag swaps and Hero-equivalent accepted-target highlighting remain pending.
 - The earlier `Grimoire_Unified_Bag_Movement_patch_v1.zip` is superseded/abandoned; do not install or combine it.
 
 ## Patch/source history
