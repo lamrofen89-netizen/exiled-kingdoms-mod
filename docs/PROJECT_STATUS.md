@@ -13,15 +13,16 @@
 
 This supersedes the older 2026-11-17 13:57 source baseline (`229f1af...`). It is source, not an APK build. Per-file hashes for ItemManager classes are recorded in [ITEM_MANAGER.md](ITEM_MANAGER.md).
 
-## Grimoire interaction unification — started 2026-11-18
+## Grimoire interaction unification — active work 2026-11-18
 
 - A repository review found prior partial Grimoire/UI research in [HYBRID_RESEARCH.md](research/HYBRID_RESEARCH.md) and companion ItemManager slot-operation analysis in the historical ItemManager core audit, but no completed audit/spec for Hero/Companion interaction parity.
-- New subsystem documentation: [Grimoire interaction unification](grimoire-unification/README.md).
-- First shared primitive: `GrimoireBagMoveOps.moveOrSwap(Items,from,to)`, used by both Hero `moveInPack` and Companion `moveBagSlot`.
-- Patch: `Grimoire_Unified_Bag_Movement_patch_v1.zip`; SHA-256 `c94b866e364af99be7dfa5cf2ed22c1bb383d2fcbb5c9807cb99decca7319051`.
-- Static descriptor/register checks and Python state-model checks passed. ZIP CRC passed.
-- Not built with Apktool and not runtime-tested. This is only the shared bag-movement foundation; drag/drop between equipment and backpack and the shared input controller remain pending.
-- Detailed update: [shared bag movement v1](grimoire-unification/updates/2026-11-18_unified_bag_movement_v1.md).
+- Current source baseline remains `smali(20261117-201522).zip`, SHA-256 `e4fc577c81c6161daa8ecd81893231d0d96601066654deaacbfa89af3c60cbfd`.
+- Source inspection confirmed Hero uses `GearSlot$1` with full gear/pack/quickbar drag routing. Companion already has `GrimoireCompanionGearV5$BagDrag` for bag↔bag and bag↔quickbar, but no equipment drag targets.
+- New patch: `Grimoire_Companion_Equipment_Drag_patch_v1.zip`, SHA-256 `50ef1a54d0adb3d5910f692676d8dbee929ce95852dbb938a9177a2b638fb4fb` (see detailed [implementation update](grimoire-unification/updates/2026-11-18_companion_equipment_drag_v1.md)).
+- Patch changes only `GrimoireCompanionGearV5.smali` and `GrimoireCompanionGearV5$BagDrag.smali`. It adds equipment drag sources/targets, bag→explicit equipment-slot drop, and equipment→chosen empty bag-cell drop via existing companion operations.
+- Static checks passed: ZIP CRC, method balance, branch-label validation, in-archive method-reference validation, and register-range scan.
+- Not built with Apktool and not runtime-tested. Equipment→occupied bag swaps and Hero-equivalent accepted-target highlighting remain pending.
+- The earlier `Grimoire_Unified_Bag_Movement_patch_v1.zip` is superseded/abandoned; do not install or combine it.
 
 ## Patch/source history
 
