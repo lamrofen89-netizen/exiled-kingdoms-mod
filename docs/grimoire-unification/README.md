@@ -4,10 +4,13 @@ Goal: make Hero and Companion Grimoire item management behave consistently while
 
 ## Status
 
-- Prior research exists in [Hybrid/UI research](../research/HYBRID_RESEARCH.md) and the historical [ItemManager core audit](../itemmanager-audit/archive/source-baseline-2026-11-14-15/ItemManager_Audit_v1_5_3_CORE.md).
+- Prior partial research exists in [Hybrid/UI research](../research/HYBRID_RESEARCH.md) and the historical [ItemManager core audit](../itemmanager-audit/archive/source-baseline-2026-11-14-15/ItemManager_Audit_v1_5_3_CORE.md).
 - No previous complete Hero/Companion interaction-unification audit was found.
-- First shared movement primitive prepared on 2026-11-18: [implementation update](updates/2026-11-18_unified_bag_movement_v1.md).
-- Current state: **shared bag movement primitive only; full interaction unification is not complete**.
+- Current source baseline: `smali(20261117-201522).zip`, SHA-256 `e4fc577c81c6161daa8ecd81893231d0d96601066654deaacbfa89af3c60cbfd`.
+- Companion already had `BagDrag` for backpack↔backpack and backpack↔quickbar. It did not support equipment drag targets.
+- Companion equipment drag/drop v1 is prepared: [implementation update](updates/2026-11-18_companion_equipment_drag_v1.md).
+- **Not built or runtime-tested.** Do not treat the feature as accepted yet.
+- The earlier `Grimoire_Unified_Bag_Movement_patch_v1.zip` was superseded/abandoned after review; do not install or combine it.
 
 ## Design boundary
 
@@ -17,10 +20,10 @@ Do not make the UI controller directly own InstanceIds or persistence records.
 
 ## Planned stages
 
-1. Shared physical/ItemRecord-safe bag move/swap primitive.
-2. Shared drag/selection controller, first integrated into Companion.
-3. Companion equipment drag/drop and explicit target-slot behavior.
-4. Migrate Hero GearSlot input listener to the same controller.
+1. Companion equipment drag/drop, reusing its existing `BagDrag` listener and companion-specific equip/unequip adapters.
+2. Add Hero-equivalent accepted-target highlighting and drag feedback.
+3. Support equipment→occupied backpack swaps with ItemManager-safe transaction semantics.
+4. Extract a shared drag-state/hit-test controller and migrate both Hero and Companion listeners to it.
 5. Runtime parity and regression tests.
 
 ## Rules
