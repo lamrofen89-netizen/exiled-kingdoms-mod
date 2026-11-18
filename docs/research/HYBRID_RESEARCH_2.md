@@ -613,3 +613,61 @@ A further callsite around line 1193 invokes the NPC-typed overload directly on t
 - IMPLEMENTATION CONSEQUENCE: keep Player death/game-over out of any future NPC kill attribution or NPC CombatFx kill-event accounting. If player damage feedback is needed, hook the shared damage entry or a separate player-specific event without changing `Player.E()` or game-over/save behavior.
 - NOT VERIFIED: all non-lethal Player damage feedback and every alternate player death/restore transition; this pass traced the Damage override and lethal E() path only.
 
+
+
+## Unified source-attribution matrix: Projectile, Trap and MapEffect (2026-11-18)
+
+**Archive:** active `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`. Verified by Python against the archive; no code changes.
+
+### Projectile
+
+- In `Final/Projectile.a(F)V`, collision candidates are resolved to IDs, and the projectile's `owner_id` is resolved through `GameLevel.d(owner_id)` to a MapSprite.
+- Projectile type `b` sends one `HIT` to the resolved owner object with the first collision target ID and the projectile's DamageData, then marks the projectile destroyed.
+- Projectile type `c` sends `HIT` to each eligible collision target, tracking target IDs in `AlreadyHit` to prevent repeated hits from the same projectile.
+- Projectile type `d` invokes `AreaEffects.b(x, y, resolvedOwnerId, explosionID)`; this is an explosion handoff, not a direct HIT at this callsite. Its downstream damage attribution belongs to the AreaEffects path and must be audited separately.
+- If owner resolution fails, the inspected branch prints a null-projectile-owner warning and does not apply the ordinary projectile HIT.
+- CONFIRMED: the projectile's owner object is the message sender; the collision candidate ID is the target. The projectile type changes whether it hits one target, multiple targets, or delegates to AreaEffects.
+- NOT VERIFIED HERE: complete downstream damage/source behavior inside `Rules/AreaEffects`.
+
+### Trap
+
+- `Trap.h(I)V` receives the triggering actor ID as p1 and passes that ID as the target argument of the `HIT` message.
+- Trap `owner_id` is used separately: if positive, the trap resolves that ID to a MapSprite and sends HIT through that owner object; if not positive, it sends HIT through the Trap instance itself.
+- Trap DamageData is constructed from `damageType` and a randomized amount between half and full `level * dmgPerLevel`, with game-state multipliers applied before randomization. The DamageData critical flag is false.
+- The trap's optional `effect` string can also apply a separate slow effect to the triggering Character after the HIT dispatch.
+- CONFIRMED: trigger target identity (p1) and trap owner identity (owner_id) are distinct fields and must not be conflated. The trap object can itself be the message sender when owner_id is not positive.
+- INTERPRETATION: for player-placed traps, owner_id likely identifies the placing actor; the callsite proves routing through that owner object, but this pass does not establish every owner_id assignment source or the gameplay meaning of every sentinel value.
+
+### MapEffect
+
+- Periodic update runs only after the effect has been drawn, while fully active, when damage > 0, and when the 0.5-second interval threshold has elapsed.
+- It queries candidate Character IDs in its collision rectangle. Several effect/tag-specific filters can exclude candidates before damage is built.
+- DamageData is built from the MapEffect's configured DamageType and randomized half-to-full damage. Its critical flag is false. Game-state modifiers and a tag-related quarter-damage branch can further alter the amount.
+- If `owner_id > 0` and `GameLevel.d(owner_id)` resolves a MapSprite, that object sends `HIT` with the candidate target ID and DamageData.
+- Otherwise, the effect directly calls `Character.a(Damage, 0, false, 0)` on the candidate. This bypasses the HIT message path and supplies sender ID zero.
+- `MapEffectEntity`'s message handler for the inspected signature is empty; it acts as an owner/relay object at the callsite, not as a separate damage processor.
+- CONFIRMED: MapEffect can damage through two distinct routes, with or without a resolved owner. A HIT-only observer misses the ownerless direct-Damage route.
+- CONFIRMED: the periodic update is draw-gated; if not drawn, this update method returns before processing damage.
+- NOT VERIFIED: every producer/constructor that assigns MapEffect.owner_id and every MapEffect tag-specific behavior; the full producer list remains open.
+
+### Consolidated attribution matrix
+
+| Producer | Message sender / direct Damage sender | Target | Damage payload | Attribution caveat |
+|---|---|---|---|---|
+| Projectile type b | resolved projectile owner object | first collision candidate | projectile DamageData | owner must resolve |
+| Projectile type c | resolved projectile owner object | each eligible collision candidate | projectile DamageData | AlreadyHit suppresses repeat target hits |
+| Projectile type d | resolved projectile owner ID passed to AreaEffects | explosion area | delegated by AreaEffects | downstream route not yet traced |
+| Trap with owner_id > 0 | resolved trap owner object | triggering actor ID | trap DamageData | owner and trigger actor differ |
+| Trap with owner_id <= 0 | Trap object itself | triggering actor ID | trap DamageData | trap object is sender |
+| MapEffect with resolvable owner | resolved owner object | candidate in collision rectangle | generated DamageData | HIT path |
+| MapEffect without resolvable owner | sender ID 0 in direct Character Damage call | candidate in collision rectangle | generated Damage | bypasses HIT path |
+| ScriptedAction six elemental branches | independently resolved UI actor ID | temporary item-action target or fallback actor | one direct Damage | receiver and sender may differ |
+
+### Integration consequences
+
+1. A single HIT hook is insufficient: ownerless MapEffect applies Damage directly.
+2. A single shared Damage hook can observe actual HP damage routes, but does not by itself identify producer category (projectile, trap, map effect, script, proc). Preserve a scoped producer context where available.
+3. Record separately: receiver object/ID, sender ID (including zero/unknown), producer category, DamageType, and whether the call arrived through HIT or direct Damage.
+4. Do not infer trap owner from its triggering actor, or infer MapEffect owner from the target. For projectile type d, do not assume the explosion's later Damage calls retain the projectile's sender without tracing AreaEffects.
+5. Keep death/reward processing untouched. Attribution should observe the shared Damage/death path and must not replace existing game logic.
+
