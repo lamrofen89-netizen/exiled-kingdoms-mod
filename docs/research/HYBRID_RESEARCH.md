@@ -2919,3 +2919,71 @@ Evidence:
 - CONFIRMED: active `Le/a/d/x` source attribute and constructor signature; actor/time/position/draw/expiry behavior; active `Le/a/a/a` list storage, drawing/removal and same-actor offset logic; active call sites in Character and SkillActions; active GameLevelRenderer stub; Hybrid CombatFx call references.
 - INTERPRETATION: active `Le/a/d/x` is the direct obfuscated counterpart of Hybrid FloatingText based on source attribute and matching behavior.
 - NOT VERIFIED: exact active camera shake/hit-flash behavior; whether all floating-text call sites are gameplay-reachable in every mode; runtime overlap/visual quality. No code, APK or device test performed.
+
+
+## Main active renderer camera and combat-feedback audit (2026-11-18)
+
+The exact active archive was rechecked (SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`). The main renderer is confirmed as `Le/a/a/a`, source attribute `GameLevelRenderer.java`, 86,919 bytes and 22 methods.
+
+### Camera ownership and normal movement
+
+Fields:
+- `g`: OrthographicCamera.
+- `o/p`: current/target map coordinates used by the camera-follow path.
+- `f`: temporary Vector3 used by camera drag/translation.
+- `m/n`: game-time markers used by renderer fade/transition handling.
+
+The main render method `a(F)`:
+- computes the target map coordinate from the selected player/party actor and current HUD mode;
+- when not in the relevant free-camera mode, writes the camera position from the target coordinate;
+- when free-camera mode is active, applies a HUD-provided horizontal offset and gradually changes zoom toward 0.75 using frame delta;
+- clamps/adjusts zoom in separate HUD/desktop branches, then calls `OrthographicCamera.update()`;
+- performs normal camera tracking and map-bound checks; no hit-triggered camera offset is present in this render method.
+
+Public `a(int,int)` translates the camera by a relative offset after a map-bound check. Public `b(int,int)` computes and applies a drag displacement, also with a map-bound check. These are explicit navigation/drag operations, not a timed shake system.
+
+A repository-wide case-insensitive search of active Smali for `shake`, `cameraShake`, `screenShake` and `trauma` returned no matches. The active renderer's 22 methods contain no stored shake amplitude/start/duration or restoration offset. This is strong evidence that the inspected active renderer does not implement Hybrid's CombatFx camera-shake model, though an unrelated effect could theoretically manipulate the camera through another route.
+
+### Active renderer effects already present
+
+The renderer owns:
+- a pooled `MapParticleEffectPool.MapPooledEffect` collection;
+- a pooled `SpriteEffect` collection;
+- the `FloatingText` collection described in the previous section;
+- the map lighting/render helper and ShapeRenderer.
+
+The render method updates/draws particle effects and sprite effects, frees expired pooled effects, and draws map/actor content through the existing map renderer. Public helpers create particle effects by map coordinate or MapObject, create sprite effects by coordinate/name/duration, and add FloatingText.
+
+This confirms that the active game already has a general particle/sprite effect pipeline. Hybrid CombatFx is not a replacement for that pipeline; it is an additional hit-feedback layer.
+
+### Screen tint/fade is not the same as hit flash
+
+The active renderer has an existing fade/transition path:
+- private `g()` calculates a fade factor from game-time markers `m/n`;
+- the render method applies a uniform grayscale/alpha Batch color based on this factor;
+- level transition and player-death handling adjust renderer color/alpha and HUD state.
+
+This is global scene/level fade behavior. It is not a per-character hit flash and should not be interpreted as one.
+
+### CombatFx comparison status
+
+- Camera shake: no equivalent found in the active main renderer or active Smali name search; Hybrid has a distinct timed shake model with explicit camera offset restoration.
+- Per-character hit flash: not yet proven absent. The active renderer delegates map/actor drawing through existing helpers; a full trace of the actor sprite draw path is still required to rule out local tint/flash behavior.
+- Existing particle and sprite effects: confirmed active; no need to port Hybrid's general effect pipeline.
+- FloatingText: confirmed active counterpart at `Le/a/d/x`.
+
+### Adaptation assessment
+
+If a camera shake is selected later, implement it as a small independent helper around the active renderer's camera lifecycle. It must:
+1. capture/restore camera position without accumulating offsets frame to frame;
+2. run after normal camera tracking/drag and before camera matrices are consumed;
+3. handle level transitions, camera replacement and early returns;
+4. use a clearly defined clock (real time or game time) and stop cleanly when disabled;
+5. never overwrite the active camera's normal target position.
+
+Do not insert a Hybrid renderer or modify the existing particle/sprite effect collections for this purpose.
+
+Evidence:
+- CONFIRMED: active main renderer descriptor/source attribute/size/method count; camera fields and tracking/drag methods; render camera-follow/free-camera/zoom paths; particle and sprite effect collections and helper methods; global fade path; absence of shake-named symbols in active Smali.
+- INTERPRETATION: active renderer currently lacks a dedicated camera-shake subsystem; Hybrid CombatFx would add a new visual effect rather than replace an existing active feature.
+- NOT VERIFIED: per-character hit flash absence; runtime camera behavior during all HUD modes and level transitions; visual/performance impact. No source, assets, APK or gameplay state modified/tested.
