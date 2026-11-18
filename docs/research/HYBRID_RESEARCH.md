@@ -3165,3 +3165,40 @@ This flag is a coarse reward-eligibility classification, not a durable record of
 - CONFIRMED: MapActor state setter and existing PassiveSchoolXP hook; MapActor.E() base transition; Character per-component lethal path invoking MapActor.E(); NPC.E() override and its invoke-super ordering; `killedByNPC` field reads/writes; source ID resolution through GameLevel.b(int); NPC.P() classification check; NPC reward gate.
 - INTERPRETATION: `killedByNPC` is a reward classification rather than a killer identity; the central DEAD setter is appropriate for observing death but not attributing it.
 - NOT VERIFIED: exact semantic meaning of NPC.P() without deobfuscation/source cross-check; all source-less and periodic damage paths; all resurrection/respawn edge cases; whether the state setter can be entered by non-lethal scripted transitions. No source, APK, assets or gameplay state modified/tested.
+
+
+## Active companion classification and non-character damage source audit (2026-11-18)
+
+### Exact meaning of NPC.P()
+
+The active `Final/NPC.P()` returns true only when both conditions hold:
+1. The NPC has an AI object whose virtual `AI.b()` returns true.
+2. `GameData.party.a(spawn_id, tag)` recognizes the NPC as a party member.
+
+The base `AI.b()` implementation returns false. `CompanionAI.b()` overrides it and returns true. The Party lookup checks the active companion ID, hidden companion ID, and serialized follower entries (matching spawn ID and tag). Therefore `NPC.P()` is specifically a companion/party-member classification, not a generic NPC category.
+
+This confirms the earlier reading of `killedByNPC`: when the source resolves to a companion recognized by `NPC.P()`, the death handler classifies it as party-side/non-hostile for reward eligibility. It still does not retain the exact killer identity.
+
+### HIT producers: projectiles and traps
+
+The active `Projectile` hit paths send the `HIT` message to the target actor using the projectile's `owner_id` as the sender ID. The projectile also tracks `AlreadyHit` to avoid repeatedly hitting the same actor in the relevant projectile path. If `owner_id == 0`, a separate delayed/ownerless branch exists; it must not be assumed to have a valid character attacker.
+
+The active `Trap` hit path sends `HIT` with the trap's triggering actor ID (`p1`) as the sender. Its DamageData is constructed by the trap's `F()` helper. The trap may then apply a separate named effect to the triggering Character. Therefore trap damage can carry the triggering character as message source even though the damage originates from a trap; source ID alone does not necessarily mean the actor personally dealt the damage.
+
+The message transport is generic: GameObject forwards message name, its own actor ID, target actor ID, optional data/float and DamageData to MessageRouter; MessageRouter resolves the target and dispatches the message. The receiving Character's `p2` source parameter is therefore the message sender ID.
+
+### Implications for periodic and environmental damage
+
+- Projectile damage usually has an owner ID, but owner ID 0 has a separate path. Source attribution must explicitly handle zero/unresolved IDs.
+- Trap damage uses the triggering actor ID, so a future kill-attribution system should distinguish a trap-mediated HIT from a direct weapon/projectile hit if the visual design cares about that distinction.
+- The inspected `DamageData` model contains damage components, proc effects, critical/surprised flags and weapon item ID, but no explicit origin-kind field. DamageData alone cannot distinguish trap, projectile, periodic effect or direct attack.
+- This pass did not establish every periodic damage producer. MapEffect, status-effect and scripted damage callsites still need a complete producer-by-producer audit; no claim is made that all source-less or periodic cases are now covered.
+
+### Updated design recommendation
+
+For a future kill shake, do not persist only a boolean. Capture a short-lived attribution record at the actual lethal damage processing point, containing at minimum target NPC identity, resolved source actor ID (or explicit no-source marker), and origin category when known. Correlate it with the subsequent DEAD transition, then clear it on death completion or expiry. Trap and projectile paths demonstrate why source ID and origin category are separate concepts. Keep the existing reward flag and School XP death hook untouched.
+
+Evidence:
+- CONFIRMED: NPC.P() body; AI.b() base and CompanionAI override; Party active/hidden/follower matching; projectile HIT sender owner_id and ownerless branch; trap HIT sender p1 and DamageData factory; generic GameObject/MessageRouter sender-target forwarding; DamageData field inventory.
+- INTERPRETATION: NPC.P() is a party-companion identity test; trap source ID represents the triggering actor, not necessarily the damage origin.
+- NOT VERIFIED: exhaustive periodic/status-effect producer list; exact semantics of every projectile owner_id=0 path; all scripted deaths; runtime kill attribution for trap/periodic damage. No source, APK, assets or gameplay state modified/tested.
