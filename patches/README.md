@@ -23,6 +23,8 @@ For the full file-level history, exact archive hashes, source-snapshot compariso
 | `GainItem_CompanionGrimoire_patch_v1.zip` | Both files exactly match current Smali | Four successful GainItem grants and companion grimoire behavior are recorded as runtime-confirmed in the 2026-11-17 roadmap. |
 | `ItemManager_InstanceId_EquipmentEligibility_patch_v1.zip` | Both files exactly match current Smali | Code is integrated in the current source; the earlier “prepared, not installed” roadmap note is superseded by this later source snapshot. Runtime acceptance of the full eligibility matrix remains separate. |
 | `GrimoireCompanionGearV5_VerifyError_fix_v1.zip` | Exact match in the 2026-11-17 04:44 source; later edits are present | Register correction is retained in the current Grimoire file. |
+| `ItemManager_PostRestoreSync_F012_F017_patch_v1.zip` | Exact `Helpers/Serializer.smali` payload match in latest uploaded Smali (2026-11-19) | Post-restore Hero sync and Ground Loot bind calls are present. Source integration only; APK/runtime status for this exact source remains unverified. |
+| `Grimoire_Companion_Equipment_Drag_patch_v2.zip` | Latest uploaded Smali contains the equipment drag routes and helper methods described by the patch notes; exact ZIP payload equality was not checked because the patch binary was not available in this inspection | Record as source-present, not exact artifact match; static source presence does not establish build or runtime success. See [implementation update](../docs/grimoire-unification/updates/2026-11-18_companion_equipment_drag_v1.md). |
 | `ItemManager_IntegrationGaps_patch_v3.zip` | User-confirmed applied before backup | Do not reapply. Only 5/9 payload files match backup byte-for-byte; later edits explain the remaining differences. |
 | `F019_Hero_PostRestore_Sync_patch_v1.zip` | Not present in current source | Candidate only. |
 | `ItemManager_LoadLifecycle_F005_F012_F019_patch_v1.zip` | Not present in current source | Candidate only; conflicts with the later Green Card eligibility decision and must not be applied as-is. |
@@ -31,10 +33,11 @@ See the change ledger for exact SHA-256 values and per-file evidence.
 
 ## Current Smali source baseline
 
-- User-supplied archive: `smali.zip` (2026-11-17).
-- SHA-256: `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`.
-- 4,936 ZIP entries; 4,719 Smali files; ZIP CRC passed.
-- This replaces the obsolete 2026-11-09 baseline previously recorded here.
+- User-supplied archive: `smali.zip` (latest upload 2026-11-19).
+- SHA-256: `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`.
+- 5,629,305 bytes; 4,936 ZIP entries; 4,719 Smali files; ZIP CRC passed.
+- `Helpers/Serializer.smali` exactly matches the F-012/F-017 post-restore patch payload.
+- This supersedes the previous 2026-11-17 source snapshot. Source presence does not establish APK build/runtime status.
 
 ## Excluded from repository
 
