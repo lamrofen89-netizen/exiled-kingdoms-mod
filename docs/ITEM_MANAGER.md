@@ -63,17 +63,16 @@ Owner tokens observed in the project include:
 
 ## Current source baseline
 
-- Archive: `smali.zip`
-- Size: 5,626,181 bytes
-- ZIP entries: 4,936
-- Smali files: 4,719
+- Archive: `smali.zip` (latest user-supplied archive, 2026-11-19).
+- SHA-256: `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`.
+- Size: 5,629,305 bytes.
+- ZIP entries: 4,936.
+- Smali files: 4,719.
 - ZIP CRC: passed.
-- SHA-256: `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`
-- `GroundLootBridge.smali` SHA-256: `857e79cbd7caa5d6766fd7c71a314566c52100c673b35bb34daf544d97c207c2`
-- `ItemStatusManager.smali` SHA-256: `5285ca0a59ee2deea6fd259cfe6bd503a6c21c712fd171569e849653df3b5f5b`
-- `GroundLootPickupBridge.smali` SHA-256: `6440decf212f13d5841503ac33091431dafbcf831038625380cf571b56e640cf`
+- `Helpers/Serializer.smali` SHA-256: `c01dabb31e059a5f4003ebe2854c8703d51afc8c7c91a062860d5559aaea36bb`; exact match for the recorded F-012/F-017 post-restore patch payload.
+- `GroundLootBridge.smali`, `ItemStatusManager.smali` and `GroundLootPickupBridge.smali` must be re-hashed from this baseline before relying on historical per-file hashes; the earlier values below belonged to the 2026-11-17 archive and are not current.
 
-This baseline supersedes the 2026-11-13 archive. Older audits tied to earlier hashes remain historical and must not be treated as current source truth.
+This baseline supersedes the 2026-11-17 archive SHA `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`. Older audits tied to earlier hashes remain historical and must not be treated as current source truth.
 
 ## Remaining audit work
 
