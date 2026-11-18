@@ -593,3 +593,23 @@ A further callsite around line 1193 invokes the NPC-typed overload directly on t
 - NOT VERIFIED: the complete set of script action names/authoring syntax corresponding to these six switch branches; whether any other caller sets a temporary context around ScriptedAction; runtime behavior if the UI actor and temporary target differ.
 - IMPLEMENTATION CONSEQUENCE: a future attribution hook must capture both the actual receiver and the resolved sender ID. It must not substitute the current Player ID or assume that `CompanionItemUseContext.target` is itself the sender. DamageType should be recorded separately from source actor identity.
 
+
+
+## Player Damage override and player-death path boundary (2026-11-18)
+
+**Archive:** same active `smali.zip` SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`. Python inspection only; no edits.
+
+- `Final/Player.a(Damage, senderId, critical, flags)` performs only a conditional gender-specific grunt sound before calling `Character.a(Damage, senderId, critical, flags)` via `invoke-super`. It does not replace or bypass the shared damage/death logic.
+- The sound condition checks the Damage amount against one twelfth of the Player's max HP when the critical flag is false; when critical is true, it enters the sound branch directly. It then calls the common method.
+- `Final/Player.E()` is a separate death override. It performs game-over handling, disables the relevant GPGS update, plays the gender-specific death sound, logs GAME_OVER, sets the died setting, calls GameData.L(), then invokes `MapActor.E()`, followed by renderer cleanup and save handling.
+- Base `MapActor.E()` changes actor state to DEAD (unless already dead) and blocks movement.
+- The active `MapActor.a(ActorState)` observer previously inspected invokes `PassiveSchoolXP.onFuryNpcDeathObserved(npc)` only after checking that the actor instance is an NPC. The Player is not an NPC, so this observer does not treat Player death as an NPC death event.
+
+### Consequences
+
+- CONFIRMED: Player damage still reaches the same shared Character Damage implementation; the Player override adds sound feedback only.
+- CONFIRMED: Player lethal damage dispatches to the Player-specific `E()`, then to base `MapActor.E()`; this is the game-over/save path, not the NPC reward path.
+- CONFIRMED: the existing central DEAD observer is explicitly NPC-gated and does not report Player death through its Fury NPC observer.
+- IMPLEMENTATION CONSEQUENCE: keep Player death/game-over out of any future NPC kill attribution or NPC CombatFx kill-event accounting. If player damage feedback is needed, hook the shared damage entry or a separate player-specific event without changing `Player.E()` or game-over/save behavior.
+- NOT VERIFIED: all non-lethal Player damage feedback and every alternate player death/restore transition; this pass traced the Damage override and lethal E() path only.
+
