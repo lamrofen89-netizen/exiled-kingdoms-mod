@@ -671,3 +671,18 @@ A further callsite around line 1193 invokes the NPC-typed overload directly on t
 4. Do not infer trap owner from its triggering actor, or infer MapEffect owner from the target. For projectile type d, do not assume the explosion's later Damage calls retain the projectile's sender without tracing AreaEffects.
 5. Keep death/reward processing untouched. Attribution should observe the shared Damage/death path and must not replace existing game logic.
 
+
+
+## Projectile explosion handoff into AreaEffects and MapEffectEntity (2026-11-18)
+
+**Archive:** active `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`. Python inspection only.
+
+- Projectile type `d` calls `AreaEffects.b(x, y, ownerObject.m(), explosionID)`; the third argument is the resolved projectile owner's GameObject ID.
+- `AreaEffects.b(IIILjava/lang/String;)V` creates multiple `MapEffectEntity` instances around the explosion coordinate through its private helper. The helper passes its third integer unchanged as the MapEffectEntity constructor's p3 argument.
+- `MapEffectEntity.<init>(IIILjava/lang/String;ZLjava/lang/String;F)V` stores p3 in `caster_id`, then passes that field as the owner argument to `Helpers.MapEffect.<init>(String, x, y, ownerId, ...)`.
+- `MapEffect.<init>` stores that argument in `owner_id`. Therefore the projectile owner's identity is propagated through the explosion handoff into the spawned MapEffect entities/effects.
+- The AreaEffects helper creates MapEffectEntity objects at a pattern of neighboring coordinates, with different delay ranges. It is not itself the final Damage application method; subsequent MapEffect update logic determines whether configured effect data produces damage and routes it through HIT or direct Damage.
+- CONFIRMED: projectile explosion does not lose owner identity at the AreaEffects -> MapEffectEntity -> MapEffect constructor boundary; the original resolved owner ID is passed through as caster/owner.
+- INTERPRETATION: this makes the later MapEffect damage attribution consistent with the projectile owner when the MapEffect owner resolves successfully. The MapEffect fallback-to-sender-zero route still applies if that owner cannot be resolved at damage time.
+- NOT VERIFIED: every explosionID's Rules/MapEffectData damage configuration and all downstream effect timing/filters. This audit proves identity propagation, not that every spawned explosion visual necessarily deals damage.
+
