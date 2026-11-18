@@ -1,7 +1,7 @@
 # ItemManager architecture, invariants and current audit status
 
-**Last consolidated:** 2026-11-17  
-**Current source baseline:** `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`  
+**Last consolidated:** 2026-11-19  
+**Current source baseline:** `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d` (5,629,305 bytes; 4,936 ZIP entries; 4,719 Smali files; ZIP CRC passed)  
 **Latest audit:** [Deepfrost Cognac Ground Loot audit](audits/ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md)
 
 ## Full audit archive
