@@ -51,3 +51,27 @@ Behavior added:
 ## Next stage
 
 Implement common target highlighting and shared drag-state handling, then add equipment→occupied backpack swaps with ItemManager-safe transactional semantics. Only after Companion behavior is stable should Hero's `GearSlot$1` listener be migrated to a shared controller.
+
+
+## Build failure correction — v2
+
+The user's Apktool M 2.4.0-261111 build reported:
+
+`Invalid register count: 6. Must be between 0 and 5, inclusive.`
+
+Root cause: the new `dragEquipFromBag(II)V` called the six-word instance method `equipItemAtSlot(...)` using ordinary `invoke-direct {p0, v1, v2, p1, v4, p2}`. A non-range invoke register list is limited to five words.
+
+Correction:
+- Increase `dragEquipFromBag` locals from 5 to 6.
+- Stage the receiver and five arguments into consecutive `v0..v5`.
+- Call with `invoke-direct/range {v0 .. v5}`.
+- No gameplay logic or method signature changed.
+
+Corrected patch:
+- `Grimoire_Companion_Equipment_Drag_patch_v2.zip`
+- SHA-256: `8f9e742a1c386b7d5f1c1399cd4979f83071e66f0554ac3ac50433af4945d540`
+- Same two files as v1.
+- ZIP CRC passed.
+- Scan of both patch files found no ordinary invoke with more than five explicit register words.
+- Register-range scan found no out-of-range local register references in the changed method.
+- No local Apktool/smali assembler executable was available; therefore v2 has not been independently assembled here. User should retry Apktool M build.
