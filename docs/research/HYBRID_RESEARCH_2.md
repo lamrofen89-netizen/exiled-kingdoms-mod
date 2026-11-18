@@ -686,3 +686,45 @@ A further callsite around line 1193 invokes the NPC-typed overload directly on t
 - INTERPRETATION: this makes the later MapEffect damage attribution consistent with the projectile owner when the MapEffect owner resolves successfully. The MapEffect fallback-to-sender-zero route still applies if that owner cannot be resolved at damage time.
 - NOT VERIFIED: every explosionID's Rules/MapEffectData damage configuration and all downstream effect timing/filters. This audit proves identity propagation, not that every spawned explosion visual necessarily deals damage.
 
+
+
+## Static environmental MapEffects and complete direct Damage callsite census (2026-11-18)
+
+**Archive:** active `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`. Python archive scan; no edits.
+
+### Static map/environment effects
+
+- Obfuscated manager `Le/a/c/c;` has source name `MapStaticEffects.java`. It maintains a list and a 96x96 array of `Helpers.MapEffect` references.
+- Its update method iterates the list and calls `MapEffect.a(delta, GameData.s())`; its draw method draws the effect stored at a grid coordinate.
+- Its tile/tag setup method `a(II,String)` maps environmental tags such as `lava`, `lava_edge`, `lava2` and `gas_weak` to MapEffect IDs. It creates `Helpers.MapEffect(id, x*32, y*32, ownerId=0, fullyActive=true)`, calls `e()`, and stores the object in the manager list/grid.
+- Therefore these static environmental effects are another concrete ownerless MapEffect producer. If their MapEffectData entry has damage > 0, the MapEffect owner-resolution branch will use direct Character Damage with sender ID zero. The manager itself does not supply an actor owner.
+- CONFIRMED: MapStaticEffects constructs ownerId=0 and activates the effect; this is distinct from projectile-created MapEffectEntity, which carries the projectile owner ID.
+- CONDITIONAL: whether a given environment tag actually deals damage depends on the corresponding runtime MapEffectData entry. The active Smali archive contains the parser/classes but not the active rules text, so this pass does not claim exact current-game damage values for those tags.
+
+### MapEffectData schema
+
+- `MapEffectData$MapEffectDataLine.<init>` parses exactly 11 tab-separated columns: id, name, Spanish name, damage integer, DamageType string, range integer, duration float, sprite string, effect string, fade-in float, fade-out float.
+- It resolves DamageType through `Helpers.Damage.a(String)`.
+- `MapEffectData.a(String)` searches the loaded effects list by ID and returns the matching line or null.
+- The Hybrid rules archive available in this conversation contains a `rules/map_effects.txt` with examples such as flames, gas, death clouds, beams and blizzards. This is Hybrid reference data, not proof of the active mod's current MapEffectData values; it must not be copied into active balance assumptions without comparing the actual active rules archive.
+
+### Complete active direct Damage invocation census
+
+A full text scan of the active Smali archive found 13 invocations of the exact instance signature `Character.a(Helpers.Damage;IZI)V`:
+
+- `Final/NPC.smali`: 1 — override delegates to shared Character implementation.
+- `Final/Player.smali`: 1 — override delegates to shared Character implementation.
+- `Helpers/MapEffect.smali`: 1 — ownerless/fallback direct periodic Damage route.
+- `Character.smali`: 4 — internal damage/proc paths, including the central HIT handling and secondary proc damage already analyzed.
+- `GameLogic/ScriptedAction.smali`: 6 — elemental/normal direct action branches already analyzed.
+
+This census counts bytecode invoke instructions, not distinct runtime events or unique semantic producers. The Character entries are not four new external source categories; they are internal parts of the common damage/proc pipeline. The six ScriptedAction entries are separate direct script producers. No other exact-signature direct invoke was found in this archive-wide scan.
+
+### Updated integration implications
+
+1. Add `MapStaticEffects` as an ownerless environmental producer category; do not label sender ID 0 as the Player.
+2. At the shared Damage boundary, sender ID 0 means unknown/no resolved actor in these inspected routes. Preserve it as zero/unknown rather than guessing an owner.
+3. If distinguishing lava, gas, explosion, beam, or blizzard is required, the source context must include the MapEffect ID/tag. DamageType alone is insufficient because many effects can share a type.
+4. For static environment MapEffects, capture the effect/tag ID at the MapEffect producer/update boundary or carry a scoped context into the shared Damage call. Avoid a global mutable "last effect" field because multiple effects can update during the same frame.
+5. The archive-wide direct-call census gives a bounded list for this signature only. It does not rule out other damage methods, reflective calls, native code, or message-based producers.
+
