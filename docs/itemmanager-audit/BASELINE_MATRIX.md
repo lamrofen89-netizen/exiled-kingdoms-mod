@@ -1,19 +1,26 @@
 # ItemManager audit source-baseline matrix
 
-**Updated:** 2026-11-17
+**Updated:** 2026-11-19
 
 ## Latest Smali source supplied in this conversation
 
 - File: `smali.zip`
+- SHA-256: `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`
+- Size: 5,629,305 bytes
+- ZIP entries: 4,936
+- Smali files: 4,719
+- ZIP CRC test: passed.
+
+The latest archive contains `Helpers/Serializer.smali` with SHA-256 `c01dabb31e059a5f4003ebe2854c8703d51afc8c7c91a062860d5559aaea36bb`, an exact match for the one-file payload recorded for `ItemManager_PostRestoreSync_F012_F017_patch_v1.zip`. The post-restore Hero sync and Ground Loot bind calls are therefore integrated in this archive. This confirms source integration only, not APK build provenance or runtime behavior for an APK built from this exact archive.
+
+## Previous 2026-11-17 20:15 source archive
+
+- Archive: `smali(20261117-201522).zip`
 - SHA-256: `e4fc577c81c6161daa8ecd81893231d0d96601066654deaacbfa89af3c60cbfd`
 - Size: 5,626,348 bytes
 - ZIP entries: 4,936
 - Smali files: 4,719
 - ZIP CRC test: passed.
-
-This is the latest inspected source archive for new Smali inspection and changes. It differs from the previously documented 2026-11-17 archive below.
-
-The latest archive contains the exact `Serializer.smali` from `ItemManager_PostRestoreSync_F012_F017_patch_v1.zip` (file SHA-256 `c01dabb31e059a5f4003ebe2854c8703d51afc8c7c91a062860d5559aaea36bb`). The post-restore Hero sync and Ground Loot bind calls are therefore integrated in this archive. This confirms source integration only, not APK build provenance.
 
 ## Previous 2026-11-17 source archive
 
