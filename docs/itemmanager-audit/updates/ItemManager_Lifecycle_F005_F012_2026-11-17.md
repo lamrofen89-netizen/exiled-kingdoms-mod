@@ -98,3 +98,43 @@ Expected result if F-005 manifests: the second physical item reuses the first sa
 ### Disposition
 
 F-005 remains OPEN / STATIC-CONFIRMED conditional stale-state risk. No runtime reproduction has been claimed. Do not add a post-restore Hero sync in isolation until the null/unknown restore policy is decided; otherwise sync may legitimize stale records. The combined load correction must distinguish valid imported snapshots from absent/unsupported data, clear stale ItemStatusManager records when no compatible snapshot exists, then bind/sync current Hero objects and reseed loaded Ground Loot as required by F-017.
+
+
+---
+
+## Addendum — F-005 revalidated against 2026-11-19 Smali
+
+**Current source:** `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`.  
+**Method:** Python archive-wide exact-callsite scan and direct inspection of the current Smali methods. No source edits, APK build or runtime test.
+
+### Confirmed current-source details
+
+1. Archive-wide scan finds exactly one direct invocation of `ItemManagerPersistence.restore(Data)`: `Helpers/Serializer.smali:664`. It runs after the normal game/level load and after the game-level post-load call at line 660.
+2. The same Serializer method then calls `HeroItemManagerBridge.syncCurrentHero(GameData)` at line 669 and `GroundLootBridge.bindLevel(GameLevelData)` at line 675. These are post-restore hooks and do not change the null/unknown restore policy.
+3. `ItemManagerPersistence.restore()` clears `ContainerIdentitySeed` before validating the snapshot. It clears `ItemStatusManager.owners` only after confirming non-null data with version 1. The null and unknown-version branches only log and reach the common return.
+4. `ItemOwnerRegistry.getOwner(type,id)` returns the existing canonical OwnerToken from its static `owners` HashMap when the same owner key is requested. `ItemOwnerRegistry.resetForNewGame()` clears both the canonical owner map and Items-object bindings, but the current Serializer load path does not call it.
+5. `ItemStatusManager.owners` is a WeakHashMap keyed by owner objects. Since canonical OwnerTokens remain strongly held by `ItemOwnerRegistry.owners`, the old token remains available as the key after a null/unknown restore. A newly deserialized Items object can bind to that same token.
+6. The new-game reset remains in `GameData.a(PlayerCreation, I)`, where both ItemStatusManager and ItemOwnerRegistry are reset. That is a separate new-game path, not an ordinary save-load cleanup.
+
+### Refined assessment
+
+**CONFIRMED:** the current source retains ItemStatusManager owner records and canonical OwnerTokens on null/unknown ItemManager snapshots. The sole Serializer restore call is followed by Hero sync and Ground Loot binding.
+
+**CONDITIONAL MECHANISM:** when a newly loaded eligible physical item has the same itemId and slot as an old record under the reused canonical owner token, normal lookup can accept that record. This can carry the previous save's InstanceId/statuses onto a different physical item. The current archive confirms the necessary static conditions; it does not prove a player-visible corruption on this exact source build.
+
+**Not a defect by itself:** retaining the monotonic `nextInstanceId` high-water mark across a legacy load is not classified as harmful. Do not reset it to 1 as part of a null/unknown restore fix without a separate collision analysis.
+
+### Narrow correction boundary (design only; not implemented)
+
+If the policy is to prevent cross-save stale-record reuse, the narrow candidate is to clear `ItemStatusManager.owners` when the ItemManager snapshot is absent or unsupported, while preserving the canonical owner registry and the monotonic InstanceId counter. Subsequent Hero sync and Ground Loot binding can then rebuild records for the newly loaded physical objects. This remains a design proposal pending review of all load/transition semantics; no patch is prepared.
+
+### Runtime test still required
+
+Use one process, without force-stopping the app between loads:
+
+1. In a current save, place an eligible equipment item with itemId X in Hero backpack slot N and record its InstanceId.
+2. Load a legacy save lacking `itemManagerData`, containing a separate physical item with the same itemId X in the same Hero slot N.
+3. Inspect the post-load debug snapshot and then trigger Hero sync/Grimoire access.
+4. Compare the resulting InstanceId and status map with the first save.
+
+A matching old InstanceId on the second physical item would reproduce the conditional mechanism. Merely observing old records after `RESTORE_NULL` is retention evidence, not proof of reuse.
