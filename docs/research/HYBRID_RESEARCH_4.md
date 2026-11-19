@@ -316,7 +316,7 @@ It does contain useful generic infrastructure:
 - `GameData.gameVariables` exists. Active `GameVariables.b(String)I` reads a variable; `GameVariables.b(String, int)Z` writes one. Missing `GL_` keys return zero, which matches the Hybrid state defaults. The active setter has additional quest/console side effects, so its exact call behavior should be respected.
 - `GameLevel.c` is the live `ArrayList<MapActor>`; `GameLevel.e()` returns that same actor list. `GameLevel.h()` returns the Player. **Correction:** `GameLevel.b(boolean)` sets pause state and `GameLevel.l()` reads it. `GameLevel.a(boolean)` is a time-advance operation that adds 540 or 270 game-time units and updates GameVariables; it is not a pause API.
 - Active `NPC.summoned` is present. `NPC.I0()Z` is an exact companion-AI predicate: it returns true only when the current AI instance is `CompanionAI`. `MapActor.N()Z` returns true for actor states `e` or `j`; the NPC death handler uses state `j` for recoverable/immortal/companion-spawn handling, so this is a strong dead/disabled-filter candidate, although the complete enum semantics still need confirmation. `GameObject.i()Z` checks the actor's world-faction pair against Player faction code 100 through `WorldFactions`; this is the strongest active hostile-to-Player predicate found in this pass.
-- Active `GameWorld.Area` has `id`, `outdoor`, `worldmap` and `free` fields. Its data parser recognizes `[outdoor]`, `[worldmap]` and `[free]`. There is no `house` field in this active Area class, so the Hybrid indoor/non-house eligibility rule cannot yet be copied literally.
+- Active `GameWorld.Area` has `id`, `outdoor`, `worldmap` and `free` fields. Its data parser recognizes `[outdoor]`, `[worldmap]` and `[free]`. There is no `house` field in this active Area metadata class; however, the separate active runtime `GameMap` has a `house` property flag (documented in the follow-up below).
 - Active `GameData` has `CurrentLevel`, `gameVariables`, and the game-time field/getters. Active Player update is `Player.a(F)V`; Player death is `Player.E()V`. These are candidate global tick and flawless-failure hook locations, subject to the already documented death/area-transition ordering.
 - Active `CharacterSheet` exposes derived-stat and damage-construction methods, but the Hybrid boon callbacks do not exist. Each boon would need a deliberate mapping to active stat recalculation points; do not blindly copy Hybrid method signatures.
 
@@ -565,3 +565,66 @@ The next required comparison is a call-site census of active `Character.a(Damage
 - CONFIRMED: active receiver-side damage method has target, Damage and sender ID; source actor lookup exists.
 - CONFIRMED: Hybrid family scaling is applied in the incoming modifier stage after positive-damage/SetProc guards and before the remaining set-effect modifiers.
 - UNRESOLVED: active per-source call-site coverage and correct insertion order; direct versus Player-owned environmental/proc behavior.
+
+
+## Dungeon Trials family boon: active HIT-event audit
+
+### Why the common damage method is not the preferred integration point
+
+The archive-wide census still finds 13 calls to active `Character.a(Damage, int, boolean, int)`. Their distribution is:
+- NPC and Player overrides: 2 `invoke-super` delegations;
+- recursive component-damage calls inside Character: 4;
+- ScriptedAction: 6;
+- MapEffect: 1.
+
+This is not a census of 13 independent attack sources. The six ScriptedAction branches are the environmental/script commands `LoseHPDeath`, `LoseHPCold`, `LoseHPfire`, `LoseHPToxic`, `LoseHPshock`, and `LoseHP`; they construct a Damage and call the common damage method directly. They do not enter the normal actor-to-actor `HIT` message path at those call sites. The four Character-internal calls are recursive damage components (including additional damage types), not new attacker actions.
+
+### Active central HIT receiver
+
+The active archive has a much better source-aware boundary:
+- `Character.a(String, int, String, DamageData)V` stores a non-null incoming DamageData in `Character.receivedDamage`, then delegates to `Character.a(String, int, String)V`.
+- In the latter method, the `HIT` branch begins at the `HIT` comparison around line 7153 of the current archive. At that point `p0` is the receiving/struck Character, `p2` is the sender actor ID supplied by MessageRouter, and `receivedDamage` is the associated DamageData.
+- The branch checks that DamageData exists, processes the received hit and its damage components, then invokes the existing PassiveSchoolXP hit callbacks. This is the closest active equivalent to Hybrid's `SetEffects.onHit(attacker, target, DamageData)` boundary.
+
+The event direction is important: a Character sends `HIT` to the actor ID of the target. MessageRouter resolves the receiver and passes the sender ID into that receiver's Character message handler. Thus the receiver can resolve the attacker by `p2` and can inspect the target as `this`.
+
+### HIT-event source census and implications
+
+- Normal Character attacks create DamageData through CharacterSheet and send `HIT` to each target. These are the ordinary actor attack path.
+- Projectile collision resolves `Projectile.owner_id` to the owner GameObject and sends the stored Projectile.damageData as `HIT` from that owner to the target. Player-owned projectiles therefore retain Player attribution.
+- Trap collision uses the trap's owner ID when one exists: it resolves the owner and sends the trap DamageData as `HIT` from that owner. If there is no owner, the Trap itself sends the message. Therefore a player-owned trap can appear as Player-attributed damage, while an unowned trap does not.
+- MapEffect with positive `owner_id` resolves the owner and sends `HIT` with its DamageData to the target. With no resolvable owner it falls back to direct `Character.a(Damage, 0, false, 0)`, which has no Player attribution.
+- Active `SkillButton` code (`e/a/d/m1.smali`, source marker `SkillButton.java`) sends two DamageData HIT events from its actor to hostile targets in one AoE path; a second, additional event is sent to Undead targets. The exact skill identity and whether the second packet should be considered a proc for Dungeon Trials bonus purposes need separate confirmation.
+- Active `MyMod.stormStrike(DamageData, Character, Character, int)` is explicitly invoked from the Character attack path and creates secondary shock DamageData HIT events from the attacking Character. These are proc-like secondary damage and must not silently receive the family boon a second time if the intended Hybrid `setProc` exclusion is preserved.
+
+### DamageData compatibility limitation
+
+Active `DamageData` fields are `critical`, `damages`, `procs`, `surprised`, and `weapon_item_id`. There is no active `setProc` field matching Hybrid's `DamageData.setProc` guard in `SetEffects.onHit`. The active `procs` list contains DamageEffect metadata and is not proven equivalent to Hybrid's boolean source marker; do not treat a non-empty `procs` list as a drop-in replacement.
+
+This is the remaining critical blocker for exact Hybrid parity. The active mod has at least one explicit secondary HIT-event generator (`MyMod.stormStrike`) that can be identified and marked separately. Other player-owned MapEffect/Trap events may legitimately count as outgoing Player damage under Hybrid's visible `outgoing()` predicate, which checks Player attacker, NPC target, positive HP damage and the proc flag; it does not otherwise restrict the source to melee or projectile attacks.
+
+### Integration recommendation
+
+For an eventual family boon:
+1. Use the active Character `HIT` receiver as the source-aware entry point, not the generic damage method.
+2. Resolve sender `p2` through the active actor lookup and require the resolved source to be an actual Player, matching Hybrid's `instance-of Player` rule. Do not automatically include companions.
+3. Require the receiving actor to be an NPC and the relevant Damage HP component to be positive.
+4. Add an explicit active-side proc marker or narrowly scoped suppression for known secondary events such as `MyMod.stormStrike`; do not infer proc status from DamageType or DamageData.procs.
+5. Preserve the per-event DamageData object and apply the family multiplier once to each eligible positive HP component/event. Avoid modifying the common damage method, where recursive component calls could multiply the same logical hit more than once.
+
+This is an architectural recommendation from static source inspection only. No code was changed and no runtime behavior was tested.
+
+### CONFIRMED
+- Active Character message handling has a central `HIT` branch with receiver Character, sender ID and `receivedDamage` available together.
+- Active Projectile preserves owner attribution through `owner_id`.
+- Active Trap and MapEffect preserve owner attribution when an owner actor resolves.
+- Unowned MapEffect uses direct damage with sender ID zero.
+- Active DamageData has no Hybrid-equivalent `setProc` boolean.
+- `MyMod.stormStrike` creates secondary HIT events from the attacking Character.
+- Six ScriptedAction direct-damage branches are `LoseHPDeath/Cold/fire/Toxic/shock/HP`, separate from ordinary HIT-event dispatch.
+
+### UNRESOLVED
+- Exact identity and proc semantics of the two-packet SkillButton AoE path.
+- Whether every secondary HIT generator beyond `MyMod.stormStrike` is represented in the current census.
+- Whether Hybrid's proc marker was set on all secondary effect types that should be excluded.
+- Runtime validation of the central HIT hook ordering and whether applying the multiplier before existing passive/set-effect callbacks reproduces Hybrid ordering.
