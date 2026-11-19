@@ -603,3 +603,14 @@ This makes a helper-owned identity marker feasible without changing the original
 Confirmed secondary sources: Player Mage Barrier retaliation Shock and `MyMod.stormStrike`. Sacred Fire's Undead-only second packet and Cleave extra hits are intentional skill damage, not to be blanket-suppressed. Trap/MapEffect are not blanket-excluded because Player-owned events can satisfy Hybrid's visible predicate.
 
 Design is research-only, not implemented or runtime-tested. Full evidence: `HYBRID_RESEARCH_4.md`.
+
+
+## Per-component family damage boundary (2026-11-19)
+
+Hybrid `SetEffects.modifyIncoming()` calls `DungeonTrials.outgoing()` once per positive `Damage` component after checking `DamageData.setProc`. It does not multiply the aggregate HIT once.
+
+Active equivalent: the outer loop in `Character.a(String,int,String)` that iterates `receivedDamage.damages` and calls `Character.a(Damage,senderId,...)`. Insert a family helper immediately before each per-component damage call. Do not put the multiplier inside the recursive low-level Damage method.
+
+The proc identity marker must remain available for every component in the same DamageData and be cleared after synchronous sender dispatch returns.
+
+Detailed method evidence: `HYBRID_RESEARCH_4.md`. Research only, not implemented or tested.
