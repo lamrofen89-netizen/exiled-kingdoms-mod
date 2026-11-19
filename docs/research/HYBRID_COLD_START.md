@@ -623,3 +623,12 @@ Hybrid `MobAbilities.ensure()` initializes `Mob.family = NONE`, then assigns a c
 Active equivalents: `NPC.summoned`; full companion predicate `NPC.P()Z` (uses `AI.b()` and `Party.a(spawn_id,tag)`); `GameObject.i()Z` is hostile-to-Player using faction code 100. `NPC.I0()Z` only checks CompanionAI and is not the full companion predicate.
 
 A possible timing difference remains: Hybrid `MobAbilities.mob(sheet)` returns null before ensure initialization; an active on-demand helper would classify immediately. No runtime validation yet.
+
+
+## Register-safe family hook checkpoint (2026-11-19)
+
+Active `Character.a(String,int,String)V` is currently `.locals 14`. In its outer `:cond_39` DamageData loop, `v0` is the current Damage, `p2` is sender ID, `v13` is already used to copy sender ID, and `v5` is unused within the component-loop region. A helper call can use `{p0, v13, v0, v5}` after loading `receivedDamage` into v5 and copying p2 into v13, before the critical/non-critical branch. All physical registers remain v0-v15; no locals increase is required. Recheck against the exact current archive before any edit.
+
+Active `Rules.d(String)Spawn` linearly scans the Spawn array, so cache family category by normalized Spawn ID in the helper.
+
+Research only; no code changed or built.
