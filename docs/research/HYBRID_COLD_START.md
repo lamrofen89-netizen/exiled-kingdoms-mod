@@ -97,10 +97,12 @@ Detailed evidence: [HYBRID_RESEARCH_5.md](HYBRID_RESEARCH_5.md).
 
 **Suggested runtime test maps:** Undead `C13_pits` / `D9_crypt`; Beasts `J9_cave` / `G6_cave`; People `D8_castle` / `J9_castle`; Monsters `E10_maze_2`; mixed `H10_mine_3` / `D11_abbey`. `NG_dungeon` has 18 faction-hostile spawn objects, but all 19 map spawn objects are quest-conditioned.
 
+**Lifecycle hooks now mapped:** `Player.E()V` is the Player death override reached through virtual `MapActor.E()` from the common Character damage method; `e/a/b/b.a(Transition)V` receives old `CurrentLevel` and new `Transition.area_id` before assignment, making it the central area-exit hook. Same-area reloads can be distinguished by comparing old/new IDs.
+
 **Remaining Dungeon Trials work**
-1. Find the active map resource archive and map interior area IDs to spawn tables/populations.
-2. Decide whether active-only `MyMod.stormStrike` should be excluded from the family boon.
-3. If implementation is authorized, build the helper and narrow hook against the latest Smali, then run a build and user-side game tests.
+1. Decide whether the active-only `MyMod.stormStrike` splash should be excluded from the family boon; Hybrid proc-marker taxonomy recommends exclusion via a helper-owned identity tag.
+2. If implementation is authorized, add the helper and narrow hooks for family damage, Player death and area transitions against the latest Smali.
+3. Run a build and user-side game tests, especially the candidate family maps and same-area reload/death cases.
 4. Preserve all current confirmed behaviors; do not port Hybrid `SetEffects` wholesale.
 
 ## No implementation/test claim
