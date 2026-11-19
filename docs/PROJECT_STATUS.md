@@ -68,7 +68,7 @@ The detailed recovery state is maintained in [COLD_START.md](COLD_START.md). Key
 - Latest source baseline remains the 2026-11-19 `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d` (5,629,305 bytes; 4,936 ZIP entries; 4,719 Smali files; ZIP CRC passed).
 - The prior conversation “Аудит холодного старта” contains earlier Hero Grimoire interaction research. The statement in the Grimoire README that no complete prior Hero/Companion audit was found is incomplete and must not be used to restart that research from zero.
 - User correction: Hero equipment → Quickbar works. It is confirmed working and is explicitly out of scope for fixes.
-- Open Grimoire work is Companion Quickbar (weapon/equipment assignment), Companion selection/double-tap/empty-slot highlighting, and verification of the reported missing “Привязать” command. Do not assume all are still current without checking the prior audit and current source.
+- Open Grimoire work is Companion equipment selection/double-tap and empty-slot behavior, plus runtime verification of the conditional Companion consumable Quickbar binding flow and its bag-mutation synchronization. Current source limits Companion Quickbar to eligible consumables (ItemType `j` + non-null `OnEquip`), so weapon/armor→Quickbar rejection is not a defect under the existing design. “Привязать” exists conditionally after selecting an eligible bag item and a Quickbar cell.
 - Companion accessor crash fix was user-confirmed resolved; Log 16 showed unequip commits/InstanceId preservation; Log 19 showed slot/ItemManager record alignment. These logs do not prove the remaining UI interactions are fixed.
 - `Grimoire_Companion_Equipment_Drag_patch_v2.zip` remains static-validated only, not independently built or runtime-tested against this baseline. `Grimoire_Unified_Bag_Movement_patch_v1.zip` remains abandoned.
 - See [cold-start recovery protocol](COLD_START.md#recovery-protocol-after-a-lost-or-truncated-dialogue) for mandatory patch/test lineage and per-stage documentation updates.
@@ -91,3 +91,11 @@ The detailed recovery state is maintained in [COLD_START.md](COLD_START.md). Key
 - “Привязать” exists but is conditional on selecting an eligible consumable (ItemType `j` + non-null `OnEquip`) and first selecting a Quickbar cell. Companion Quickbar is not a weapon/armor quickbar.
 - The historical DoubleTap patch remains static-only; installation/application is unconfirmed. Do not claim it was tested.
 - Hero equipment → Quickbar remains confirmed working and out of scope.
+
+
+## Companion Grimoire input arbitration — 2026-11-20 00:05 UTC+3
+
+- Current source attaches both `SlotTap` and `BagDrag` to each equipment Table. Occupied equipment cells are therefore handled by overlapping tap/drag listeners; `BagDrag` starts after squared pointer movement exceeds 50.0. This is a plausible cause of tap inconsistency, not yet runtime-proven.
+- Empty equipment cells have `SlotTap`, but `showSlotTooltip(I)V` exits immediately when the physical slot is empty.
+- The historical DoubleTap patch SHA `9b7d018d7d39dfb79865a83330546ed752bbb48a8826872ca253726756545604` remains static-only and is not integrated in current source.
+- Detailed evidence and next diagnostic step: [2026-11-19 Companion selection and Quickbar source audit](grimoire-unification/updates/2026-11-19_companion_selection_quickbar_source_audit.md). The cold-start was refreshed in commit `212c5a1131473ddd792adc0eead1af009e9fd6d3`.
