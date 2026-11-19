@@ -20,6 +20,9 @@ Start here:
 | Smali | `smali(20261119-083834).zip` | `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd` |
 | Rules | `rules(8).zip` | `074de4cae16660f4cc78d9f7cd464e488cc991267be2804b81c71992c3bf7218` |
 | World | `world(6).zip` | `f41c2b382bc6942b0f51eaeaca148c1df2582fa066e0246ddd63a2417e9645e8` |
+| TMX maps | `tmx(4).zip` | `534ddffec67c652e27c9d156e3fcdd0442c6533ecff0d877409e17522d421bd8` |
+
+Active `world/factions.txt` SHA-256: `78a39dfaaa437ddfe4e5c12e2e60428e6e37f44ea146fcb3e03f54cd944e741f`.
 
 Additional references:
 - Hybrid Smali: `smali_EK_Hybrid.zip`, SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`.
