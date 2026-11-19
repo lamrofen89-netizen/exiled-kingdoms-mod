@@ -20,15 +20,15 @@ This file is the index for the multi-volume Hybrid-vs-active-mod research. Detai
 
 ## Active continuation
 
-Volume 4 is the current AI/Nemesis/Blood Moon journal. Volume 5 is the current Dungeon Trials journal. Volume 3 contains the recovered Hybrid archive inventory and broad MobQuirks, MobTactics, Nemesis, WorldAnswer, Blood Moon, Dungeon Trials and World Events research. Volume 2 preserves the earlier combat feedback, damage/death and rendering audit.
+Volume 4 is the current AI/Nemesis/Blood Moon journal. Volume 5 is the current Dungeon Trials journal. Volume 3 contains the recovered Hybrid archive inventory, MobQuirks/MobTactics, Nemesis, WorldAnswer and World Events research. The World Events engine and catalogue-data comparison are now closed: active and Hybrid event catalogue files are byte-identical. Volume 2 preserves the earlier combat feedback, damage/death and rendering audit.
 
 Current threads:
 1. Map Hybrid tactical actions onto active MobBrain callbacks without replacing PatrollerAI.
 2. Preserve active AIWrapper's configured, quantity-backed consumable system; Hybrid's free direct-heal potion branch remains explicitly disabled.
 3. Complete active-vs-Hybrid Nemesis death/area-exit coverage.
 4. Complete Blood Moon item-definition and renderer-tint integration research.
-5. **Dungeon Trials:** active eligibility (including exact DEAD/DISABLED and full companion predicates), Player-death and area-exit hooks, global fail-marker persistence (`global.sav`), slot-scoped active key, state/reward flow, family classifier, damage insertion boundary and UI arbitration are mapped. Active rules data is now available and classified; current family counts are Undead 80, Beasts 84, People 322, Monsters 121 across 607 Spawn records. Active world and TMX data are materially different from Hybrid. The active TMX archive is now available: 173 maps, 91 indoor/non-house, 69 with at least six total spawn objects, 64 with at least six potential hostile spawn objects after applying active factions, and 58 with at least six hostile spawn objects without object-level conditions; all 34 referenced spawn tables resolve to active world files. Runtime hostile counts remain unverified. Hybrid's eight `setProc=true` write sites all exclude generated secondary strikes/ability hits, including a 20% Shock retaliation and Shell reflection. Mage Barrier is explicitly unmarked and remains eligible. Based on this taxonomy, the recommended policy is to exclude the active-only 25% Lightning Bolt Shock splash (`MyMod.stormStrike`) via a helper-owned identity tag; this remains an interpretation because Hybrid has no exact counterpart.
-6. Compare remaining active-vs-Hybrid World Event behavior and data tables.
+5. **Dungeon Trials:** source mechanics, active lifecycle hooks, global fail-marker persistence (`global.sav`), slot-scoped active key, state/reward flow, family classifier, target-aware damage boundary and UI arbitration are mapped. Active rules data is classified; family counts are Undead 80, Beasts 84, People 322, Monsters 121 across 607 Spawn records. Active world and TMX data are materially different from Hybrid. The active TMX archive has 173 maps, 91 indoor/non-house, 69 with at least six total spawn objects, 64 with at least six potential hostile spawn objects after applying active factions, and 58 with at least six hostile spawn objects without object-level conditions; all 34 referenced spawn tables resolve. Runtime hostile counts remain unverified. Hybrid's eight `setProc=true` write sites exclude generated secondary strikes/ability hits; Mage Barrier is explicitly unmarked. Variant B is selected as a future design policy only: exclude the active-only 25% Lightning Bolt Shock splash (`MyMod.stormStrike`) while retaining primary Lightning Bolt and normal skill hits. This is not implementation authorization; no Dungeon Trials code has been modified.
+6. **World Events — CLOSED for current archive pair:** active and Hybrid event definitions and event-location files are byte-identical. All 18 Spawn IDs referenced by the 17 event definitions resolve in both rules archives; active event Spawn `maxlevel` is +5 versus Hybrid for all 18. The active WorldEvents/DynamicEvent engine is already present. Do not port or replace this subsystem; preserve active bestiary records. Full evidence is in Volume 3.
 
 ## Latest active baselines
 
@@ -51,6 +51,12 @@ Volume 5 now records a complete archive-wide census of 15 direct GameObject HIT-
 - Helper feasibility: active mod already uses WeakHashMap for per-object metadata; DamageData currently inherits Object identity equality. A separate helper-owned WeakHashMap tag plus synchronous try/finally dispatch can suppress only stormStrike without changing DamageData. This remains design-only pending the user's policy choice.
 
 
-## Dungeon Trials Variant B decision and implementation stage
+## Dungeon Trials Variant B design decision (research only)
 
-The project owner selected Variant B: exclude only the active-only MyMod.stormStrike secondary Shock splash from the family damage boon. Normal Player-originated skill hits, both Sacred Fire packets, primary Lightning Bolt and unmarked Mage Barrier remain eligible. Foundation patch v1 adds a helper-owned WeakHashMap identity tag and routes stormStrike splash HIT dispatch through a synchronous mark/dispatch/cleanup wrapper. Patch SHA-256: `47ea7831df09146167fb7edb583ab83fd30d1c9dcaf0bbf3a78391778ce0c544`. It is infrastructure-only; family damage application remains the next implementation stage at the active Character HIT damage loop. Details and limitations are recorded in Volume 5.
+The project owner selected Variant B as the intended family-damage policy: exclude only the active-only `MyMod.stormStrike` secondary Shock splash. Normal Player-originated skill hits, both Sacred Fire packets, primary Lightning Bolt and unmarked Mage Barrier remain eligible.
+
+This is a design decision only. It does not authorize implementation and does not mean that mod merging has begun. A small exploratory foundation patch was generated prematurely in the previous discussion; it is not adopted, not part of the active source baseline and must not be installed. Its identity and SHA are documented in Volume 5 only to preserve the audit trail.
+
+## Phase status
+
+The project remains in Hybrid-vs-active source/data research. No active Smali source has been modified, no approved patch has been produced, no APK has been built and no runtime test has been performed. Do not create further patches or begin integration until the research is complete and the project owner explicitly authorizes that phase.
