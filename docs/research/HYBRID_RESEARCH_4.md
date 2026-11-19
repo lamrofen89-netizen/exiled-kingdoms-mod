@@ -824,3 +824,36 @@ No Smali or gameplay code was changed. No APK build or runtime test was performe
 - Actual active Spawn data and per-NPC classifier parity.
 - Active proc marker/suppression design for Mage Barrier and `MyMod.stormStrike`.
 - Whether to scale Sacred Fire's two independent packets identically (source-level Hybrid predicate suggests yes).
+
+
+## Dungeon Trials UI arbitration: active HUD mode resolved
+
+A follow-up audit of the active HUD singleton resolved the remaining mode gate.
+
+### Active mode field and API
+
+In active `Le/a/d/y` (source label `GameHUD.java`):
+
+- Instance field `a:I` stores the current HUD mode.
+- The constructor initializes `a = 0`.
+- Public `p()I` returns this field directly.
+- Public `c(I)V` assigns the requested mode to `a` and updates HUD actor visibility.
+- Public `f()V` switches between the normal HUD and the alternate modes; when returning from mode 2 it sets mode 0 and unpauses the game.
+- The active HUD singleton is `J()Le/a/d/y;`; its Stage getter is `a()Lcom/badlogic/gdx/scenes/scene2d/Stage;`.
+
+This provides the active equivalent of Hybrid's `GameHud.getMode() == 0`: check `Le/a/d/y.J().p() == 0`. The zero state is the constructor/default gameplay HUD mode; modes 1 and 2 are alternate HUD presentations entered through `c(I)V`. Exact user-facing labels for modes 1 and 2 are not required for the gate.
+
+### Complete active-compatible gate
+
+The active implementation can now reproduce the Hybrid arbitration conditions without adding a parallel manager:
+
+1. Resolve the existing HUD singleton and Stage.
+2. Require `Le/a/d/y.p() == 0`.
+3. Require Player to exist and `Player.N() == false` (inherited from `MapActor`; true means DEAD or DISABLED).
+4. Iterate `Stage.getActors()`; reject if any top-level actor is a visible `Window` still attached to that Stage.
+
+The visible Window scan detects the active ConversationWindow and ordinary Dialog windows. It is still useful even with the mode gate because conversations and modal dialogs are independent blockers.
+
+**Result:** the Hybrid `MobIntro.canShowNow()` conditions now have a verified active-side mapping for Stage, HUD mode, Player alive/disabled state, and visible Window arbitration. The active archive has no MobIntro queue/state, so only the shared presentation gate is being mapped; no claim is made that the Hybrid intro-card queue itself exists in active.
+
+No Smali or gameplay code was changed. No APK build or runtime test was performed.
