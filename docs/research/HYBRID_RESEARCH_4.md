@@ -919,3 +919,60 @@ These are Hybrid source behaviors, not corrections. A port intended to preserve 
 - Therefore the 559-record distribution must not be used as the active game's confirmed population or as a basis for final balancing.
 
 Next required artifact for exact parity: the active build's `assets/data/rules/bestiary.txt` (or its containing assets/data archive).
+
+
+## Dungeon Trials family damage: proc-event tagging feasibility
+
+A follow-up audit traced the active HIT dispatch path and the two known secondary event generators. This determines whether Hybrid's `DamageData.setProc` exclusion can be reproduced without adding a field to the original active `DamageData` class.
+
+### Active dispatch is synchronous for the relevant call form
+
+**CONFIRMED**
+
+1. `GameObject.a(String, int, DamageData)` delegates to the five-argument overload with empty text and delay `0.0f`.
+2. `GameObject.a(String, int, String, float, DamageData)` passes the same `DamageData` reference to `MessageRouter.a(...)`.
+3. `MessageRouter.a(...)` checks the delay. When it is zero, it immediately resolves the receiver with `GameLevel.c(receiverId)` and directly calls `receiver.a(name, senderId, data, damageData)`. It does not enqueue a delayed Message.
+4. Active `Character.a(String, int, String, DamageData)` stores the exact incoming object reference in `Character.receivedDamage`, then delegates to the ordinary message handler.
+5. The central `Character.a(String, int, String)` HIT branch reads that same `receivedDamage` object and clears the field after processing.
+
+The relevant `stormStrike` and Mage Barrier sends use the zero-delay three-argument GameObject form. Their DamageData references therefore remain identifiable through the central HIT receiver during the same call stack.
+
+### Secondary event source semantics
+
+**Mage Barrier retaliation**
+- The reflection creates a fresh Shock `DamageData` and sends it from the defending Character to the original attacker.
+- When the defending Character is the Player and the original attacker is an NPC, the reflection is Player-attributed and targets an NPC. It therefore satisfies the visible outer conditions of the family-boon hook unless explicitly marked as proc.
+- When the defender is an NPC, the reflected sender is an NPC and it does not satisfy the Player-attacker predicate. Tagging every Mage Barrier reflection is still safe and simpler than branching by sender.
+
+**MyMod.stormStrike**
+- The method receives the original `DamageData`, attacker Character, target Character, and effect parameter.
+- It creates a new Shock `DamageData` for each eligible nearby NPC and sends a separate `HIT` from the original attacker to that NPC.
+- If the original attacker is Player, these secondary hits are Player-attributed and satisfy the family-boon outer predicate. They are secondary/proc damage and should be excluded.
+- The generated DamageData objects are fresh per target; they are not the original attack DamageData and do not inherit a reliable proc marker through `procs`.
+
+### Candidate non-invasive marker
+
+A helper-only identity tag is technically viable for these zero-delay send paths:
+
+- New helper class owns an `IdentityHashMap<DamageData, Boolean>` (or identity-backed set).
+- Sender hooks call `markProc(data)` immediately before the existing `GameObject.a("HIT", targetId, data)` call.
+- The central HIT receiver calls `consumeProc(receivedDamage)` before applying any family multiplier. A consumed marker means skip only the family bonus; continue the game's normal damage and proc processing.
+- Sender hook calls `clearProc(data)` after the synchronous send as a cleanup fallback in case the receiver actor cannot be resolved. If the receiver consumed it, this cleanup is a no-op.
+
+This avoids changing the original `DamageData` layout and avoids misusing `DamageData.procs` or the projectile boolean. It also avoids a global boolean/depth flag that could accidentally suppress nested unrelated HIT events. The identity tag must be consumed exactly once and removed on both normal delivery and sender-side cleanup.
+
+Potential hooks are narrowly scoped:
+- one Mage Barrier reflection send in active `Character.smali`;
+- the secondary send inside active `MyMod.stormStrike`;
+- one central consume check at the start of the active Character HIT receiver.
+
+**UNRESOLVED:** The identity-map helper design has not been implemented or runtime-tested. Exception-safe cleanup and any non-zero-delay future callers must be handled if the design is extended beyond the two confirmed zero-delay sources.
+
+### Important non-proc distinctions
+
+- Sacred Fire's second Undead-only packet is a separate intended skill-damage event, not a confirmed proc. Do not mark it with this suppression helper.
+- Cleave's extra target hits are ordinary skill damage events and should remain eligible.
+- Player-owned Trap/MapEffect events can satisfy the visible Hybrid predicate if their DamageData is not marked proc. Do not blanket-exclude them by source type.
+- Active `DamageData.procs` remains an effect list, not a source/proc boolean.
+
+No Smali or gameplay code was changed. No APK build or runtime test was performed.
