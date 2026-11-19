@@ -13,6 +13,9 @@ Dedicated continuation of the Dungeon Trials audit. Volume 4 retains the active 
 
 All archive inspections and Smali analysis use Python. Findings are source-level only. No Smali changes, APK build or runtime tests are implied.
 
+
+**Chronology note:** the detailed findings below preserve the order of the audit. Later correction and active-data sections supersede earlier hypotheses or unresolved notes where they conflict. The current authoritative baseline is listed above; the current cold-start summary is in `HYBRID_COLD_START.md`.
+
 ## Dungeon Trials audit: exact Hybrid rules and active archive mapping
 
 ### Eligibility and hostile census
