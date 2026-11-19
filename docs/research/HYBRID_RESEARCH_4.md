@@ -412,6 +412,8 @@ The active archive does have the same class of ambient-light control as Hybrid; 
 - That `Color e` field is read by `smali/c/c.smali` shader code. This confirms that the field is the active RayHandler ambient color, not an unrelated color value.
 - `smali/e/a/a/a.smali` has source name `GameLevelRenderer.java`. Its `d:Lc/f;` field is the RayHandler instance.
 - Active `GameLevelRenderer.a(F)V` is called from GameScreen every frame. It selects baseline ambient colors from the current hour and map/weather state, then invokes RayHandler's `a(FFFF)V` setter.
+- Active `GameData.s()F` returns the `gameTime:D` field as float; `GameLevel.c()F` delegates to it. Active `FDUtils.b()I` converts this clock to hour with `(int)time % 1080 / 45`.
+- Hybrid `BloodMoon.isBloodNight(D)` uses the same 1080-unit day and 45-unit hour constants, then checks the five-day cycle. The active clock/timebase is therefore compatible; no second clock is needed. For exact cycle arithmetic, use the double `GameData.gameTime` rather than relying only on the renderer's float hour accessor.
 - The active renderer's normal hour groups include 23:00–05:59, 06:00/22:00, 07:00/21:00, 08:00/20:00 and daytime 09:00–19:00. Existing colors are not the same as Hybrid's Blood Moon tint.
 
 Hybrid's `BloodMoon.ambient(hour)` supplies these override values while the Blood Moon is active:
