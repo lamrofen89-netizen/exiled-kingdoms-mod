@@ -93,3 +93,26 @@ See [COMPANION_GRIMOIRE_DRAG_QUICKBAR_AUDIT_2026-11-18](../../COMPANION_GRIMOIRE
 - USER-RUNTIME-REPORTED: Log 19 symptoms; accessor crash resolution; Log 16/19 ItemManager integrity evidence.
 - STATIC-ONLY: historical DoubleTap patch generation/checks and 2026-11-18 drag audit.
 - NOT VERIFIED: whether DoubleTap patch was installed; why tapping a different occupied equipment slot did not change selection in the user's runtime; exact runtime listener arbitration; full Quickbar binding notification coverage.
+
+
+## Additional recovery: exact DoubleTap patch payload and listener overlap
+
+The generated `Companion_Grimoire_DoubleTap_Unequip_patch_v1.zip` was materialized and compared byte-for-byte at file level with the current `f3bb...` archive.
+
+- Patch ZIP SHA-256: `9b7d018d7d39dfb79865a83330546ed752bbb48a8826872ca253726756545604`.
+- ZIP contains exactly two files: `GrimoireCompanionGearV5.smali` and `GrimoireCompanionGearV5$SlotTap.smali`.
+- ZIP CRC passed.
+- Diff against current `f3bb...` source confirms the patch is **not integrated** in the current archive.
+- Patch changes `showSlotTooltip(I)V` so it selects an occupied slot without toggling/unequipping. It adds `handleEquipmentSlotDoubleTap(I)V`, which only unequips if the same equipment slot is still selected and its physical item ID still matches.
+- `SlotTap` tracks per-listener `SystemClock.uptimeMillis()`; a repeat at or below 450 ms calls `handleEquipmentSlotDoubleTap`, while the first/late tap performs selection. Long press resets the pending double tap.
+- This is static patch content only. No independent Apktool build, install or user runtime result is recorded.
+
+Newly confirmed listener topology in current source:
+- `makeSlot(...)` attaches `SlotTap` first to each equipment Table.
+- It then assigns the equipment target code (200..211) as the Table user object and attaches a `BagDrag` listener to that same Table.
+- `BagDrag.touchDown` returns true for an occupied equipment slot and accepts it as a drag source.
+- `BagDrag.touchDragged` begins dragging when squared pointer displacement exceeds 50.0 (approximately 7.1 stage units).
+- Therefore occupied equipment cells have two gesture/input listeners attached to the same actor: selection/double-tap handling and drag handling. This is a concrete listener overlap. It is a plausible contributor to the reported selection inconsistency, but the source alone does not prove that it suppresses the tap callback. Verify actual Scene2D event delivery before changing listener behavior.
+- Empty equipment cells still receive `SlotTap`, but `BagDrag.touchDown` declines them because no equipment item exists; `showSlotTooltip` then returns early for the empty slot.
+
+This narrows the next investigation: trace/diagnose both listeners on one occupied equipment Table and establish whether the tap callback is delivered after the drag listener's touchDown/touchDragged/touchUp sequence. Do not simply remove BagDrag from equipment; it is required for equipment→bag drag.
