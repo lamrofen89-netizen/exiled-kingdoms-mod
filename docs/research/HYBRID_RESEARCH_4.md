@@ -857,3 +857,65 @@ The visible Window scan detects the active ConversationWindow and ordinary Dialo
 **Result:** the Hybrid `MobIntro.canShowNow()` conditions now have a verified active-side mapping for Stage, HUD mode, Player alive/disabled state, and visible Window arbitration. The active archive has no MobIntro queue/state, so only the shared presentation gate is being mapped; no claim is made that the Hybrid intro-card queue itself exists in active.
 
 No Smali or gameplay code was changed. No APK build or runtime test was performed.
+
+
+## Dungeon Trials family classifier: ENB bestiary reference-data analysis
+
+A relevant reference data file was located in the user's decompiled reference repository. This does **not** replace the missing active APK data and is not treated as proof of compatibility with the current Smali upload.
+
+### Reference files and provenance
+
+- ENB reference: `knightdx91-alt/Exiled-kingdoms/recovered_mods/enb/assets/assets/data/rules/bestiary.txt`
+  - repository commit: `dd2c5a93dc454c0c4581137b9117e72cda4c9196`
+  - blob SHA: `e97c3acd103769d3637d800655d98b6211146896`
+  - 559 Spawn records.
+- Base reference counterpart: `recovered_mods/base/assets/assets/data/rules/bestiary.txt`
+  - same repository commit
+  - blob SHA: `a07c52bdbd9f7f0375abae53b1973f53a9c19739`
+  - 419 Spawn records.
+
+The ENB reference has 140 additional Spawn IDs and no removed IDs relative to the base reference. Among shared IDs, 8 records differ in at least one classifier input (`attributes`, `sprite`, `class`, or `spawn_ID`). Only one of those 8 changes alters the four-way Dungeon Trials category:
+
+- `stormknight_captain`: base attributes `[shield][toxic_aura]` classify as `SOLDIER` / People; ENB adds `[toxic_elemental]`, which classifies as `ACID` / Monsters.
+
+This is direct evidence that small Spawn-data changes can change the family boon category even when the displayed NPC identity and character class remain unchanged.
+
+### Exact Hybrid classifier applied to the ENB reference
+
+The audit applied the ordered `MobAbilities.familyOf(Spawn)` rules and `DungeonTrials.kindOf(Family)` grouping from the supplied Hybrid Smali to all 559 reference records.
+
+| Boon family | ENB reference records |
+|---|---:|
+| Undead | 75 |
+| Beasts | 76 |
+| People | 298 |
+| Monsters | 110 |
+| **Total** | **559** |
+
+These are counts across all Spawn definitions, not counts of hostile NPCs or Dungeon Trials populations. They are reference-data statistics only, not verified active-game totals.
+
+### Important classifier edge cases confirmed by the code and reference records
+
+The helper `MobAbilities.any()` uses `String.contains()`, not exact token matching. The ordered checks therefore produce several non-obvious results:
+
+- `vorator`, `vorator_matriarch`, and `vorator_grozza` become `VERMIN`: the earlier substring check for `rat` matches the ending of `vorator`, before the later `vorator` → `CAT` check can run.
+- `dragon_priest` becomes `DRAGON` before the `[goblin]` attribute branch is reached.
+- `hellhound` becomes `FIRE` because `[fire_elemental]` is evaluated before the beast-family mapping.
+- `demonic_spider` and `C12_demonic_wolf` become `DEMON` because the `demon` substring check precedes the beast-family branch.
+- `stormknight_captain` changes from People to Monsters solely because the ENB record adds `[toxic_elemental]`; the generic elemental branch defaults to `ACID` when it is not fire, ice, or shock.
+
+These are Hybrid source behaviors, not corrections. A port intended to preserve Hybrid parity must preserve the order and substring semantics unless the user explicitly requests a balance/design change.
+
+### Status and compatibility boundary
+
+**CONFIRMED**
+- The reference repository contains a distinct ENB bestiary with 559 records and a base counterpart with 419 records.
+- 140 Spawn IDs are added in the ENB reference; none are removed relative to the base reference.
+- 8 shared records change one or more family-classifier inputs; only `stormknight_captain` changes its four-way boon category.
+- The Hybrid classifier's substring/order behavior produces the edge cases listed above.
+
+**UNRESOLVED**
+- Whether this exact ENB reference bestiary matches the data packaged with the user's active `smali.zip` build. The active upload is Smali-only and contains no data entries.
+- Therefore the 559-record distribution must not be used as the active game's confirmed population or as a basis for final balancing.
+
+Next required artifact for exact parity: the active build's `assets/data/rules/bestiary.txt` (or its containing assets/data archive).
