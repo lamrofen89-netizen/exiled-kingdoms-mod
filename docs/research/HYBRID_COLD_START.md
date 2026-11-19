@@ -632,3 +632,14 @@ Active `Character.a(String,int,String)V` is currently `.locals 14`. In its outer
 Active `Rules.d(String)Spawn` linearly scans the Spawn array, so cache family category by normalized Spawn ID in the helper.
 
 Research only; no code changed or built.
+
+
+## Correction: DamageData proc phase (2026-11-19)
+
+The active low-level `Character.a(Damage,...)` method is not recursively self-calling. However, the central HIT handler calls it in two separate phases:
+1. Original `receivedDamage.damages` components.
+2. Later `receivedDamage.procs` DamageEffect processing.
+
+Hybrid `SetEffects.modifyIncoming()` is invoked for each original `DamageData.damages` component in `Character.receiveDamage()`; the later `DamageData.procs` effects are processed separately. Thus the family helper must stay in the active outer `:cond_39` loop over `receivedDamage.damages` only, before the critical/non-critical branch. Do not hook the shared low-level Damage method or the later proc loop.
+
+This supersedes earlier "recursive child damage" wording. Detailed evidence: `HYBRID_RESEARCH_4.md`.
