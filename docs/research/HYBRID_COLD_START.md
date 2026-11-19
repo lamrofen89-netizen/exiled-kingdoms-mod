@@ -78,7 +78,7 @@ Detailed evidence: [HYBRID_RESEARCH_5.md](HYBRID_RESEARCH_5.md).
 - Active `rules(8).zip` contains 607 Spawn records, all with unique non-empty IDs.
 - Exact Hybrid classifier on active records: Undead 80, Beasts 84, People 322, Monsters 121.
 - Compared with the GitHub ENB reference (559 records), active data has 48 additional IDs and 28 shared records with changed classifier inputs; only `familiar_2` changes boon category (Beasts → Monsters) because active data has corrected `[shock_elemental]`.
-- Hybrid assigns a real family only if the NPC is not summoned, not a companion, and hostile to Player. Otherwise the initialized Mob retains `Family.NONE`, which maps to the Monsters boon. Active equivalents: `NPC.summoned`, full companion predicate `NPC.P()Z`, and `GameObject.i()Z`. Do not substitute the narrower `NPC.I0()Z`.
+- Hybrid assigns a real family only if the NPC is not summoned, not a companion, and hostile to Player. Otherwise the initialized Mob retains `Family.NONE`, which maps to the Monsters boon. Active equivalents are confirmed: `MapActor.N()` is true exactly for DEAD/DISABLED; `NPC.summoned` is the summoned flag; `NPC.P()` checks actual Party membership by spawn_id + tag and AI.b(); `NPC.I0()` only checks CompanionAI type and is too narrow; `GameObject.i()` checks current worldfactions against Player code 100.
 
 **Damage/proc policy**
 - Active `DamageData` has no Hybrid `setProc` boolean.
