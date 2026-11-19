@@ -52,7 +52,19 @@ The wrapper:
 
 This is an actual item-backed consumable system. It is not equivalent to Hybrid `MobTactics.tick()` potion behavior, which uses a per-mob one-time flag and a one-second animation delay before directly healing 30% max HP without consuming a configured inventory item.
 
-**Compatibility rule:** do not transplant Hybrid's potion branch over AIWrapper and do not make MobBrain consume the same action opportunity twice. Any future tactical action arbitration must explicitly preserve AIWrapper's current invocation and cooldown semantics.
+**Compatibility rule:** Hybrid's direct-heal potion branch is explicitly disabled for our port. Replace it with AIWrapper's configured, quantity-backed consumable behavior. Do not make MobBrain consume the same action opportunity twice. Any future tactical action arbitration must preserve AIWrapper's current invocation and cooldown semantics.
+
+## Explicit design decision: disable Hybrid MobTactics potion
+
+**USER DECISION — REQUIRED FOR IMPLEMENTATION**
+
+- Do not port or activate the Hybrid potion behavior implemented in `MobTactics.tick()`.
+- Specifically, disable/omit the Hybrid one-time potion branch that waits for its animation and then directly restores 30% of max HP without consuming a configured inventory item.
+- Replace that behavior with the active mod's existing `AIWrapper` consumable mechanism: configured consumable IDs and quantities, HP/mana threshold selection, quantity decrement/removal, game-log entry, and the existing 3-second per-NPC cooldown.
+- `AIWrapper` remains the authoritative owner of enemy potion use. Do not run both systems for the same NPC/action and do not grant free Hybrid healing in parallel.
+- Hybrid tactical behavior may still be studied and selectively ported, but any potion-related tactical branch must defer to `AIWrapper` or be removed.
+
+This is an explicit project requirement, not merely an integration suggestion. It supersedes any earlier proposal to preserve Hybrid's direct-heal potion branch.
 
 ## Hybrid PatrollerAI integration pattern
 
