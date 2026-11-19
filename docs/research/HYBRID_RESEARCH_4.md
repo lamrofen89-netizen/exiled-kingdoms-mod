@@ -368,3 +368,54 @@ The source-level pause/resume candidate for Trials UI is therefore `GameLevel.b(
 - Whether the proposed Trials dialog should own the pause transition or use the existing global pause arbitration pattern.
 - Exact unpause side effects for the specific screen/UI state in which Trials will close; this must be checked against the chosen dialog lifecycle.
 
+
+
+## Dungeon Trials follow-up: active stat integration points for general boons
+
+This pass inspects the exact current active archive `smali.zip` (SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`) with Python. The findings below identify real active calculation methods; they do not implement or test any boon.
+
+### Directly identified active stat calculations
+
+| Hybrid general boon | Active calculation path | Finding |
+|---|---|---|
+| Max HP +3%/level | `CharacterSheet.B()I` | Confirmed max-HP getter. It combines level/traits, `CharacterStats.f()I`, inventory HP, `BonusSet.HP`, and other bonuses. A hook at the final result can apply a percentage without mutating cached base stats. |
+| Armor +2/level | `CharacterSheet.h()I` | Confirmed armor getter. It combines base/attribute armor, shield/trait effects, `BonusSet.armor`, inventory and effect bonuses. Existing flat `BonusSet.armor` is already included. |
+| Critical chance +1%/level | `CharacterSheet.o()I` | Confirmed weapon critical chance getter. It reads `WeaponStats.critChance` and applies melee/ranged multiplier fields from `BonusSet` when those multipliers exceed 1.0. The `BonusSet.critChance` field is declared private but is not read in this getter; do not assume it is a working additive hook. |
+| Attack speed +2%/level | `CharacterSheet.H()I` via `SheetBonus.b(CharacterSheet, weaponType)F` | Confirmed weapon-speed calculation. `H()` multiplies `WeaponStats.speed` by the SheetBonus multiplier. The multiplier currently contains Rapid Fire and Flurry branches and otherwise returns 1.0. This is a narrow candidate integration seam, but its percentage direction must be reconciled with the game's speed/delay convention before implementing. |
+| Movement speed +2%/level | `Character.speedModifier` and private `Character.z0()F` | The movement calculation uses the actor's `speedModifier`, then applies slowed/rooted/speed status logic and `h0()`. Player `h0()` returns 1.0; NPC `h0()` has AI-state behavior. This is not a CharacterSheet stat and should not be implemented by altering a global speed field or NPC Spawn defaults. A player-only movement hook remains to be designed. |
+
+### Important implementation constraints
+
+- `CharacterSheet.B()I`, `h()I` and `o()I` are called by gameplay, UI, bestiary and other systems. A final-result hook changes all consumers consistently, but must be scoped to the intended recipient (Player only for the Hybrid boon) and must avoid recursive getter calls.
+- `CharacterSheet.B()I` includes cached `CharacterStats.f()I` and an explicit `BonusSet.HP) addition. The cached base is not itself the right place to persist a percentage boon; changing `modBonusHP` or `BonusSet.HP` on every recalculation risks cumulative stacking unless the value is derived from a stable base.
+- `CharacterSheet.h()I` already includes flat armor bonuses from `BonusSet.armor`. A +2-per-level armor boon could conceptually be another derived flat term, but adding it to the shared BonusSet instance may affect companion/NPC sheets or other consumers if ownership is not checked.
+- `CharacterSheet.o()I` has distinct hardcoded-weapon, ranged and melee branches. Any +1% critical boon must be applied after those branches to avoid missing hardcoded weapons or applying the modifier twice through the existing ranged/melee multipliers.
+- `SheetBonus.b()` currently returns multipliers for Rapid Fire/Flurry. A future boon multiplier must compose multiplicatively with those effects, not replace their return values.
+- `Character.z0()F` is private and used internally by Character movement logic. No external call sites were found in the archive. It is a candidate for a narrowly scoped in-method hook, but it is not yet verified whether applying the modifier there has the intended behavior for all actor states.
+- The family-damage boon is not a CharacterSheet stat. Active attack construction `CharacterSheet.a(FIZZ)DamageData` happens before the target's enemy family is known. Therefore it cannot correctly apply a target-family bonus at construction time. It needs a target-aware point in the active damage pipeline, after attacker and target are both known and before final HP damage is committed. The exact safe insertion point remains unresolved.
+
+### Current recommendation
+
+1. Implement general boons as derived, Player-scoped modifiers in a new helper, with small hooks at verified calculation seams.
+2. Keep the base `CharacterStats` cache and existing `BonusSet` values unchanged; derive bonus levels from the Trials-owned persistent keys at read time.
+3. Treat attack speed and movement speed as separate follow-up prototypes because their internal timing semantics differ from ordinary additive stats.
+4. Defer family damage until the target-aware damage path is fully mapped.
+5. Do not port the Hybrid reward UI's call to Player inventory recalculation until the active recalculation path is verified; the active Player methods have different responsibilities and the old method name must not be copied.
+
+### CONFIRMED
+- `CharacterSheet.B()I` is the active max HP getter and includes `BonusSet.HP`.
+- `CharacterSheet.h()I` is the active armor getter and includes `BonusSet.armor`.
+- `CharacterSheet.o()I` is the active weapon critical chance getter with separate melee/ranged modifier branches.
+- `CharacterSheet.H()I` computes weapon speed through `SheetBonus.b()`.
+- `SheetBonus.b()` currently implements Rapid Fire and Flurry speed multipliers.
+- Character movement uses `speedModifier` and private `Character.z0()F`; Player and NPC override `h0()` differently.
+- No active enemy-family damage bonus path equivalent to Hybrid `DungeonTrials.outgoing()` was identified in this pass.
+
+### UNRESOLVED
+- Whether Hybrid's attack-speed +2% means increasing attacks per second or reducing the game's attack-delay value; this must be resolved from Hybrid's actual call sites and UI text before choosing multiplier direction.
+- Exact Player-only guard available at each proposed CharacterSheet hook without relying on a global singleton in contexts where non-Player sheets are being queried.
+- Whether `Character.z0()F` is the correct movement-speed integration point for Player pathfinding, animation and all movement states.
+- Exact active target-aware damage commit hook for family-specific bonuses.
+- Active recalculation method to refresh current HP after a max-HP boon is chosen without healing or damaging the Player unintentionally.
+
+No Smali, rules, assets, APK or gameplay state modified or tested.
