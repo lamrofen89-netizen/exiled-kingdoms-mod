@@ -702,3 +702,47 @@ The constructor boolean used by these packets is not a proc marker. Active \`Dam
 
 No Smali or gameplay code was changed. No APK build or runtime test was performed.
 
+### Secondary HIT generator follow-up: Mage Barrier and ordinary skill attacks
+
+A second proc-like active HIT source was found by scanning every active Smali literal \`"HIT"\` and opening the surrounding call sites.
+
+#### Mage Barrier retaliation
+
+Active \`Character.a(Damage, int, boolean, int)V\` contains a reactive Mage Barrier branch:
+
+- It inspects the original attacker's \`WeaponStats.ranged\`; the retaliation branch proceeds only when the original attack is not ranged.
+- It reads the defender's \`mage_barrier\` skill level and performs the level-dependent chance check.
+- On success, it creates a separate Shock \`DamageData\` packet and sends a \`HIT\` from the defender (\`p0\`) to the original attacker (\`v2\`).
+- It marks the original attacker with \`wasJustHitByMageBarrier = true\`, preventing immediate repeat reflection in the same exchange.
+- The packet constructor passes \`false\` for the Damage boolean, which means \`Damage.projectile = false\`; it does not mark the event as a proc.
+
+This is a genuine reactive secondary damage event. If the defender is the Player and the original attacker is an NPC, the central HIT receiver sees a Player sender and NPC target, so a naive family-bonus hook would scale the Mage Barrier retaliation as though it were an ordinary outgoing hit. Hybrid's \`setProc\` exclusion is the relevant parity concern, but active DamageData has no matching marker.
+
+#### Ordinary skill attack packets
+
+The remaining Character-originated HIT sends in \`Character.a(String, int, String)V\` belong to the normal attack/action branch. The nearby skill/action branches include the base attack, Cleave's additional target loop, Bash, Whirlwind and Charge. These are deliberate attack/action damage packets rather than the two identified reactive/secondary effect paths. They should not be globally suppressed merely because one action sends more than one HIT event or hits multiple targets.
+
+#### Current active HIT source classification
+
+| Source | Sender attribution | Classification for family-boon audit |
+|---|---|---|
+| Base Character attack and normal attack-skill branches | Attacking Character | Ordinary attack/action events |
+| Cleave extra target hits | Attacking Character | Ordinary skill-generated attack events |
+| Sacred Fire first packet | Skill user | Ordinary skill damage |
+| Sacred Fire Undead-only second packet | Skill user | Intentional additional skill damage; not a generic proc marker |
+| Player-owned Projectile | Projectile owner | Owner-attributed attack event |
+| Player-owned Trap | Trap owner | Owner-attributed trap event |
+| Player-owned MapEffect | MapEffect owner | Owner-attributed effect event |
+| \`MyMod.stormStrike\` secondary Shock | Original attacking Character | Proc-like secondary event; suppression candidate |
+| Mage Barrier retaliation Shock | Defending Character | Reactive proc-like secondary event; suppression candidate |
+| Unowned MapEffect fallback | No actor sender (direct damage) | Not Player-attributed through central HIT |
+| ScriptedAction \`LoseHP*\` calls | Direct damage call | Not an actor-to-actor HIT event |
+
+The table classifies the observed active source paths, not a guarantee that no other dynamic message producer exists. The scan is based on explicit Smali HIT literals and the known sender/receiver message route.
+
+#### Updated proc policy implication
+
+The minimum known active suppression set now includes both \`MyMod.stormStrike\` and Mage Barrier retaliation. A helper that only checks sender type, target type and positive HP damage would incorrectly award family scaling to both when the Player is the sender. Sacred Fire's second packet is different: it is an intentional skill damage packet and should remain eligible unless a deliberate balance rule says otherwise.
+
+No active source marker currently distinguishes these event classes in DamageData. A narrow source-specific suppression at the two known generation points is possible, but a general marker carried with each DamageData event would be more robust if more secondary generators are discovered. Any such marker must be added without changing the meaning of the existing \`Damage.projectile\` boolean or the \`DamageData.procs\` effect list.
+
