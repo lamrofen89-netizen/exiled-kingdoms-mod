@@ -195,7 +195,7 @@ The active archive does not contain the Hybrid `Rules/Nemesis`, `MobAbilities` o
 
 - Active `NPC.E()V` is the narrow candidate hook for an eventual `MobBrain.onNpcDeath(NPC)` or separate helper call. It must be placed only after the early regeneration/immortality/companion recovery branches, so a recoverable NPC is not treated as killed.
 - Active Player damage handling is the candidate point to record the latest valid attacker ID; active `Player.E()V` is the later point to process hero death. These two hooks must be coordinated, and the stored attacker must be cleared after use/level reset to avoid stale attribution.
-- A future `NPC.E()V` extension should be idempotent unless a one-shot guarantee is established. The current source confirms the virtual death dispatch, but does not yet prove whether every route can invoke the handler more than once; do not assume either behavior.
+- The normal Character damage route guards the ordinary terminal death call with `MapActor.N()Z`, and NPC.E removes a Party member before the actual death completes; after state `e`, the normal second branch will not call it again. However, NPC.E itself has no entry guard, so any future direct/script invocation could repeat its pre-super reward side effects. Keep a new Nemesis callback idempotent even though the inspected ordinary damage path is one-shot.
 - Nemesis is not a self-contained feature: its Champion eligibility, damage history, family/quirk learning and ambush presentation depend on MobQuirks, MobAbilities, MobIntro and Champion data. A staged port should first implement a reduced, active-compatible Nemesis state machine only after the MobRuntime/Champion data model is defined.
 
 ### CONFIRMED
