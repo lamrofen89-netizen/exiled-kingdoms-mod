@@ -151,6 +151,72 @@ The active archive does not contain the Hybrid `Rules/Nemesis`, `MobAbilities` o
 - Whether an active-compatible Champion registry can be built from available Spawn/rules data without importing the Hybrid MobAbilities/MobQuirks dependency graph.
 - Exact save/load lifecycle timing for player-specific Nemesis keys in the active mod.
 
+## Blood Moon audit: timing, effects and active port boundaries
+
+### Hybrid schedule
+
+Hybrid `Rules/BloodMoon.smali` defines a five-day cycle. The day length is 1080 game-time units, with 45 units per in-game hour. Blood Moon is active from 21:00 through 04:59 on the fifth day of each cycle. The 00:00..04:59 portion is attributed to the preceding in-game day, so the event is one continuous night rather than splitting at midnight.
+
+The event is active only when the current map's `GameMap.outdoor` flag is true. Indoor maps do not receive the Blood Moon combat, XP or ambient effects.
+
+### Gameplay effects
+
+- Enemy damage multiplier: 1.25.
+- XP multiplier: 1.5, rounded to the nearest integer by `adjustXp`.
+- Kill drops: Blood Shards, item ID `0x22A6`, subject to race and level rules.
+- Event announcement: checks once per accumulated second and announces rise/fall only when the active state changes.
+- Ambient colors: `ambient(hour)` returns four RGBA-like float values for selected night hours; the Hybrid renderer feeds these to LibGDX `RayHandler.setAmbientLight(FFFF)`.
+
+The damage multiplier is applied during Hybrid `CharacterSheet.createDamage(...)`. The code compares the attacking CharacterSheet against the Player's sheet and multiplies damage by 1.25 when they differ. This is not strictly a faction/hostility check: a companion's sheet also differs from the Player's, so the source code's condition can include companion attacks. This is a source-level observation, not an assumption about intended design.
+
+XP is adjusted in Hybrid `NPC.die()` after the base XP calculation and the respawn penalty, before awarding experience to the Player.
+
+### Blood Shard drop rules
+
+The kill handler ignores null arguments, summoned NPCs and kills outside an active Blood Moon. It also requires the killed NPC's level + 4 to be at least the Player's level.
+
+`shardsFor(race, level)` then applies:
+- Null race, `MONSTER_WEAK`, `NPC`, and levels below 10: 0.
+- `BOSS`: 5 shards.
+- `MINIBOSS`: 3 shards.
+- `MONSTER_STRONG` at level 10+: 2 shards on a 60% roll, otherwise 1.
+- Other eligible races require level 12+ and have a 25% chance to drop 1 shard.
+
+The shard items are created as a loot list and dropped at the NPC's coordinates.
+
+### Active archive comparison
+
+- Active `GameData` retains the `gameTime:D` field. Its obfuscated getters `q()D` and `s()F` return the double and float game-time values respectively. The underlying clock field therefore exists; the five-day schedule can be calculated without adding a second clock.
+- Active `GameMap.outdoor` is present, so the outdoor-only condition has a direct data counterpart.
+- Active `CharacterSheet.a(FIZZ)DamageData` is the current damage-construction method inspected for this comparison. It contains the active mod's current damage modifiers and hooks, but no BloodMoon multiplier.
+- Active `Player.update(F)` has no BloodMoon tick/announcement call.
+- Active NPC death/reward handler `NPC.E()V` has no BloodMoon XP adjustment or shard-drop call.
+- The active archive has no `BloodMoon` class and no `RayHandler.setAmbientLight(FFFF)` call. Its named `Render/GameLevelRenderer.smali` is only a small stub; the real renderer is obfuscated and uses a different integration surface from Hybrid's named renderer.
+
+### Integration interpretation
+
+- Blood Moon's schedule and outdoor gate are comparatively independent and can be implemented in a new helper using the existing game clock and map flag.
+- Damage and XP multipliers must be inserted at the active damage-construction and NPC reward boundaries respectively, preserving existing PassiveSchoolXP and other active hooks.
+- The source code's sheet-inequality check should not be copied blindly if the design goal is to buff hostile enemies only. A future implementation should decide explicitly whether companions and summons are affected.
+- Blood Shard drops can be ported independently once the active item data confirms item ID `0x22A6) exists and has the intended definition. The current Smali archive alone does not verify the active item database entry.
+- The ambient-color effect is not a direct port candidate yet: the Hybrid RayHandler call has no named active counterpart. It needs a separate active renderer/lighting audit before any graphics hook is proposed.
+
+### CONFIRMED
+- Hybrid Blood Moon uses a five-day/1080-unit day schedule, 45 units per hour, and a 21:00..04:59 night window.
+- The early-morning segment belongs to the previous day in the cycle calculation.
+- Hybrid effects are gated by the map's outdoor flag.
+- Hybrid damage and XP multipliers are 1.25 and 1.5 respectively.
+- Blood Shard race/level/drop chances are defined in `shardsFor`.
+- Active game-time field and outdoor flag exist.
+- Active damage construction, Player update and NPC death/reward paths lack the corresponding Blood Moon calls.
+- Active archive has no `RayHandler.setAmbientLight(FFFF)` invocation.
+
+### UNRESOLVED
+- Whether active rules/data define item ID `0x22A6) and whether it is free for this feature.
+- Exact active NPC XP award boundary and how it relates to the active `NPC.E()V` reward/death path.
+- Whether the active obfuscated renderer has an equivalent ambient-light/color layer that can accept a localized Blood Moon tint.
+- Intended balance policy for companion damage during Blood Moon.
+
 ## Enemy-system presence audit: exact current archive result
 
 A full Smali reference scan found:
