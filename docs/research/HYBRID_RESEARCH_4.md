@@ -310,7 +310,7 @@ For a clean standalone port, the challenge state/progress engine can be separate
 
 ### Active archive comparison
 
-The current active archive (`smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d)) has no `DungeonTrials`, `DungeonDialog`, `MobAbilities` or `MobQuirks` implementation.
+The current active archive (`smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`) has no `DungeonTrials`, `DungeonDialog`, `MobAbilities` or `MobQuirks` implementation.
 
 It does contain useful generic infrastructure:
 - `GameData.gameVariables` exists. Active `GameVariables.b(String)I` reads a variable; `GameVariables.b(String, int)Z` writes one. Missing `GL_` keys return zero, which matches the Hybrid state defaults. The active setter has additional quest/console side effects, so its exact call behavior should be respected.
