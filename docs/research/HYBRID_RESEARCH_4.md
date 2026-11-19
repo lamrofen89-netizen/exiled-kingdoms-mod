@@ -746,3 +746,24 @@ The minimum known active suppression set now includes both \`MyMod.stormStrike\`
 
 No active source marker currently distinguishes these event classes in DamageData. A narrow source-specific suppression at the two known generation points is possible, but a general marker carried with each DamageData event would be more robust if more secondary generators are discovered. Any such marker must be added without changing the meaning of the existing \`Damage.projectile\` boolean or the \`DamageData.procs\` effect list.
 
+### Complete active DamageData message-call census
+
+A second pass searched the exact invocation signature \`GameObject.a(String, int, DamageData)V\` across all active Smali files. It found **15 call sites**:
+
+| Source file / line | Count | Observed role |
+|---|---:|---|
+| \`Character.smali\` 5733, 5845, 6344, 6560, 6807, 7072 | 6 | Base attack, Cleave, Kick, Bash, Whirlwind and Charge attack/action packets |
+| \`Character.smali\` 10815 | 1 | Mage Barrier reactive Shock retaliation |
+| \`e/a/d/m1.smali\` 1842, 1866 | 2 | Sacred Fire ordinary and Undead-only extra packets |
+| \`Projectile.smali\` 564, 642 | 2 | Projectile collision/owner-attributed hit routes |
+| \`Trap.smali\` 728, 767 | 2 | Trap owner-attributed route and unowned Trap self-sender route |
+| \`MapEffect.smali\` 895 | 1 | Owner-resolved MapEffect HIT route; its no-owner branch uses direct damage instead |
+| \`MyMod.smali\` 304 | 1 | \`stormStrike\` secondary Shock event |
+| **Total** | **15** | All direct invokes of this exact DamageData message signature |
+
+This is a complete static call-site census for the exact invocation signature in the current active Smali archive. It does not prove that no code constructs an indirect message through a different wrapper or dynamically supplied message name, but the explicit \`HIT\` literals and this exact invocation census agree on the observed source set.
+
+The six ordinary Character action packets should remain eligible under the ordinary Player-to-NPC family guard. The two Sacred Fire packets should be evaluated independently. The two known proc-like exclusions are Mage Barrier retaliation and \`MyMod.stormStrike\`. Projectile, Trap and MapEffect sources retain owner attribution where their owner resolves; the Hybrid predicate itself does not impose a melee-only restriction, so these should not be excluded solely by source class.
+
+**Result:** the known active suppression problem is now bounded to two confirmed proc-like event generators, rather than an open-ended set of all secondary-looking damage events. A robust event marker is still preferable to inferring source type from damage type or the existing projectile flag.
+
