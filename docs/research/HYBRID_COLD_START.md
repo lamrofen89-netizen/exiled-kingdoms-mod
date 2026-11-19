@@ -85,6 +85,8 @@ Detailed evidence: [HYBRID_RESEARCH_5.md](HYBRID_RESEARCH_5.md).
 - Mage Barrier reflection is **not** excluded by Hybrid: its fresh DamageData does not set `setProc`; Player-originated reflection against an NPC remains eligible for the family boon.
 - Hybrid's eight `setProc=true` write sites exclude generated secondary strikes/ability hits, including a 20% Shock retaliation and Shell reflection. Mage Barrier reflection is explicitly unmarked and remains eligible. Recommended interpretation: exclude the active-only 25% Lightning Bolt Shock splash (`MyMod.stormStrike`) with a helper-owned identity tag; Hybrid has no exact counterpart, so this remains a policy choice.
 - Sacred Fire's second Undead-only packet is a separate intended skill-damage event, not a confirmed proc. Do not suppress it automatically.
+- Latest active direct HIT-dispatch census: 15 callsites. Kick, Bash, Whirlwind, Charge and both Sacred Fire packets are ordinary active-skill damage events; Mage Barrier remains unmarked/eligible. Only MyMod.stormStrike is the active-only secondary Shock event under policy review. The DamageData(DamageType,int,boolean) boolean means Damage.projectile, not proc.
+
 - Player-owned Trap/MapEffect events can satisfy the visible Hybrid predicate; do not blanket-exclude them by source type.
 
 **Active world and map data**
