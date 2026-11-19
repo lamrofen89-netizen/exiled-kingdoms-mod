@@ -976,3 +976,47 @@ Potential hooks are narrowly scoped:
 - Active `DamageData.procs` remains an effect list, not a source/proc boolean.
 
 No Smali or gameplay code was changed. No APK build or runtime test was performed.
+
+
+## Dungeon Trials family damage: exact per-component insertion boundary
+
+The Hybrid call chain was rechecked to establish whether the family multiplier applies once per HIT or once per Damage component.
+
+### Hybrid source
+
+The exact method is `SetEffects.modifyIncoming(Character target, Object attacker, Damage damage, DamageData data)` (not a whole-event `onHit` multiplier).
+
+Its order is:
+
+1. Require target and target sheet.
+2. Require non-null Damage with `Damage.hp > 0`.
+3. If DamageData is non-null and `setProc == true`, return.
+4. Call `DungeonTrials.outgoing(attacker, target, damage)`.
+5. Continue the other set-effect processing.
+
+`DungeonTrials.outgoing` then checks Player attacker, NPC target, positive HP damage, resolves the target family, reads the matching boon level, and scales that individual `Damage.hp` by integer percentage arithmetic.
+
+Therefore the family bonus is applied **per Damage component inside DamageData.damages**, not once to the aggregate DamageData and not once to the whole HIT event.
+
+### Active equivalent loop
+
+In the active central `Character.a(String, int, String)` HIT branch:
+
+- `receivedDamage` is checked for null.
+- The handler iterates `receivedDamage.damages`.
+- For each Damage entry, it invokes `Character.a(Damage, senderId, critical, index)`.
+- The current loop has the sender ID available as the HIT method parameter and the current DamageData object available through `receivedDamage`.
+
+This is the exact place to call a new helper once per outer DamageData component, immediately before the existing `Character.a(Damage,...)` call. The helper should receive target Character, sender ID, current Damage, and the exact received DamageData.
+
+Do **not** put the family multiplier inside the low-level `Character.a(Damage,...)` method: that method recursively applies component damage and is below the Hybrid insertion boundary. Doing so risks multiplying recursive child damage again.
+
+### Proc tag lifetime at this boundary
+
+For the two confirmed zero-delay secondary senders, the helper's identity marker can remain present throughout the synchronous receiver call. The per-component helper checks whether the exact DamageData object is marked; it skips the family multiplier for every component in that event. The sender clears the marker after the existing send call returns, with exception-safe cleanup required in implementation.
+
+This also avoids consuming the marker on the first component and accidentally allowing the second component of the same proc event to receive the bonus.
+
+**CONFIRMED:** the correct active insertion boundary is the outer HIT DamageData component loop, before each call to `Character.a(Damage,...)`.
+
+**UNRESOLVED:** implementation details and runtime validation remain pending. No Smali was changed.
