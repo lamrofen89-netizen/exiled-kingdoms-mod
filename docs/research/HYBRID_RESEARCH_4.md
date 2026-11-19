@@ -301,7 +301,7 @@ The 29 Hybrid Champion Spawn IDs were checked against active `rules(8).zip` and 
 
 This is a content dependency, not merely an absent Java/Smali class. The active game cannot resolve these Hybrid Champion Spawn IDs through its current rules table, and its current world spawn tables do not request them.
 
-The active graphics archive was not present among the currently materialized project files, so this pass does **not** claim that the underlying `champ_*` textures are absent from all active assets. Their use by active bestiary data is confirmed absent; raw asset presence remains unverified.
+Latest available active asset snapshots were materialized and checked: `sprites.zip` (SHA-256 `25fdb2a9b470210137eab3e2bf1958ecb941ac67c91402c5800da7351304e6e9`) contains no PNG for any of the 29 `champ_*` sprite keys. Active `GameAssets.b(String)` checks for `data/sprites/<name>.png`, so these custom sprite files are absent from the inspected active sprite archive. The Hybrid-side sprite archive was not supplied, so the source images themselves are not available for a direct transfer comparison.
 
 ### Random direct Champion conversion is narrowly scoped
 
@@ -335,7 +335,7 @@ Do not replace active world spawn tables wholesale. Their contents are version-s
 
 ### UNRESOLVED
 
-- Whether the active graphics archive contains the 29 custom Champion sprite assets despite their absence from active bestiary rows.
+- The 29 custom Champion sprite files are absent from the inspected active `sprites.zip`; whether they can be recovered from another Hybrid asset source remains open.
 - Whether any active Spawn IDs or named NPCs are intended equivalents of specific Hybrid Champions. Similar display names or creature families are not sufficient evidence for a one-to-one mapping.
 - Which Hybrid world spawn-table entries are safe to add individually without changing intended active encounter balance.
 - Whether Nemesis can use a minimal Spawn-ID Champion registry independent of the full MobAbilities/MobQuirks runtime; this is a future architecture question, not a confirmed port design.
@@ -398,6 +398,10 @@ The item database comparison is now conclusive for the inspected rules archives:
 - Active `rules/items.txt` contains 1,808 item rows and no item ID `8870`.
 - A search across all active rules text files found no `8870`, `blood_shard` or `Blood Shard` reference.
 
+The graphics comparison is also conclusive for the inspected snapshots:
+- Active `graphics(1).zip` (SHA-256 `412a87c776ef963bf82c1baa93c48d7129cd7ba36ca69d374cdd9462c231683d`) has no `blood_shard` region in `graphics/items.pack`.
+- Hybrid `graphics_EK_Hybrid.zip` has `blood_shard` in `graphics/items.pack`.
+
 **Disposition:** the Blood Shard reward is not data-compatible as-is. ID 8870 is absent from the inspected active item table, but this alone does not establish that the ID is reserved or safe to allocate. The active graphics archive was not materialized, so icon asset presence is still unverified. No item record or asset was added.
 
 ### Active ambient-light implementation: obfuscated counterpart found (2026-11-20)
@@ -433,7 +437,7 @@ The Hybrid renderer calls this method only after confirming `GameMap.outdoor == 
 - Active obfuscated RayHandler ambient setter `Lc/f;->a(FFFF)V` exists; active `GameLevelRenderer.a(F)V` calls it from the per-frame renderer path.
 
 ### UNRESOLVED
-- Whether the active graphics archive contains the `blood_shard` icon/sprite asset despite no active item row referencing it.
+- Whether the future design should add a new item definition and import the Hybrid `blood_shard` atlas region, or deliberately reuse an existing active icon. No current active definition or matching atlas region exists.
 - Exact safe hook placement relative to active map-light/weather branches, and whether the Blood Moon tint should replace or blend with the selected active ambient color.
 - Intended balance policy for companion damage during Blood Moon.
 
