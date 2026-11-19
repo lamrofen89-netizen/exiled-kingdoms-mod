@@ -767,3 +767,60 @@ The six ordinary Character action packets should remain eligible under the ordin
 
 **Result:** the known active suppression problem is now bounded to two confirmed proc-like event generators, rather than an open-ended set of all secondary-looking damage events. A robust event marker is still preferable to inferring source type from damage type or the existing projectile flag.
 
+
+
+## Dungeon Trials: active UI arbitration audit
+
+This section compares Hybrid's offer/reward presentation gate with the current active UI and Stage implementation. Active archive: `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`.
+
+### Hybrid gate behavior
+
+Hybrid `MobIntro.canShow()` returns true only when its own intro-card state is not active and `canShowNow()` succeeds. `canShowNow()` requires:
+
+1. `GameHud` and its Stage exist.
+2. No conversation is open.
+3. HUD mode is zero.
+4. Player exists and is not dead/disabled.
+5. No visible top-level Scene2D `Window` actor is attached to the HUD Stage.
+
+The Window scan uses `Stage.getActors()`, then tests `instanceof Window`, `Actor.isVisible()`, and `Actor.getStage() != null`.
+
+Hybrid `DungeonTrials.offer()` calls this gate before pausing or opening the dialog. If blocked, it schedules another attempt at `now() + 1` and returns. The reward path also checks the gate; when blocked, it returns before clearing `rewardPending`, leaving the reward eligible for a later retry.
+
+### Active UI equivalents
+
+**CONFIRMED**
+
+- Active `GameHud.getStage()` delegates to `Le/a/d/y;->J()Le/a/d/y;` followed by `Le/a/d/y;->a()Lcom/badlogic/gdx/scenes/scene2d/Stage;`.
+- Active `Le/a/d/y` is the HUD singleton and stores the Stage in instance field `b`. The same Stage receives the top-level HUD actors and the dialogs opened through `Dialog.show(Stage)`.
+- Active conversation UI class `Le/a/d/p` has superclass `Scene2D Window`. Therefore the Hybrid top-level visible-Window scan naturally detects an open active conversation.
+- Active `InfoDialogBase` extends Scene2D `Dialog`, and its constructor sets the dialog modal. Active `HelpDialog` also extends `Dialog`. Both are Window descendants and are covered by the same scan when shown on the HUD Stage.
+- Active `GameHud` itself has no conversation-open or HUD-mode getter. Its public methods are limited; there is no active `MobIntro` class in the current archive.
+- Active `MapActor.N()Z` returns true exactly for `ActorState.DEAD` or `ActorState.DISABLED`. `Player` extends `Character`, and `Character` extends `MapActor`; the inherited predicate is therefore available for the Hybrid player-alive gate.
+- Active `smali.zip` contains 4,936 entries and **zero non-Smali entries**. It cannot provide the active Spawn/rules data needed for classifier parity.
+
+### Integration implications
+
+The strongest active-compatible arbitration primitive is a small helper that obtains the current Stage through `GameHud.getStage()` and scans `Stage.getActors()` for visible, attached `Window` instances. This reproduces the most important Hybrid collision-avoidance rule without adding a new Stage, replacing the HUD, or maintaining a parallel dialog registry.
+
+The Player existence/alive check can use the active Player reference and inherited `MapActor.N()Z`. The conversation check is covered by the Window scan because the active `ConversationWindow` extends `Window`.
+
+**UNRESOLVED:** Hybrid's explicit `GameHud.getMode() == 0` condition has no direct public equivalent identified in the active GameHud wrapper. The visible-Window scan covers conversations and ordinary dialogs, but it does not prove that every non-window HUD mode or transient overlay is excluded. Before implementation, inspect the remaining active HUD mode/input state transitions and determine whether another state gate is required.
+
+Do not use a simple `GameLevel.isPaused()` check as a substitute for the Hybrid gate: the gate is evaluated before Dungeon Trials itself pauses the game, and a paused state may have other causes. The offer retry must preserve Hybrid's defer semantics; the reward path must leave `rewardPending` intact while blocked.
+
+No Smali or gameplay code was changed. No APK build or runtime test was performed.
+
+### Updated status
+
+**CONFIRMED**
+- Hybrid's offer/reward UI gate and retry semantics are fully mapped.
+- Active Stage access path is verified.
+- Active conversations and dialogs are Window descendants and can be detected through the Stage actor scan.
+- Active Player inherits the exact DEAD/DISABLED predicate through `MapActor.N()`.
+
+**UNRESOLVED**
+- Active equivalent of Hybrid HUD mode-zero gate.
+- Actual active Spawn data and per-NPC classifier parity.
+- Active proc marker/suppression design for Mage Barrier and `MyMod.stormStrike`.
+- Whether to scale Sacred Fire's two independent packets identically (source-level Hybrid predicate suggests yes).
