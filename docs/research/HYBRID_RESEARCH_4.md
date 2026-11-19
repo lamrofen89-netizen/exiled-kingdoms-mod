@@ -380,7 +380,7 @@ The shard items are created as a loot list and dropped at the NPC's coordinates.
 - Active `CharacterSheet.a(FIZZ)DamageData` is the current damage-construction method inspected for this comparison. It contains the active mod's current damage modifiers and hooks, but no BloodMoon multiplier.
 - Active `Player.update(F)` has no BloodMoon tick/announcement call.
 - Active NPC death/reward handler `NPC.E()V` has no BloodMoon XP adjustment or shard-drop call.
-- The active archive has no `BloodMoon` class and no `RayHandler.setAmbientLight(FFFF)` call. Its named `Render/GameLevelRenderer.smali` is only a small stub; the real renderer is obfuscated and uses a different integration surface from Hybrid's named renderer.
+- The active archive has no `BloodMoon` class, but it does contain an obfuscated RayHandler and the real GameLevelRenderer. `smali/c/f.smali` has source `RayHandler.java`; its `a(FFFF)V` method writes the ambient Color field. `smali/e/a/a/a.smali` has source `GameLevelRenderer.java`; its `a(F)V` method selects ambient colors and calls that setter. The named `net/fdgames/Render/GameLevelRenderer.smali` is only a small stub, not the active renderer.
 
 ### Integration interpretation
 
@@ -388,7 +388,28 @@ The shard items are created as a loot list and dropped at the NPC's coordinates.
 - Damage multiplier candidate is active `CharacterSheet.a(FIZZ)DamageData`. Base kill-XP multiplier candidate is active `NPC.E()V` after its respawn penalty and immediately before `Player.k(I)V`; do not apply it to the separate event-spawn XP bonus. Preserve existing PassiveSchoolXP and other active hooks.
 - The source code's sheet-inequality check should not be copied blindly if the design goal is to buff hostile enemies only. A future implementation should decide explicitly whether companions and summons are affected.
 - Blood Shard drops can be ported independently once the active item data confirms item ID `0x22A6` exists and has the intended definition. The current Smali archive alone does not verify the active item database entry.
-- The ambient-color effect is not a direct port candidate yet: the Hybrid RayHandler call has no named active counterpart. It needs a separate active renderer/lighting audit before any graphics hook is proposed.
+- The ambient-color effect has a verified active counterpart despite obfuscated names. A future helper could override the baseline ambient color during an active outdoor Blood Moon after the normal time-of-day/weather color is selected and before RayHandler processes the frame. Preserve the existing renderer and its baseline colors; do not port Hybrid's named renderer.
+
+### Active ambient-light implementation: obfuscated counterpart found (2026-11-20)
+
+The active archive does have the same class of ambient-light control as Hybrid; the earlier absence was caused by obfuscated class/method names.
+
+- `smali/c/f.smali` has source name `RayHandler.java`. Its `a(FFFF)V` method writes four float components into its `Color e` field.
+- That `Color e` field is read by `smali/c/c.smali` shader code. This confirms that the field is the active RayHandler ambient color, not an unrelated color value.
+- `smali/e/a/a/a.smali` has source name `GameLevelRenderer.java`. Its `d:Lc/f;` field is the RayHandler instance.
+- Active `GameLevelRenderer.a(F)V` is called from GameScreen every frame. It selects baseline ambient colors from the current hour and map/weather state, then invokes RayHandler's `a(FFFF)V` setter.
+- The active renderer's normal hour groups include 23:00–05:59, 06:00/22:00, 07:00/21:00, 08:00/20:00 and daytime 09:00–19:00. Existing colors are not the same as Hybrid's Blood Moon tint.
+
+Hybrid's `BloodMoon.ambient(hour)` supplies these override values while the Blood Moon is active:
+| Hours | Hybrid RGBA |
+|---|---|
+| 23:00–02:59 | 0.78, 0.12, 0.14, 0.80 |
+| 22:00 and 03:00 | 0.70, 0.20, 0.22, 0.83 |
+| 21:00 and 04:00 | 0.62, 0.30, 0.32, 0.86 |
+
+The Hybrid renderer calls this method only after confirming `GameMap.outdoor == true`; when the method returns a color, it sets RayHandler ambient color directly and skips the normal time-of-day color branch for that frame.
+
+**Updated disposition:** ambient tint is no longer an unknown active-renderer capability. The active renderer has a verified per-frame ambient setter and a corresponding shader consumer. The remaining research question is the safest narrow point to apply the Blood Moon override without disturbing weather, map lights, or the active day/night baseline. No renderer code has been modified.
 
 ### CONFIRMED
 - Active base NPC kill-XP award boundary is identified: `NPC.E()V` computes base XP, applies the respawned-NPC /10 penalty, then calls `Player.k(I)V`. The separate `eventSpawnLocation` bonus later calls `Player.k(level * 100)` and should not automatically inherit the Blood Moon base-kill multiplier.
@@ -399,11 +420,11 @@ The shard items are created as a loot list and dropped at the NPC's coordinates.
 - Blood Shard race/level/drop chances are defined in `shardsFor`.
 - Active game-time field and outdoor flag exist.
 - Active damage construction, Player update and NPC death/reward paths lack the corresponding Blood Moon calls.
-- Active archive has no `RayHandler.setAmbientLight(FFFF)` invocation.
+- Active obfuscated RayHandler ambient setter `Lc/f;->a(FFFF)V` exists; active `GameLevelRenderer.a(F)V` calls it from the per-frame renderer path.
 
 ### UNRESOLVED
 - Whether active rules/data define item ID `0x22A6` and whether it is free for this feature.
-- Whether the active obfuscated renderer has an equivalent ambient-light/color layer that can accept a localized Blood Moon tint.
+- Exact safe hook placement relative to active map-light/weather branches, and whether the Blood Moon tint should replace or blend with the selected active ambient color.
 - Intended balance policy for companion damage during Blood Moon.
 
 ## Enemy-system presence audit: exact current archive result
