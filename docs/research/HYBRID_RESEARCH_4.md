@@ -203,16 +203,37 @@ Both are Party-companion paths, not evidence of a hostile NPC scripted-kill bypa
 
 Thus the state setter is a broad actor-state observation seam, not automatically equivalent to Hybrid's confirmed actual-NPC-death callback. A future Nemesis hook must filter non-hostile/Party NPCs and avoid treating recovery state `j` as a kill.
 
-### Additional direct HP mutation: Blood Contract remains an edge case
+### Blood Contract direct-HP-cost edge case checked
 
-A scan of all active writes to `CharacterStats.missingHP` found:
-- the ordinary damage pipeline's CharacterSheet/CharacterStats update;
-- healing/stat maintenance and save/load paths;
-- `CharacterSheet.q(I)V`, which caps missing HP at 90% of max HP and therefore leaves at least 10% HP;
-- `CharacterSheet.r(I)Z`, which only converts mana cost into missing HP when current HP is greater than the cost threshold;
-- `SkillActions.apply_blood_contract(Character, int)V`, which directly adds max-HP-derived cost (divisor 10, 6 or 4) to `missingHP`.
+The active rules row for `blood_contract` is in `rules/skills_advanced2.txt`; its NPC field is `N`. The description says “Requires minimum 60 HP”, but that phrase is descriptive text, not a separate numeric rules column.
 
-The Blood Contract path is unusual: it directly increments `missingHP` and does not call the ordinary Character damage resolver in the inspected method. No explicit lethal-HP guard was found in `apply_blood_contract`. It is therefore a potential self-inflicted zero-HP path that may bypass `Player.E()`/ `NPC.E()`; whether the skill can actually be completed at low enough HP and how the game handles a resulting zero-HP Character remain unverified. Do not claim full lethal-route coverage until this edge case is resolved.
+The active SkillButton code provides the actual guard:
+- It computes the cost as max HP divided by 10, 6 or 4, according to skill level.
+- It reads current HP and only calls `Character.c("blood_contract")` when current HP is strictly greater than that cost.
+- `SkillActions.apply_blood_contract(Character, int)V` then adds exactly that max-HP-derived cost to `missingHP` and spends mana.
+
+The method itself does not repeat the HP guard, but the archive-wide `Character.a(String,float)Z` callsite scan found only the SkillButton callers and the thin `Character.c(String)Z` wrapper. The only direct ScriptedAction assignment to `Character.spell_id` found in the archive is `detect`, not `blood_contract`. The rules row also marks the skill as unavailable to NPCs.
+
+**Disposition:** the normal Player skill-button route cannot reduce HP to zero with Blood Contract because the precondition is current HP > cost. No known NPC/script route to Blood Contract was found. The earlier possible-lethal bypass is therefore not confirmed for the active archive. This remains a source-level conclusion, not a runtime test.
+
+### Player-death source attribution: producer-specific limits
+
+The active Player override `Player.a(Damage, senderId, critical, flags)` passes the same sender ID through to the shared Character damage resolver. The producer audit in Volume 2 supplies these constraints:
+
+| Producer | Sender reaching the damage resolver | Nemesis attribution consequence |
+|---|---|---|
+| Projectile type b/c | Resolved projectile owner object | Owner ID can identify the attacker when resolution succeeds |
+| Projectile type d | Owner ID passed to AreaEffects | Downstream explosion attribution is not fully traced |
+| Trap with positive owner_id | Resolved owner object | Owner and triggering actor are distinct |
+| Trap without positive owner_id | Trap object itself | Sender ID identifies the trap, not necessarily the attacker |
+| MapEffect with positive, resolvable owner | Resolved owner object | Potential owner attribution; owner assignment semantics still need verification |
+| Ownerless/unresolved MapEffect | Direct Damage call with sender ID 0 | No valid actor attribution; do not turn zero into an attacker |
+| HIT proc-generated Damage | Original enclosing HIT sender ID | Source ID survives primary-to-proc damage dispatch |
+| Six ScriptedAction direct Damage branches | Actor ID obtained from GameHUD CharacterWindow context | Not guaranteed to be Player; companion-grimoire context can make the active companion the owner |
+
+Current active GameHUD `m()` resolves through CharacterWindow `j()`. The latter returns the active companion while the companion grimoire is open; otherwise it returns the Player when the window is hidden, or the currently represented Character when visible. Therefore the ScriptedAction source ID is context-dependent and must not be assumed to mean the Player.
+
+A future Nemesis death handler should accept a sender as a direct attacker only after resolving it to a valid Character/NPC and checking the source category. Trap objects, MapEffect relays, source ID 0 and unresolved AreaEffects explosions must not be blindly treated as Champion attackers. Hybrid's fallback search for a recently engaged living Champion remains relevant when no valid Champion attacker can be established.
 
 ### CONFIRMED
 
@@ -223,12 +244,14 @@ The Blood Contract path is unusual: it directly increments `missingHP` and does 
 - Hybrid's MobTactics death callback is before rewards; the matching active insertion region is inside the actual NPC death branch, after early exits and before reward processing.
 - Existing `MapActor.a(ActorState)V` calls `PassiveSchoolXP.onFuryNpcDeathObserved` on NPC state-`e` transitions.
 - The two non-standard state-`e` writes found are Party-companion paths.
+- Blood Contract's normal UI path checks current HP > calculated cost before casting; no NPC/script cast route was found.
+- Projectile, Trap, MapEffect and proc source-ID behavior is constrained by the Volume 2 attribution audit; sender ID 0 is explicitly possible.
 
 ### UNRESOLVED
 
-- Whether Blood Contract can reduce a Player or NPC to zero HP without entering the normal damage/death resolver.
-- Whether all Player damage source IDs are valid for environmental, projectile, trap, proc and companion cases; Volume 2 attribution findings remain authoritative.
-- Whether any native/script path mutates Character health without using the enumerated missingHP writers or Character damage resolver.
+- Complete downstream sender attribution for Projectile type d / AreaEffects explosions.
+- Every producer/constructor that assigns Trap and MapEffect owner IDs, and whether those IDs always remain resolvable at lethal damage time.
+- Whether any external script or native path outside the enumerated code can invoke the private Blood Contract cost routine or directly mutate HP in an uninspected way.
 - Whether the active save/load timing for player-specific Nemesis keys is safe at every death/area transition.
 - Runtime confirmation of the above source-level paths has not been performed.
 
