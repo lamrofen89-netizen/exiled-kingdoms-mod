@@ -5,7 +5,7 @@ Goal: make Hero and Companion Grimoire item management behave consistently while
 ## Status
 
 - Prior partial research exists in [Hybrid/UI research](../research/HYBRID_RESEARCH.md) and the historical [ItemManager core audit](../itemmanager-audit/archive/source-baseline-2026-11-14-15/ItemManager_Audit_v1_5_3_CORE.md).
-- No previous complete Hero/Companion interaction-unification audit was found.
+- Earlier Hero Grimoire interaction research exists in the prior conversation “Аудит холодного старта”. The current repository notes do not fully reproduce that audit. Do not treat the absence of a standalone audit file in this folder as evidence that the work was never done; recover the prior findings and reconcile them before repeating analysis.
 - Current source baseline: `smali(20261117-201522).zip`, SHA-256 `e4fc577c81c6161daa8ecd81893231d0d96601066654deaacbfa89af3c60cbfd`.
 - Companion already had `BagDrag` for backpack↔backpack and backpack↔quickbar. It did not support equipment drag targets.
 - Companion equipment drag/drop v2 is prepared after fixing a six-word invoke register-list error: [implementation update](updates/2026-11-18_companion_equipment_drag_v1.md).
@@ -35,3 +35,13 @@ Do not make the UI controller directly own InstanceIds or persistence records.
 - Do not replace companion-specific ring, offhand, two-handed, or class eligibility logic with Hero assumptions.
 - Patch ZIPs contain only added/modified files.
 - Do not claim build or runtime acceptance until performed.
+
+
+## Continuity correction — 2026-11-19
+
+- Current target source baseline is the user-supplied 2026-11-19 `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`. The 2026-11-17 baseline above is historical patch-preparation context only.
+- **Hero equipment → Quickbar works**, confirmed by the user. Do not classify it as a defect or modify that path.
+- Continue from the previous “Аудит холодного старта” conversation rather than repeating Hero interaction research. The remaining reported failures concern Companion weapon/equipment → Quickbar, Companion selection/double-tap behavior, empty equipment-slot highlighting, and the reported absence of “Привязать”; verify against the original audit and current source before implementation.
+- Companion selected-item accessor crash fix: user confirmed the crash was resolved. Log 16 supports correct unequip commit and InstanceId preservation; Log 19 supports physical slot/ItemManager record alignment. Neither establishes full UI parity.
+- The v2 equipment drag patch is static-validated only and has not been independently built or runtime-tested against the 2026-11-19 source. The unified bag movement v1 patch is abandoned.
+- The canonical recovery instructions and patch/test evidence chain are in [project COLD_START](../COLD_START.md).
