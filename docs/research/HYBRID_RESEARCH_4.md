@@ -196,7 +196,7 @@ The shard items are created as a loot list and dropped at the NPC's coordinates.
 ### Integration interpretation
 
 - Blood Moon's schedule and outdoor gate are comparatively independent and can be implemented in a new helper using the existing game clock and map flag.
-- Damage and XP multipliers must be inserted at the active damage-construction and NPC reward boundaries respectively, preserving existing PassiveSchoolXP and other active hooks.
+- Damage multiplier candidate is active `CharacterSheet.a(FIZZ)DamageData`. Base kill-XP multiplier candidate is active `NPC.E()V` after its respawn penalty and immediately before `Player.k(I)V`; do not apply it to the separate event-spawn XP bonus. Preserve existing PassiveSchoolXP and other active hooks.
 - The source code's sheet-inequality check should not be copied blindly if the design goal is to buff hostile enemies only. A future implementation should decide explicitly whether companions and summons are affected.
 - Blood Shard drops can be ported independently once the active item data confirms item ID `0x22A6` exists and has the intended definition. The current Smali archive alone does not verify the active item database entry.
 - The ambient-color effect is not a direct port candidate yet: the Hybrid RayHandler call has no named active counterpart. It needs a separate active renderer/lighting audit before any graphics hook is proposed.
@@ -213,7 +213,7 @@ The shard items are created as a loot list and dropped at the NPC's coordinates.
 
 ### UNRESOLVED
 - Whether active rules/data define item ID `0x22A6` and whether it is free for this feature.
-- Exact active NPC XP award boundary and how it relates to the active `NPC.E()V` reward/death path.
+- Active base NPC kill-XP award boundary is identified: `NPC.E()V` computes base XP, applies the respawned-NPC /10 penalty, then calls `Player.k(I)V`. The separate `eventSpawnLocation` bonus later calls `Player.k(level * 100)` and should not automatically inherit the Blood Moon base-kill multiplier.
 - Whether the active obfuscated renderer has an equivalent ambient-light/color layer that can accept a localized Blood Moon tint.
 - Intended balance policy for companion damage during Blood Moon.
 
