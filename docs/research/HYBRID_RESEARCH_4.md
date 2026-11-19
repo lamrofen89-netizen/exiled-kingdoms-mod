@@ -1126,3 +1126,27 @@ Therefore placing the family helper inside `Character.a(Damage, ...)` would also
 **The correct active insertion point remains the outer `:cond_39` loop over `receivedDamage.damages` only**, immediately before the critical/non-critical branch. Do not add the helper to the later `receivedDamage.procs` loop. This is a per-component hook and preserves the separation between base damage and post-hit effect procs.
 
 No code changed. This correction supersedes the earlier wording about recursive child damage.
+
+
+## Correction: Mage Barrier is NOT excluded by Hybrid setProc
+
+The earlier proc-tagging section incorrectly grouped Mage Barrier retaliation with proc damage. A direct Hybrid-source check disproves that assumption.
+
+### Hybrid Mage Barrier behavior
+
+- Hybrid `Character.receiveDamage()` creates a fresh Shock `DamageData` for Mage Barrier reflection.
+- It sets `wasJustHitByMageBarrier` on the original attacker before sending the reflection.
+- It does **not** write `DamageData.setProc = true` for this reflection.
+- A fresh DamageData constructor leaves `setProc` false by default.
+- Therefore, when the Player is the defending character and reflects Shock damage to an NPC attacker, the reflected HIT is Player-attributed and remains eligible for `DungeonTrials.outgoing()`.
+- If the defender is an NPC, the reflection sender is an NPC and the normal Player-attacker predicate excludes it anyway.
+
+**Correct behavior for a strict Hybrid port:** do not tag or suppress Mage Barrier retaliation. The family boon should apply to Player-originated Mage Barrier reflection against an NPC, matching the visible Hybrid call path.
+
+### Active MyMod.stormStrike status
+
+The active `MyMod.stormStrike` source is not present in the supplied Hybrid archive under `stormStrike`, `storm_strike`, or equivalent literal names. It creates a separate Player-attributed Shock HIT in the active mod, but there is no verified Hybrid counterpart to establish whether that event should be excluded.
+
+**UNRESOLVED DESIGN CHOICE:** if the user wants all secondary mod-generated strikes excluded, mark `stormStrike` as a proc in the helper. If strict Hybrid-visible behavior is the only authority, do not invent an exclusion rule for a source that does not exist in Hybrid. This decision must be made before implementation.
+
+The previous suggestion to add a Mage Barrier marker hook is withdrawn. The helper-only identity tag remains a possible mechanism for `stormStrike` only, if the user chooses to suppress it.
