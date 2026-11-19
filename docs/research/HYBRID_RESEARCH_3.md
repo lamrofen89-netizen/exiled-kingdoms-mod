@@ -413,3 +413,106 @@ A selective port could start with persistent rivalry state and rank progression,
 - Runtime persistence behavior across multiple characters/save slots.
 
 No code, data, APK or gameplay state was modified.
+
+
+## Blood Moon: recurring global time event (2026-11-19)
+
+### Schedule and activation
+
+Hybrid `BloodMoon.isBloodNight(gameTime)` derives the game-day index using 1,080 game-time minutes per day and divides the day into 45-minute segments. Dusk is segment 21 (21:00); dawn is segment 5 (05:00). The active interval is 21:00–05:00, attributed to the day on which the night began. It is a Blood Moon night when that day index modulo 5 equals 4: one scheduled night every five in-game days.
+
+The event is mechanically active only when both conditions are true:
+- the game clock is in the scheduled Blood Moon night;
+- the current GameMap is outdoors.
+
+The Player update calls `BloodMoon.tick(player, delta)`; it checks once per accumulated second and announces rise/fall only when the active state changes. The ambient renderer values vary by time segment and return null when the event is inactive.
+
+### Mechanical effects
+
+- Enemy damage multiplier: 1.25 while active.
+- XP adjustment: round(base XP × 1.5).
+- Kill drops are evaluated only for a non-null NPC and Player, non-summoned NPCs, while Blood Moon is active.
+- A candidate NPC is ignored if its level + 4 is below the Player level.
+- Weak monsters and NPC race are excluded. Below level 10, no shards. Bosses drop 5 shards; minibosses 3; strong monsters at level 10+ drop 1 or 2 (60% chance of 2); other eligible monsters at level 12+ have a 25% chance of 1.
+- Shard item ID is 8870 (`0x22A6`); the code creates a quantity list and sends it through the normal Ground Loot drop call at the NPC's position.
+
+### Porting boundary
+
+Blood Moon is comparatively self-contained at the rules level, but its full experience still depends on:
+- the game-time scale and Player update tick;
+- outdoor map state;
+- enemy damage and XP award hooks;
+- NPC kill attribution/drop path;
+- ambient visual/color integration;
+- item ID 8870 and its exact active item-data definition.
+
+The schedule can be reproduced in a new helper, but the reward must not be copied until the active item database confirms the shard item and its intended identity/stackability. The current active Smali archive alone does not contain the active item text data.
+
+## Dungeon Trials: per-dungeon challenge and boon progression
+
+### Eligibility and persisted state
+
+- A trial can be offered only on an indoor, non-house map with at least six eligible hostiles.
+- Eligible hostiles are living, non-disabled NPCs that are not summoned, not companions, and whose `MobAbilities.ensure()` record is hostile.
+- State is stored per area through GameVariables keys of the form `GL_dng_<key>_<area>`. State values are: UNSEEN=0, DECLINED=1, ACTIVE=2, DONE=3, FAILED=4.
+- Trial kinds are selected from three options: clear, flawless/no death, and speed/time limit.
+- The offer opens `DungeonDialog`, pauses the level, and includes a `DungeonTrials.Brief` snapshot of hostiles, average level and the quirks present in the dungeon.
+- If the dialog cannot be shown because another MobIntro is active, the offer is delayed and retried.
+
+### Trial rules
+
+- Clear: eliminate at least 90% of the original hostile count. The threshold is calculated as a ceiling of total × 0.90; it does not require every last hostile to die.
+- Flawless: any Player death while the trial is active marks the per-area failure flag; the next progress check fails the trial.
+- Speed: complete the 90% clear threshold within `max(180 seconds, original hostile count × 30 seconds)`.
+- Progress is checked during the global DungeonTrials tick. Leaving an area while active changes that area's state back to DECLINED/abandoned, allowing a later attempt. A failed attempt remains FAILED until the state flow offers another attempt.
+- Completion sets DONE, increments the completed counter and schedules a reward dialog.
+
+### Boons
+
+The reward dialog offers three boon choices, selected from the dungeon's hostile-family composition. The ten boon slots are:
+- general character modifiers: attack speed, HP, critical, armor and movement speed;
+- damage bonuses against Undead, Beasts, People and Monsters.
+
+Boon levels are stored per area as GameVariables and their values are multiplied by a per-boon STEP table. The effects are read from CharacterSheet hooks; the family-specific damage boons are applied in `DungeonTrials.outgoing()` only when the Player is the damage source and the target is an NPC with a resolved MobAbilities family. It increases outgoing damage by `(100 + boonValue) / 100`.
+
+The trial reward is therefore a persistent, area-scoped progression layer, not a one-time chest reward.
+
+### Porting boundary
+
+Dungeon Trials depends on:
+- a reliable definition of indoor dungeon vs house vs outdoor maps;
+- hostile NPC classification and family data from MobAbilities;
+- per-area GameVariables persistence;
+- Player death and area-transition hooks;
+- periodic global tick and time source;
+- DungeonDialog/MobIntro UI arbitration;
+- CharacterSheet recalculation and outgoing damage hooks.
+
+The challenge state/progress engine is more separable than the family-based boon engine. The latter currently depends directly on Hybrid's MobAbilities family taxonomy and would need an active-mod mapping.
+
+## World Events: data-driven event catalogue and dynamic instances
+
+The Hybrid archive contains separate classes for the event definition catalogue and the live event instance:
+
+- `WorldEvent` is a definition record: id, rarity, name table, primary/secondary spawn IDs, allowed locations, minimum/maximum Player level, drop table and localized title/text.
+- `WorldEvents` holds the definition/location catalogues. `pickRandomEvent()` rolls a rarity, filters definitions by exact rarity and Player-level range, then picks a random eligible definition. If a rarity has no eligible entries, it falls back one tier at a time (Ultra Rare → Rare → Uncommon → Common).
+- `DynamicEvent` is a generated instance with event_id, location_ID, generationDate, expirationDate, knowledge, generated name and loot seed. It exposes duplicate/location lookup helpers and spawn-ID accessors.
+- `EventLocation` stores a location ID and localized knowledge text. `WorldEvents.describeLocation()` resolves region/local-area/event-location descriptions according to the requested knowledge tier.
+
+The recovered `world/events.txt` uses the columns:
+`id, rarity, nameTable, spawn_id, spawn_id_2, locations, minlevel, maxlevel, title, title_ES, text, text_ES`.
+The recovered `world/event_locations.txt` contains location IDs and localized knowledge strings.
+
+**Important boundary:** the inspected `WorldEvents.pickRandomEvent()` is a catalogue selector, not the complete scheduling/creation lifecycle. The exact active call chain that creates, persists, expires and resolves `DynamicEvent` instances still needs to be traced before deciding which part is suitable for porting.
+
+## Comparative porting priority after this pass
+
+| Hybrid system | Porting outlook | Main dependency/risk |
+|---|---|---|
+| Blood Moon | Relatively compact candidate | Game clock, outdoor detection, XP/damage/drop hooks, shard item data |
+| Dungeon Trials | Medium/large feature candidate | Per-area state, death/leave lifecycle, UI, MobAbilities family taxonomy and boons |
+| World Events | Catalogue/data layer understood; lifecycle still open | Need trace DynamicEvent creation, persistence, expiration and spawn/drop pipeline |
+| Nemesis | Large integrated feature | Champion/quirk/ability model, persistent Player-scoped state, death/leave/area tick and UI |
+| MobQuirks/MobTactics | Large integrated feature | MobAbilities record, damage/death/AI hooks, current active consumables and AI extensions |
+
+No code, rules, graphics, TMX, APK or gameplay state was modified.
