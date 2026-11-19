@@ -27,7 +27,7 @@ Current threads:
 2. Preserve active AIWrapper's configured, quantity-backed consumable system; Hybrid's free direct-heal potion branch remains explicitly disabled.
 3. Complete active-vs-Hybrid Nemesis death/area-exit coverage.
 4. Complete Blood Moon item-definition and renderer-tint integration research.
-5. **Dungeon Trials:** active eligibility, state/reward flow, family classifier, damage insertion boundary and UI arbitration are mapped. Active rules data is now available and classified; current family counts are Undead 80, Beasts 84, People 322, Monsters 121 across 607 Spawn records. Active world data is materially different from Hybrid; map-to-spawn-table assignment remains unavailable. The remaining design choice is whether the active-only Lightning Bolt splash in `MyMod.stormStrike` should receive the family boon. It is a 25% chance secondary Shock AoE, half the modified primary damage, up to five nearby hostile NPCs; Hybrid has no equivalent.
+5. **Dungeon Trials:** active eligibility, state/reward flow, family classifier, damage insertion boundary and UI arbitration are mapped. Active rules data is now available and classified; current family counts are Undead 80, Beasts 84, People 322, Monsters 121 across 607 Spawn records. Active world and TMX data are materially different from Hybrid. The active TMX archive is now available: 173 maps, 91 indoor/non-house, 69 with at least six spawn objects; all 34 referenced spawn tables resolve to active world files. Runtime hostile counts remain unverified. The remaining design choice is whether the active-only Lightning Bolt splash in `MyMod.stormStrike` should receive the family boon. It is a 25% chance secondary Shock AoE, half the modified primary damage, up to five nearby hostile NPCs; Hybrid has no equivalent.
 6. Compare remaining active-vs-Hybrid World Event behavior and data tables.
 
 ## Latest active baselines
@@ -35,6 +35,7 @@ Current threads:
 - Smali: `smali(20261119-083834).zip`, SHA-256 `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`.
 - Rules: `rules(8).zip`, SHA-256 `074de4cae16660f4cc78d9f7cd464e488cc991267be2804b81c71992c3bf7218`.
 - World: `world(6).zip`, SHA-256 `f41c2b382bc6942b0f51eaeaca148c1df2582fa066e0246ddd63a2417e9645e8`.
+- TMX: `tmx(4).zip`, SHA-256 `39b3a3f4d8dd5f02a63d3c596f4d52b5a6a5b13d2f0d2f94d1d3e2f8b9e2f2d7`.
 - Hybrid Smali: `smali_EK_Hybrid.zip`, SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`.
 - Hybrid world: `world_EK_Hybrid.zip`, SHA-256 `902a9a7ffd3ed333301e62e690ec5371368eb91f5be3b4caf3b94d6c0bd89910`.
 
