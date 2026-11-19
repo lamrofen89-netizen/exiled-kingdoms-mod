@@ -24,7 +24,7 @@ Volume 4 is the current working journal. It establishes `MobBrain` as the prefer
 Current threads:
 1. Map Hybrid tactical actions onto active `MobBrain` callbacks without replacing `PatrollerAI`.
 2. Define a minimal active-compatible per-NPC MobRuntime record instead of copying Hybrid `MobAbilities` wholesale.
-3. Preserve `AIWrapper` item-backed consumable behavior and its cooldown.
+3. **Disable Hybrid `MobTactics` direct-heal potion behavior; use the active `AIWrapper` configured, quantity-backed potion system and its 3-second cooldown instead.**
 4. Continue HitFlash/CameraShake integration analysis.
 5. Audit Nemesis state transitions and active Player/NPC death/area lifecycle.
 6. Assess Blood Moon as a compact independent event.
