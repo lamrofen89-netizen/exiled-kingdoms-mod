@@ -278,6 +278,68 @@ For every producer, `GameLevel.d(id)` only establishes a MapSprite. A Nemesis at
 - Whether the active save/load timing for player-specific Nemesis keys is safe at every death/area transition.
 - Runtime confirmation of the above source-level paths has not been performed.
 
+## Nemesis follow-up: Champion roster and world-data dependency (2026-11-20)
+
+This pass compares the Hybrid `MobQuirks.CHAMPIONS` registry against the current active rules/world archives. Python parsed the Hybrid static initializer, active and Hybrid `bestiary.txt`/`bestiary_names.txt`, and both world spawn-table directories.
+
+### Hybrid Champion registry
+
+- `MobQuirks.CHAMPIONS` contains 29 Spawn-ID keys.
+- Each map value is a pair of two quirk IDs. `MobQuirks.isChampion(spawnId)` is a direct `CHAMPIONS.containsKey(spawnId)` test.
+- `MobQuirks.setUp(NPC, Mob, ...)` checks the NPC's `spawn_id`; for a registered Champion it sets `Mob.champion = true`, copies the two quirk IDs, adds 25 to the Mob's `hpPercent`, and may apply a third quirk from the separate `THIRD` map.
+- The registry is therefore not just a generic Champion flag: it is bound to concrete Spawn IDs and to the Hybrid `MobAbilities.Mob` object.
+
+### The 29 Champion Spawn IDs are absent from active content data
+
+The 29 Hybrid Champion Spawn IDs were checked against active `rules(8).zip` and `world(6).zip`:
+
+- All 29 IDs exist in the Hybrid bestiary.
+- None of the 29 IDs exists in the active bestiary.
+- All 29 IDs are referenced by one or more Hybrid `world/spawntables/*.txt` files.
+- None of the 29 IDs is referenced by any active `world/spawntables/*.txt` file.
+- Each Hybrid Champion bestiary row uses a custom `champ_*` sprite key; none of those sprite keys is referenced by an active bestiary row.
+
+This is a content dependency, not merely an absent Java/Smali class. The active game cannot resolve these Hybrid Champion Spawn IDs through its current rules table, and its current world spawn tables do not request them.
+
+The active graphics archive was not present among the currently materialized project files, so this pass does **not** claim that the underlying `champ_*` textures are absent from all active assets. Their use by active bestiary data is confirmed absent; raw asset presence remains unverified.
+
+### Random direct Champion conversion is narrowly scoped
+
+Hybrid `MonsterSpawn` calls `MobQuirks.directChampion(spawnId, playerLevel)` only when `MobAbilities.autoTag(tag)` succeeds and a Player exists.
+
+The `MobQuirks.DIRECT` table contains exactly two conversion rows, both for base Spawn ID `batrax`:
+- `batrax` to `batrax_warlord`, Player level 6–19.
+- `batrax` to `batrax_tidecaller`, Player level 7–18.
+
+The method rolls from 1 to 100 and proceeds only on result 1, then filters the direct rows by base Spawn ID and Player level, verifies that the Champion Spawn resolves through Hybrid Rules, and chooses randomly among eligible results. This is a nominal 1% conversion path, not a general transformation for all Champion types.
+
+The other Champion IDs are supplied through Hybrid world spawn tables, rather than this two-row direct-conversion list.
+
+### Active-vs-Hybrid compatibility consequence
+
+The Champion roster cannot be enabled in the active version by copying only `MobQuirks.CHAMPIONS` or adding a death callback. At minimum, a future content integration would have to account for:
+- 29 missing Spawn records and their localized bestiary names;
+- the custom sprite references and their actual asset availability;
+- the Hybrid world spawn-table entries that place these Champions;
+- the Hybrid runtime coupling between Champion setup and `MobAbilities.Mob`.
+
+Do not replace active world spawn tables wholesale. Their contents are version-specific and were not established as interchangeable by this audit. Any eventual integration would need a separately reviewed, minimal content delta.
+
+### CONFIRMED
+
+- Hybrid has 29 hardcoded Champion Spawn IDs in `MobQuirks.CHAMPIONS`.
+- All 29 are absent from active bestiary and active world spawn tables, but present in Hybrid bestiary and Hybrid world spawn tables.
+- All 29 Hybrid Champion records reference custom `champ_*` sprite keys.
+- Hybrid direct random Champion conversion is limited to two Batrax variants and a Player-level window.
+- Champion setup is coupled to Hybrid `MobAbilities.Mob`, not just the Spawn ID registry.
+
+### UNRESOLVED
+
+- Whether the active graphics archive contains the 29 custom Champion sprite assets despite their absence from active bestiary rows.
+- Whether any active Spawn IDs or named NPCs are intended equivalents of specific Hybrid Champions. Similar display names or creature families are not sufficient evidence for a one-to-one mapping.
+- Which Hybrid world spawn-table entries are safe to add individually without changing intended active encounter balance.
+- Whether Nemesis can use a minimal Spawn-ID Champion registry independent of the full MobAbilities/MobQuirks runtime; this is a future architecture question, not a confirmed port design.
+
 ## Blood Moon audit: timing, effects and active port boundaries
 
 ### Hybrid schedule
