@@ -155,3 +155,181 @@ See Volume 2 for the original detailed call-path and threshold evidence.
 - Whether any unsearched obfuscated helper creates an unrelated visual shake/tint effect.
 
 No Smali, assets, APK or gameplay state modified/tested.
+
+
+## Hybrid archives recovered from the Project Library (2026-11-19)
+
+A recursive Project Library inventory was performed, including nested folders. Eight archives whose names contain `_Hybrid` were found and materialized for direct inspection. All eight ZIP CRC checks passed.
+
+| Archive | Bytes | Entries | SHA-256 |
+|---|---:|---:|---|
+| `smali_EK_Hybrid.zip` | 4,066,104 | 2,205 | `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1` |
+| `rules_EK_Hybrid.zip` | 550,279 | 69 | `6e48b1dd46bbd214a593d8447ffe6a360c2786f282095db88952901874a79193` |
+| `graphics_EK_Hybrid.zip` | 23,073,302 | 241 | `3cfa163e1ac3cad7f05df9c25142ef8f9fb0a967416982046696b46d55026168` |
+| `tmx_EK_Hybrid.zip` | 15,292,915 | 321 | `1bac8f23e8d0d77a8138295d4a213a046f7d7b22023e42ade546c03a6b40ccd0` |
+| `world_EK_Hybrid.zip` | 64,612 | 41 | `902a9a7ffd3ed333301e62e690ec5371368eb91f5be3b4caf3b94d6c0bd89910` |
+| `quests_EK_Hybrid.zip` | 574,104 | 770 | `004e911e5f6106ace0f7a20ac585f3d7f926ade86964af77ef5aa40fdbbaff66` |
+| `ui_EK_Hybrid.zip` | 13,302,646 | 172 | `a23dbced460a2a06246cf894e938712f98d9b0a59df19b8400300dba45648ff6` |
+| `particle_EK_Hybrid.zip` | 34,436 | 27 | `8b0386ce84aaa985e125271aeeb476bfecb666e064f44cf946c3461a485034d4` |
+
+The Hybrid Smali archive hash exactly matches the Hybrid archive recorded in Volume 2. The files are now available for direct Python/ZIP inspection in this working session; the previous limitation about inaccessible prior-conversation attachments no longer applies to these eight Library archives.
+
+## Hybrid enemy traits: MobQuirks architecture and all 39 trait labels
+
+### Data model and assignment
+
+Hybrid `MobQuirks` defines `COUNT=40`, with index 0 reserved for NONE and 39 actual named traits (IDs 1–39). The Mob record stores two primary slots, `quirk1` and `quirk2`, plus an `extra` bitmask for IDs 30–39. `all()` returns the combined active trait list; `has()` checks both primary slots and the extra bitmask; `give()` adds only extra-bitmask traits in the 30–39 range.
+
+Assignment is deterministic per spawn through `MobAbilities.stableRoll(spawn, key)`, not a fresh unconstrained random roll on every load:
+- Explicit champion spawn IDs are mapped to two fixed traits, receive +25 to the mob HP-percent modifier, and may receive a third fixed trait from the `THIRD` map.
+- Ordinary assignment is skipped for tier 4+, forced/unique cases, and spawn IDs classified as plain beasts.
+- Otherwise the stable `quirk` roll is compared with a family-specific `MobProfiles.quirkChance()` threshold.
+- The stable `quirkpick` roll selects a family weakness on one quarter of outcomes when that family has weaknesses; otherwise it selects from the family's strength list. Thus the normal random path assigns one primary quirk, not an arbitrary collection of several.
+- Hardy and Ancient add further HP-percent bonuses. Loose Bones initializes a tier-dependent number of reassemblies. Rock adds a ranged `rock` ability if the mob does not already have a throw ability.
+
+### Player-facing trait catalogue
+
+The following names and descriptions are read from Hybrid `ui/strings/strings.txt`. They are presentation text, not a substitute for the executable mechanics; exact behavior is implemented across MobQuirks, MobAbilities, MobTactics, Nemesis and WorldAnswer.
+
+| ID | Trait | Hybrid description (Russian localization where supplied) |
+|---:|---|---|
+| 1 | Hardy | Здоровья заметно больше, чем у сородичей |
+| 2 | Vicious | Бьёт сильнее обычного |
+| 3 | Nimble | Двигается быстрее |
+| 4 | Scarred | Получает меньше урона от всего |
+| 5 | Limping | Двигается медленнее |
+| 6 | Old | Медлительный, бьёт слабее и получает больше урона |
+| 7 | Thief | Крадёт золото при ударе и пытается сбежать с ним |
+| 8 | Coward | Убегает, когда сильно ранен |
+| 9 | Rock | Бросает камни издалека |
+| 10 | Rabid | Укус может отравить |
+| 11 | Lone | Свирепеет, когда рядом нет сородичей |
+| 12 | Frenzy | Ниже половины здоровья атакует гораздо быстрее |
+| 13 | Thick Hide | Оружие ранит слабее; магия и стихии работают полностью |
+| 14 | Potent | Каждый удар отравляет |
+| 15 | Skittish | Очень быстрый, его трудно догнать |
+| 16 | Veteran | Вблизи оружие ранит слабее; лучше бить издалека или магией |
+| 17 | Berserk | Раненый бьёт гораздо сильнее |
+| 18 | Loose Bones | Рассыпается и снова поднимается несколько раз |
+| 19 | Rusty | Ржавый клинок временно ослабляет броню |
+| 20 | Bloated | При смерти выпускает ядовитое облако |
+| 21 | Wailing | Вой замедляет противника |
+| 22 | Fading | Часть ударов проходит сквозь него; помогает магия |
+| 23 | Fast Heal | Быстро лечится; огонь или яд временно останавливают лечение |
+| 24 | Unstable | Взрывается при смерти |
+| 25 | Overcharged | Атакует быстрее и иногда наносит электрический урон |
+| 26 | Ancient | Очень высокий запас здоровья |
+| 27 | Mana Shield | Щит поглощает начальный урон |
+| 28 | Brittle | Оружие наносит ему больше урона |
+| 29 | Rotten | Огонь наносит ему значительно больше урона |
+| 30 | Mimic / Battle-reader | Запоминает повторяющийся приём и уклоняется от следующего повторения |
+| 31 | Deserter | Исчезает тяжело раненным и может вернуться сильнее |
+| 32 | Summoner | Дважды за бой призывает сородичей |
+| 33 | Avenger | Гибель союзников поблизости лечит его и усиливает атаки |
+| 34 | Pack Leader | Усиливает ближайшую стаю; после смерти вожака стая ненадолго рассеивается |
+| 35 | Banner | Ставит знамя, усиливающее защиту и атаку союзников рядом |
+| 36 | Undying | Один раз восстаёт после смертельного удара, кроме огня и святого урона |
+| 37 | Reflector | Возвращает заклинателю четверть урона заклинаний |
+| 38 | Shell | Снижает урон от текущего противника; уязвим сбоку и сзади |
+| 39 | Fear Fire | Огонь заставляет его бежать несколько секунд |
+
+### Executable behavior boundaries confirmed in MobQuirks
+
+- `offense()`, `defense()`, `attackSpeed()` and `moveSpeed()` apply trait modifiers to the mob's combat sheet/attack calculations.
+- `onHit()` implements several on-hit effects, including toxic damage-over-time, armor shredding, slowing and proc-based shock damage.
+- `onDeath()` handles stolen-gold return and death-triggered effects such as Bloated/Unstable.
+- `tick()` performs Fast Heal once per second, healing 2% max HP when allowed; the code checks `noRegenUntil`, and damage/fire paths can suppress healing.
+- `shield()` implements Mana Shield as a separate shield-HP pool initialized to 20% max HP (minimum 5); absorbed damage is subtracted before normal damage, and the shield breaks once depleted.
+- `reassemble()` consumes a remaining Loose Bones resurrection count.
+- `undying()` permits one resurrection unless the last hit type was Fire or Spirit.
+- `read()` implements Mimic/Battle-reader against Player or companion DamageData, ignores proc-generated DamageData, and tracks repeated move keys before triggering the “Saw it coming!” response.
+- `fightTick()` handles Deserter and Summoner state transitions; `summon()` creates one or two temporary NPC minions depending on champion/Nemesis status.
+- Packleader, Banner, Avenger, Reflector, Shell and Fear Fire are not merely labels; their hooks are spread across aura, defense, on-hit, death and combat-tick methods.
+
+### Integration dependency: MobAbilities
+
+`MobQuirks` is not an independent plug-in class. Its runtime record is `MobAbilities$Mob`, stored in Hybrid's `CharacterEffects.mob` field. `MobAbilities.ensure(NPC)` lazily creates that record, determines hostile/family/tier state, builds family abilities, applies elite selection, then calls:
+- `MobQuirks.setUp()`
+- `Nemesis.setUp()`
+- `WorldAnswer.setUp()`
+
+The Hybrid `MobAbilities$Mob` object contains the trait slots/bitmask, ability list, family/tier/hostile state, minion list, combat counters, cooldowns, and state used by Nemesis, MobTactics and WorldAnswer. `MobAbilities` itself is 219,840 bytes in this archive. This is a substantial coupled enemy-system framework, not a small self-contained trait table.
+
+## MobTactics: tactical AI and elemental adaptation
+
+Hybrid `MobTactics.tick(NPC, AI, MapActor)` runs only for an ensured hostile mob with a Character target. It uses per-mob `MobTactics$Tactics` state stored inside `MobAbilities$Mob`. Confirmed behaviors include:
+
+1. **Combat potion animation/heal:** humanoid family, tier >= 1, once per mob, below 35% current HP, and not busy. The NPC stops, plays a one-second encounter animation, displays `MOB_POTION`, then heals 30% of max HP. The timer is stored in `potionUntil`; `potionUsed` prevents another use.
+2. **Fleeing:** cowardly mobs may retreat when below a health threshold. The quirk Coward uses a 50% threshold, the generic coward profile uses 25%, and Fame's flee bonus is added. `MobProfiles.neverRuns(spawn_id)` can veto fleeing. The flee state lasts four seconds, with movement orders at half-second intervals and a retry delay.
+3. **Target selection:** ranged mobs and Bandits of tier >= 1 periodically search for a weaker enemy within 256 map units and retarget.
+4. **Kiting:** ranged tier >= 1 mobs may move away when the target is closer than 72 units, with a five-second readiness interval and a 0.9-second kite window.
+5. **Unreachable-target sprint:** when the target remains more than 160 units away for over three seconds, eligible tier >= 1 mobs can sprint for two seconds, with a ten-second cooldown. Some family profiles veto this behavior.
+6. **Flanking/surrounding:** eligible mobs attempt to take a surround position when multiple allies are already attacking and the target is outside immediate attack range.
+7. **Help call:** `WorldAnswer.callHelp()` is consulted during the combat tick.
+
+Separate from movement tactics, `MobTactics.adapt()` tracks positive non-Normal damage types for tier >= 2. After four hits of the same damage type, that type becomes adapted; subsequent damage of that type is reduced to 75% of its prior value. The adaptation state is per MobTactics record.
+
+### Critical distinction: Hybrid's "potion" vs the active mod's actual consumables
+
+Hybrid's `MobTactics` potion branch does **not** read an inventory, select an item ID, decrement a quantity, or call the game's item-use path. It is a timed AI healing action with a potion message/animation and a direct heal of 30% max HP after one second.
+
+The current active mod has a separate, already-integrated consumable system:
+- Active `Rules/Spawn.smali` adds a `consumables:String` field; Hybrid `Rules/Spawn.smali` has no such field.
+- Active `NPC.smali` has `battleConsumables:HashMap` and `lastConsumableUseTime`; Hybrid NPC has neither.
+- Active `mod/AIWrapper.smali` parses spawn consumables as `itemId:count;itemId:count`, applies the configured HP/mana potion values, writes a combat log entry, decrements/removes the stored count, and enforces a three-second cooldown.
+- The active `PatrollerAI` calls `AIWrapper.tryUseConsumableWithCooldown(NPC)` in its combat-state update. The current active AI also contains existing `MobBrain` hooks and V5 decoy/smoke handling.
+
+Therefore Hybrid's timed heal is not a replacement for the active mod's consumable inventory behavior. If the tactical AI is ever adapted, both mechanisms must be evaluated separately; do not remove or overwrite `AIWrapper`, `Spawn.consumables`, `NPC.battleConsumables`, or the active PatrollerAI hook.
+
+## Active-vs-Hybrid compatibility findings
+
+Current active baseline: `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`.
+
+| Component | Hybrid | Current active mod | Consequence |
+|---|---|---|---|
+| `CharacterEffects.mob` | Present, transient | Absent | MobAbilities cannot be copied unchanged; its storage dependency must be designed explicitly |
+| `Spawn.consumables` | Absent | Present | Active spawn schema has a custom consumable extension |
+| NPC consumable fields | Absent | `battleConsumables`, `lastConsumableUseTime` present | Preserve active potion state |
+| AIWrapper | Absent | Present, called by active PatrollerAI | Preserve actual configured consumable use |
+| MobAbilities / MobQuirks / MobTactics | Present as large coupled system | No matching named classes or direct symbol references | Selective port needs a new integration layer, not class replacement |
+| PatrollerAI | 55,918-byte expanded Hybrid implementation | 15,723-byte active implementation with MobBrain/AIWrapper hooks | Never replace wholesale |
+| CharacterEffects schema | Different field model | Active-only elemental/status fields remain | Never replace wholesale |
+
+Current active file hashes used for this comparison:
+- `CharacterEffects.smali`: `81d19e40fef14068066c9e9ed25ec5b171c95f962601079db11c2ba74a77dcf2`
+- `Spawn.smali`: `32a1b9332b05b9927e498f1ec4b421da5ca44ac82417549e284fefa404f75d71`
+- `NPC.smali`: `6597e7f06f20916049e0a86bba082030227b1d5f505af052c48111e2b3c8a444`
+- `PatrollerAI.smali`: `e503c902d07797c058199d6686e4fc1bcbfdb20f66bdd4c2f21936956e3e5464`
+- `mod/AIWrapper.smali`: `2de9c58e6d678103f99de09f33814ef60cc81d47bd627c312f7d566db1d00899`
+
+### Porting assessment
+
+- **Do not port the full Hybrid MobAbilities/MobQuirks/MobTactics stack as a block.** Its state, spawn-family classification, ability catalog, elite/Nemesis/WorldAnswer initialization, damage hooks, death hooks and AI tick integration are coupled.
+- A small selection of quirks can be implemented independently in new helper state, but each must be traced to its full lifecycle (spawn assignment, combat effects, death, re-spawn/save semantics and UI text).
+- A tactical AI helper is a more plausible incremental candidate than replacing PatrollerAI, but its invocation must coexist with active AIWrapper consumables, MobBrain hooks, and V5 decoy/smoke behavior.
+- Preserve the active mod's actual item-backed enemy consumables. Hybrid's scripted 30%-max-HP heal is an additional optional behavior, not an equivalent implementation.
+
+## Evidence classification for this pass
+
+### CONFIRMED from recovered Hybrid archives
+- Eight `_Hybrid` archives were found in the Project Library, materialized and ZIP-validated; hashes and entry counts are recorded above.
+- MobQuirks IDs, bitmask storage, deterministic assignment path, champion overrides and family-based strength/weakness selection.
+- All 39 trait labels and player-facing descriptions in Hybrid UI strings.
+- MobAbilities.ensure initialization order and MobQuirks/Nemesis/WorldAnswer setup calls.
+- MobTactics potion, flee, retarget, kite, sprint, flank and elemental adaptation branches.
+- Hybrid MobTactics potion does not consume an inventory item.
+
+### CONFIRMED from current active 2026-11-19 Smali
+- Active CharacterEffects has no `mob` field.
+- Active Spawn and NPC include the custom consumable fields.
+- Active AIWrapper parses, applies and decrements configured consumables and has a three-second cooldown.
+- Active PatrollerAI calls AIWrapper in its combat update and contains active MobBrain/V5 integrations.
+- No matching named MobAbilities/MobQuirks/MobTactics/WorldAnswer/Nemesis classes or references exist in the active archive.
+
+### NOT VERIFIED
+- Runtime behavior or balance of any Hybrid quirk/tactical behavior in the active mod.
+- Exact compatibility of any Hybrid family/ability tables with the active mod's current rules data.
+- Whether every Hybrid quirk string is shown for every mob/UI configuration.
+- Whether the active custom consumable thresholds are ideal; this pass records implementation behavior, not a balance recommendation.
+
+No Smali, rules, graphics, TMX, APK or gameplay state was modified.
