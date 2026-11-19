@@ -314,7 +314,7 @@ The current active archive (`smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b4
 
 It does contain useful generic infrastructure:
 - `GameData.gameVariables` exists. Active `GameVariables.b(String)I` reads a variable; `GameVariables.b(String, int)Z` writes one. Missing `GL_` keys return zero, which matches the Hybrid state defaults. The active setter has additional quest/console side effects, so its exact call behavior should be respected.
-- `GameLevel.c` is the live `ArrayList<MapActor>`; `GameLevel.e()` returns that same actor list. `GameLevel.h()` returns the Player. `GameLevel.a(boolean)` sets pause state and `GameLevel.l()` reads it.
+- `GameLevel.c` is the live `ArrayList<MapActor>`; `GameLevel.e()` returns that same actor list. `GameLevel.h()` returns the Player. **Correction:** `GameLevel.b(boolean)` sets pause state and `GameLevel.l()` reads it. `GameLevel.a(boolean)` is a time-advance operation that adds 540 or 270 game-time units and updates GameVariables; it is not a pause API.
 - Active `NPC.summoned` is present. `NPC.I0()Z` is an exact companion-AI predicate: it returns true only when the current AI instance is `CompanionAI`. `MapActor.N()Z` returns true for actor states `e` or `j`; the NPC death handler uses state `j` for recoverable/immortal/companion-spawn handling, so this is a strong dead/disabled-filter candidate, although the complete enum semantics still need confirmation. `GameObject.i()Z` checks the actor's world-faction pair against Player faction code 100 through `WorldFactions`; this is the strongest active hostile-to-Player predicate found in this pass.
 - Active `GameWorld.Area` has `id`, `outdoor`, `worldmap` and `free` fields. Its data parser recognizes `[outdoor]`, `[worldmap]` and `[free]`. There is no `house` field in this active Area class, so the Hybrid indoor/non-house eligibility rule cannot yet be copied literally.
 - Active `GameData` has `CurrentLevel`, `gameVariables`, and the game-time field/getters. Active Player update is `Player.a(F)V`; Player death is `Player.E()V`. These are candidate global tick and flawless-failure hook locations, subject to the already documented death/area-transition ordering.
@@ -324,7 +324,7 @@ It does contain useful generic infrastructure:
 
 - The challenge core is a realistic independent feature if it uses active `GameVariables`, the active actor list and a new hostile-classification helper.
 - Active `GameLevel.e()` is the likely actor census source; filter by actual active NPC type and verify hostility through active faction/AI state, not a nonexistent MobAbilities class.
-- The active `Area.outdoor` flag provides an indoor/outdoor gate, but house exclusion still needs a reliable active map classification or a reviewed data rule. Do not substitute `free` for `house` without evidence.
+- Active map-level outdoor/house flags are available through `GameMap.j` and `GameMap.m`; do not substitute `Area.free` for the map's `house` flag.
 - Use the Player update hook for the periodic Trials tick, the Player death hook for flawless failure, and an area-transition hook for abandoning an active attempt. Keep these callbacks independent of Nemesis.
 - Implement the challenge loop and UI first. Treat persistent boons as a later, optional stage; the family-specific damage boon is especially dependent on a missing enemy taxonomy.
 - Replace the Hybrid failure marker's Nemesis Settings storage with a Trials-owned GameVariables key so trial state and failure state share the same per-area save scope.
@@ -336,14 +336,35 @@ It does contain useful generic infrastructure:
 - Clear target is ceiling(total × 0.90); speed limit is max(180, total × 30); flawless failure is recorded on Player death.
 - Active trial is abandoned to DECLINED on area exit.
 - Rewards offer one dominant-family boon and two distinct general boons.
-- Active GameVariables, live actor list, pause API, Player update/death hooks and Area outdoor flag exist in the inspected archive.
+- Active GameVariables, live actor list, pause API (`GameLevel.b(Z)V` / `l()Z`), Player update/death hooks and Area outdoor flag exist in the inspected archive.
 - Active Area has no house field; active archive lacks the Hybrid Trials, MobAbilities and MobQuirks classes.
 
 ### UNRESOLVED
 - Whether `GameObject.i()Z` exactly matches Hybrid `MobAbilities.ensure().hostile` for every Spawn type, including neutral, scripted and temporarily faction-switched NPCs.
-- Reliable active house-vs-dungeon classification; `Area.free` is not proven equivalent to Hybrid `GameMap.house`.
+- Whether every map used by the active mod, including dynamically generated maps, is loaded with valid `house`/`outdoor` root properties.
 - Whether active NPCs can spawn/despawn during an accepted trial in ways that expose the population-difference progress quirk.
 - Exact active derived-stat recalculation points for each general boon.
 - Active enemy-family mapping for the four family-specific damage boons.
 - Runtime UI arbitration and pause/resume behavior for a new Trials dialog.
+
+
+
+## Dungeon Trials follow-up: correct active pause API
+
+A reinspection of the active `GameLevel.smali` found that the previous Volume 4 description of `GameLevel.a(Z)V` as a pause setter was incorrect.
+
+- `GameLevel.b(Z)V` is the actual pause-state setter. It writes the static pause flag `GameLevel.b`, records current `GameData.realTime`, and on unpause performs additional GameScreen/GPGS handling.
+- `GameLevel.l()Z` returns that pause flag.
+- `GameLevel.a(Z)V` delegates to `GameData.a(Z)V`. That method advances game time by 540 units when true or 270 units when false, updates GameVariables and calls the GameData follow-up routine. It is not suitable for pausing a Dungeon Trials dialog.
+
+The source-level pause/resume candidate for Trials UI is therefore `GameLevel.b(Z)V`, not `a(Z)V`. A future dialog must preserve whether the game was already paused before it opened and must not blindly call `b(false)` on close if the pause belonged to another system. The extra unpause side effects also need to be respected. This is a verified method distinction, not a tested dialog implementation.
+
+### CONFIRMED
+- `GameLevel.b(Z)V` writes the pause flag; `GameLevel.l()Z` reads it.
+- `GameLevel.a(Z)V` advances game time by 540/270 units through `GameData.a(Z)V`; it is not a pause method.
+- Numerous active UI/gameplay callers use `GameLevel.b(Z)V` for pause-state changes.
+
+### UNRESOLVED
+- Whether the proposed Trials dialog should own the pause transition or use the existing global pause arbitration pattern.
+- Exact unpause side effects for the specific screen/UI state in which Trials will close; this must be checked against the chosen dialog lifecycle.
 
