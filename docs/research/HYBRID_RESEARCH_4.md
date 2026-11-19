@@ -71,6 +71,31 @@ Thus active MobBrain.onCombatTick sits between two active skill-use phases, whil
 
 The active AIWrapper potion call occurs before target validation and remains the sole consumable owner under the project decision to disable Hybrid's potion branch. Do not copy Hybrid AISkillUsage over the active class or silently reorder the active skills. If a future tactical action must preempt skill use, that requires a separately approved pre-skill seam/order design.
 
+### MobTactics movement primitives: active pathfinding APIs already exist (2026-11-20)
+
+Hybrid MobTactics.tick uses these combat movement actions after its data/tactic checks:
+- flee/retreat for Coward or Coward-quirked mobs;
+- ranged focus change to the weakest reachable enemy;
+- kite away from a nearby target;
+- sprint after a prolonged unreachable-target condition;
+- flank/surround positioning for Flanker mobs;
+- a WorldAnswer call-help action before the movement decisions.
+
+The direct potion-heal/cooldown branch at the start of tick is excluded by the project decision; AIWrapper remains authoritative.
+
+The movement plumbing is already present in active:
+- Hybrid NPC.moveTowards(Coords, targetId) has an active same-descriptor counterpart NPC.a(Coords, int)V. The active method uses the current GameMap path-clear check and active AStarPathFinder/Path objects. Its implementation is not byte-identical to Hybrid, so preserve the active body and call it rather than copying Hybrid's method.
+- Active AI.retarget(int), NPC.stopMoving(), NPC.isBusy(), NPC.playEncounterAnimation(float), GameMap Manhattan-distance/path-clear methods and AStarPathFinder are present.
+- Hybrid MobTactics.safeMove calls moveTowards, then coordinates detectedEnemyID, AI state AGGRESSIVE and AI.retarget(targetId). Those state/target updates can be implemented in a helper without replacing the active pathfinder.
+
+What is not a pre-existing active primitive:
+- Hybrid-specific coordinate selection in awayFrom, surroundSpot, weakestEnemy, reachable and walkable.
+- The tactical state/cooldown record in MobAbilities.Mob (fleeUntil, fleeReadyAt, kiteUntil, sprintReadyAt, focusCheckAt, lastMoveOrder and related flags).
+- Family/tier/quirk decisions that choose which tactic is allowed.
+- WorldAnswer.callHelp behavior; the active WorldAnswer class is only a presentation stub.
+
+**Disposition:** there is no need to port a new movement/pathfinding engine. A future tactical helper can reuse active NPC.a(Coords,int) and AI.retarget(int), but the coordinate-selection algorithms and the MobAbilities/MobQuirks decision model remain missing dependencies. Do not modify active movement methods during research.
+
 ## Active consumable AI: behavior that must remain intact
 
 The active archive contains `mod/AIWrapper.smali`, connected at two points:
