@@ -80,6 +80,77 @@ The Hybrid implementation wraps portions of this extension sequence in RuntimeEx
 
 The active AI has its own custom extensions already, including MobBrain and AIWrapper. The safe adaptation is to map individual behaviors to the active callbacks and preserve the original action order, not to replace the active PatrollerAI with Hybrid's version.
 
+## Nemesis lifecycle audit: Hybrid source and active integration boundary
+
+### Hybrid Nemesis state model
+
+Hybrid `Rules/Nemesis.smali` stores its persistent state through `Settings.getGlobalVariable/setGlobalVariable`. The key namespace is player-specific: it hashes the player's `randomSkillSeed` together with the player name and prefixes the values with `NEM_<hash>_`. This prevents different player characters from sharing the same Nemesis progression in the same settings store.
+
+Persistent values used by the implementation include:
+- `id`: index of the selected Champion spawn ID;
+- `rank`: Nemesis rank, clamped to 1..5;
+- `adapt`: the damage-type ordinal learned from the previous encounter;
+- `kills`, `fled`, `escaped`, `slain`: progression counters;
+- `move`: hash of the learned Champion move key;
+- `next`: next eligible in-game time for an ambush.
+
+The Champion selection order is derived from `MobQuirks.CHAMPIONS.keySet()`, converted to an array and sorted lexicographically. The Nemesis stores the selected entry by its 1-based position in this sorted list, not by a direct saved string.
+
+### Promotion and rank progression
+
+`remember(NPC, Mob, boolean)` only accepts a valid Champion NPC whose spawn ID is present in the sorted Champion list. If there is no current Nemesis, the selected Champion becomes rank 1 and the progression counters are initialized. If a Nemesis already exists, rank increases by one up to 5.
+
+The method records the most damaging type in the Champion's `dmgByType` array as the adaptation type, remembers the mob's `readKey` hash when present, schedules the next opportunity at current game time + 300, and persists the values. The boolean argument distinguishes the hero-killed and hero-fled counters in this routine.
+
+`setUp(NPC, Mob)` marks the matching spawn as a Champion/Nemesis, applies the Champion's configured two quirks, assigns the current Nemesis rank, grants the first N entries from `MobQuirks.NEMESIS_LEARNS`, increases its HP percentage by 15 points per rank (with a minimum base of 25), and attempts to raise its level based on player level, spawn max level and Nemesis rank.
+
+The adaptation defense hook returns -0.4 for the learned damage type, i.e. a 40% reduction in that type's damage in the consuming MobAbilities calculation. Hit recording only accumulates positive HP damage from the Player or a companion and updates the Champion's engagement timestamp.
+
+### Hero death, retreat and Nemesis death
+
+- On hero death, Hybrid first resolves the last attacker actor ID. If that actor is not a Champion, it searches for the most recently engaged living Champion within 10 in-game seconds and Manhattan distance 900. The selected Champion is passed to `remember(..., true)`.
+- On leaving an area, Hybrid searches for a living Champion engaged within 8 in-game seconds and distance 700. It is only recorded as a retreat if the Champion retains at least 25% HP and its HP percentage is higher than the hero's. It is passed to `remember(..., false)`.
+- The separate `escaped(NPC, Mob)` path handles Champion desertion. It can establish a new Nemesis or raise the current Nemesis rank, increments the escaped counter, stores the learned move hash, schedules another attempt after 300 game-time units, persists, and writes a log entry.
+- When the selected Nemesis dies, `onDeath(NPC)` clears the active Nemesis identity/rank/adaptation/counters, increments `slain`, and persists. If the Player exists, reward gold is `rank * 400 + (kills + fled) * 150`; trophy item ID is `0x2288`. The death is announced and logged.
+
+### Ambush scheduling
+
+`Nemesis.tick()` is called from Hybrid Player update. It also pumps MobIntro and DungeonTrials. When the current area changes, it calls `onAreaEntered()`. If a Nemesis is active, Nemesis intros are enabled and the `next` game-time gate has elapsed, area entry has a 35% roll to schedule an ambush 4..10 in-game time units later. The pending ambush is cancelled if the player changes area before it fires; it is also deferred while the game is paused.
+
+The ambush routine requires a live Player, valid Nemesis Spawn, at least one living hostile NPC on the current map, no living instance of the Nemesis spawn already present, and a free unblocked tile. It creates the NPC from a copy of the Spawn, tags it `nemesis`, places it, adds it to GameLevel, resets/creates its AI, makes it visible and sets the Player as its detected enemy. It then applies a 600-unit cooldown and displays a Nemesis taunt/introduction. The spawn position search tests points around the Player at radii 140..260 pixels.
+
+### Active archive comparison
+
+The active archive does not contain the Hybrid `Rules/Nemesis`, `MobAbilities` or `MobQuirks` implementations. The relevant active lifecycle methods are obfuscated but directly inspected:
+
+- Active `Player.E()V` is the Player death handler corresponding to Hybrid `Player.die()V`. It performs game-over/save/achievement handling and calls the base death method, but it has no Nemesis callback and no `lastAttackerId` field.
+- Active `Player.a(Damage, int, boolean, int)` receives the damage source actor ID as its second argument and delegates to Character damage handling. The active Player class has no persistent last-attacker field. A future Nemesis port would need to capture a validated source ID before the Player death handler, while treating source ID 0/environmental damage as unresolved rather than attributing it to an actor.
+- Active `NPC.E()V` is the NPC death/reward handler. It first handles regeneration/immortality/companion exceptions, then enters the actual death path, requests the AI dead state, clears conversation state, and performs loot, rewards, faction changes, respawn and on-die action handling. It does not call `MobBrain` or a Nemesis/death extension.
+- Hybrid `NPC.die()V` calls `MobTactics.onDeath(Character)` after confirming the actual death path and before its reward processing. That callback invokes `Nemesis.onDeath(NPC)` among other death effects.
+
+### Integration interpretation
+
+- Active `NPC.E()V` is the narrow candidate hook for an eventual `MobBrain.onNpcDeath(NPC)` or separate helper call. It must be placed only after the early regeneration/immortality/companion recovery branches, so a recoverable NPC is not treated as killed.
+- Active Player damage handling is the candidate point to record the latest valid attacker ID; active `Player.E()V` is the later point to process hero death. These two hooks must be coordinated, and the stored attacker must be cleared after use/level reset to avoid stale attribution.
+- The active `NPC.E()V` hook must be idempotent. Its current reward/death path can be revisited by lifecycle messages, so a future death extension needs a per-NPC handled guard or a proven one-shot boundary before it changes persistent Nemesis state.
+- Nemesis is not a self-contained feature: its Champion eligibility, damage history, family/quirk learning and ambush presentation depend on MobQuirks, MobAbilities, MobIntro and Champion data. A staged port should first implement a reduced, active-compatible Nemesis state machine only after the MobRuntime/Champion data model is defined.
+
+### CONFIRMED
+- Hybrid Nemesis progression is stored in player-specific global settings keys.
+- Champion ordering is lexicographically sorted from the Champion map's keys.
+- Hero death, hero retreat, Champion desertion and Nemesis death are distinct state transitions.
+- Nemesis rank is capped at 5; rank affects learned quirks, HP and level.
+- Nemesis ambushes are area-entry/time-gated and use a delayed spawn.
+- Active Player death handler is `Player.E()V`; active NPC death/reward handler is `NPC.E()V`.
+- Active Player damage override receives the source actor ID as its second parameter.
+- Active NPC death handler has no existing MobBrain/Nemesis death callback.
+
+### UNRESOLVED
+- Exact active call chain that reaches `NPC.E()V` for every lethal-damage route, including direct Damage callers and scripted death paths.
+- Whether active Player damage source IDs are valid for all environmental, projectile, trap, proc and companion cases; source attribution rules from Volume 2 remain authoritative.
+- Whether an active-compatible Champion registry can be built from available Spawn/rules data without importing the Hybrid MobAbilities/MobQuirks dependency graph.
+- Exact save/load lifecycle timing for player-specific Nemesis keys in the active mod.
+
 ## Enemy-system presence audit: exact current archive result
 
 A full Smali reference scan found:
