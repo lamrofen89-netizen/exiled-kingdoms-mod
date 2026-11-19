@@ -1398,3 +1398,14 @@ Active DamageData(DamageType,int,boolean) forwards its boolean to Damage.project
 **CONFIRMED:** direct callsite inventory, normal active-skill events, synchronous zero-delay dispatch, and the meaning of the constructor boolean.
 
 **INTERPRETATION / UNRESOLVED:** whether active-only Lightning Bolt stormStrike splash should receive the family boon. Recommended default remains to exclude only that secondary splash via a helper-owned identity tag, while leaving the primary Lightning Bolt and all ordinary skill packets eligible. This is a design choice, not an exact Hybrid parity requirement. No implementation is authorized or performed by this research update.
+
+
+### Helper-owned identity tag: implementation feasibility
+
+A scan of the latest active mod Smali found existing WeakHashMap-based per-object metadata patterns in PassiveSchoolXP and ItemManager helpers. There is no existing IdentityHashMap implementation in the active mod.
+
+DamageData currently does not override equals() or hashCode(), so WeakHashMap keys for DamageData use Object identity semantics in this build. This must be rechecked against the latest Smali immediately before implementation.
+
+A separate FamilyDamageProcTag helper can own a WeakHashMap<DamageData,Boolean> and expose mark/isMarked/unmark operations. The safer dispatch boundary is a helper method that marks the exact splash DamageData, calls attacker.GameObject.a("HIT", targetId, data), and removes the tag in a finally/catchall path. Because the zero-delay MessageRouter path is synchronous, the central Character HIT loop can observe the tag while processing that exact object. This avoids modifying DamageData or reusing Damage.projectile. Keep this helper separate from PassiveSchoolXP: its WeakHashMaps track school-XP evidence and should not become a general combat-event registry.
+
+This is a verified implementation design, not an implementation authorization. The stormStrike inclusion/exclusion policy remains unresolved until the project owner selects it.
