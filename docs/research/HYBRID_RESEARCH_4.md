@@ -202,6 +202,7 @@ The shard items are created as a loot list and dropped at the NPC's coordinates.
 - The ambient-color effect is not a direct port candidate yet: the Hybrid RayHandler call has no named active counterpart. It needs a separate active renderer/lighting audit before any graphics hook is proposed.
 
 ### CONFIRMED
+- Active base NPC kill-XP award boundary is identified: `NPC.E()V` computes base XP, applies the respawned-NPC /10 penalty, then calls `Player.k(I)V`. The separate `eventSpawnLocation` bonus later calls `Player.k(level * 100)` and should not automatically inherit the Blood Moon base-kill multiplier.
 - Hybrid Blood Moon uses a five-day/1080-unit day schedule, 45 units per hour, and a 21:00..04:59 night window.
 - The early-morning segment belongs to the previous day in the cycle calculation.
 - Hybrid effects are gated by the map's outdoor flag.
@@ -213,7 +214,6 @@ The shard items are created as a loot list and dropped at the NPC's coordinates.
 
 ### UNRESOLVED
 - Whether active rules/data define item ID `0x22A6` and whether it is free for this feature.
-- Active base NPC kill-XP award boundary is identified: `NPC.E()V` computes base XP, applies the respawned-NPC /10 penalty, then calls `Player.k(I)V`. The separate `eventSpawnLocation` bonus later calls `Player.k(level * 100)` and should not automatically inherit the Blood Moon base-kill multiplier.
 - Whether the active obfuscated renderer has an equivalent ambient-light/color layer that can accept a localized Blood Moon tint.
 - Intended balance policy for companion damage during Blood Moon.
 
