@@ -256,3 +256,94 @@ The absence scan is exact for the inspected archive and class/method names. It d
 - Runtime behavior, performance and save/load safety of any proposed MobRuntime record.
 
 No Smali, rules, assets, APK or gameplay state modified or tested.
+
+
+## Dungeon Trials audit: exact Hybrid rules and active archive mapping
+
+### Eligibility and hostile census
+
+Hybrid `isDungeon()` requires a current `GameMap`, `outdoor == false`, `house == false`, and at least six entries in `hostiles()`.
+
+`hostiles()` iterates the current `GameLevel.list1` actor list and retains only NPCs that are not dead/disabled, not summoned, not companions, and whose `MobAbilities.ensure(NPC)` record exists and has `hostile == true`. The count is therefore a live population census, not a record of individual NPC identities.
+
+### Per-area state and offer flow
+
+The five states are `UNSEEN=0`, `DECLINED=1`, `ACTIVE=2`, `DONE=3`, `FAILED=4`. The main state, trial kind, start time and original hostile count use GameVariables keys `GL_dng_<field>_<area>`. The failure marker is a separate `GL_dngfail_<area>` key read/written through `Nemesis.get/set`, which routes it into Nemesis' player-keyed Settings namespace rather than the GameVariables store.
+
+On first eligible offer, the trial kind is selected with `FDUtils.random(0, 3) + 1` and persisted for that area. DONE and ACTIVE areas are not offered again. DECLINED and FAILED areas can be offered again; FAILED is displayed as a retry. If the UI cannot be shown, the offer is deferred by one game-time unit. The offer pauses the level and opens `DungeonDialog` with a snapshot of enemy names, average level, dominant enemy kinds and common quirks.
+
+Accepting changes the state to ACTIVE, records integer-truncated game time as `start`, snapshots current hostile count as `total`, clears the failure marker, and schedules the first progress check one game-time unit later. Declining changes the state to DECLINED. Leaving an area while its state is ACTIVE changes it to DECLINED; the attempt is abandoned, not marked FAILED.
+
+### Progress, failure and completion
+
+The progress routine computes:
+- `remaining = current hostiles().size()`;
+- `killed = max(0, original total - remaining)`;
+- `required = ceil(original total * 0.90)`, implemented as `(total * 90 + 99) / 100`.
+
+The displayed progress is capped at the required value. Because the threshold uses ceiling, a six-to-nine-hostile dungeon requires every original-count slot to disappear; a total of ten requires nine. This is a population-difference calculation, not per-NPC kill attribution: newly spawned hostiles can reduce apparent progress, while non-death removals can increase it.
+
+Flawless mode records a failure marker when the Player dies; the trial is marked FAILED on the next progress check. Speed mode fails when elapsed game time is greater than `max(180, total * 30)`. The timer uses Hybrid `GameData.getGameTime2()`; the stored start value is truncated to an integer. Progress is checked at most once per accumulated game-time unit while the level is not paused.
+
+Completion changes the area's state to DONE, increments the runtime completed counter, announces success and queues the reward dialog. Failure changes the state to FAILED, increments the runtime fail counter and announces failure.
+
+### Reward and boon mechanics
+
+The reward dialog gathers current non-companion NPCs from the level actor list, then offers exactly three boons:
+1. the boon associated with the most common MobAbilities family in the dungeon;
+2. two distinct general boons selected from indices 1..5.
+
+The general candidates are attack speed, max HP, critical chance, armor and movement speed. The family-specific candidates are damage bonuses against Undead, Beasts, People and Monsters. The two general choices are shuffled with a deterministic seed based on the area ID hash and the runtime completed counter. The family choice is the most frequent resolved family; if there is a tie, the HashMap iteration order decides which family wins.
+
+Boon levels persist as `GL_boon_<key>` GameVariables and are multiplied by the STEP table: attack speed +2% per level, max HP +3%, critical +1%, armor +2, movement speed +2%, and family damage +5%. The actual boon effects are exposed through separate CharacterSheet modifiers and `outgoing()`, which increases positive Player-to-NPC HP damage by the selected family percentage. Choosing a boon increments its level and calls Player inventory recalculation so derived stats refresh.
+
+### Hidden Hybrid dependencies
+
+The challenge loop is not fully standalone:
+- `MobAbilities.ensure()` supplies the hostile filter.
+- `MobAbilities` and `MobQuirks` supply the briefing and family taxonomy used by the boon selection/effects.
+- `MobIntro.enabledForNemesis()` gates the global tick; `MobIntro.canShow()` arbitrates dialog availability. The latter checks HUD/stage, conversation state, HUD mode, Player life and visible windows.
+- `Nemesis.get/set()` stores the per-area flawless-failure marker in Nemesis' Settings key namespace.
+- `DungeonDialog` provides both the challenge offer and reward UI.
+
+For a clean standalone port, the challenge state/progress engine can be separated from the boon engine. The hostile classifier, failure marker storage and dialog arbitration should be owned by the new Trials module rather than borrowing Nemesis/MobIntro internals. The family boon layer should be deferred until an active-compatible enemy family mapping exists.
+
+### Active archive comparison
+
+The current active archive (`smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d)) has no `DungeonTrials`, `DungeonDialog`, `MobAbilities` or `MobQuirks` implementation.
+
+It does contain useful generic infrastructure:
+- `GameData.gameVariables` exists. Active `GameVariables.b(String)I` reads a variable; `GameVariables.b(String, int)Z` writes one. Missing `GL_` keys return zero, which matches the Hybrid state defaults. The active setter has additional quest/console side effects, so its exact call behavior should be respected.
+- `GameLevel.c` is the live `ArrayList<MapActor>`; `GameLevel.e()` returns that same actor list. `GameLevel.h()` returns the Player. `GameLevel.a(boolean)` sets pause state and `GameLevel.l()` reads it.
+- Active `NPC.isDeadOrDisabled()` and `NPC.isCompanion()` exist; `NPC.summoned` exists. These cover several, but not all, Hybrid hostile-filter conditions.
+- Active `GameWorld.Area` has `id`, `outdoor`, `worldmap` and `free` fields. Its data parser recognizes `[outdoor]`, `[worldmap]` and `[free]`. There is no `house` field in this active Area class, so the Hybrid indoor/non-house eligibility rule cannot yet be copied literally.
+- Active `GameData` has `CurrentLevel`, `gameVariables`, and the game-time field/getters. Active Player update is `Player.a(F)V`; Player death is `Player.E()V`. These are candidate global tick and flawless-failure hook locations, subject to the already documented death/area-transition ordering.
+- Active `CharacterSheet` exposes derived-stat and damage-construction methods, but the Hybrid boon callbacks do not exist. Each boon would need a deliberate mapping to active stat recalculation points; do not blindly copy Hybrid method signatures.
+
+### Integration interpretation
+
+- The challenge core is a realistic independent feature if it uses active `GameVariables`, the active actor list and a new hostile-classification helper.
+- Active `GameLevel.e()` is the likely actor census source; filter by actual active NPC type and verify hostility through active faction/AI state, not a nonexistent MobAbilities class.
+- The active `Area.outdoor` flag provides an indoor/outdoor gate, but house exclusion still needs a reliable active map classification or a reviewed data rule. Do not substitute `free` for `house` without evidence.
+- Use the Player update hook for the periodic Trials tick, the Player death hook for flawless failure, and an area-transition hook for abandoning an active attempt. Keep these callbacks independent of Nemesis.
+- Implement the challenge loop and UI first. Treat persistent boons as a later, optional stage; the family-specific damage boon is especially dependent on a missing enemy taxonomy.
+- Replace the Hybrid failure marker's Nemesis Settings storage with a Trials-owned GameVariables key so trial state and failure state share the same per-area save scope.
+
+### CONFIRMED
+- Hybrid eligibility requires indoor, non-house map and at least six eligible hostiles.
+- Hostiles are live NPC population records filtered for dead/disabled, summoned, companion and MobAbilities hostile status.
+- State values, per-area GameVariables key scheme, three trial kinds and offer/retry flow are explicit in Smali.
+- Clear target is ceiling(total × 0.90); speed limit is max(180, total × 30); flawless failure is recorded on Player death.
+- Active trial is abandoned to DECLINED on area exit.
+- Rewards offer one dominant-family boon and two distinct general boons.
+- Active GameVariables, live actor list, pause API, Player update/death hooks and Area outdoor flag exist in the inspected archive.
+- Active Area has no house field; active archive lacks the Hybrid Trials, MobAbilities and MobQuirks classes.
+
+### UNRESOLVED
+- Exact active hostile/faction predicate equivalent to Hybrid `MobAbilities.ensure().hostile`.
+- Reliable active house-vs-dungeon classification; `Area.free` is not proven equivalent to Hybrid `GameMap.house`.
+- Whether active NPCs can spawn/despawn during an accepted trial in ways that expose the population-difference progress quirk.
+- Exact active derived-stat recalculation points for each general boon.
+- Active enemy-family mapping for the four family-specific damage boons.
+- Runtime UI arbitration and pause/resume behavior for a new Trials dialog.
+
