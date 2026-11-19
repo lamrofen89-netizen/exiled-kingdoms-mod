@@ -1227,3 +1227,41 @@ When DungeonTrials is implemented, the strongest map set for manual validation i
 - Mixed-family: `H10_mine_3` or `D11_abbey`.
 
 The game must still be used to confirm the actual live hostile count and the final most-common family; map-object analysis only selects robust candidate locations.
+
+
+## Hybrid proc-marker taxonomy and recommendation for active Lightning Bolt splash
+
+A complete write-site audit of Hybrid `DamageData.setProc` found eight assignments, all setting the field to `true`:
+
+| Source | Method | Meaning of the marked HIT |
+|---|---|---|
+| `ItemPowers` | `strike` | Item-power secondary strike |
+| `MobAbilities` | `hit` | Mob ability-generated HIT |
+| `MobAbilities` | `strike` | Mob ability strike |
+| `MobQuirks` | `defense` | Shell reflection: at least 4 HP or one quarter of incoming HP damage |
+| `MobQuirks` | `onHit` | 20% chance Shock retaliation, at least 1 HP or one third of triggering damage |
+| `SetEffects` | `strike` | Set-effect secondary strike |
+| `WeaponMastery` | `strike` | Weapon-mastery secondary strike |
+| `WorldAnswer` | `onHit` | WorldAnswer boon-generated damage; the same method rejects incoming events already marked as proc to prevent recursion |
+
+All these generated HITs are excluded by the family-boon `setProc` check. This establishes that Hybrid intentionally excludes multiple kinds of secondary proc damage, not merely weapon procs.
+
+### Mage Barrier contrast
+
+Hybrid Mage Barrier reflection remains a distinct case:
+- Mage Barrier creates a fresh Shock DamageData.
+- It does not set `setProc = true`.
+- Therefore Player-originated Mage Barrier reflection against an NPC remains eligible for the family boon.
+
+By contrast, Hybrid MobQuirks Shell reflection explicitly sets `setProc = true` and is excluded. The rule is based on the marker at the source, not on whether the event looks like a reflection.
+
+### Recommended active policy for `MyMod.stormStrike`
+
+The active Lightning Bolt splash is a separate 25%-chance Shock HIT to up to five nearby hostile NPCs, with damage equal to half the modified primary hit. Hybrid has no exact Lightning Bolt splash counterpart, so direct compatibility cannot be proven.
+
+**INTERPRETATION / RECOMMENDATION:** treat the active splash as a proc and exclude it from the family boon. Its structure is closer to Hybrid's marked secondary Shock/strike events than to the unmarked Mage Barrier reflection:
+- the primary Lightning Bolt DamageData remains eligible;
+- its DamageData.procs effects remain outside the outer `damages` loop;
+- each separate `stormStrike` splash DamageData should be marked by a helper-owned identity tag before sending HIT and unmarked after synchronous dispatch returns.
+
+This avoids double-applying the family bonus to the chance-based secondary splash while preserving the main spell and the explicitly unmarked Mage Barrier reflection. The user can still choose the alternate policy (all Player-originated skill damage gets the boon); no code should be changed until that choice is accepted.
