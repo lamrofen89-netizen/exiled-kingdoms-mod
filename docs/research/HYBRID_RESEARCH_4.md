@@ -233,7 +233,30 @@ The active Player override `Player.a(Damage, senderId, critical, flags)` passes 
 
 Current active GameHUD `m()` resolves through CharacterWindow `j()`. The latter returns the active companion while the companion grimoire is open; otherwise it returns the Player when the window is hidden, or the currently represented Character when visible. Therefore the ScriptedAction source ID is context-dependent and must not be assumed to mean the Player.
 
-A future Nemesis death handler should accept a sender as a direct attacker only after resolving it to a valid Character/NPC and checking the source category. Trap objects, MapEffect relays, source ID 0 and unresolved AreaEffects explosions must not be blindly treated as Champion attackers. Hybrid's fallback search for a recently engaged living Champion remains relevant when no valid Champion attacker can be established.
+A future Nemesis death handler should accept a sender as a direct attacker only after resolving it to a valid Character/NPC and checking the source category. Trap objects, non-Character MapSprite relays and source ID 0 must not be blindly treated as Champion attackers. Hybrid's fallback search for a recently engaged living Champion remains relevant when no valid Champion attacker can be established.
+
+### AreaEffects, Trap and MapEffect owner propagation follow-up
+
+The remaining Projectile type-d / AreaEffects path was traced in the current active archive:
+
+- Projectile type d passes its `owner_id` into `AreaEffects.b(x, y, ownerId, explosionID)`.
+- All three active `MapEffectEntity` constructor callsites were found: two in `Character.z0()` pass the casting Character's `uniqueID`; the AreaEffects helper passes its owner ID parameter.
+- `MapEffectEntity` copies that value into `caster_id`, then passes it into `MapEffect.owner_id`.
+- During damage, MapEffect resolves positive `owner_id` with `GameLevel.d(owner_id)`. If a MapSprite resolves, it sends HIT through that object. If the owner ID is non-positive or cannot be resolved, it calls `Character.a(Damage, 0, false, 0)` directly. Thus Projectile type d preserves its owner through the explosion when resolution succeeds; the fallback is explicitly unattributed sender ID 0.
+
+Trap owner propagation is also mapped:
+- The only non-deserialization Trap constructor callsite is the SkillButton Trap Master branch. It passes the placing Character's `GameObject.m()` ID into the Trap constructor's owner-ID parameter.
+- At trigger time, Trap resolves positive owner ID and sends HIT through that owner object. If the positive ID cannot be resolved, it logs a warning and applies no damage. If owner ID is non-positive, the Trap instance itself sends HIT.
+- The triggering actor ID is passed separately as the HIT target. It is not the owner ID.
+
+ScriptedAction source context is also confirmed at the callsite level:
+- Its six direct Damage branches obtain the sender ID from `GameHUD.m()`, which resolves through CharacterWindow `j()`.
+- CharacterWindow `j()` returns the active companion while the companion grimoire is open; otherwise it returns the Player when the window is hidden, or the currently represented Character when the window is visible.
+- Therefore this source ID is UI-context-dependent, not guaranteed to be the Player or the actual hostile attacker. Keep the resolved sender category and target separate.
+
+For every producer, `GameLevel.d(id)` only establishes a MapSprite. A Nemesis attacker candidate must additionally resolve as a Character/NPC; a Trap, MapEffectEntity or other non-Character MapSprite is not itself a Champion.
+
+
 
 ### CONFIRMED
 
@@ -249,8 +272,8 @@ A future Nemesis death handler should accept a sender as a direct attacker only 
 
 ### UNRESOLVED
 
-- Complete downstream sender attribution for Projectile type d / AreaEffects explosions.
-- Every producer/constructor that assigns Trap and MapEffect owner IDs, and whether those IDs always remain resolvable at lethal damage time.
+- Runtime validity of owner IDs for projectiles, traps and MapEffects at the moment a lethal hit is applied.
+- Whether every ScriptedAction context that obtains its sender from GameHUD represents the actual actor responsible for the item action.
 - Whether any external script or native path outside the enumerated code can invoke the private Blood Contract cost routine or directly mutate HP in an uninspected way.
 - Whether the active save/load timing for player-specific Nemesis keys is safe at every death/area transition.
 - Runtime confirmation of the above source-level paths has not been performed.
