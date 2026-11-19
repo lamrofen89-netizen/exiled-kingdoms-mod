@@ -1359,3 +1359,42 @@ Active `GameData.slot:I` is available and is set from the selected slot in `Game
 **Recommended active key:** prefix the global marker with the current slot, for example `NEM_SLOT_<GameData.slot>_GL_dngfail_<area>`. This isolates characters in different save slots and survives reloads. Reusing a slot for a new character is safe for this marker because accepting a new trial clears the area marker. If a future feature needs identity that survives moving a character between slots, a persistent per-character ID would need to be added to the character save.
 
 Keep trial state, type, start time, total and rewards in save-bound `GameData.gameVariables`. Keep only the flawless-failure marker in global Settings. This preserves Hybrid's anti-save-reload behavior without pretending the active version has the Hybrid random seed field.
+
+
+## Active HIT dispatch: final direct-call census and projectile-flag semantics
+
+A fresh archive-wide scan of the latest active Smali (smali(20261119-083834).zip, SHA-256 f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd) found 15 direct callsites of GameObject.a(String,int,DamageData). This is a complete direct-invocation census for that exact signature in the archive.
+
+| Source | Direct callsites | Classification |
+|---|---:|---|
+| Character ordinary attack and Cleave | 2 | Normal attack events |
+| Character Kick and Bash | 2 | Direct active-skill damage events |
+| Character Whirlwind and Charge | 2 | Direct active-skill AoE damage events |
+| Character Mage Barrier | 1 | Unmarked reflection; eligible under the visible Hybrid predicate |
+| SkillButton / Sacred Fire | 2 | Main Fire packet and additional Undead-only Fire packet |
+| Projectile | 2 | Projectile collision damage |
+| Trap | 2 | Trap damage |
+| MapEffect | 1 | Map-effect damage |
+| MyMod.stormStrike | 1 | Separate secondary Shock HIT; policy decision remains open |
+| **Total** | **15** | |
+
+The six direct active-skill events from Kick, Bash, Whirlwind and Charge are normal skill attacks, not proc markers. Sacred Fire's Undead-only second packet is likewise an intentional skill-specific damage event. None should be suppressed merely because it is a separate HIT event. Mage Barrier remains eligible because its fresh DamageData is unmarked in Hybrid.
+
+### Exact stormStrike construction
+
+- The only active callsite is Character.smali:1645, in the lightning_bolt attack branch.
+- MyMod.stormStrike is at MyMod.smali:14 and is invoked with the primary DamageData, attacking Character, primary target and Lightning Bolt skill level.
+- It increases the primary DamageData's first Damage.hp by 50% before the projectile is dispatched.
+- On a 25% roll, it creates separate Shock DamageData for each eligible nearby hostile NPC, with splash HP equal to half the modified primary HP, capped at five targets.
+- The splash constructor is DamageData(Shock, splashHp, false); the final boolean is forwarded to Damage.projectile, not to a proc/source field.
+- The splash is sent through the zero-delay GameObject HIT overload. GameObject delegates to MessageRouter; zero delay resolves the receiver and calls its DamageData handler synchronously. Thus an identity-tag helper can safely mark the exact DamageData for the duration of dispatch and remove the tag immediately afterward.
+
+### Damage boolean is not a proc marker
+
+Active DamageData(DamageType,int,boolean) forwards its boolean to Damage.projectile. The active Damage.projectile field is read by CharacterSheet damage calculations; it does not identify a secondary event or match Hybrid DamageData.setProc. It must not be repurposed as the DungeonTrials proc marker.
+
+### Current policy status
+
+**CONFIRMED:** direct callsite inventory, normal active-skill events, synchronous zero-delay dispatch, and the meaning of the constructor boolean.
+
+**INTERPRETATION / UNRESOLVED:** whether active-only Lightning Bolt stormStrike splash should receive the family boon. Recommended default remains to exclude only that secondary splash via a helper-owned identity tag, while leaving the primary Lightning Bolt and all ordinary skill packets eligible. This is a design choice, not an exact Hybrid parity requirement. No implementation is authorized or performed by this research update.
