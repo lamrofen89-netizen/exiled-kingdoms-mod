@@ -537,3 +537,31 @@ The exact insertion point in the active damage method remains open because damag
 - Whether the active inventory recalculation method is required after adding only derived getter modifiers. The active archive has no named `CharacterInventory.recalculate()` method; do not copy that Hybrid call blindly.
 
 No Smali, rules, assets, APK or gameplay state modified or tested.
+
+
+### Family damage follow-up: compare Hybrid and active incoming-damage call sites
+
+The Hybrid call path is now exact:
+- Hybrid `Character` resolves the incoming attack's source object, damage object and DamageData.
+- It calls `SetEffects.modifyIncoming(target, source, damage, damageData)`.
+- That wrapper calls `modifyIncomingSets`.
+- `modifyIncomingSets` rejects null target/sheet, non-positive HP damage and DamageData marked `setProc`.
+- It then calls `DungeonTrials.outgoing(source, target, damage)` before the remaining incoming/set-effect modifiers.
+- `DungeonTrials.outgoing` further requires source `instanceof Player`, target `instanceof NPC`, positive HP damage, a resolved MobAbilities family and a positive matching boon value.
+
+The active archive has no equivalent SetEffects wrapper. Its receiving-side entry is `Character.a(Damage, senderId, critical, itemId)V`. This method receives the target as `this`, the mutable Damage object, and sender actor ID. It resolves the source Character from the sender ID via `GameLevel.a(I)Character` in the normal-damage flank/attribute path, and resolves a MapSprite via `GameLevel.d(I)MapSprite`. Thus the active method has the required target/source identity information, but the source resolution is currently branch-local rather than a single common local available at method entry.
+
+### Hook-placement consequence
+
+A new helper can accept `(target Character, Damage, senderId)`, resolve the source through the active GameLevel actor lookup, and enforce Player-to-NPC-only behavior. However, do not insert it blindly at method entry:
+- the method has an early immunity/dead-state path;
+- some damage is halved or modified by critical defense, flank, item attributes and other effects;
+- the active method does not receive Hybrid's DamageData `setProc` marker;
+- sender IDs can be propagated through projectiles and MapEffects, so an owner ID does not prove that the damage is a direct weapon hit.
+
+The next required comparison is a call-site census of active `Character.a(Damage, senderId, critical, itemId)V` callers, classified by direct melee/ranged, projectile, MapEffect, trap and scripted sources. The implementation must then decide whether Player-owned environmental damage is intended to receive family boon scaling and how to exclude secondary proc damage if Hybrid's `setProc` exclusion is to be preserved.
+
+### Updated status
+- CONFIRMED: active receiver-side damage method has target, Damage and sender ID; source actor lookup exists.
+- CONFIRMED: Hybrid family scaling is applied in the incoming modifier stage after positive-damage/SetProc guards and before the remaining set-effect modifiers.
+- UNRESOLVED: active per-source call-site coverage and correct insertion order; direct versus Player-owned environmental/proc behavior.
