@@ -24,6 +24,7 @@ Start here:
 Additional references:
 - Hybrid Smali: `smali_EK_Hybrid.zip`, SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`.
 - Hybrid world: `world_EK_Hybrid.zip`, SHA-256 `902a9a7ffd3ed333301e62e690ec5371368eb91f5be3b4caf3b94d6c0bd89910`.
+- Hybrid maps: `tmx_EK_Hybrid.zip`, SHA-256 `1bac8f23e8d0d77a8138295d4a213a046f7d7b22023e42ade546c03a6b40ccd0`.
 - Active standalone `bestiary(2).txt` is byte-identical to `rules(8).zip!/rules/bestiary.txt`, SHA-256 `0f27ec1c812c6c6f0bb2c779751bdcce27aae3fd8533a2196b2ad0604a39a6e5`.
 
 The latest Smali archive differs from the previously analyzed `smali.zip` only by one added debug helper and three changed Grimoire UI files. Dungeon Trials-critical files (Character, NPC, GameObject, Spawn, Rules, HUD singleton, DamageData, MyMod) are byte-identical, so the earlier method-level Dungeon Trials audit remains valid. Rules/world archives are the latest available Library snapshots; check again before implementation.
@@ -89,7 +90,9 @@ Detailed evidence: [HYBRID_RESEARCH_5.md](HYBRID_RESEARCH_5.md).
 - 91 active maps are indoor/non-house; 64 have at least six potential hostile spawn objects after applying the active faction matrix. All 34 referenced spawn-table names resolve in `world(6).zip`; all 487 unique explicit Spawn IDs resolve in `rules(8).zip`.
 - Active has 34 area IDs and 17 table filenames not in Hybrid; no Hybrid-only table filenames. Of 27 shared tables, 25 differ.
 - Active candidate dungeon tables include `skeletons` (6 Undead rows), `skeletons2` (4 Undead), `troll_caves` (3 Monsters), `jabal_spider` (4 Beasts), `mirmek` (4 Beasts), and `ptroll_caves` (3 Monsters). Spawn-table rows are not actual mob counts.
-- Active map-to-area and map-to-spawn-table mapping is now available from `tmx(4).zip` + `world(6).zip`. The TMX loader maps root `outdoor` to `GameMap.j` and `house` to `GameMap.m`. There are 91 indoor/non-house maps; 69 have at least six total spawn objects, and 64 have at least six potential hostile spawn objects after applying active factions, and 58 have at least six hostile spawn objects without object-level conditions. Runtime hostile counts still require in-game verification because spawn objects/tables are conditional and faction-dependent. Active `world/factions.txt` is present in `world(6).zip`; hostile-to-Player factions are `enemy` 101, `bandits` 102, `beasts` 103, `angrynpc` 104 and `arenah6` 108.
+- Active map-to-area and map-to-spawn-table mapping is now available from `tmx(4).zip` + `world(6).zip`. The TMX loader maps root `outdoor` to `GameMap.j` and `house` to `GameMap.m`. There are 91 indoor/non-house maps. Of these, 69 have at least six total spawn objects, 64 have at least six potential hostile spawn objects, and 58 have at least six hostile spawn objects without object-level conditions. Runtime hostile counts still require in-game verification because spawn objects/tables are conditional and faction-dependent. Active `world/factions.txt` is present in `world(6).zip`; hostile-to-Player factions are `enemy` 101, `bandits` 102, `beasts` 103, `angrynpc` 104 and `arenah6` 108.
+
+**Suggested runtime test maps:** Undead `C13_pits` / `D9_crypt`; Beasts `J9_cave` / `G6_cave`; People `D8_castle` / `J9_castle`; Monsters `E10_maze_2`; mixed `H10_mine_3` / `D11_abbey`. `NG_dungeon` has 18 faction-hostile spawn objects, but all 19 map spawn objects are quest-conditioned.
 
 **Remaining Dungeon Trials work**
 1. Find the active map resource archive and map interior area IDs to spawn tables/populations.
