@@ -27,7 +27,7 @@ Current threads:
 3. **Disable Hybrid `MobTactics` direct-heal potion behavior; use the active `AIWrapper` configured, quantity-backed potion system and its 3-second cooldown instead.**
 4. Continue HitFlash/CameraShake integration analysis.
 5. **Nemesis state transitions audited:** Hybrid promotion, rank, adaptation, hero death/retreat, Champion escape, ambush and Nemesis death are mapped; active Player/NPC death hook candidates are identified. Active area-exit mapping and exact lethal-call coverage remain open.
-6. Assess Blood Moon as a compact independent event.
+6. **Blood Moon source mechanics audited:** cycle, outdoor gate, damage/XP modifiers and shard-drop rules mapped; active game clock and outdoor flag exist. Active XP-award boundary, shard item definition and renderer tint integration remain unresolved.
 7. Assess Dungeon Trials dependencies and possible staged implementation.
 8. Compare active-vs-Hybrid World Event data tables when the active world data archive is available.
 
