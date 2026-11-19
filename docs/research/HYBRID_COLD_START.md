@@ -643,3 +643,25 @@ The active low-level `Character.a(Damage,...)` method is not recursively self-ca
 Hybrid `SetEffects.modifyIncoming()` is invoked for each original `DamageData.damages` component in `Character.receiveDamage()`; the later `DamageData.procs` effects are processed separately. Thus the family helper must stay in the active outer `:cond_39` loop over `receivedDamage.damages` only, before the critical/non-critical branch. Do not hook the shared low-level Damage method or the later proc loop.
 
 This supersedes earlier "recursive child damage" wording. Detailed evidence: `HYBRID_RESEARCH_4.md`.
+
+
+## Current active baselines (2026-11-19)
+
+Latest available Smali:
+- `smali(20261119-083834).zip`
+- SHA-256 `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`
+- 4,937 entries / 4,720 Smali files.
+- Compared with the previous `smali.zip`, only one debug helper was added and three Grimoire UI files changed. Dungeon Trials audit-critical files (Character, NPC, GameObject, Spawn, Rules, HUD singleton, DamageData, MyMod) are byte-identical, so prior method-level findings remain valid.
+
+Latest available rules archive:
+- `rules(8).zip`, SHA-256 `074de4cae16660f4cc78d9f7cd464e488cc991267be2804b81c71992c3bf7218`.
+- `rules/bestiary.txt`: 607 Spawn records.
+- Standalone `bestiary(2).txt` is byte-identical; SHA-256 `0f27ec1c812c6c6f0bb2c779751bdcce27aae3fd8533a2196b2ad0604a39a6e5`.
+- Active Rules parser maps TSV columns 0/2/9/11 to Spawn fields `spawn_ID`, `characterclass`, `attributes`, `spriteName`.
+
+Exact Hybrid classifier on active records: Undead 80, Beasts 84, People 322, Monsters 121.
+Compared with GitHub ENB reference (559 rows), active rules have 48 additional IDs, 28 shared records with changed classifier inputs, and one four-way category change: `familiar_2`, Beasts → Monsters due corrected `[shock_elemental]`.
+
+The GitHub ENB reference is not authoritative for current active data. `rules(8).zip` is the latest available rules archive (2026-11-16); no newer rules archive was found. If APK assets changed after that date, those changes are not represented.
+
+Detailed method/data audit: `HYBRID_RESEARCH_4.md`.
