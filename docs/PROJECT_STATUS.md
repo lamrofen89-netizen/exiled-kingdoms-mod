@@ -1,15 +1,17 @@
 # Project status and handoff
 
-**Last consolidated:** 2026-11-19 23:55 UTC+3. This is the current handoff snapshot. It distinguishes source inspection, static validation, and user-reported runtime confirmation.
+**Last consolidated:** 2026-11-19 23:59 UTC+3. This is the current handoff snapshot. It distinguishes source inspection, static validation, and user-reported runtime confirmation.
 
 ## Current Smali source baseline
 
-- Archive: `smali.zip` (user-supplied, latest upload 2026-11-19)
-- Size: 5,629,305 bytes
-- ZIP entries: 4,936
-- Smali files: 4,719
+- Archive: `smali(20261119-083834).zip` (user-uploaded as `smali.zip` in the current conversation)
+- Size: 5,630,815 bytes
+- ZIP entries: 4,937
+- Smali files: 4,720
 - ZIP CRC: passed
-- SHA-256: `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`
+- SHA-256: `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`
+
+This supersedes the previous 2026-11-19 archive SHA `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d` for current Grimoire source work. Recompute hashes again before any edit if a newer upload appears.
 
 This supersedes the previous 2026-11-17 20:15 source baseline (`e4fc577c...`). It is source, not an APK build. Per-file hashes for ItemManager classes are recorded in [ITEM_MANAGER.md](ITEM_MANAGER.md). The latest archive's `Helpers/Serializer.smali` exactly matches the F-012/F-017 post-restore candidate payload (`c01dabb3...`); see the updated patch ledger.
 
@@ -79,3 +81,13 @@ The detailed recovery state is maintained in [COLD_START.md](COLD_START.md). Key
 - Hybrid research has advanced through Volume 5. The Hybrid cold-start and Volume 5 contain Dungeon Trials mechanics, active data mapping, candidate hooks and unresolved runtime decisions. Research only; no implementation/build/runtime test.
 - Hybrid potion behavior in `MobTactics` remains explicitly excluded: disable that Hybrid behavior and use the mod's own potion-use mechanics. Preserve active `AIWrapper`.
 - Grimoire: Hero equipment → Quickbar is confirmed working and out of scope. Continue only the unresolved Companion Quickbar/selection/highlighting cases after checking the recovered audit and current Smali.
+
+
+## Companion Grimoire source audit checkpoint — 2026-11-19 23:59 UTC+3
+
+- Exact source-level findings and recovery state: [Companion selection and Quickbar source audit](grimoire-unification/updates/2026-11-19_companion_selection_quickbar_source_audit.md).
+- Current Companion `showSlotTooltip(I)V` returns immediately for empty slots and unequips immediately on repeated same-slot selection, without the Hero 450 ms timing rule.
+- A tap on a different occupied equipment slot should update selection in the source's normal branch. The user's Log 19 report says it did not; Scene2D listener registration/arbitration is the unresolved contradiction to inspect next.
+- “Привязать” exists but is conditional on selecting an eligible consumable (ItemType `j` + non-null `OnEquip`) and first selecting a Quickbar cell. Companion Quickbar is not a weapon/armor quickbar.
+- The historical DoubleTap patch remains static-only; installation/application is unconfirmed. Do not claim it was tested.
+- Hero equipment → Quickbar remains confirmed working and out of scope.
