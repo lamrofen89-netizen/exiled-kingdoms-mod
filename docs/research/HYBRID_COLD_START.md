@@ -600,7 +600,7 @@ This makes a helper-owned identity marker feasible without changing the original
 - consume the marker once at the central HIT receiver and skip only the family multiplier;
 - clear after send as a fallback if no receiver was found.
 
-Confirmed secondary sources: Player Mage Barrier retaliation Shock and `MyMod.stormStrike`. Sacred Fire's Undead-only second packet and Cleave extra hits are intentional skill damage, not to be blanket-suppressed. Trap/MapEffect are not blanket-excluded because Player-owned events can satisfy Hybrid's visible predicate.
+Mage Barrier retaliation is **not** excluded by Hybrid: its fresh DamageData does not set `setProc`, so Player-originated reflection against an NPC remains eligible for the family boon. `MyMod.stormStrike` is active-only and has no verified Hybrid counterpart; suppressing it is a user design choice. Sacred Fire's Undead-only second packet and Cleave extra hits are intentional skill damage, not to be blanket-suppressed. Trap/MapEffect are not blanket-excluded because Player-owned events can satisfy Hybrid's visible predicate.
 
 Design is research-only, not implemented or runtime-tested. Full evidence: `HYBRID_RESEARCH_4.md`.
 
