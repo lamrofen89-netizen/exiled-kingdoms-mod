@@ -1111,7 +1111,7 @@ This confirms the active TMX, world spawn tables and bestiary form a mutually co
 
 ### Candidate indoor/non-house maps for runtime DungeonTrials testing
 
-There are 69 indoor/non-house maps with at least six spawn objects. This is a candidate list only: spawn objects can be conditional, unique, disabled, or table-driven, and the DungeonTrials gate counts currently alive hostile NPCs rather than map objects.
+There are 69 indoor/non-house maps with at least six total spawn objects; after applying the active faction matrix and SpawnTable row factions, 64 have at least six potential hostile spawn objects. This is a candidate list only: spawn objects can be conditional, unique, disabled, or table-driven, and the DungeonTrials gate counts currently alive hostile NPCs rather than map objects.
 
 Representative candidates with varied family pools:
 
@@ -1126,7 +1126,7 @@ Representative candidates with varied family pools:
 | `F6_temple` — Temple of the Sleepers | 78 | 78 | 0 | Undead, People, Monsters |
 | `G10_dang` — Cultist Lair | 69 | 67 | 2 | People, Undead, Beasts, Monsters |
 
-`NG_dungeon` has 19 explicit spawn objects: 16 use the `enemy` faction, 2 use `bandits`, and 1 is `adaon` with `player` faction. The GitHub ENB reference faction matrix lists `enemy` and `bandits` as hostile to Player, suggesting 18 hostile candidates, but the active faction data file itself is not present in the current Library. Runtime `GameObject.i()` remains authoritative.
+`NG_dungeon` has 19 explicit spawn objects: 16 use the `enemy` faction, 2 use `bandits`, and 1 is `adaon` with `player` faction. The active `world/factions.txt` confirms `enemy` and `bandits` are hostile to Player, so this map has 18 potential hostile spawn objects before runtime exclusions.
 
 The three active procedural templates `DG_Cave_Template`, `DG_Crypt_Template`, and `DG_Temple_Template` have `dungeon_template` properties but zero base spawn objects. Their generated NPC population is created at runtime; the DungeonTrials check can still qualify them after generation if at least six eligible hostiles are present.
 
@@ -1134,7 +1134,7 @@ The three active procedural templates `DG_Cave_Template`, `DG_Crypt_Template`, a
 
 **CONFIRMED:** map filename → area ID (where present), map-root outdoor/house flags, explicit Spawn IDs and spawn-table references are now mapped from active data.
 
-**UNRESOLVED:** actual hostile NPC counts at runtime. TMX objects and spawn-table rows are not a direct population count; conditions, uniqueness, respawn, random selection and faction state affect the live actor list. The active `factions.txt` file is not in the available Library archives; the GitHub faction matrix remains reference-only.
+**UNRESOLVED:** actual hostile NPC counts at runtime. TMX objects and spawn-table rows are not a direct population count; conditions, uniqueness, respawn, random selection, summoned/companion exclusions and live actor state affect the actor list. The active faction matrix is available and used for potential-hostile classification.
 
 
 
