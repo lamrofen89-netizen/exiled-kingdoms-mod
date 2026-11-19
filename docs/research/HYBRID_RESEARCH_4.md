@@ -141,6 +141,7 @@ The active archive does not contain the Hybrid `Rules/Nemesis`, `MobAbilities` o
 - Hero death, hero retreat, Champion desertion and Nemesis death are distinct state transitions.
 - Nemesis rank is capped at 5; rank affects learned quirks, HP and level.
 - Nemesis ambushes are area-entry/time-gated and use a delayed spawn.
+- Active area-exit counterpart is mapped: `Player.a(F)V` is the active Player update method. Its external-area transition branch checks `tempTransition` and `TransitionTime`, then assigns `GameData.NewArea` and clears the pending transition. This is the narrow candidate hook for the Nemesis retreat callback, immediately before the area transition is committed. Same-area teleports are handled by a separate branch and should not count as leaving the area.
 - Active Player death handler is `Player.E()V`; active NPC death/reward handler is `NPC.E()V`.
 - Active Player damage override receives the source actor ID as its second parameter.
 - Active NPC death handler has no existing MobBrain/Nemesis death callback.
