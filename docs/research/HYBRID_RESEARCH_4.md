@@ -1150,3 +1150,77 @@ The active `MyMod.stormStrike` source is not present in the supplied Hybrid arch
 **UNRESOLVED DESIGN CHOICE:** if the user wants all secondary mod-generated strikes excluded, mark `stormStrike` as a proc in the helper. If strict Hybrid-visible behavior is the only authority, do not invent an exclusion rule for a source that does not exist in Hybrid. This decision must be made before implementation.
 
 The previous suggestion to add a Mage Barrier marker hook is withdrawn. The helper-only identity tag remains a possible mechanism for `stormStrike` only, if the user chooses to suppress it.
+
+
+## Active data recovery: current Library rules archive and latest Smali baseline
+
+This section supersedes earlier statements that active Spawn data was unavailable. The current Library was browsed and the latest available rules archive was recovered.
+
+### Active Smali baseline
+
+Latest available Library archive:
+- `smali(20261119-083834).zip`
+- size: 5,630,815 bytes
+- SHA-256: `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`
+- 4,937 ZIP entries, 4,720 Smali files, zero non-Smali entries.
+
+Compared with the previously analyzed `smali.zip` (SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`):
+- one added file: `CompanionHighlightDebug.smali`;
+- three changed files, all Grimoire UI;
+- no removals.
+
+The following Dungeon Trials audit-critical files are byte-identical between the two archives: `Character.smali`, `NPC.smali`, `GameObject.smali`, `Spawn.smali`, `Rules.smali`, HUD singleton `e/a/d/y.smali`, `DamageData.smali`, and `MyMod.smali`. Therefore the earlier method-level Dungeon Trials findings remain valid against the latest Smali archive.
+
+### Active rules data recovered
+
+Latest available Library rules archive:
+- `rules(8).zip`
+- size: 280,505 bytes
+- SHA-256: `074de4cae16660f4cc78d9f7cd464e488cc991267be2804b81c71992c3bf7218`
+- 30 entries, including `rules/bestiary.txt`.
+
+The standalone Library file `bestiary(2).txt` is byte-identical to `rules(8).zip!/rules/bestiary.txt`:
+- size: 110,167 bytes
+- SHA-256: `0f27ec1c812c6c6f0bb2c779751bdcce27aae3fd8533a2196b2ad0604a39a6e5`.
+
+The active Rules parser maps the TSV columns to the exact Spawn fields used by Hybrid:
+- column 0 `spawn_ID` → `Spawn.spawn_ID`;
+- column 2 `class` → `Spawn.characterclass` through `Rules.a(String)CharacterClass`;
+- column 9 `attributes` → `Spawn.attributes`;
+- column 11 `sprite` → `Spawn.spriteName`.
+
+Active `Rules.d(String)Spawn` resolves records by normalized Spawn ID. The current active data and the active Smali field/parser schema are therefore directly available for a compatibility audit.
+
+### Exact active family distribution
+
+Applying the ordered Hybrid `MobAbilities.familyOf(Spawn)` and `DungeonTrials.kindOf(Family)` rules to all 607 active Spawn records:
+
+| Boon family | Active records |
+|---|---:|
+| Undead | 80 |
+| Beasts | 84 |
+| People | 322 |
+| Monsters | 121 |
+| **Total** | **607** |
+
+These are all Spawn definitions, not just hostile NPCs or Dungeon Trials populations.
+
+### Difference from the GitHub ENB reference
+
+The previously used GitHub ENB reference bestiary has 559 records. Compared with the active `rules(8).zip` data:
+- active data has 48 additional Spawn IDs;
+- there are no IDs present only in the GitHub ENB reference;
+- 28 shared records differ in one or more classifier inputs (`spawn_ID`, `attributes`, `sprite`, `class`);
+- only one shared record changes the four-way boon category: `familiar_2`.
+
+For `familiar_2`, the GitHub reference has `[outsider][shock_elementa]`, which falls through to `BIGBEAST` / Beasts. Active data has `[outsider][shock_elemental]`, which matches the elemental branch and resolves to `SHOCK` / Monsters. The other 27 shared-record input differences do not change the four-way boon category.
+
+The earlier 559-record distribution (Undead 75, Beasts 76, People 298, Monsters 110) is superseded for the active build by the 607-record distribution above.
+
+### Active data status
+
+**CONFIRMED:** current Library rules data is available and matches the active Spawn parser schema. Exact active family distribution is now known. The GitHub ENB data remains a reference only and is demonstrably not byte/data-identical to the active rules archive.
+
+**REMAINING COMPATIBILITY CAVEAT:** the latest available rules archive is dated 2026-11-16 while the latest available Smali archive is dated 2026-11-19. No newer rules archive exists in the current Library listing. The rules archive is the latest available project data baseline; if the APK assets were changed separately after 2026-11-16, that later change is not represented here.
+
+No Smali was changed. No APK build or runtime test was performed.
