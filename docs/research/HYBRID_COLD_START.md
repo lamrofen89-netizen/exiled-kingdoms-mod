@@ -1,7 +1,7 @@
 # Cold Start: Hybrid Mod Research
 
-Last updated: 2026-11-19.
-Current state: source/data research only. No Smali implementation, APK build or runtime testing has been performed.
+Last updated: 2026-11-20.
+Current state: source/data research only. Hybrid analysis is not complete; mod integration has NOT started. No active source Smali has been modified, no APK has been built and no runtime test has been performed.
 
 ## Purpose and scope
 
@@ -10,7 +10,7 @@ Continue the isolated Hybrid-vs-active-mod research for Exiled Kingdoms Android.
 Start here:
 1. Read this file.
 2. Read `HYBRID_RESEARCH.md`.
-3. Read the current feature volume: Volume 4 for AI/Nemesis/Blood Moon, Volume 5 for Dungeon Trials.
+3. Read the current feature volumes: Volume 3 for World Events/WorldAnswer and recovered Hybrid systems, Volume 4 for AI/Nemesis/Blood Moon, Volume 5 for Dungeon Trials.
 4. Before any implementation, re-check the latest Smali, rules and world archives in the Project Library and calculate hashes.
 
 ## Latest active baselines
@@ -30,7 +30,7 @@ Additional references:
 - Hybrid maps: `tmx_EK_Hybrid.zip`, SHA-256 `1bac8f23e8d0d77a8138295d4a213a046f7d7b22023e42ade546c03a6b40ccd0`.
 - Active standalone `bestiary(2).txt` is byte-identical to `rules(8).zip!/rules/bestiary.txt`, SHA-256 `0f27ec1c812c6c6f0bb2c779751bdcce27aae3fd8533a2196b2ad0604a39a6e5`.
 
-The latest Smali archive differs from the previously analyzed `smali.zip` only by one added debug helper and three changed Grimoire UI files. Dungeon Trials-critical files (Character, NPC, GameObject, Spawn, Rules, HUD singleton, DamageData, MyMod) are byte-identical, so the earlier method-level Dungeon Trials audit remains valid. Rules/world archives are the latest available Library snapshots; check again before implementation.
+The latest Smali archive differs from the previously analyzed `smali.zip` only by one added debug helper and three changed Grimoire UI files. Dungeon Trials-critical files (Character, NPC, GameObject, Spawn, Rules, HUD singleton, DamageData, MyMod) are byte-identical, so the earlier method-level Dungeon Trials audit remains valid. Rules/world archives are the latest available Library snapshots; check again before any future implementation.
 
 ## Project rules
 
@@ -38,8 +38,9 @@ The latest Smali archive differs from the previously analyzed `smali.zip` only b
 - Never invent class, method or field signatures. Verify them in the latest active archive.
 - Prefer new helper classes and narrow hooks; minimize edits to original classes.
 - Preserve existing mechanics. Do not rewrite broad systems when a small hook is enough.
-- Patch ZIPs must contain only new/modified files.
+- Patch ZIPs must contain only new/modified files, but do not create patches during the research phase.
 - Do not claim an APK was built or tested unless it actually was.
+- Do not move from analysis to implementation until the Hybrid-vs-active research is complete and the project owner explicitly authorizes integration.
 - Clearly label findings as confirmed, interpretation or unresolved.
 
 ## Current research status
@@ -83,7 +84,7 @@ Detailed evidence: [HYBRID_RESEARCH_5.md](HYBRID_RESEARCH_5.md).
 **Damage/proc policy**
 - Active `DamageData` has no Hybrid `setProc` boolean.
 - Mage Barrier reflection is **not** excluded by Hybrid: its fresh DamageData does not set `setProc`; Player-originated reflection against an NPC remains eligible for the family boon.
-- Hybrid's eight `setProc=true` write sites exclude generated secondary strikes/ability hits, including a 20% Shock retaliation and Shell reflection. Mage Barrier reflection is explicitly unmarked and remains eligible. Recommended interpretation: exclude the active-only 25% Lightning Bolt Shock splash (`MyMod.stormStrike`) with a helper-owned identity tag; Hybrid has no exact counterpart, so this remains a policy choice.
+- Hybrid's eight `setProc=true` write sites exclude generated secondary strikes/ability hits, including a 20% Shock retaliation and Shell reflection. Mage Barrier reflection is explicitly unmarked and remains eligible. Project-owner decision: Variant B is selected as a future design policy. Exclude only the active-only 25% Lightning Bolt Shock splash (`MyMod.stormStrike`); retain primary Lightning Bolt and normal skill damage. This is not implementation authorization.
 - Sacred Fire's second Undead-only packet is a separate intended skill-damage event, not a confirmed proc. Do not suppress it automatically.
 - A separate FamilyDamageProcTag helper can use WeakHashMap<DamageData,Boolean>: DamageData currently has no equals/hashCode override, and zero-delay HIT dispatch is synchronous. Recheck this before implementation; use try/finally cleanup and do not repurpose Damage.projectile.
 - Latest active direct HIT-dispatch census: 15 callsites. Kick, Bash, Whirlwind, Charge and both Sacred Fire packets are ordinary active-skill damage events; Mage Barrier remains unmarked/eligible. Only MyMod.stormStrike is the active-only secondary Shock event under policy review. The DamageData(DamageType,int,boolean) boolean means Damage.projectile, not proc.
@@ -104,22 +105,30 @@ Detailed evidence: [HYBRID_RESEARCH_5.md](HYBRID_RESEARCH_5.md).
 
 **Lifecycle hooks now mapped:** `Player.E()V` is the Player death override reached through virtual `MapActor.E()` from the common Character damage method; `e/a/b/b.a(Transition)V` receives old `CurrentLevel` and new `Transition.area_id` before assignment, making it the central area-exit hook. Same-area reloads can be distinguished by comparing old/new IDs.
 
-**Remaining Dungeon Trials work**
-1. Variant B is selected: exclude only the active-only `MyMod.stormStrike` secondary Shock splash; retain primary Lightning Bolt, ordinary skill hits, Sacred Fire and unmarked Mage Barrier eligibility.
-2. Foundation patch v1 adds `FamilyDamageProcTag` and routes `stormStrike` splash dispatch through its temporary identity tag. This stage is infrastructure only and has no gameplay effect until the family-bonus hook is added.
-3. Next implementation: add the family-bonus calculation at the verified outer `Character` HIT damage loop, consult `FamilyDamageProcTag.isMarked(receivedDamage)`, and preserve all untagged damage events.
-4. Then integrate the remaining Dungeon Trials lifecycle/reward/UI hooks and run build plus user-side tests on candidate family maps and same-area reload/death cases.
-5. Preserve all confirmed active behaviors; do not port Hybrid `SetEffects` wholesale.
+**Remaining Dungeon Trials research**
+1. Variant B is selected as a design policy only: exclude the active-only `MyMod.stormStrike` secondary Shock splash; retain primary Lightning Bolt, ordinary skill hits, Sacred Fire and unmarked Mage Barrier eligibility.
+2. The outer `Character` HIT damage loop is mapped as the candidate target-aware damage boundary. It has not been modified.
+3. Remaining source questions include edge cases in hostile/companion classification, runtime hostile counts on conditional maps, and the final UI pause/arbitration lifecycle.
+4. General boon calculation seams are mapped, but attack-speed direction and Player-only movement-speed behavior remain unresolved.
+5. Do not implement or port Hybrid `SetEffects` until the entire Hybrid research phase is complete and integration is explicitly authorized.
 
-## No implementation/test claim
+## World Events disposition
 
-This research session only inspected archives and updated documentation. No Smali code was changed, no patch was generated, no APK was built, and no runtime test was performed.
+- Active and Hybrid `world/events.txt` and `world/event_locations.txt` are byte-identical.
+- The 17 event definitions reference 18 distinct Spawn IDs; all resolve in both active and Hybrid rules archives.
+- The active event Spawn `maxlevel` is +5 versus Hybrid for all 18 referenced Spawn IDs. Keep active bestiary records; do not replace them with Hybrid data.
+- The active WorldEvents/DynamicEvent engine is already present. No World Events port is required.
+- Full evidence: `HYBRID_RESEARCH_3.md`, section “World Events follow-up: active and Hybrid event data reconciled”.
 
+## Variant B decision and patch clarification
 
-### Variant B implementation status
+- Variant B is a design policy selected for a future Dungeon Trials family-damage implementation. It is not authorization to implement and does not mean mod merging has begun.
+- An exploratory archive `FamilyDamageProcTag_variantB_foundation_patch_v1.zip` was generated prematurely in the previous discussion (SHA-256 `47ea7831df09146167fb7edb583ab83fd30d1c9dcaf0bbf3a78391778ce0c544`). It is not adopted, not part of the active source baseline and must not be installed. It was not APK-built or runtime-tested.
 
-- Selected policy: exclude only `MyMod.stormStrike` secondary Shock splash from family damage bonus.
-- Foundation patch v1: `FamilyDamageProcTag_variantB_foundation_patch_v1.zip`, SHA-256 `47ea7831df09146167fb7edb583ab83fd30d1c9dcaf0bbf3a78391778ce0c544`.
-- Base Smali: `smali(20261119-083834).zip`, SHA-256 `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`.
-- The patch only installs temporary identity tagging and changes the `stormStrike` dispatch call. It is infrastructure-only; no family bonus is applied yet. The next stage must add the outer Character HIT family-bonus hook and call `FamilyDamageProcTag.isMarked()` before modifying damage.
-- ZIP CRC and static register/label checks passed. No APK build or runtime test.
+## Current phase gate
+
+Research remains active. Continue auditing Hybrid features and comparing their data/runtime dependencies against the active version. Do not create further patches, modify active Smali, build an APK or begin merging until the research is complete and the project owner explicitly authorizes the implementation phase.
+
+## Implementation/test status
+
+No active source Smali has been modified. No approved patch has been produced. No APK has been built and no runtime test has been performed.
