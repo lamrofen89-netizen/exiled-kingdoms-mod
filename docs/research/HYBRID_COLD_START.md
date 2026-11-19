@@ -97,6 +97,8 @@ Detailed evidence: [HYBRID_RESEARCH_5.md](HYBRID_RESEARCH_5.md).
 
 **Suggested runtime test maps:** Undead `C13_pits` / `D9_crypt`; Beasts `J9_cave` / `G6_cave`; People `D8_castle` / `J9_castle`; Monsters `E10_maze_2`; mixed `H10_mine_3` / `D11_abbey`. `NG_dungeon` has 18 faction-hostile spawn objects, but all 19 map spawn objects are quest-conditioned.
 
+**Persistence:** Keep trial state/type/start/total/rewards in save-bound `GameData.gameVariables`. Keep the flawless-failure marker in global Settings: active `Settings.a(String)I` reads and `Settings.b(String,int)V` writes the global variable map, saved to `data/saves/global.sav` via `Settings.t()`. Hybrid's randomSkillSeed is absent in active Smali; use a slot-scoped key based on `GameData.O().slot` to isolate characters and survive save reloads. Do not use the `Settings.a(String,int)V` overload for this global marker.
+
 **Lifecycle hooks now mapped:** `Player.E()V` is the Player death override reached through virtual `MapActor.E()` from the common Character damage method; `e/a/b/b.a(Transition)V` receives old `CurrentLevel` and new `Transition.area_id` before assignment, making it the central area-exit hook. Same-area reloads can be distinguished by comparing old/new IDs.
 
 **Remaining Dungeon Trials work**
