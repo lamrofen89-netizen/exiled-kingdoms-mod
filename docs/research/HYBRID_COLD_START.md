@@ -614,3 +614,12 @@ Active equivalent: the outer loop in `Character.a(String,int,String)` that itera
 The proc identity marker must remain available for every component in the same DamageData and be cleared after synchronous sender dispatch returns.
 
 Detailed method evidence: `HYBRID_RESEARCH_4.md`. Research only, not implemented or tested.
+
+
+## Family eligibility / NONE fallback (2026-11-19)
+
+Hybrid `MobAbilities.ensure()` initializes `Mob.family = NONE`, then assigns a classified family only if the NPC is not summoned, not a companion, and hostile to Player. `NPC.update()` calls ensure for living NPCs. `DungeonTrials.outgoing()` does not check `Mob.hostile`; `Family.NONE` falls through to boon index 9, whose key is `monsters`. Thus initialized summoned, companion, non-hostile, and missing-Spawn NPCs can receive the Monsters boon. This is confirmed Hybrid behavior; do not silently change it.
+
+Active equivalents: `NPC.summoned`; full companion predicate `NPC.P()Z` (uses `AI.b()` and `Party.a(spawn_id,tag)`); `GameObject.i()Z` is hostile-to-Player using faction code 100. `NPC.I0()Z` only checks CompanionAI and is not the full companion predicate.
+
+A possible timing difference remains: Hybrid `MobAbilities.mob(sheet)` returns null before ensure initialization; an active on-demand helper would classify immediately. No runtime validation yet.
