@@ -25,7 +25,7 @@ Volume 3 is the current working journal. It revalidates the active render/camera
 4. Nemesis progression/adaptation and WorldAnswer elite/affix systems.
 5. Blood Moon schedule, rewards and visual hooks.
 6. Dungeon Trials state, progress, failure and boon progression.
-7. World Events catalogue vs DynamicEvent creation/persistence lifecycle.
+7. World Events: active engine already exists; compare only event/location datasets.
 8. Remaining combat feedback, damage attribution and rendering work.
 
 ## Archive provenance
