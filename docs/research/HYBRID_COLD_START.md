@@ -572,3 +572,17 @@ The active HUD mode blocker is resolved.
 - Dialog/conversation gate: scan `Stage.getActors()` for visible attached `Window` instances. Active `ConversationWindow` and active `Dialog` classes inherit Window.
 
 The complete Hybrid presentation gate now has active-side API equivalents. Research only; no code was changed or tested.
+
+
+## Family classifier data reference update (2026-11-19)
+
+A separate ENB reference bestiary was retrieved from `knightdx91-alt/Exiled-kingdoms` at commit `dd2c5a93dc454c0c4581137b9117e72cda4c9196`:
+- ENB `recovered_mods/enb/assets/assets/data/rules/bestiary.txt`: 559 records, blob SHA `e97c3acd103769d3637d800655d98b6211146896`.
+- Base counterpart: 419 records, blob SHA `a07c52bdbd9f7f0375abae53b1973f53a9c19739`.
+- ENB has 140 additional IDs, none removed; 8 shared records change a classifier input, and only `stormknight_captain` changes boon category (People → Monsters) after adding `[toxic_elemental]`.
+
+Applying the exact Hybrid classifier to those 559 reference records gives: Undead 75, Beasts 76, People 298, Monsters 110. This is reference data, not verified active-game data. The current active Smali archive contains no assets, so exact active parity still requires the active build's `assets/data/rules/bestiary.txt`.
+
+Important order/substr behavior: `vorator` matches the earlier `rat` substring and becomes VERMIN; `dragon_priest` becomes DRAGON before its goblin tag is checked; `hellhound` becomes FIRE through the elemental tag; demonic spider/wolf IDs become DEMON. Preserve these quirks for strict Hybrid parity unless design changes are explicitly requested.
+
+Detailed audit: `HYBRID_RESEARCH_4.md`.
