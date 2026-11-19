@@ -45,6 +45,32 @@ An archive-wide subclass census was run against both active and Hybrid Smali:
 
 **Disposition:** the fact that MobBrain callbacks do not run for CivilianAI, IdleAI and CompanionAI is not a missing Hybrid parity path. Hybrid's tactical layer is also PatrollerAI-only. Do not add the tactical callbacks to the other AI subclasses unless a separate design explicitly expands their behavior.
 
+### AISkillUsage parity and combat action order (2026-11-20)
+
+The active and Hybrid AISkillUsage classes are not interchangeable. The callsites and skill-ID sets were compared directly.
+
+| Active method | Active skill IDs observed | Hybrid counterpart | Hybrid skill IDs observed |
+|---|---|---|---|
+| a(NPC) | flurry, rapid_fire, disintegrate, heal_wounds, reincornation, holy_shield, arbenos_might, lesser_summoning, fire_mastery, ice_mastery, earth_mastery, ice_storm, lightning_bolt, fireball, spiritualism, flash_and_bones, war_spirit, spirit_golem, bone_dance, stab | useBeforeAttack + wizardBeforeAttack | flurry, rapid_fire, heal_wounds, holy_shield, arbenos_might, stab, charge, mage_armor, lesser_summoning, fire_mastery, ice_mastery, earth_mastery, fireball, ice_storm, disintegrate, lightning_bolt |
+| b(NPC) | holy_shield, kick, whirlwind, bash, resilience | useInMeleeRange | bash, kick, whirlwind, lightning_bolt, holy_shield, resilience |
+| c(NPC) | heal_wounds | useWhileIdle | heal_wounds, mage_armor |
+
+Important differences:
+- Active a(NPC) includes several skills not present in the Hybrid method sets: reincornation, spiritualism, flash_and_bones, war_spirit, spirit_golem and bone_dance. Preserve these active behaviors.
+- Hybrid includes charge and mage_armor in its AI skill routines; neither appears in the active AISkillUsage method string sets.
+- Hybrid places lightning_bolt in useInMeleeRange; active places it in a(NPC), before MobBrain.onCombatTick.
+- Hybrid has explicit helper methods canCast, chance, ready, currentTarget and wizardBeforeAttack. Active has a smaller, differently structured helper set. Similar skill IDs do not prove identical readiness/chance conditions.
+
+Combat order also differs:
+- Active PatrollerAI combat branch: AIWrapper.tryUseConsumableWithCooldown -> target validation -> conditional AISkillUsage.a(NPC) -> MobBrain.onCombatTick -> conditional AISkillUsage.b(NPC) -> normal attack/movement.
+- Active CompanionAI has the corresponding a/b calls and c(NPC) during idle.
+- Hybrid PatrollerAI: MobAbilities.onFightTick -> PatrollerAI.tactics -> MobAbilities.combatTick -> MobTactics.tick -> AISkillUsage.useBeforeAttack -> normal combat path -> AISkillUsage.useInMeleeRange.
+- Hybrid CompanionAI calls useBeforeAttack, useInMeleeRange and useWhileIdle in its corresponding phases.
+
+Thus active MobBrain.onCombatTick sits between two active skill-use phases, while Hybrid's tactical layer runs before both Hybrid AISkillUsage phases. A MobBrain action that returns true can stop the remainder of the active combat branch, but cannot undo a skill already activated by AISkillUsage.a(NPC).
+
+The active AIWrapper potion call occurs before target validation and remains the sole consumable owner under the project decision to disable Hybrid's potion branch. Do not copy Hybrid AISkillUsage over the active class or silently reorder the active skills. If a future tactical action must preempt skill use, that requires a separately approved pre-skill seam/order design.
+
 ## Active consumable AI: behavior that must remain intact
 
 The active archive contains `mod/AIWrapper.smali`, connected at two points:
