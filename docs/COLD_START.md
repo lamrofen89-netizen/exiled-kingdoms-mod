@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-19 23:59 UTC+3 (Companion Grimoire source audit checkpoint)  
+**Last updated:** 2026-11-20 00:05 UTC+3 (Scene2D listener recovery checkpoint)  
 **Current authoritative status:** this file and the linked current documents. Historical notes must not override the latest source archive or newer runtime evidence.
 
 This is the entry point for a new ChatGPT conversation after an unexpected loss of the active dialogue. Read this file first, then the linked documents. The repository is for the Exiled Kingdoms: Enhanced Edition Android/Smali mod only.
@@ -112,6 +112,40 @@ The [latest release-focus checkpoint](itemmanager-audit/updates/ItemManager_Rele
 
 Follow [GITHUB_MAINTENANCE.md](GITHUB_MAINTENANCE.md). Keep the repository private. Preserve historical audits as historical; update current status and cold-start documents when new evidence arrives. Publish summarized evidence and hashes, not raw logs.
 
+
+---
+
+## Continuity addendum — 2026-11-20 00:05 UTC+3 (DoubleTap patch and listener topology recovery)
+
+### Exact historical patch state
+
+- Materialized and compared `Companion_Grimoire_DoubleTap_Unequip_patch_v1.zip` with the current `f3bb...` Smali source.
+- Patch SHA-256: `9b7d018d7d39dfb79865a83330546ed752bbb48a8826872ca253726756545604`; two files only: `GrimoireCompanionGearV5.smali`, `GrimoireCompanionGearV5$SlotTap.smali`; ZIP CRC passed.
+- It is not integrated in the current archive. It is static-only; no independent Apktool build, install or runtime confirmation.
+- It replaces immediate same-slot unequip in `showSlotTooltip` with selection-only behavior, adds `handleEquipmentSlotDoubleTap(I)V`, and uses per-`SlotTap` `SystemClock.uptimeMillis()` to recognize a repeat within 450 ms. The handler rechecks selected slot and physical item ID before moving the item to the bag.
+
+### Newly verified Scene2D listener topology
+
+- Current `makeSlot(...)` attaches `SlotTap` and then `BagDrag` to every equipment Table. The same Table has a userObject target code 200..211.
+- `BagDrag.touchDown` accepts an occupied equipment slot as a drag source. `touchDragged` starts the drag after squared pointer movement exceeds 50.0 (about 7.1 stage units).
+- Occupied equipment cells therefore have overlapping selection and drag listeners. This is a concrete source fact and a plausible explanation for inconsistent tap selection, but it is not yet proven that one listener suppresses the other. Next inspect/diagnose actual Scene2D event delivery and listener arbitration. Do not remove equipment drag support.
+- Empty cells have SlotTap but no BagDrag touch focus because the physical equipment item is zero. Their failure to become selected remains directly explained by `showSlotTooltip` returning early on empty itemId.
+
+### Quickbar correction
+
+- The current source proves Companion Quickbar assignment is limited to eligible consumables (ItemType `j` and non-null `OnEquip`). It is not a weapon/armor quickbar. Therefore Companion weapon/equipment→Quickbar rejection is not an active defect under the existing design.
+- The “Привязать” command exists conditionally: select an eligible consumable from the companion bag, then select a Quickbar cell; only then can the card show the action. Verify the actual user flow rather than marking the command absent globally.
+- Preserve independent Quickbar cell bindings; `setSlotIndex` clears another cell's duplicate reference to the same bag index.
+- Hero equipment → Quickbar remains user-confirmed working and out of scope.
+
+### Immediate continuation
+
+1. Resolve event delivery/arbitration for `SlotTap` + `BagDrag` on occupied equipment cells.
+2. Keep the historical DoubleTap patch as an uninstalled/static candidate until listener behavior and current user test expectations are resolved.
+3. Do not spend further time trying to bind weapons/armor to the Companion consumable Quickbar unless the project owner explicitly changes its design.
+4. Keep ItemManager and unequip transaction logic untouched while diagnosing UI input.
+
+See [the detailed 2026-11-19 source audit](grimoire-unification/updates/2026-11-19_companion_selection_quickbar_source_audit.md).
 
 ---
 
