@@ -441,6 +441,34 @@ A precise source-level hook candidate was identified in active `Le/a/a/a;->a(F)V
 
 This is a source-level candidate, not a verified runtime hook. No renderer code has been modified. Runtime testing would still be needed to check flicker, map-light interactions and transitions at the Blood Moon boundaries.
 
+### Active damage and XP hook locations (2026-11-20)
+
+The two gameplay multipliers now have concrete active method-level counterparts.
+
+#### Non-Player attack damage ×1.25
+
+Hybrid CharacterSheet.createDamage(FIZZZ) applies the Blood Moon multiplier after calculating the primary Damage.hp value and before Fury/disintegrate and secondary-damage additions. The condition is BloodMoon.active(), Player exists, and the attacking CharacterSheet is not the Player's sheet. There is no hostile-faction check.
+
+Active counterpart:
+- CharacterSheet.a(FIZZ)DamageData is the active attack DamageData builder.
+- Its primary Damage.hp is assigned at active CharacterSheet.smali line 1960.
+- Fury processing begins immediately after, at line 1962; secondary damage is appended later.
+- The method receives the attacking CharacterSheet as p0, so the Player-sheet comparison can be performed without changing the damage receiver.
+
+For source-level parity, the 1.25 multiplier belongs after the primary Damage.hp assignment and before Fury/disintegrate/secondary damage. It should affect only the primary damage component, exactly as Hybrid does. Since the condition is “attacker sheet is not Player sheet”, companion attacks and any other non-Player Character attack are included; it is not restricted to hostile NPCs. The active BloodMoon.active() condition must also require outdoor map and the correct five-day night.
+
+#### Player XP ×1.5
+
+Hybrid BloodMoon.adjustXp(I) multiplies the already-computed XP by 1.5 and applies Math.round, but only when BloodMoon.active() is true (which includes outdoor map).
+
+Active counterpart:
+- In active NPC.E()V, the ordinary kill XP formula and respawn penalty are complete by line 1892.
+- The first normal XP award is sent through Player.k(I)V at line 1899. This is the active Player XP distribution method and includes the companion share.
+- The matching Blood Moon multiplier point is therefore after the respawned divide-by-10 adjustment and immediately before the first Player.k(I)V call.
+- A second Player.k(I)V call exists at line 2783 for the separate eventSpawnLocation bonus (NPC level ×100). Hybrid does not call BloodMoon.adjustXp for that second award. Do not put the multiplier inside generic Player.k(I)V or it would affect unrelated XP sources and this event-spawn bonus.
+
+This is a narrow source-level mapping. The active base XP formula remains authoritative; the Hybrid multiplier should be applied to the active computed result at the corresponding point, not by replacing the full NPC death method.
+
 ### CONFIRMED
 - Active base NPC kill-XP award boundary is identified: `NPC.E()V` computes base XP, applies the respawned-NPC /10 penalty, then calls `Player.k(I)V`. The separate `eventSpawnLocation` bonus later calls `Player.k(level * 100)` and should not automatically inherit the Blood Moon base-kill multiplier.
 - Hybrid Blood Moon uses a five-day/1080-unit day schedule, 45 units per hour, and a 21:00..04:59 night window.
