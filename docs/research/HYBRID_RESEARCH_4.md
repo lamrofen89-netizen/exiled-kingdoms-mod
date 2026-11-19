@@ -1103,3 +1103,26 @@ The hook runs once per outer DamageData component, before the existing damage ap
 Active `Rules.d(String)Spawn` linearly scans the static `Rules.b` Spawn array and compares normalized `spawn_ID`. Because the helper runs once per Damage component, a new helper should cache the resolved four-way category by normalized Spawn ID after the first lookup. Spawn definitions are static during a normal game session; cache invalidation would only be needed if the rules table can be reloaded at runtime.
 
 No Smali was changed. No APK build or runtime test was performed.
+
+
+## Correction: why the family hook belongs in the outer HIT damage-list loop
+
+The previous section's phrase "recursive low-level Damage method" was imprecise. The active `Character.a(Damage, int, boolean, int)` method itself has no recursive self-call. The reason not to hook inside it is that the active HIT handler uses it for both the original DamageData components and the later DamageData effect-proc processing.
+
+### Hybrid processing order
+
+- Hybrid `Character.receiveDamage(Damage, ...)` invokes `SetEffects.modifyIncoming(target, attacker, damage, data)` once for each original Damage component.
+- Hybrid `Character.handleMessage(HIT)` handles the `DamageData.damages` list through `receiveDamage`, then processes the separate `DamageData.procs` list afterward.
+- Therefore the Dungeon Trials family multiplier is applied to original DamageData components, not to the subsequent DamageEffect proc damage.
+
+### Active processing order
+
+- Active `Character.a(String, int, String)` HIT branch first iterates `receivedDamage.damages`. Its two call branches (critical and non-critical) both invoke `Character.a(Damage, senderId, ...)`.
+- After that loop, the same HIT handler iterates `receivedDamage.procs` and creates/applies additional Damage effects through two more calls to `Character.a(Damage, ...)`.
+- The low-level `Character.a(Damage, ...)` method itself has no recursive self-call, but it is shared by both phases.
+
+Therefore placing the family helper inside `Character.a(Damage, ...)` would also multiply DamageEffect proc damage. That would not match Hybrid's `SetEffects.modifyIncoming` placement.
+
+**The correct active insertion point remains the outer `:cond_39` loop over `receivedDamage.damages` only**, immediately before the critical/non-critical branch. Do not add the helper to the later `receivedDamage.procs` loop. This is a per-component hook and preserves the separation between base damage and post-hit effect procs.
+
+No code changed. This correction supersedes the earlier wording about recursive child damage.
