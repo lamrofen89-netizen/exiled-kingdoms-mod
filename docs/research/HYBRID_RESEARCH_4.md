@@ -148,9 +148,9 @@ The active archive does not contain the Hybrid `Rules/Nemesis`, `MobAbilities` o
 - Active NPC death handler has no existing MobBrain/Nemesis death callback.
 
 ### UNRESOLVED
-- Exact active call chain that reaches `NPC.E()V` for every lethal-damage route, including direct Damage callers and scripted death paths.
-- Whether active Player damage source IDs are valid for all environmental, projectile, trap, proc and companion cases; source attribution rules from Volume 2 remain authoritative.
-- Whether an active-compatible Champion registry can be built from available Spawn/rules data without importing the Hybrid MobAbilities/MobQuirks dependency graph.
+- Runtime confirmation of the mapped lethal-damage routes and their death-handler ordering.
+- Runtime validity of Projectile/Trap/MapEffect owner IDs, plus whether ScriptedAction's GameHUD-derived sender is the actual action owner in every UI context.
+- Champion content is absent from active bestiary, active world spawn tables and active sprite archive. Any future roster would require reviewed Spawn/sprite/table additions; whether a reduced Champion registry can avoid the full MobAbilities/MobQuirks runtime remains an architecture question.
 - Exact save/load lifecycle timing for player-specific Nemesis keys in the active mod.
 
 ## Nemesis follow-up: active lethal-damage dispatch coverage (2026-11-20)
@@ -408,7 +408,7 @@ The graphics comparison is also conclusive for the inspected snapshots:
 - Active `graphics(1).zip` (SHA-256 `412a87c776ef963bf82c1baa93c48d7129cd7ba36ca69d374cdd9462c231683d`) has no `blood_shard` region in `graphics/items.pack`.
 - Hybrid `graphics_EK_Hybrid.zip` has `blood_shard` in `graphics/items.pack`.
 
-**Disposition:** the Blood Shard reward is not data-compatible as-is. ID 8870 is absent from the inspected active item table, but this alone does not establish that the ID is reserved or safe to allocate. The active graphics archive was not materialized, so icon asset presence is still unverified. No item record or asset was added.
+**Disposition:** the Blood Shard reward is not data-compatible as-is. ID 8870 is absent from the inspected active item table, but this alone does not establish that the ID is reserved or safe to allocate. The active graphics and sprite archives were materialized and checked: the Blood Shard icon region is absent from active items.pack, as detailed below. No item record or asset was added.
 
 ### Active ambient-light implementation: obfuscated counterpart found (2026-11-20)
 
@@ -518,7 +518,7 @@ The absence scan is exact for the inspected archive and class/method names. It d
 - Exact method-by-method mapping of all Hybrid MobTactics movement orders to active Character/NPC movement APIs.
 - Whether every active MobBrain callback is reached for all AI subclasses, not only PatrollerAI.
 - Whether active Spawn data has sufficient stable fields for deterministic family/tier/quirk assignment without extending its schema.
-- Full active-vs-Hybrid event and location data comparison; active data files are not included in the current Smali ZIP.
+- Full active-vs-Hybrid MobAbilities/MobQuirks family, quirk and Spawn-table data comparison beyond the completed World Events and Champion roster audits.
 - Runtime behavior, performance and save/load safety of any proposed MobRuntime record.
 
 No Smali, rules, assets, APK or gameplay state modified or tested.
