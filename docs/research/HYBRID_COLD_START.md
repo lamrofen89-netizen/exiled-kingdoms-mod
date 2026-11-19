@@ -51,7 +51,7 @@ Volume 4 contains:
 - Active `MobBrain` callback seam and its existing PatrollerAI integration.
 - Active `AIWrapper` consumable behavior: configured item IDs/quantities, HP/mana thresholds, quantity decrement and 3-second cooldown.
 - Explicit project decision: do not port Hybrid's free direct-heal potion branch; keep active AIWrapper authoritative.
-- Hybrid Nemesis lifecycle and active death/area-exit hooks are mapped. Ordinary lethal damage reaches Player/NPC overrides through the common Character damage resolver. Blood Contract's normal UI route guards against lethal cost. Projectile type-d owner propagation and Trap/MapEffect owner resolution are now mapped; runtime owner-ID validity and ScriptedAction's context-dependent sender remain open. See the 2026-11-20 follow-up in Volume 4.
+- Hybrid Nemesis lifecycle and active death/area-exit hooks are mapped. Ordinary lethal damage reaches Player/NPC overrides through the common Character damage resolver. Blood Contract's normal UI route guards against lethal cost. Projectile, Trap and MapEffect owner propagation is mapped, with runtime ID validity and ScriptedAction context still open. Critical content gap: all 29 Hybrid Champion Spawn IDs are absent from active bestiary and active world spawn tables; their custom sprite assets are not yet checked. See the 2026-11-20 follow-ups in Volume 4.
 - Hybrid Blood Moon timing, damage/XP modifiers and shard rules; active shard item definition and renderer tint integration remain open.
 
 ### Dungeon Trials
