@@ -1020,3 +1020,52 @@ This also avoids consuming the marker on the first component and accidentally al
 **CONFIRMED:** the correct active insertion boundary is the outer HIT DamageData component loop, before each call to `Character.a(Damage,...)`.
 
 **UNRESOLVED:** implementation details and runtime validation remain pending. No Smali was changed.
+
+
+## Dungeon Trials family classification: Hybrid eligibility and NONE fallback
+
+A deeper check of `MobAbilities.ensure()` found a behavior that must be preserved or explicitly changed by design decision. The family classifier is not applied to every NPC.
+
+### Hybrid initialization semantics
+
+**CONFIRMED**
+
+- `MobAbilities.ensure(NPC)` creates and stores a `Mob` object in `CharacterSheet.effects.mob` before its eligibility checks.
+- The new `Mob` constructor initializes `family = NONE`.
+- `ensure()` only loads the Spawn and assigns `familyOf(Spawn)` when all three conditions hold:
+  - NPC is not summoned;
+  - NPC is not a companion;
+  - NPC is hostile to the Player.
+- Otherwise, the Mob object remains present with family `NONE`.
+- The active NPC update path in Hybrid calls `ensure()` for each living NPC, so this default object is normally available before combat.
+- `DungeonTrials.outgoing()` checks that `MobAbilities.mob(target.sheet)` is non-null, but it does **not** check `Mob.hostile`.
+- `DungeonTrials.kindOf(Family.NONE)` falls through to index 9, and `BOON_KEYS[9]` is `monsters`.
+
+Consequently, after Mob initialization, Hybrid can apply the Monsters boon to Player damage against a summoned NPC, a companion NPC, or a non-hostile NPC, because those targets retain family NONE and NONE maps to the Monsters boon. This is an observed Hybrid behavior, not an inferred intended design.
+
+If Spawn lookup returns null, `familyOf(null)` also returns NONE, producing the same Monsters fallback.
+
+### Active equivalents for the eligibility conditions
+
+**CONFIRMED**
+
+- Active `NPC.summoned` exists.
+- Active `NPC.P()Z` is the full companion predicate:
+  - `AI.b()Z` is true for `CompanionAI` (base AI returns false);
+  - `Party.a(spawn_id, tag)Z` checks active/hidden companion and follower membership.
+- This matches Hybrid `NPC.isCompanion()` plus `Party.hasFollower(spawn_id, tag)`.
+- Active `NPC.I0()Z` only checks whether the AI instance is `CompanionAI`; it is **not** the complete companion predicate and must not be substituted for `NPC.P()Z`.
+- Active `GameObject.i()Z` checks the NPC's world-faction array against Player faction code 100. Hybrid `MobAbilities.hostileToHero()` checks the same hostility relation through its differently named API.
+
+### Porting implication
+
+For strict Hybrid behavior, the active family helper should:
+- classify Spawn only when target NPC is not summoned, `NPC.P() == false`, and `GameObject.i() == true`;
+- otherwise return the equivalent of family NONE, which maps to the Monsters boon;
+- also use NONE/Monsters if the Spawn lookup or family classification returns NONE.
+
+This behavior may be undesirable as a game-design rule. Do not silently "fix" it during a compatibility port. Record it as a design choice and ask the user before changing the behavior.
+
+**UNRESOLVED:** Hybrid's `MobAbilities.mob(sheet)` returns null if its per-NPC Mob object has not yet been initialized. The active helper can classify on demand, which could differ in the narrow interval between NPC creation and its first update. Normal NPC update calls `ensure()` before combat, but this timing edge has not been runtime-tested.
+
+No Smali was changed. No APK build or runtime test was performed.
