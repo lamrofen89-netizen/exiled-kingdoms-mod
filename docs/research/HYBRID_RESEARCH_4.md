@@ -4,7 +4,7 @@ Continuation of the Hybrid-vs-active-mod audit. Volume 3 contains the recovered 
 
 ## Scope and baselines
 
-- Active Smali: user-supplied `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`.
+- Original audit Smali baseline: `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`. Latest available active Smali is `smali(20261119-083834).zip`, SHA-256 `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`; only three Grimoire UI files and one debug helper changed, so this volume's AI/Nemesis/Blood Moon audit-critical files remain identical.
 - Hybrid Smali: recovered Project Library `smali_EK_Hybrid.zip`, SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`.
 - Both archives were opened and inspected directly with Python. No source files were modified.
 - This volume is a source-level integration audit only. No APK build or runtime test was performed.
