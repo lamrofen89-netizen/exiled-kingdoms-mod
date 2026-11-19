@@ -302,7 +302,7 @@ Boon levels persist as `GL_boon_<key>` GameVariables and are multiplied by the S
 The challenge loop is not fully standalone:
 - `MobAbilities.ensure()` supplies the hostile filter.
 - `MobAbilities` and `MobQuirks` supply the briefing and family taxonomy used by the boon selection/effects.
-- `MobIntro.enabledForNemesis()` gates the global tick; `MobIntro.canShow()` arbitrates dialog availability. The latter checks HUD/stage, conversation state, HUD mode, Player life and visible windows.
+- `MobIntro.enabledForNemesis()` gates the global tick, but it delegates to `MobIntro.enabled()`, which reads the `mobIntro` Java system property (default true if the helper class/property lookup fails); it is not a dedicated Nemesis toggle. `MobIntro.canShow()` arbitrates dialog availability. The latter checks HUD/stage, conversation state, HUD mode, Player life and visible windows.
 - `Nemesis.get/set()` stores the per-area flawless-failure marker in Nemesis' Settings key namespace.
 - `DungeonDialog` provides both the challenge offer and reward UI.
 
@@ -315,7 +315,7 @@ The current active archive (`smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b4
 It does contain useful generic infrastructure:
 - `GameData.gameVariables` exists. Active `GameVariables.b(String)I` reads a variable; `GameVariables.b(String, int)Z` writes one. Missing `GL_` keys return zero, which matches the Hybrid state defaults. The active setter has additional quest/console side effects, so its exact call behavior should be respected.
 - `GameLevel.c` is the live `ArrayList<MapActor>`; `GameLevel.e()` returns that same actor list. `GameLevel.h()` returns the Player. `GameLevel.a(boolean)` sets pause state and `GameLevel.l()` reads it.
-- Active `NPC.isDeadOrDisabled()` and `NPC.isCompanion()` exist; `NPC.summoned` exists. These cover several, but not all, Hybrid hostile-filter conditions.
+- Active `NPC` has obfuscated boolean methods corresponding to life/availability and companion state in the deobfuscation reference, and the active field `summoned` exists. The current archive's bytecode method names are obfuscated; their exact mapping must be revalidated against this archive before any hook is written.
 - Active `GameWorld.Area` has `id`, `outdoor`, `worldmap` and `free` fields. Its data parser recognizes `[outdoor]`, `[worldmap]` and `[free]`. There is no `house` field in this active Area class, so the Hybrid indoor/non-house eligibility rule cannot yet be copied literally.
 - Active `GameData` has `CurrentLevel`, `gameVariables`, and the game-time field/getters. Active Player update is `Player.a(F)V`; Player death is `Player.E()V`. These are candidate global tick and flawless-failure hook locations, subject to the already documented death/area-transition ordering.
 - Active `CharacterSheet` exposes derived-stat and damage-construction methods, but the Hybrid boon callbacks do not exist. Each boon would need a deliberate mapping to active stat recalculation points; do not blindly copy Hybrid method signatures.
