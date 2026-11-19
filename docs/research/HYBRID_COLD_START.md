@@ -21,6 +21,8 @@ Start here:
 | Rules | `rules(8).zip` | `074de4cae16660f4cc78d9f7cd464e488cc991267be2804b81c71992c3bf7218` |
 | World | `world(6).zip` | `f41c2b382bc6942b0f51eaeaca148c1df2582fa066e0246ddd63a2417e9645e8` |
 | TMX maps | `tmx(4).zip` | `534ddffec67c652e27c9d156e3fcdd0442c6533ecff0d877409e17522d421bd8` |
+| Graphics | `graphics(1).zip` | `412a87c776ef963bf82c1baa93c48d7129cd7ba36ca69d374cdd9462c231683d` |
+| Sprites | `sprites.zip` | `25fdb2a9b470210137eab3e2bf1958ecb941ac67c91402c5800da7351304e6e9` |
 
 Active `world/factions.txt` SHA-256: `78a39dfaaa437ddfe4e5c12e2e60428e6e37f44ea146fcb3e03f54cd944e741f`.
 
