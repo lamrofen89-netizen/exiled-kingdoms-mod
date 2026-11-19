@@ -452,3 +452,88 @@ Thus `CharacterSheet.R()` is not a harmless cache refresh: it fully restores mis
 - Exact Hybrid level cap/rounding for attack-speed and other boon stacks.
 - Whether movement bonus should affect only the hero or also companions; Hybrid's player-side boon behavior should be checked before deciding.
 - Whether max-HP boon should preserve absolute current HP or preserve the current HP percentage; the safe default for a derived getter is preserving absolute HP by leaving `missingHP` unchanged.
+
+
+## Dungeon Trials follow-up: exact Hybrid boon formulas and family mapping seam
+
+This section cross-checks the Hybrid implementation directly against the active archive. It refines the previous integration map and does not authorize implementation by itself.
+
+### Exact Hybrid boon scaling
+
+Hybrid `DungeonTrials.STEP` is the following table, indexed by the boon ID:
+
+| Boon key | STEP per stack | Formula |
+|---|---:|---|
+| `aspd` | 2 | Attack-speed multiplier = `1 + (level × 2) / 100` |
+| `hp` | 3 | Max HP = `baseMaxHp × (100 + level × 3) / 100` using integer division |
+| `crit` | 1 | +1 critical chance point per stack |
+| `armor` | 2 | +2 defense points per stack |
+| `mspd` | 2 | Movement-speed multiplier = `1 + (level × 2) / 100` |
+| `undead` | 5 | +5% outgoing HP damage per stack against Undead |
+| `beasts` | 5 | +5% outgoing HP damage per stack against Beasts |
+| `people` | 5 | +5% outgoing HP damage per stack against People |
+| `monsters` | 5 | +5% outgoing HP damage per stack against Monsters |
+
+The saved value is a stack count, not the final bonus amount. `boonValue(id)` multiplies that count by the corresponding STEP. Choosing a boon increments its stack count by exactly one.
+
+Hybrid applies all general boons only when the supplied CharacterSheet is the current Player's exact sheet object. It does not grant these bonuses to companion or NPC sheets.
+
+### Exact Hybrid integration points
+
+Hybrid does not inject the general bonus formulas into the middle of the game's base-stat caches. It adds narrow calls through its `SetEffects` helpers:
+- attack speed: `SetEffects.attackSpeed(sheet)` multiplies the existing set/item speed multipliers by `DungeonTrials.attackSpeed(sheet)`;
+- defense: `SetEffects.armorBonus(sheet)` adds `DungeonTrials.armor(sheet)` to existing armor bonuses;
+- critical chance: `SetEffects.critBonus(sheet)` adds `DungeonTrials.crit(sheet)`;
+- movement: `SetEffects.moveSpeed(sheet)` multiplies the existing movement modifiers by `DungeonTrials.moveSpeed(sheet)`;
+- max HP: Hybrid `CharacterSheet.getMaxHp()` passes its already-computed base value to `DungeonTrials.maxHp(sheet, base)`;
+- family damage: `SetEffects.modifyIncomingSets(target, source, damage, data)` calls `DungeonTrials.outgoing(source, target, damage)` after confirming positive HP damage and before the remaining incoming/set-effect modifiers.
+
+The active archive has no `Rules/SetEffects.smali`. Do not copy the entire Hybrid SetEffects class: it is also the armor-set and ItemPowers integration layer, both of which are separate systems and outside this Trials boon task. The active port should use a small Trials-specific helper and hook only the corresponding active calculations.
+
+### Active family-classification compatibility
+
+Hybrid `MobAbilities.familyOf(Spawn)` derives the detailed family from these Spawn fields:
+- `spawn_ID`;
+- `attributes` (raw bracket-tag string);
+- `spriteName`;
+- `characterclass`.
+
+The current active `Spawn.smali` exposes all four fields with the same names and compatible types. The active NPC also stores `spawn_id`, and active `Rules.d(String)Spawn` resolves a Spawn by ID. This gives a concrete, verified route to a Trials-owned family classifier without needing to recreate Hybrid MobAbilities or its AI behavior.
+
+Hybrid `DungeonTrials.kindOf(Family)` then groups detailed families into the four reward families:
+- Undead: Skeleton, Zombie, Ghost, Death Knight, Lich, Vampire, Shadow.
+- Beasts: Canine, Cat, Big Beast, Vermin, Spider, Insect, Snake, Worm, Werewolf.
+- People: Goblin, Goblin Chief, Goblin Caster, Orc, Orc Chief, Hobgoblin, Bandit, Soldier, Caster, Monk, Batrax.
+- Monsters: all remaining detailed families, including NONE/default, constructs, elementals, dragons, demons, giants, trolls and wyverns.
+
+This grouping is the Hybrid switch-map behavior, not a proposed active game taxonomy. The active Spawn schema supports the same classifier inputs, but the active world/rules data tables were not included in the current Smali ZIP. Therefore the algorithm's field compatibility is confirmed, while exact per-spawn classification parity against the active game data remains unresolved.
+
+### Active family-damage hook candidate
+
+The active `Character.a(Damage, senderId, critical, itemId)V` is the receiving Character's damage-processing method. It receives the Damage object and sender actor ID, and its current body resolves the sender through GameLevel actor lookup in several branches. This is a plausible target-aware location for the Trials family-damage modifier because both the receiving NPC and the source actor can be identified there.
+
+Do not hook attack construction `CharacterSheet.a(FIZZ)DamageData`: it runs before the target is known. The family bonus must be applied only when:
+- source is the Player;
+- target is an NPC;
+- `Damage.hp > 0`;
+- the target's Spawn resolves and its family maps to one of the four Trials categories;
+- the matching family boon stack is positive.
+
+The exact insertion point in the active damage method remains open because damage processing includes critical, item-attribute, mitigation, resistance and other modifiers. The Hybrid code applies the family bonus early in its incoming-modifier stage, before the rest of that stage; the active method's corresponding ordering must be compared carefully before a hook is selected.
+
+### CONFIRMED
+- Exact Hybrid STEP values and formulas are verified in `DungeonTrials.smali`.
+- General boons are Player-sheet-only by identity comparison with the current Player sheet.
+- Hybrid uses separate narrow SetEffects helper calls for attack speed, armor, crit, movement and outgoing family damage; max HP is applied to the computed base value in CharacterSheet.
+- Active `Spawn` exposes `spawn_ID`, `attributes`, `spriteName` and `characterclass`, matching the Hybrid classifier inputs.
+- Active `NPC.spawn_id` and `Rules.d(String)Spawn` exist.
+- Active `Rules/SetEffects.smali` is absent.
+- Active receiving damage method accepts Damage and sender ID; target-aware family modification is feasible in principle.
+
+### UNRESOLVED
+- Exact family parity for every active Spawn because active world/rules data tables are not in the current Smali ZIP.
+- Final insertion point/order for family damage in active `Character.a(Damage, senderId, critical, itemId)V`.
+- Active owner guard implementation and whether any boon should extend to companions; Hybrid general boons are Player-only.
+- Whether the active inventory recalculation method is required after adding only derived getter modifiers. The active archive has no named `CharacterInventory.recalculate()` method; do not copy that Hybrid call blindly.
+
+No Smali, rules, assets, APK or gameplay state modified or tested.
