@@ -387,8 +387,18 @@ The shard items are created as a loot list and dropped at the NPC's coordinates.
 - Blood Moon's schedule and outdoor gate are comparatively independent and can be implemented in a new helper using the existing game clock and map flag.
 - Damage multiplier candidate is active `CharacterSheet.a(FIZZ)DamageData`. Base kill-XP multiplier candidate is active `NPC.E()V` after its respawn penalty and immediately before `Player.k(I)V`; do not apply it to the separate event-spawn XP bonus. Preserve existing PassiveSchoolXP and other active hooks.
 - The source code's sheet-inequality check should not be copied blindly if the design goal is to buff hostile enemies only. A future implementation should decide explicitly whether companions and summons are affected.
-- Blood Shard drops can be ported independently once the active item data confirms item ID `0x22A6` exists and has the intended definition. The current Smali archive alone does not verify the active item database entry.
+- Blood Shard cannot be dropped as-is in the active data set: active `rules/items.txt` has no item ID `0x22A6` (decimal 8870), no `blood_shard` icon key and no `Blood Shard` name. The Hybrid item row defines it as a stackable general item with value 40 and icon key `blood_shard`. A future content port would need a reviewed item definition and icon/localization assets.
 - The ambient-color effect has a verified active counterpart despite obfuscated names. A future helper could override the baseline ambient color during an active outdoor Blood Moon after the normal time-of-day/weather color is selected and before RayHandler processes the frame. Preserve the existing renderer and its baseline colors; do not port Hybrid's named renderer.
+
+### Blood Shard item-data comparison (2026-11-20)
+
+The item database comparison is now conclusive for the inspected rules archives:
+
+- Hybrid `rules/items.txt` contains item ID `8870` (`0x22A6`): name `Blood Shard`, type `general`, value `40`, icon key `blood_shard`, stackable (`stack=1`).
+- Active `rules/items.txt` contains 1,808 item rows and no item ID `8870`.
+- A search across all active rules text files found no `8870`, `blood_shard` or `Blood Shard` reference.
+
+**Disposition:** the Blood Shard reward is not data-compatible as-is. ID 8870 is absent from the inspected active item table, but this alone does not establish that the ID is reserved or safe to allocate. The active graphics archive was not materialized, so icon asset presence is still unverified. No item record or asset was added.
 
 ### Active ambient-light implementation: obfuscated counterpart found (2026-11-20)
 
@@ -423,7 +433,7 @@ The Hybrid renderer calls this method only after confirming `GameMap.outdoor == 
 - Active obfuscated RayHandler ambient setter `Lc/f;->a(FFFF)V` exists; active `GameLevelRenderer.a(F)V` calls it from the per-frame renderer path.
 
 ### UNRESOLVED
-- Whether active rules/data define item ID `0x22A6` and whether it is free for this feature.
+- Whether the active graphics archive contains the `blood_shard` icon/sprite asset despite no active item row referencing it.
 - Exact safe hook placement relative to active map-light/weather branches, and whether the Blood Moon tint should replace or blend with the selected active ambient color.
 - Intended balance policy for companion damage during Blood Moon.
 
