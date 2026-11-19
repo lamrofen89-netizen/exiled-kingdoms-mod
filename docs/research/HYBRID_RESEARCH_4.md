@@ -315,7 +315,7 @@ The current active archive (`smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b4
 It does contain useful generic infrastructure:
 - `GameData.gameVariables` exists. Active `GameVariables.b(String)I` reads a variable; `GameVariables.b(String, int)Z` writes one. Missing `GL_` keys return zero, which matches the Hybrid state defaults. The active setter has additional quest/console side effects, so its exact call behavior should be respected.
 - `GameLevel.c` is the live `ArrayList<MapActor>`; `GameLevel.e()` returns that same actor list. `GameLevel.h()` returns the Player. `GameLevel.a(boolean)` sets pause state and `GameLevel.l()` reads it.
-- Active `NPC` contains the `summoned` field and several obfuscated boolean predicates, but this pass has not yet tied the exact predicates to the Hybrid dead/disabled and companion filters. The current archive's exact method mapping remains unresolved; do not choose a predicate by guesswork.
+- Active `NPC.summoned` is present. `NPC.I0()Z` is an exact companion-AI predicate: it returns true only when the current AI instance is `CompanionAI`. `MapActor.N()Z` returns true for actor states `e` or `j`; the NPC death handler uses state `j` for recoverable/immortal/companion-spawn handling, so this is a strong dead/disabled-filter candidate, although the complete enum semantics still need confirmation. `GameObject.i()Z` checks the actor's world-faction pair against Player faction code 100 through `WorldFactions`; this is the strongest active hostile-to-Player predicate found in this pass.
 - Active `GameWorld.Area` has `id`, `outdoor`, `worldmap` and `free` fields. Its data parser recognizes `[outdoor]`, `[worldmap]` and `[free]`. There is no `house` field in this active Area class, so the Hybrid indoor/non-house eligibility rule cannot yet be copied literally.
 - Active `GameData` has `CurrentLevel`, `gameVariables`, and the game-time field/getters. Active Player update is `Player.a(F)V`; Player death is `Player.E()V`. These are candidate global tick and flawless-failure hook locations, subject to the already documented death/area-transition ordering.
 - Active `CharacterSheet` exposes derived-stat and damage-construction methods, but the Hybrid boon callbacks do not exist. Each boon would need a deliberate mapping to active stat recalculation points; do not blindly copy Hybrid method signatures.
@@ -340,7 +340,7 @@ It does contain useful generic infrastructure:
 - Active Area has no house field; active archive lacks the Hybrid Trials, MobAbilities and MobQuirks classes.
 
 ### UNRESOLVED
-- Exact active hostile/faction predicate equivalent to Hybrid `MobAbilities.ensure().hostile`.
+- Whether `GameObject.i()Z` exactly matches Hybrid `MobAbilities.ensure().hostile` for every Spawn type, including neutral, scripted and temporarily faction-switched NPCs.
 - Reliable active house-vs-dungeon classification; `Area.free` is not proven equivalent to Hybrid `GameMap.house`.
 - Whether active NPCs can spawn/despawn during an accepted trial in ways that expose the population-difference progress quirk.
 - Exact active derived-stat recalculation points for each general boon.
