@@ -36,6 +36,7 @@ Current threads:
 - Rules: `rules(8).zip`, SHA-256 `074de4cae16660f4cc78d9f7cd464e488cc991267be2804b81c71992c3bf7218`.
 - World: `world(6).zip`, SHA-256 `f41c2b382bc6942b0f51eaeaca148c1df2582fa066e0246ddd63a2417e9645e8`; active `world/factions.txt` SHA-256 `78a39dfaaa437ddfe4e5c12e2e60428e6e37f44ea146fcb3e03f54cd944e741f`.
 - TMX: `tmx(4).zip`, SHA-256 `534ddffec67c652e27c9d156e3fcdd0442c6533ecff0d877409e17522d421bd8`.
+- Hybrid TMX: `tmx_EK_Hybrid.zip`, SHA-256 `1bac8f23e8d0d77a8138295d4a213a046f7d7b22023e42ade546c03a6b40ccd0`.
 - Hybrid Smali: `smali_EK_Hybrid.zip`, SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`.
 - Hybrid world: `world_EK_Hybrid.zip`, SHA-256 `902a9a7ffd3ed333301e62e690ec5371368eb91f5be3b4caf3b94d6c0bd89910`.
 
