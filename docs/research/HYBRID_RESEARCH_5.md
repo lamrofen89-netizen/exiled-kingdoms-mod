@@ -1265,3 +1265,33 @@ The active Lightning Bolt splash is a separate 25%-chance Shock HIT to up to fiv
 - each separate `stormStrike` splash DamageData should be marked by a helper-owned identity tag before sending HIT and unmarked after synchronous dispatch returns.
 
 This avoids double-applying the family bonus to the chance-based secondary splash while preserving the main spell and the explicitly unmarked Mage Barrier reflection. The user can still choose the alternate policy (all Player-originated skill damage gets the boon); no code should be changed until that choice is accepted.
+
+
+## Active hostile-NPC eligibility: all four runtime filters confirmed
+
+The remaining ambiguity around active actor-state and companion filtering is resolved against the latest Smali baseline.
+
+### Exact active predicates
+
+- `MapActor.N()Z` returns true **only** when `MapActor.state` is `ActorState.DEAD` (`e`) or `ActorState.DISABLED` (`j`). It is the exact active dead/disabled exclusion.
+- `NPC.summoned:Z` is the summoned flag and must be false.
+- `NPC.P()Z` is the full companion-membership predicate. It requires:
+  - a non-null AI whose `AI.b()Z` returns true;
+  - `Party.a(spawn_id, tag)Z` confirms that this exact spawn ID/tag pair is in the current party.
+- `NPC.I0()Z` only checks whether the AI object is an instance of `CompanionAI`. It is **not** equivalent to the full companion-membership predicate and must not replace `NPC.P()`.
+- `GameObject.i()Z` checks the actor's current `worldfactions[]` through `WorldFactions.a(..., WorldFaction.a)`.
+- `WorldFaction.a` is initialized to integer 100, the Player faction code. The active `world/factions.txt` supplies the hostile-to-Player relationships.
+
+### Active equivalent of Hybrid hostiles()
+
+For an active NPC to count as a DungeonTrials hostile candidate, preserve the Hybrid conditions:
+1. NPC actor exists in the current map actor list.
+2. `MapActor.N() == false` (not DEAD and not DISABLED).
+3. `NPC.summoned == false`.
+4. `NPC.P() == false` (not an actual current party companion).
+5. `GameObject.i() == true` (at least one current world faction is hostile to Player code 100).
+6. A valid Spawn/MobAbilities-family record can be resolved for family classification; unresolved Spawn IDs must not be assigned an invented family.
+
+The first five predicates are now verified directly in active Smali and active `world/factions.txt`. This closes the earlier uncertainty around `MapActor.N()` and the distinction between `NPC.P()` and `NPC.I0()`.
+
+No code was changed. This is a source-level mapping only.
