@@ -18,13 +18,13 @@ This file is the index for the multi-volume Hybrid-vs-active-mod research. Detai
 
 ## Active continuation
 
-Volume 3 is the current working journal. It revalidates the active render/camera integration boundaries against the 2026-11-19 Smali archive. Volume 2 preserves the earlier Hybrid CombatFx and damage/death research. The active research threads carried forward are:
+Volume 3 is the current working journal. It revalidates the active render/camera integration boundaries against the 2026-11-19 Smali archive and now contains the recovered Hybrid archive inventory plus the MobQuirks/MobTactics comparison. Volume 2 preserves the earlier Hybrid CombatFx and damage/death research. The active research threads carried forward are:
 1. Hybrid CombatFx HitFlash and CameraShake behavior.
-2. Active Character rendering and Batch state composition.
-3. Active HIT dispatch and aggregate missingHP delta.
-4. NPC death lifecycle and killer/source classification.
-5. Projectile, trap, MapEffect and ScriptedAction damage routes.
-6. Remaining periodic/status-effect and scripted damage producers.
+2. MobQuirks (39 traits), MobAbilities dependencies and selective port boundaries.
+3. MobTactics tactical AI and the distinction between Hybrid's timed heal and active item-backed AI consumables.
+4. Nemesis progression/adaptation and WorldAnswer elite/affix systems.
+5. Blood Moon, Dungeon Trials and World Events.
+6. Remaining combat feedback, damage attribution and rendering work.
 
 ## Archive provenance
 
