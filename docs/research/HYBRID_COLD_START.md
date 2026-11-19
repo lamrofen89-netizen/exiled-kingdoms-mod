@@ -586,3 +586,20 @@ Applying the exact Hybrid classifier to those 559 reference records gives: Undea
 Important order/substr behavior: `vorator` matches the earlier `rat` substring and becomes VERMIN; `dragon_priest` becomes DRAGON before its goblin tag is checked; `hellhound` becomes FIRE through the elemental tag; demonic spider/wolf IDs become DEMON. Preserve these quirks for strict Hybrid parity unless design changes are explicitly requested.
 
 Detailed audit: `HYBRID_RESEARCH_4.md`.
+
+
+## Proc tagging feasibility update (2026-11-19)
+
+Active zero-delay HIT dispatch is synchronous:
+- `GameObject.a(String,int,DamageData)` supplies delay `0.0f`.
+- `MessageRouter` directly invokes the receiver for zero delay.
+- The same DamageData reference is stored in `Character.receivedDamage` and consumed in the central HIT branch.
+
+This makes a helper-owned identity marker feasible without changing the original DamageData class:
+- mark the exact DamageData object before the secondary send;
+- consume the marker once at the central HIT receiver and skip only the family multiplier;
+- clear after send as a fallback if no receiver was found.
+
+Confirmed secondary sources: Player Mage Barrier retaliation Shock and `MyMod.stormStrike`. Sacred Fire's Undead-only second packet and Cleave extra hits are intentional skill damage, not to be blanket-suppressed. Trap/MapEffect are not blanket-excluded because Player-owned events can satisfy Hybrid's visible predicate.
+
+Design is research-only, not implemented or runtime-tested. Full evidence: `HYBRID_RESEARCH_4.md`.
