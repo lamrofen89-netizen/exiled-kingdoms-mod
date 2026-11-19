@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-20 00:05 UTC+3 (Scene2D listener recovery checkpoint)  
+**Last updated:** 2026-11-19 (Scene2D listener recovery checkpoint)  
 **Current authoritative status:** this file and the linked current documents. Historical notes must not override the latest source archive or newer runtime evidence.
 
 This is the entry point for a new ChatGPT conversation after an unexpected loss of the active dialogue. Read this file first, then the linked documents. The repository is for the Exiled Kingdoms: Enhanced Edition Android/Smali mod only.
@@ -115,7 +115,7 @@ Follow [GITHUB_MAINTENANCE.md](GITHUB_MAINTENANCE.md). Keep the repository priva
 
 ---
 
-## Continuity addendum — 2026-11-20 00:05 UTC+3 (DoubleTap patch and listener topology recovery)
+## Continuity addendum — 2026-11-19 (DoubleTap patch and listener topology recovery)
 
 ### Exact historical patch state
 
@@ -149,7 +149,7 @@ See [the detailed 2026-11-19 source audit](grimoire-unification/updates/2026-11-
 
 ---
 
-## Continuity addendum — 2026-11-19 23:59 UTC+3 (Companion Grimoire source audit)
+## Continuity addendum — 2026-11-19 (Companion Grimoire source audit)
 
 This is the newest source checkpoint and supersedes the older main-mod baseline for Grimoire work.
 
@@ -186,7 +186,7 @@ Resolve why another occupied equipment slot fails to become selected at runtime 
 
 ---
 
-## Continuity addendum — 2026-11-19 23:55 UTC+3 (GitHub recovery checkpoint)
+## Continuity addendum — 2026-11-19 (GitHub recovery checkpoint)
 
 This is the newest repository handoff update. It supersedes stale status wording above where they conflict. GitHub connector access was rechecked in this session: private repository reads, search, recent commit history and file updates are available. Latest observed repository commit before this update: `7effd9d85ad08c844e2cf961ecaaf7cfaff2995b` (2026-11-19 15:43:39 UTC). The cold-start must be updated at each meaningful checkpoint, not left until a long investigation ends.
 
