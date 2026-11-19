@@ -57,3 +57,16 @@ This supersedes the previous 2026-11-17 20:15 source baseline (`e4fc577c...`). I
 - Prefer helper classes and narrow hooks; verify exact signatures and register bounds.
 - Patch ZIPs contain only changed/new files.
 - Never claim build or runtime testing unless performed.
+
+
+## Continuity correction — 2026-11-19
+
+The detailed recovery state is maintained in [COLD_START.md](COLD_START.md). Key corrections:
+
+- Latest source baseline remains the 2026-11-19 `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d` (5,629,305 bytes; 4,936 ZIP entries; 4,719 Smali files; ZIP CRC passed).
+- The prior conversation “Аудит холодного старта” contains earlier Hero Grimoire interaction research. The statement in the Grimoire README that no complete prior Hero/Companion audit was found is incomplete and must not be used to restart that research from zero.
+- User correction: Hero equipment → Quickbar works. It is confirmed working and is explicitly out of scope for fixes.
+- Open Grimoire work is Companion Quickbar (weapon/equipment assignment), Companion selection/double-tap/empty-slot highlighting, and verification of the reported missing “Привязать” command. Do not assume all are still current without checking the prior audit and current source.
+- Companion accessor crash fix was user-confirmed resolved; Log 16 showed unequip commits/InstanceId preservation; Log 19 showed slot/ItemManager record alignment. These logs do not prove the remaining UI interactions are fixed.
+- `Grimoire_Companion_Equipment_Drag_patch_v2.zip` remains static-validated only, not independently built or runtime-tested against this baseline. `Grimoire_Unified_Bag_Movement_patch_v1.zip` remains abandoned.
+- See [cold-start recovery protocol](COLD_START.md#recovery-protocol-after-a-lost-or-truncated-dialogue) for mandatory patch/test lineage and per-stage documentation updates.
