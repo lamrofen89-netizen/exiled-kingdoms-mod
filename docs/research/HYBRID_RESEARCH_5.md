@@ -8,6 +8,8 @@ Dedicated continuation of the Dungeon Trials audit. Volume 4 retains the active 
 - Initial Dungeon Trials audit baseline: `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`. The latest archive differs only in three Grimoire UI files and one added debug helper; all Dungeon Trials-critical files are byte-identical.
 - Latest available active rules: `rules(8).zip`, SHA-256 `074de4cae16660f4cc78d9f7cd464e488cc991267be2804b81c71992c3bf7218`.
 - Latest available active world data: `world(6).zip`, SHA-256 `f41c2b382bc6942b0f51eaeaca148c1df2582fa066e0246ddd63a2417e9645e8`.
+- Latest available active maps: `tmx(4).zip`, SHA-256 `534ddffec67c652e27c9d156e3fcdd0442c6533ecff0d877409e17522d421bd8`.
+- Hybrid maps: `tmx_EK_Hybrid.zip`, SHA-256 `1bac8f23e8d0d77a8138295d4a213a046f7d7b22023e42ade546c03a6b40ccd0`.
 - Hybrid Smali: `smali_EK_Hybrid.zip`, SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`.
 - Hybrid world: `world_EK_Hybrid.zip`, SHA-256 `902a9a7ffd3ed333301e62e690ec5371368eb91f5be3b4caf3b94d6c0bd89910`.
 
