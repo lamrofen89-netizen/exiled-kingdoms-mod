@@ -398,6 +398,12 @@ The item database comparison is now conclusive for the inspected rules archives:
 - Active `rules/items.txt` contains 1,808 item rows and no item ID `8870`.
 - A search across all active rules text files found no `8870`, `blood_shard` or `Blood Shard` reference.
 
+The race side of the reward is compatible:
+- Active `Spawn.race` is a `Rules.CharacterRace` field.
+- The active rules parser maps raw race values `weak`, `strong`, `miniboss`, `boss` and `npc` to the corresponding enum values used by Hybrid `BloodMoon.shardsFor`; an empty race maps to `MONSTER`.
+- The active enum contains `MONSTER_WEAK`, `MONSTER_STRONG`, `MINIBOSS`, `BOSS` and `NPC`. No new race enum is required for the Blood Shard eligibility rules.
+- Active bestiary raw race counts across 607 Spawn rows: empty/default 202, `strong` 148, `miniboss` 101, `boss` 82, `weak` 63, `npc` 7, `human` 4.
+
 The graphics comparison is also conclusive for the inspected snapshots:
 - Active `graphics(1).zip` (SHA-256 `412a87c776ef963bf82c1baa93c48d7129cd7ba36ca69d374cdd9462c231683d`) has no `blood_shard` region in `graphics/items.pack`.
 - Hybrid `graphics_EK_Hybrid.zip` has `blood_shard` in `graphics/items.pack`.
