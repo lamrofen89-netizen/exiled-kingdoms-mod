@@ -1325,3 +1325,37 @@ The active source-level hooks for all three lifecycle events are now mapped:
 - Same-area reload/respawn → preserve ACTIVE state; a prior Player-death marker is handled by the next progress check.
 
 No code was changed. Hook placement is a verified proposal, not an implemented patch.
+
+
+## Persistent flawless marker: active Settings/global.sav mapping
+
+Hybrid stores the per-area flawless-failure marker through `Nemesis.set()`, not in the character's save-bound GameVariables.
+
+### Hybrid behavior
+
+- `Nemesis.key(key)` builds `NEM_<hash>_<key>`.
+- The hash combines `Player.sheet.skillSet.randomSkillSeed` and `Player.getName().hashCode()`, then takes absolute value modulo 100,000,000.
+- `Nemesis.set(key,value)` calls `Settings.setGlobalVariable(prefixedKey,value)`.
+- `DungeonTrials.onHeroDeath()` sets the current area's `GL_dngfail_<area>` marker to 1.
+- Accepting a new trial clears that area's marker to 0.
+- The global marker survives loading an older character save, preventing a death from being erased by save reload.
+
+### Exact active storage equivalent
+
+The active version has a matching global Settings store:
+- `Settings.a(String)I` reads from static `Settings.d:GameVariables`.
+- `Settings.b(String,int)V` writes to that same global GameVariables object and sets `GameScreen.s = true`.
+- `GameScreen.a(F)V` checks the dirty flag and calls `Settings.t()V`.
+- `Settings.t()V` serializes the global variables to `data/saves/global.sav`; `Settings.r()V` loads them.
+- This store is separate from the per-character `GameData.gameVariables` saved in the character's slot.
+- The active `Settings.a(String,int)V` overload writes to a different GameVariables field; it is **not** the matching global setter. Use `Settings.b(String,int)V` for the Hybrid `setGlobalVariable` equivalent.
+
+### Active character-key difference
+
+The active Smali contains no `randomSkillSeed` field or references. The Hybrid Nemesis hash cannot be copied verbatim.
+
+Active `GameData.slot:I` is available and is set from the selected slot in `GameData.a(PlayerCreation,int)V`; the Serializer uses it to select the character save directory. The singleton accessor is `GameData.O()GameData`.
+
+**Recommended active key:** prefix the global marker with the current slot, for example `NEM_SLOT_<GameData.slot>_GL_dngfail_<area>`. This isolates characters in different save slots and survives reloads. Reusing a slot for a new character is safe for this marker because accepting a new trial clears the area marker. If a future feature needs identity that survives moving a character between slots, a persistent per-character ID would need to be added to the character save.
+
+Keep trial state, type, start time, total and rewards in save-bound `GameData.gameVariables`. Keep only the flawless-failure marker in global Settings. This preserves Hybrid's anti-save-reload behavior without pretending the active version has the Hybrid random seed field.
