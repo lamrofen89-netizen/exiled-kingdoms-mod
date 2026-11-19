@@ -551,7 +551,7 @@ The active implementation was traced beyond the catalogue selector:
 
 - **CONFIRMED: World Events catalogue and DynamicEvent lifecycle are already present in the active mod.**
 - Do not port Hybrid WorldEvents/DynamicEvent classes or replace their active equivalents.
-- The remaining legitimate comparison is the exact active `data/world/events.txt` and `event_locations.txt` dataset versus the recovered Hybrid dataset. The active rules/world data files are not part of the current Smali ZIP, so their values cannot be compared in this pass.
+- At the time of this 2026-11-19 correction, the active-vs-Hybrid event-data comparison remained open. It was completed in the 2026-11-20 follow-up below: both catalogue files are byte-identical, while referenced Spawn records differ in the active rules archive.
 - Future work should inspect whether Hybrid's event definitions add new event records or location knowledge only, not reimplement the engine.
 
 This supersedes the earlier “World Events lifecycle still open” wording in this volume. The engine lifecycle is now traced; only active-vs-Hybrid data differences remain unverified.
