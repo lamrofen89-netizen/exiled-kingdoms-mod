@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-19 23:55 UTC+3 (continuity recovery checkpoint)  
+**Last updated:** 2026-11-19 23:59 UTC+3 (Companion Grimoire source audit checkpoint)  
 **Current authoritative status:** this file and the linked current documents. Historical notes must not override the latest source archive or newer runtime evidence.
 
 This is the entry point for a new ChatGPT conversation after an unexpected loss of the active dialogue. Read this file first, then the linked documents. The repository is for the Exiled Kingdoms: Enhanced Edition Android/Smali mod only.
@@ -112,6 +112,43 @@ The [latest release-focus checkpoint](itemmanager-audit/updates/ItemManager_Rele
 
 Follow [GITHUB_MAINTENANCE.md](GITHUB_MAINTENANCE.md). Keep the repository private. Preserve historical audits as historical; update current status and cold-start documents when new evidence arrives. Publish summarized evidence and hashes, not raw logs.
 
+
+---
+
+## Continuity addendum — 2026-11-19 23:59 UTC+3 (Companion Grimoire source audit)
+
+This is the newest source checkpoint and supersedes the older main-mod baseline for Grimoire work.
+
+### Newest user-uploaded Smali archive inspected
+
+- File: `smali(20261119-083834).zip` (uploaded as `smali.zip` in the current conversation).
+- Size: 5,630,815 bytes.
+- ZIP entries: 4,937.
+- Smali files: 4,720.
+- ZIP CRC: passed.
+- SHA-256: `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`.
+- This supersedes `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d` as the newest uploaded source for current Grimoire investigation. The old SHA remains historical; do not edit against it.
+- No Smali files were changed in the audit; no APK build/install/runtime test was performed.
+
+### Recovered Companion Grimoire findings
+
+See [2026-11-19 Companion selection and Quickbar source audit](grimoire-unification/updates/2026-11-19_companion_selection_quickbar_source_audit.md).
+
+- Log 19 user report: tests 3–6 failed; equipment tap only selected; same-slot double tap did not move item to bag; another occupied equipment slot did not become selected; empty equipment slots did not highlight.
+- `showSlotTooltip(I)V` has an immediate return for an empty equipment slot, directly explaining why empty slots cannot be selected by this path.
+- `showSlotTooltip(I)V` immediately calls `unequipSlot(I)V` on repeated same-slot/same-item selection. No 450 ms threshold exists in current Companion source.
+- `SlotTap.tap(...)` calls `tapEquipmentSlot(I)V` then `showSlotTooltip(I)V`, except after successful bag→equipment equip. It ignores tap-count/button arguments and contains no double-tap timing.
+- `tapEquipmentSlot(I)V` only equips a selected backpack item into an empty compatible slot. It does not implement equipment selection switching.
+- For a different occupied equipment slot, `showSlotTooltip`'s normal branch should set the new selected slot and render. The Log 19 report that it did not switch is therefore not fully explained by the method body; inspect Scene2D listener delivery/arbitration before editing.
+- `makeSlot` attaches `SlotTap` to equipment Tables, including empty ones. Current empty-slot highlight is only the accepted-target state for an eligible selected backpack item, not generic empty-slot selection.
+- Historical `Companion_Grimoire_DoubleTap_Unequip_patch_v1.zip` is static-validated only; build/install/application after Log 19 is not confirmed. The current archive does not contain its 450 ms logic.
+- The Companion Quickbar “Привязать” action exists in source. It is conditional: selected backpack item must pass `canSelectedBind()` (ItemType `j` and non-null `OnEquip`) and a Quickbar cell must have been selected (`targetQuickbarSlot >= 0`). Quickbar is for eligible consumables, not weapons/armor.
+- `CompanionQuickbarHooks.setSlotIndex` prevents one bag index from being assigned to multiple Quickbar cells. The five assignments are bag indices, not stable item identities. Notifications across all bag mutation paths remain an open audit item.
+- Hero equipment → Quickbar works. Do not modify it.
+
+### Next step
+
+Resolve why another occupied equipment slot fails to become selected at runtime by inspecting Scene2D listener registration/arbitration against this exact archive. Then compare the historical DoubleTap patch payload to this baseline. Do not change ItemManager/unequip transaction logic. Only after the event-path contradiction is resolved should a narrow UI patch be prepared. Preserve the prior test matrix and update this file immediately after each result.
 
 ---
 
