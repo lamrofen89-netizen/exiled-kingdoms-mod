@@ -628,3 +628,77 @@ This is an architectural recommendation from static source inspection only. No c
 - Whether every secondary HIT generator beyond `MyMod.stormStrike` is represented in the current census.
 - Whether Hybrid's proc marker was set on all secondary effect types that should be excluded.
 - Runtime validation of the central HIT hook ordering and whether applying the multiplier before existing passive/set-effect callbacks reproduces Hybrid ordering.
+
+## Dungeon Trials family classifier: deeper source audit and SkillButton AoE classification
+
+### Hybrid classifier inputs and precedence
+
+The full Hybrid \`MobAbilities.familyOf(Spawn)\` method was inspected, rather than relying only on its method signature. It performs these operations:
+
+1. Null Spawn returns \`Family.NONE\`.
+2. It reads \`spawn_ID\`, \`attributes\`, and \`spriteName\`, replacing null strings with empty strings and lowercasing the values with \`Locale.ENGLISH\`.
+3. It checks \`characterclass\` for \`CLERIC\` or \`WIZARD\`, which sets a caster-class discriminator used by later humanoid classification.
+4. It evaluates ordered rules against the normalized spawn ID, sprite name and raw attribute tags. Recognized bracket tags include \`[robot]\`, \`[vampire]\`, \`[shapechanger]\`, \`[shadow]\`, \`[undead]\`, \`[ghost]\`, \`[goblin]\`, \`[orc]\`, \`[regeneration]\`, \`[giant]\`, \`[outsider]\`, \`[beast]\`, and elemental tags. It also recognizes explicit name fragments for dragons/wyverns, undead subtypes, goblin/orc variants, demons, constructs, elementals, minotaurs, Batrax, monks/casters/humanoids and animal families.
+5. The order matters: earlier explicit tags/name rules win before the generic humanoid and animal fallbacks. The classifier is not a single lookup by spawn ID and must not be simplified to a race or faction check.
+
+The Hybrid \`any(String, String[])\` helper is used for grouped name-fragment checks. The classifier uses Spawn metadata, not the runtime NPC display name. This avoids localization/display-name dependence.
+
+### Dungeon Trials four-way grouping, verified from the switch map
+
+The exact \`DungeonTrials.kindOf(Family)\` switch-map was inspected. Its four return values correspond to the boon keys \`undead\`, \`beasts\`, \`people\`, and \`monsters\`:
+
+| Trials family | Detailed Hybrid families mapped to it |
+|---|---|
+| Undead | SKELETON, ZOMBIE, GHOST, DEATH_KNIGHT, LICH, VAMPIRE, SHADOW |
+| Beasts | CANINE, CAT, BIGBEAST, VERMIN, SPIDER, INSECT, SNAKE, WORM, WEREWOLF |
+| People | GOBLIN, GOBLIN_CHIEF, GOBLIN_CASTER, ORC, ORC_CHIEF, HOBGOBLIN, BANDIT, SOLDIER, CASTER, MONK, BATRAX |
+| Monsters | Every other detailed family, including NONE and the remaining dragon, wyvern, troll, giant, demon, construct, robot and elemental families |
+
+The default branch maps to \`monsters\`; it does not mean the classifier proved that an unknown Spawn is biologically or narratively a monster. This is simply Hybrid's fallback boon category.
+
+### Active archive field and lookup audit
+
+The current active archive exposes the same four Spawn fields and types required by \`familyOf\`:
+
+- \`Spawn.spawn_ID: String\`
+- \`Spawn.attributes: String\`
+- \`Spawn.spriteName: String\`
+- \`Spawn.characterclass: Rules.CharacterClass\`
+
+It also exposes \`NPC.spawn_id: String\` and the public static resolver \`Rules.d(String): Spawn\`. The resolver iterates the active Spawn registry and compares the normalized requested ID with each \`Spawn.spawn_ID\`. A new Trials-owned helper can therefore resolve the runtime NPC's Spawn and classify its metadata without adding fields to \`Spawn\` or copying the Hybrid MobAbilities system.
+
+The archive-wide reference census shows these four Spawn metadata fields are sparsely accessed by active code outside Spawn/Rules/NPC. That is not a compatibility problem by itself, but it means there is no existing active family classification service to reuse.
+
+**Data limitation:** the current active upload is Smali-only. It contains the Spawn schema and resolver, but not the active world/rules Spawn records that provide the actual \`spawn_ID\`, \`attributes\`, \`spriteName\` and \`characterclass\` values. The recovered Hybrid archives include world spawn tables, but those are not a substitute for the active game's data. Therefore no claim of per-spawn parity can be made until the matching active rules/world data archive is available and compared.
+
+### SkillButton two-packet AoE: exact identity
+
+The previously unresolved two-packet AoE path is now identified in active \`e/a/d/m1.smali\` (\`SkillButton.java\`) as **Sacred Fire**:
+
+- The method creates two separate \`DamageData\` objects, both using the Fire damage type.
+- The first packet is sent as a \`HIT\` to every hostile target in the Sacred Fire area.
+- After that first packet, the code resolves each target and checks \`MapActor.a("undead")\`.
+- Only targets with the \`undead\` tag receive the second, additional Fire \`HIT\` packet.
+- The two packets carry separately calculated HP values. They are separate events, not a single DamageData with two damage components.
+
+The constructor boolean used by these packets is not a proc marker. Active \`DamageData(DamageType, int, boolean)\` forwards that boolean to \`Damage\`, where it is stored as \`Damage.projectile\`. Sacred Fire passes \`false\` for both packets. The active DamageData class has no Hybrid-equivalent \`setProc\` field.
+
+**Integration consequence:** Sacred Fire's Undead-only second packet is an intentional skill-specific extra damage event, not evidence of a generic secondary-proc flag. Under the visible Hybrid \`DungeonTrials.outgoing()\` predicate, each positive Player-to-NPC event would qualify unless its DamageData were explicitly marked \`setProc\`; the active Sacred Fire packets have no such marker. A future active family boon should not automatically suppress the second Sacred Fire packet merely because it is the second event. Whether the family bonus should scale both Sacred Fire packets remains a design choice, but source-level Hybrid parity points toward applying the modifier to both eligible packets.
+
+### Updated status
+
+**CONFIRMED**
+- Active Spawn schema and \`Rules.d(String)\` provide all required classifier inputs and lookup.
+- Hybrid family classification is ordered and uses normalized Spawn metadata, not runtime display names.
+- Hybrid four-way grouping is exactly mapped by the switch table; unknown/NONE detailed families fall into the \`monsters\` boon category.
+- The two-packet SkillButton AoE is Sacred Fire.
+- Sacred Fire sends a normal Fire packet to each hostile in the area and an additional independent Fire packet only to targets tagged \`undead\`.
+- The constructor boolean is \`Damage.projectile\`, not a proc flag; Sacred Fire passes false for both packets.
+
+**UNRESOLVED**
+- Exact Hybrid-vs-active family classification parity for actual Spawn records; active rules/world data is missing from the current Smali-only upload.
+- Whether the active implementation should preserve the Hybrid behavior of applying family boon scaling to both Sacred Fire packets, or introduce a deliberate skill-specific exception.
+- A general active-side proc marker/suppression policy for secondary HIT events other than the now-classified Sacred Fire packet and the already-identified \`MyMod.stormStrike\` path.
+
+No Smali or gameplay code was changed. No APK build or runtime test was performed.
+
