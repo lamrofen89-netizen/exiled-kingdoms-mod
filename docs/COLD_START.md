@@ -111,3 +111,56 @@ The [latest release-focus checkpoint](itemmanager-audit/updates/ItemManager_Rele
 ## Repository maintenance
 
 Follow [GITHUB_MAINTENANCE.md](GITHUB_MAINTENANCE.md). Keep the repository private. Preserve historical audits as historical; update current status and cold-start documents when new evidence arrives. Publish summarized evidence and hashes, not raw logs.
+
+
+---
+
+## Continuity addendum — 2026-11-19 (supersedes stale sections above)
+
+This addendum is the newest handoff state. Where older text in this file conflicts with this section or the linked current status, this section and `PROJECT_STATUS.md` take precedence. Keep this file current after every meaningful audit, patch, test, or decision so a new conversation can resume without reconstructing the chain from chat history.
+
+### Current authoritative Smali baseline
+
+- User-supplied `smali.zip`, latest upload 2026-11-19.
+- Size: 5,629,305 bytes; 4,936 ZIP entries; 4,719 Smali files.
+- ZIP CRC: passed.
+- SHA-256: `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`.
+- This supersedes both the 2026-11-17 baseline above and the historical Grimoire patch-preparation base `e4fc577c81c6161daa8ecd81893231d0d96601066654deaacbfa89af3c60cbfd`.
+- Before any code edit, verify that this exact archive is available in the current Project/files and recompute SHA-256 and ZIP CRC. Do not assume the GitHub-recorded archive is mounted in a new conversation.
+
+### Grimoire / Quickbar continuity
+
+- Overall design remains: one shared interaction model for selection, drag state, hit testing, accepted targets, drag ghost and movement intent, with separate Hero and Companion destination adapters. UI must not own ItemManager InstanceIds or persistence records.
+- Preserve Companion-specific ring selection, offhand/two-handed rules and class eligibility. Do not redesign the accepted overall Grimoire appearance.
+- Prior work already investigated Hero Grimoire event handling in the conversation “Аудит холодного старта”. Do not restart that audit from zero. Recover its latest findings and compare them with the linked implementation notes before extending the investigation.
+- **Confirmed correction from the user:** Hero equipment → Quickbar works. It is not a defect and must not be listed as broken or modified.
+- Outstanding Companion Quickbar investigation: Companion weapon → Quickbar and Companion equipment → Quickbar were reported not working in the earlier audit; verify exact current path/results before changing code. The “Привязать” command was reported absent on Hero and Companion; verify the last observed state before treating it as an active defect.
+- Quickbar cells must have independent bindings. A prior bug allowed one item/slot to appear assigned to all cells; do not regress this.
+- Existing patch history: `Grimoire_Companion_Equipment_Drag_patch_v2.zip` (SHA-256 `8f9e742a1c386b7d5f1c1399cd4979f83071e66f0554ac3ac50433af4945d540`) passed static checks, but was not independently assembled with Apktool or runtime-tested against the 2026-11-19 baseline. It changes only `GrimoireCompanionGearV5.smali` and `GrimoireCompanionGearV5$BagDrag.smali`. Do not describe it as runtime-confirmed.
+- `Grimoire_Unified_Bag_Movement_patch_v1.zip` is superseded/abandoned. Do not install or combine it.
+- Companion selected-item accessor fix resolved the reported `IllegalAccessError`; user confirmed the crash was gone. Log 16 showed correct unequip commits and InstanceId preservation when removing equipment to the bag. Log 19 showed physical Companion equipment/bag slots matched ItemManager records and InstanceIds. These do not establish that all tap/selection/Quickbar UI scenarios work.
+- Known Companion UI symptoms from the latest reported tests: tests 3–6 failed; double tap did not remove the selected item; tapping another equipment slot did not change selection; empty equipment slots did not highlight. Analysis attributed these to UI event/selection logic, not demonstrated ItemManager record corruption. Do not conflate “снять предмет” with a separate operation from “снять предмет в сумку”.
+- The previous audit found Hero double-tap behavior uses the same slot plus a 0.45-second threshold; Companion `showSlotTooltip()` had different behavior and could unequip on repeated same-slot selection without a time threshold. Treat this as a prior source finding to revalidate against the 2026-11-19 archive before editing.
+- `docs/grimoire-unification/README.md` previously said no complete prior Hero/Companion audit was found. That statement is incomplete in light of the prior “Аудит холодного старта” work. The README must not erase or misrepresent that earlier research; distinguish prior audit evidence from the later unification design and implementation stages.
+
+### Hybrid research continuity
+
+- Hybrid is a separate research workstream. Its cold-start is `research/HYBRID_COLD_START.md`, and its main journal is `research/HYBRID_RESEARCH.md`. Keep it separate from ItemManager, Grimoire and dungeon-generator documentation.
+- Hybrid UI/GameHud infrastructure was already researched in depth in the previous dialogue and reports were uploaded to GitHub. Do not repeat the base GameHud audit unless a specific unresolved dependency requires it.
+- Owner decision: disable Hybrid potion use in `MobTactics` and replace it with the active mod's own potion-use mechanics. This is a porting constraint, not permission to alter the active AIWrapper/potion implementation during research.
+- The Hybrid research journal is large; use numbered continuation volumes when needed rather than endlessly growing one file. Keep `HYBRID_COLD_START.md` as a concise index to the current volume(s), active findings and next steps.
+- No Hybrid feature port or runtime test is implied by the research documents unless separately recorded as completed.
+
+### Recovery protocol after a lost or truncated dialogue
+
+1. Read this file, then `PROJECT_STATUS.md` and the relevant subsystem cold-start/journal before acting.
+2. Inspect the latest user messages from the prior dialogue when the user references earlier work; do not substitute a summary for exact source findings when the conversation can be recovered.
+3. Reconcile the repository journal with the latest user corrections and runtime logs. User-confirmed corrections override mistaken assistant summaries.
+4. Maintain an explicit chain for each patch: source archive + SHA → inspected methods/signatures → intended change → changed-file list → patch ZIP + SHA → static checks → Apktool build status → installation/launch status → scenario-by-scenario user runtime results.
+5. Mark each statement as confirmed by source, static-only, built, or user-runtime-confirmed. Keep hypotheses and untested scenarios separate.
+6. After every meaningful stage, update this cold-start file and the relevant subsystem journal/status in the same work session. Do not wait until the end of a long investigation.
+7. Never infer that a patch was applied or tested merely because a later Smali archive contains similar code; establish file-level correspondence and record the evidence.
+
+### Immediate continuation point
+
+Resume by reconciling the latest “Аудит холодного старта” findings with the current GitHub Grimoire notes and the 2026-11-19 source baseline. Do not edit Smali until the exact archive is present and the relevant event paths/signatures are verified. Keep Hero equipment → Quickbar untouched. Then continue only the unresolved Companion Quickbar and Companion selection/highlighting cases, preserving the prior test matrix and patch lineage.
