@@ -306,7 +306,7 @@ A full Smali reference scan found:
 - Active archive: no `MobAbilities`, `MobQuirks`, `MobTactics`, `Nemesis`, `BloodMoon` or `DungeonTrials` classes/references.
 - Active `WorldAnswer` is only a small stub with `modeName()` and `powerLine()`; its only found call references are from `GrimoireHeroV5` presentation code.
 - Active `ItemPowers` is a small stub and is not the Hybrid ItemPowers engine. Volume 3 contains the detailed size/API comparison.
-- Active `WorldEvents`, `WorldEvent`, `DynamicEvent` and `EventLocation` classes exist. Their method structures correspond to the Hybrid named equivalents, with obfuscated method names in the active archive. The active event engine and DynamicEvent lifecycle were already traced in Volume 3; only active-vs-Hybrid data-table differences remain open.
+- Active `WorldEvents`, `WorldEvent`, `DynamicEvent` and `EventLocation` classes exist. Their method structures correspond to the Hybrid named equivalents, with obfuscated method names in the active archive. The active event engine and DynamicEvent lifecycle are already traced in Volume 3; the 2026-11-20 follow-up also closed the event catalogue data comparison. Referenced active Spawn records remain authoritative and differ from Hybrid.
 
 The absence scan is exact for the inspected archive and class/method names. It does not rule out unrelated obfuscated code with similar behavior.
 
