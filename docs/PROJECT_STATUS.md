@@ -1,6 +1,6 @@
 # Project status and handoff
 
-**Last consolidated:** 2026-11-19 23:59 UTC+3. This is the current handoff snapshot. It distinguishes source inspection, static validation, and user-reported runtime confirmation.
+**Last consolidated:** 2026-11-19. This is the current handoff snapshot. It distinguishes source inspection, static validation, and user-reported runtime confirmation.
 
 ## Current Smali source baseline
 
@@ -74,7 +74,7 @@ The detailed recovery state is maintained in [COLD_START.md](COLD_START.md). Key
 - See [cold-start recovery protocol](COLD_START.md#recovery-protocol-after-a-lost-or-truncated-dialogue) for mandatory patch/test lineage and per-stage documentation updates.
 
 
-## Continuity recovery checkpoint — 2026-11-19 23:55 UTC+3
+## Continuity recovery checkpoint — 2026-11-19
 
 - GitHub private-repository read/search/write access was rechecked. The canonical [COLD_START.md](COLD_START.md) was refreshed in commit `280e98ee7023499a5170324f34427eba2b54a60a`.
 - For lost-dialogue recovery, use `COLD_START.md` as the primary handoff and the subsystem journals as evidence. Its newest addendum supersedes stale historical wording.
@@ -83,7 +83,7 @@ The detailed recovery state is maintained in [COLD_START.md](COLD_START.md). Key
 - Grimoire: Hero equipment → Quickbar is confirmed working and out of scope. Continue only the unresolved Companion Quickbar/selection/highlighting cases after checking the recovered audit and current Smali.
 
 
-## Companion Grimoire source audit checkpoint — 2026-11-19 23:59 UTC+3
+## Companion Grimoire source audit checkpoint — 2026-11-19
 
 - Exact source-level findings and recovery state: [Companion selection and Quickbar source audit](grimoire-unification/updates/2026-11-19_companion_selection_quickbar_source_audit.md).
 - Current Companion `showSlotTooltip(I)V` returns immediately for empty slots and unequips immediately on repeated same-slot selection, without the Hero 450 ms timing rule.
@@ -93,7 +93,7 @@ The detailed recovery state is maintained in [COLD_START.md](COLD_START.md). Key
 - Hero equipment → Quickbar remains confirmed working and out of scope.
 
 
-## Companion Grimoire input arbitration — 2026-11-20 00:05 UTC+3
+## Companion Grimoire input arbitration — 2026-11-19
 
 - Current source attaches both `SlotTap` and `BagDrag` to each equipment Table. Occupied equipment cells are therefore handled by overlapping tap/drag listeners; `BagDrag` starts after squared pointer movement exceeds 50.0. This is a plausible cause of tap inconsistency, not yet runtime-proven.
 - Empty equipment cells have `SlotTap`, but `showSlotTooltip(I)V` exits immediately when the physical slot is empty.
