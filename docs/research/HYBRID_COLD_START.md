@@ -558,3 +558,17 @@ Current active Smali baseline: `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc
 5. Keep this branch research-only until the user explicitly requests implementation. Never claim build/test success without actual build/runtime evidence.
 
 Detailed evidence and method-level notes: `HYBRID_RESEARCH_4.md`.
+
+
+## Dungeon Trials UI gate update (2026-11-19, follow-up)
+
+The active HUD mode blocker is resolved.
+
+- Active HUD singleton: `Le/a/d/y.J()`.
+- Stage getter: `Le/a/d/y.a()Stage`.
+- Current HUD mode getter: `Le/a/d/y.p()I`, which returns instance field `a`.
+- HUD mode field `a` is initialized to zero; `c(I)V` changes the mode and updates actor visibility. Thus the active equivalent of Hybrid `GameHud.getMode() == 0` is `Le/a/d/y.J().p() == 0`.
+- Player alive/disabled gate: `Player.N() == false`, inherited from `MapActor.N()`; true means exactly DEAD or DISABLED.
+- Dialog/conversation gate: scan `Stage.getActors()` for visible attached `Window` instances. Active `ConversationWindow` and active `Dialog` classes inherit Window.
+
+The complete Hybrid presentation gate now has active-side API equivalents. Research only; no code was changed or tested.
