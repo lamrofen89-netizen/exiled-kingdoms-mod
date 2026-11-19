@@ -34,6 +34,17 @@ MobBrain is an existing extension seam, not a new discovery requiring invasive r
 
 A callback should return true only when it has actually consumed the AI update and issued/maintained a valid action. Returning true without a movement/attack/state action would freeze the ordinary AI branch for that tick. This is an integration constraint inferred from the call-site control flow.
 
+### AI subclass coverage: Patroller-only tactical scope confirmed (2026-11-20)
+
+An archive-wide subclass census was run against both active and Hybrid Smali:
+
+- Both versions have exactly four direct subclasses of AI: PatrollerAI, CivilianAI, IdleAI and CompanionAI.
+- Active NPC.y0() selects those classes from the Spawn AI type strings; the active NPC respawn/reinitialization path also constructs PatrollerAI.
+- In Hybrid, every call to MobAbilities.onFightTick, MobAbilities.combatTick and MobTactics.tick is inside PatrollerAI.update(I)V. No callsite was found in CivilianAI, IdleAI or CompanionAI.
+- In active, the MobBrain combat/idle/aggro/attack/target-loss callbacks are likewise wired only through PatrollerAI.update(I)V.
+
+**Disposition:** the fact that MobBrain callbacks do not run for CivilianAI, IdleAI and CompanionAI is not a missing Hybrid parity path. Hybrid's tactical layer is also PatrollerAI-only. Do not add the tactical callbacks to the other AI subclasses unless a separate design explicitly expands their behavior.
+
 ## Active consumable AI: behavior that must remain intact
 
 The active archive contains `mod/AIWrapper.smali`, connected at two points:
@@ -516,7 +527,7 @@ The absence scan is exact for the inspected archive and class/method names. It d
 
 ### UNRESOLVED
 - Exact method-by-method mapping of all Hybrid MobTactics movement orders to active Character/NPC movement APIs.
-- Whether every active MobBrain callback is reached for all AI subclasses, not only PatrollerAI.
+- Whether all action-order differences between active MobBrain/AIWrapper and Hybrid MobAbilities/MobTactics preserve intended tactical behavior; subclass coverage itself is confirmed PatrollerAI-only in both versions.
 - Whether active Spawn data has sufficient stable fields for deterministic family/tier/quirk assignment without extending its schema.
 - Full active-vs-Hybrid MobAbilities/MobQuirks family, quirk and Spawn-table data comparison beyond the completed World Events and Champion roster audits.
 - Runtime behavior, performance and save/load safety of any proposed MobRuntime record.
