@@ -1069,3 +1069,37 @@ This behavior may be undesirable as a game-design rule. Do not silently "fix" it
 **UNRESOLVED:** Hybrid's `MobAbilities.mob(sheet)` returns null if its per-NPC Mob object has not yet been initialized. The active helper can classify on demand, which could differ in the narrow interval between NPC creation and its first update. Normal NPC update calls `ensure()` before combat, but this timing edge has not been runtime-tested.
 
 No Smali was changed. No APK build or runtime test was performed.
+
+
+## Active HIT loop: register-level insertion feasibility
+
+The active outer DamageData loop was inspected for a minimal hook that does not increase the existing method's register count.
+
+**CONFIRMED**
+
+- Method: `Character.a(String, int, String)V`.
+- Current declaration: `.locals 14`.
+- Outer component loop label: `:cond_39`.
+- Current component: `v0` (`Damage`).
+- The HIT sender ID is parameter `p2`; the method already copies it to `v13` immediately before each damage application.
+- The received DamageData is held in `Character.receivedDamage`.
+- In the component-loop region between `:cond_39` and `:cond_3b`, local register `v5` has no existing reads or writes and is available as a temporary.
+- Both critical and non-critical branches converge from the same component and then call `Character.a(Damage, senderId, ...)`.
+
+A single helper call can therefore be inserted after the Damage type null check and before the critical/non-critical branch:
+
+- copy `p2` into `v13`;
+- load `receivedDamage` into `v5`;
+- call a static helper with `{p0, v13, v0, v5}`.
+
+All four registers are within v0–v15, including physical `p0 == v14`. This requires no `.locals` increase and avoids the previously encountered high-register build failures. The helper signature would accept target Character, sender ID, current Damage, and current DamageData.
+
+The hook runs once per outer DamageData component, before the existing damage application, and does not enter recursive child-damage calls. The existing critical/non-critical behavior remains untouched.
+
+**Implementation caution:** this is an insertion design, not a patch. Before editing, re-open the exact current `Character.smali` and re-run the register/liveness check; any changed archive or preceding modifications invalidate this register observation.
+
+### Family lookup performance
+
+Active `Rules.d(String)Spawn` linearly scans the static `Rules.b` Spawn array and compares normalized `spawn_ID`. Because the helper runs once per Damage component, a new helper should cache the resolved four-way category by normalized Spawn ID after the first lookup. Spawn definitions are static during a normal game session; cache invalidation would only be needed if the rules table can be reloaded at runtime.
+
+No Smali was changed. No APK build or runtime test was performed.
