@@ -6,7 +6,7 @@ This file is the index for the multi-volume Hybrid-vs-active-mod research. Detai
 
 - [Volume 1 — Initial research, feature systems, AI, world events, dungeon generation, UI and broad architecture](HYBRID_RESEARCH_1.md)
 - [Volume 2 — Combat feedback, rendering, damage processing, HitFlash, CameraShake and death attribution](HYBRID_RESEARCH_2.md)
-- [Volume 3 — 2026-11-19 baseline revalidation and CombatFx integration boundaries](HYBRID_RESEARCH_3.md)
+- [Volume 3 — recovered Hybrid archives, enemy AI/quirks, Nemesis, WorldAnswer and global events](HYBRID_RESEARCH_3.md)
 
 ## Research rules
 
