@@ -555,3 +555,111 @@ The active implementation was traced beyond the catalogue selector:
 - Future work should inspect whether Hybrid's event definitions add new event records or location knowledge only, not reimplement the engine.
 
 This supersedes the earlier “World Events lifecycle still open” wording in this volume. The engine lifecycle is now traced; only active-vs-Hybrid data differences remain unverified.
+
+
+## WorldAnswer: equipment-power scaling, elite selection and enemy boons (2026-11-19)
+
+### Difficulty power model
+
+Hybrid `WorldAnswer.power()` is Player level plus an equipment-derived bonus:
+- It scans equipped ItemPowers.
+- Tier 1 powers contribute 10% × their power factor.
+- Tier 2 powers contribute 20% × factor.
+- Tier 3+ powers contribute 15% × factor, or 50% × factor when awakened.
+- The rounded total bonus is clamped to 0–4.
+- The result is cached by Player level and game time for two seconds.
+
+Difficulty mode is derived from GameData's difficulty level. The helper maps the configured difficulty into numeric modes 0, 1 and 2; the corresponding localized mode names are in Hybrid strings. In the inspected calculations, mode 0 disables the level-gap HP/damage scaling, mode 1 uses factor 1.0, and mode 2 uses factor 1.15.
+
+The level-gap term is:
+`steps = clamp(power - enemyLevel - 2, 0, 10)`.
+
+For a hostile Mob:
+- extra HP is approximately `steps × 10%`, multiplied by the mode factor; tier-0 mobs receive one third of that amount.
+- extra damage is approximately `steps × 8%`, multiplied by the mode factor; tier-0 mobs receive one third.
+- separate carried-item boons can add further HP/damage/defense effects.
+
+This is a player-power-versus-enemy-level scaling system, not simply a global difficulty multiplier.
+
+### Elite generation and affixes
+
+`MobAbilities.ensure()` handles elite assignment during lazy Mob initialization. It only attempts ordinary elite assignment for eligible hostile mobs:
+- tier 2 mobs are eligible by default;
+- tier 1 mobs become eligible when `WorldAnswer.ordinaryElites()` is true (power >=12);
+- summoned, companion, forced/special and plain-beast cases are excluded by the surrounding initialization conditions.
+
+Elite chance is based on WorldAnswer power:
+- power >=25 uses a 20% base;
+- power >=20 uses a 17% base;
+- lower power delegates to `MobAbilities.eliteChance(power)`;
+- mode 0 scales the chance to 60%; mode 2 scales it to 140%.
+
+A stable per-spawn roll selects one of seven affixes. The current code stores affix IDs 1–7 and assigns an HP-percent modifier of 40 for affixes 1–6, or 100 for affix 7. It also raises visual scale to 1.12 relative to the Spawn's configured size.
+
+Hybrid UI descriptions identify the seven affixes as:
+
+| ID | Name | Player-facing behavior |
+|---:|---|---|
+| 1 | Furious | Hits much harder |
+| 2 | Armored | Takes less damage |
+| 3 | Swift | Moves much faster |
+| 4 | Vampiric | Heals itself with every hit |
+| 5 | Frost-touched | Hits can slow the Player |
+| 6 | Blazing | Hits can set the Player on fire |
+| 7 | Brutal | Giant with much more health |
+
+The executable affix modifiers are distributed through MobAbilities damage, defense, speed and on-hit paths; the names/descriptions are localized UI strings, not the complete implementation.
+
+### Item-power carriers and boons
+
+`WorldAnswer.setUp()` can assign an eligible hostile NPC a carried ItemPowers item, which it drops on death if `NPC.rewardsLoot()` is true.
+
+Carrier setup requires:
+- WorldAnswer power >=3;
+- ItemPowers not disabled;
+- a permitted MobAbilities family;
+- the mob is not a summoned NPC or companion;
+- a stable per-spawn `carry` roll below its tier/champion-based chance.
+
+Base carry chances are 1% for tier 0, 3% for tier >=1, 25% for an Elite, 40% for tier >=3, 60% for tier >=4, and 100% for Champion/Nemesis. Difficulty mode 0 multiplies by 0.8; mode 2 multiplies by 1.25; the result is capped at 100%.
+
+The carrier selects an ItemPowers entry whose item value falls between roughly one fifth of the value cap and the cap. Higher-tier powers are restricted to stronger mob classes; caster families are matched to staff/wand items, and non-casters to the corresponding non-caster item categories. The selected item ID is stored in `MobAbilities$Mob.carry`; the selected ItemPowers rules are translated into a mob boon.
+
+Observed boon categories include:
+- elemental retaliation (a proc DamageData sent back to the attacker);
+- leech/healing based on incoming damage;
+- slowing the Player;
+- guard/damage reduction;
+- extra damage;
+- extra HP.
+
+The boon strength is increased for high-tier carried powers (`boonGreat`). The NPC announces its carried item when struck by the Player/party; on death, the item is dropped through the normal Ground Loot path and logged.
+
+### Additional WorldAnswer combat hooks
+
+- **Wound:** in non-easy modes, eligible hostile mobs can apply a temporary healing reduction to the Player/party. Chance varies by Nemesis/Champion/tier/Elite/family and difficulty mode. The reduction is applied through `SkillRuntimeV5.healingReduction(..., 6 seconds, "wa_wound")`.
+- **Tenacity:** tracks repeated crowd-control effects per Mob, with per-effect counters and expiry windows; repeated CC duration is progressively reduced. Higher tiers, elites, champions and Nemesis have stronger resistance factors.
+- **Call for help:** in eligible modes, when a mob drops below 50% HP, it can call up to two allies (four in mode 2) within 448 units. It only affects living, non-summoned, non-companion, not-yet-aggressive NPCs in the same tactical group that are hostile to the Player. It marks the caller as having called help once.
+- **On-hit boon:** avoids recursive processing with a static `inHit` guard and ignores proc DamageData. It handles elemental retaliation, leech and slow boon cases in the inspected branches.
+- **On-death carrier drop:** clears the stored carry item first, checks `rewardsLoot()`, then uses the ordinary GameLevel drop path.
+
+### Active-mod compatibility blocker: ItemPowers is only a stub
+
+The current active archive contains a class named `Rules/ItemPowers`, but it is not Hybrid's ItemPowers engine:
+- Hybrid `ItemPowers.smali`: 602,446 bytes, with a large API for power definitions, rules, active states, equipment scanning, proc execution, healing, stats and persistence.
+- Active `ItemPowers.smali`: 1,368 bytes, with only a small set of presentation/accessor methods (`awake`, `awakenText`, `bondText`, `factor`, `lines`, `of`, `tierName`).
+- Hybrid `ItemPowers$Power` has fields for itemId, tier, rules, price, tags, classes, bond, lore and trial metadata.
+- Active `ItemPowers$Power` is 633 bytes and exposes only a `tier` field plus minimal methods.
+- Active `SkillRuntimeV5` is a 411-byte stub; active `SkillStatusV5` is absent.
+
+Thus the WorldAnswer carrier/boon system cannot be ported by copying only `WorldAnswer.smali`. It depends on Hybrid's much larger ItemPowers definitions/rules and several V5 runtime hooks. A level-gap-only enemy scaling subset could be separated from those dependencies, but exact Hybrid item-power bonuses and carried-item boons cannot.
+
+### Porting assessment
+
+- **Elite/affix selection and level-gap scaling:** plausible as a new helper subsystem if the MobAbilities state record is designed for the active mod and the current AI/combat hooks are preserved.
+- **WorldAnswer carried-item boons:** high dependency; requires ItemPowers data/runtime compatibility and a MobAbilities record.
+- **Wound/tenacity:** requires the missing V5 runtime/status support or a replacement status implementation.
+- **Call for help:** potentially separable, but must integrate with the active mod's existing PatrollerAI tactical groups and MobBrain hooks rather than replacing them.
+- **Do not import Hybrid ItemPowers wholesale** as part of this research. The active mod's item-power stub and the project's existing plans for equipment systems must be treated as separate scope decisions.
+
+No Smali, rules, graphics, TMX, APK or gameplay state was modified.
