@@ -42,3 +42,8 @@ Current threads:
 
 The rules archive is the latest available as of 2026-11-16 and the world archive as of 2026-11-17. The latest Smali archive is 2026-11-19. Check the Library again before any implementation or new source edit.
 
+
+
+## Latest active HIT dispatch audit (2026-11-19)
+
+Volume 5 now records a complete archive-wide census of 15 direct GameObject HIT-dispatch callsites against active Smali f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd. Kick, Bash, Whirlwind, Charge and both Sacred Fire packets are ordinary active-skill damage events; Mage Barrier reflection is unmarked and eligible under Hybrid's visible predicate. The active-only MyMod.stormStrike secondary Shock event remains the sole identified policy decision. DamageData(DamageType,int,boolean) stores its boolean as Damage.projectile, not as a proc marker. Exact details and the identity-tag feasibility evidence are in Volume 5.
