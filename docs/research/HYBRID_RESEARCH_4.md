@@ -419,3 +419,36 @@ This pass inspects the exact current active archive `smali.zip` (SHA-256 `48c0b7
 - Active recalculation method to refresh current HP after a max-HP boon is chosen without healing or damaging the Player unintentionally.
 
 No Smali, rules, assets, APK or gameplay state modified or tested.
+
+
+### Follow-up: attack-speed direction and HP refresh semantics
+
+The previous pass left the attack-speed multiplier direction unresolved. The active call chain resolves it:
+
+- `CharacterSheet.H()I` returns the weapon speed value after multiplying `WeaponStats.speed` by `SheetBonus.b()`.
+- Attack timing converts this value through `Rules.b(I)F`, whose implementation is exactly `10.0f / speed`.
+- The resulting value is compared against elapsed attack time and is also used to schedule the ATTACK action duration.
+
+Therefore a higher `CharacterSheet.H()` value means a shorter attack interval and faster attacks. The Hybrid +2% attack-speed boon should compose as an increasing multiplier on the H value, e.g. a derived `1 + 0.02 * level` factor, while preserving Rapid Fire and Flurry multipliers. The exact level cap and rounding policy should follow the Hybrid boon code, not be invented.
+
+The movement-speed method was also identified precisely: the code previously described as private `z0()F` is actually public `Character.I()F`. It applies the actor's `speedModifier`, slowed/rooted/speed status multipliers and `h0()`. This is a much better candidate for a derived Player-only movement modifier than changing `speedModifier` or Spawn defaults. The method is used internally by Character movement code; no external callers were found in the current archive.
+
+Max-HP refresh requires particular care:
+- `CharacterStats.h()I` returns `missingHP`, not current HP.
+- `CharacterSheet.R()V` reads that missing-HP value and passes it to `CharacterSheet.j(I)V`.
+- `j(I)V` calls `CharacterStats.d(I)V`, which subtracts the supplied amount from `missingHP`, clamping at zero.
+- `CharacterSheet.R()V` then calls `c0()V`, which resets missing mana to zero.
+
+Thus `CharacterSheet.R()` is not a harmless cache refresh: it fully restores missing HP and clears missing mana. It must not be called simply because a max-HP boon was selected. The max-HP getter `B()I` reads the cached base plus live additions, so a derived percentage bonus can be reflected without mutating the base cache. Preserve the existing `missingHP` value so current absolute HP does not unexpectedly jump.
+
+### Updated CONFIRMED
+- Attack timing uses `Rules.b(speed) = 10.0f / speed`; larger `CharacterSheet.H()` values mean faster attacks.
+- Attack-speed boon can be composed multiplicatively at the existing `SheetBonus.b()` seam, subject to Hybrid's exact level scaling and rounding.
+- Effective Character movement speed is calculated by public `Character.I()F`, not private `z0()F`.
+- `CharacterSheet.R()V` fully restores missing HP and clears missing mana; it is not a neutral stat-cache refresh.
+
+### Updated UNRESOLVED
+- Exact active helper integration and owner guard for Player-only bonuses, including the intended effect on companions.
+- Exact Hybrid level cap/rounding for attack-speed and other boon stacks.
+- Whether movement bonus should affect only the hero or also companions; Hybrid's player-side boon behavior should be checked before deciding.
+- Whether max-HP boon should preserve absolute current HP or preserve the current HP percentage; the safe default for a derived getter is preserving absolute HP by leaving `missingHP` unchanged.
