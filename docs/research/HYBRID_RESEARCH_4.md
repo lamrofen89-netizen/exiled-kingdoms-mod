@@ -153,6 +153,85 @@ The active archive does not contain the Hybrid `Rules/Nemesis`, `MobAbilities` o
 - Whether an active-compatible Champion registry can be built from available Spawn/rules data without importing the Hybrid MobAbilities/MobQuirks dependency graph.
 - Exact save/load lifecycle timing for player-specific Nemesis keys in the active mod.
 
+## Nemesis follow-up: active lethal-damage dispatch coverage (2026-11-20)
+
+This pass rechecks the latest active Smali archive `smali(20261119-083834).zip` (SHA-256 `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`) and the recovered Hybrid Smali archive. Python was used for archive-wide callsite and field-write scans. This remains source research only.
+
+### Ordinary lethal damage path: confirmed
+
+Active `Character.a(Damage, int, boolean, int)V` is the common damage-resolution method. It has two terminal virtual calls to `MapActor.E()V` (active Character.smali lines 11092 and 11534). The virtual dispatch means:
+- Player victims reach `Player.E()V`.
+- NPC victims reach `NPC.E()V`.
+
+An archive-wide exact-reference scan found no direct call to `NPC.E()V` from another class. The only explicit `MapActor.E()V` callsites are the two in Character damage handling plus the `invoke-super` calls inside NPC and Player overrides.
+
+The direct callsite census for `Character.a(Damage, int, boolean, int)V` found 13 references:
+- NPC and Player overrides delegating to the base damage method;
+- MapEffect damage;
+- four internal Character damage routes;
+- six ScriptedAction damage routes.
+
+The ordinary GameObject HIT message path also reaches the same Character damage method through the target's message handler. Therefore projectile, trap and ordinary skill HIT damage do not need separate Nemesis death hooks if they use that normal message route. MapEffect and ScriptedAction damage also converge on the same damage resolver.
+
+### NPC recovery branches and actual death ordering
+
+Active `NPC.E()V` has explicit early exits:
+- `companionSpawn == true`;
+- regeneration is active and the stored received DamageData passes the method's regeneration condition;
+- the `immortal` attribute is present.
+
+Those branches set MapActor state `j`, request the AI recovery/dead state and play `RECOVER`, then return before ordinary reward processing. A future Nemesis death callback must be after these branches, not at the method entry.
+
+For the actual death branch:
+1. A Party member is removed from Party bookkeeping when `NPC.P()Z` returns true. That predicate requires an AI instance whose `AI.b()Z` is true and a matching Spawn ID + tag in Party.
+2. The NPC AI is moved to its terminal state and its conversation tag is cleared.
+3. Existing reward, loot, XP, quest, faction and on-die processing runs.
+4. At the end, `NPC.E()` calls `MapActor.E()`; the base method changes the actor to state `e` only if `MapActor.N()Z` is false.
+
+Hybrid's `NPC.die()` calls `MobTactics.onDeath(Character)` after its recovery/immortality checks and AI/conversation cleanup, but before the reward branch. The closest active semantic insertion point, if this feature is ever authorized, is therefore inside the actual `NPC.E()` branch after the recovery exits and before its reward/loot/XP processing. This is a mapping only; no hook was added.
+
+### State-e setter is not a standalone Nemesis death callback
+
+The active `MapActor.a(ActorState)V` setter has an existing project hook:
+`PassiveSchoolXP.onFuryNpcDeathObserved(NPC)`, called whenever an NPC is assigned state `e`.
+
+However, an archive-wide scan of direct state-`e` assignments found two non-standard paths outside the ordinary NPC death handler:
+- `NPC.a(F)V` can set state `e` for a Party member in state `b` whose HP is zero.
+- `GameScreen` transition initialization can set state `e` for the current Party companion when the Player death flag is set and the companion has zero HP.
+
+Both are Party-companion paths, not evidence of a hostile NPC scripted-kill bypass. ScriptedAction's separate direct state assignment found in this scan uses state `j`, not `e`.
+
+Thus the state setter is a broad actor-state observation seam, not automatically equivalent to Hybrid's confirmed actual-NPC-death callback. A future Nemesis hook must filter non-hostile/Party NPCs and avoid treating recovery state `j` as a kill.
+
+### Additional direct HP mutation: Blood Contract remains an edge case
+
+A scan of all active writes to `CharacterStats.missingHP` found:
+- the ordinary damage pipeline's CharacterSheet/CharacterStats update;
+- healing/stat maintenance and save/load paths;
+- `CharacterSheet.q(I)V`, which caps missing HP at 90% of max HP and therefore leaves at least 10% HP;
+- `CharacterSheet.r(I)Z`, which only converts mana cost into missing HP when current HP is greater than the cost threshold;
+- `SkillActions.apply_blood_contract(Character, int)V`, which directly adds max-HP-derived cost (divisor 10, 6 or 4) to `missingHP`.
+
+The Blood Contract path is unusual: it directly increments `missingHP` and does not call the ordinary Character damage resolver in the inspected method. No explicit lethal-HP guard was found in `apply_blood_contract`. It is therefore a potential self-inflicted zero-HP path that may bypass `Player.E()`/ `NPC.E()`; whether the skill can actually be completed at low enough HP and how the game handles a resulting zero-HP Character remain unverified. Do not claim full lethal-route coverage until this edge case is resolved.
+
+### CONFIRMED
+
+- Ordinary Character damage resolution has two virtual death dispatch points; NPC and Player subclasses receive their respective overrides.
+- No direct external `NPC.E()` callsite was found in the active archive.
+- GameObject HIT, MapEffect and ScriptedAction damage routes converge on the common Character damage resolver.
+- NPC recovery/immortal/companionSpawn exits happen before ordinary rewards.
+- Hybrid's MobTactics death callback is before rewards; the matching active insertion region is inside the actual NPC death branch, after early exits and before reward processing.
+- Existing `MapActor.a(ActorState)V` calls `PassiveSchoolXP.onFuryNpcDeathObserved` on NPC state-`e` transitions.
+- The two non-standard state-`e` writes found are Party-companion paths.
+
+### UNRESOLVED
+
+- Whether Blood Contract can reduce a Player or NPC to zero HP without entering the normal damage/death resolver.
+- Whether all Player damage source IDs are valid for environmental, projectile, trap, proc and companion cases; Volume 2 attribution findings remain authoritative.
+- Whether any native/script path mutates Character health without using the enumerated missingHP writers or Character damage resolver.
+- Whether the active save/load timing for player-specific Nemesis keys is safe at every death/area transition.
+- Runtime confirmation of the above source-level paths has not been performed.
+
 ## Blood Moon audit: timing, effects and active port boundaries
 
 ### Hybrid schedule
