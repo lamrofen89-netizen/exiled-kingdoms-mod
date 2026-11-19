@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-17 (release-focus checkpoint)  
+**Last updated:** 2026-11-19 23:55 UTC+3 (continuity recovery checkpoint)  
 **Current authoritative status:** this file and the linked current documents. Historical notes must not override the latest source archive or newer runtime evidence.
 
 This is the entry point for a new ChatGPT conversation after an unexpected loss of the active dialogue. Read this file first, then the linked documents. The repository is for the Exiled Kingdoms: Enhanced Edition Android/Smali mod only.
@@ -112,6 +112,43 @@ The [latest release-focus checkpoint](itemmanager-audit/updates/ItemManager_Rele
 
 Follow [GITHUB_MAINTENANCE.md](GITHUB_MAINTENANCE.md). Keep the repository private. Preserve historical audits as historical; update current status and cold-start documents when new evidence arrives. Publish summarized evidence and hashes, not raw logs.
 
+
+---
+
+## Continuity addendum — 2026-11-19 23:55 UTC+3 (GitHub recovery checkpoint)
+
+This is the newest repository handoff update. It supersedes stale status wording above where they conflict. GitHub connector access was rechecked in this session: private repository reads, search, recent commit history and file updates are available. Latest observed repository commit before this update: `7effd9d85ad08c844e2cf961ecaaf7cfaff2995b` (2026-11-19 15:43:39 UTC). The cold-start must be updated at each meaningful checkpoint, not left until a long investigation ends.
+
+### Recovery and continuity status
+
+- The prior dialogue “Аудит холодного старта” ended unexpectedly at the context limit. Its latest context was partially recovered through conversation history, and the GitHub records were re-opened. Do not treat a short memory summary as a replacement for source logs or exact Smali findings.
+- The canonical continuation is this file. At the start of every resumed session, read this file, `PROJECT_STATUS.md`, and the relevant subsystem journal. Reconcile them against the newest user corrections and current source archives.
+- The latest recovered Grimoire correction remains binding: **Hero equipment → Quickbar works**. Do not report it as broken or modify it.
+- Grimoire work still requiring continuation is Companion weapon/equipment → Quickbar, Companion equipment selection/double-tap behavior, empty equipment-slot highlighting, and verification of the reported missing “Привязать” command. These are reported/open, not all independently revalidated in this session.
+- Companion accessor crash fix remains user-confirmed resolved. Log 16 and Log 19 support ItemManager/slot integrity for their tested operations; they do not prove UI parity.
+- The v2 Companion equipment drag patch is static-validated only, not independently built or runtime-tested against the 2026-11-19 source. The unified bag movement v1 patch remains abandoned.
+- Keep the previous Hero interaction audit intact. The Grimoire README correctly records that the prior audit exists but is not fully reproduced in the repository; do not restart that research from zero.
+
+### Hybrid research latest checkpoint
+
+- Hybrid research is split into `HYBRID_RESEARCH.md` plus numbered volumes 1–5. Volume 5 is the current detailed source for Dungeon Trials, active family classification, map/world data, damage integration and UI arbitration. The cold-start index is `research/HYBRID_COLD_START.md`.
+- The Hybrid cold-start records the latest available active archives as `smali(20261119-083834).zip` SHA `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`, `rules(8).zip` SHA `074de4cae16660f4cc78d9f7cd464e488cc991267be2804b81c71992c3bf7218`, `world(6).zip` SHA `f41c2b382bc6942b0f51eaeaca148c1df2582fa066e0246ddd63a2417e9645e8`, and `tmx(4).zip` SHA `534ddffec67c652e27c9d156e3fcdd0442c6533ecff0d877409e17522d421bd8`. These are the latest *available in the Hybrid research Library snapshot*, not an assertion that they are newer than every later upload. Recheck before implementation.
+- Volume 5 reports no active `DungeonTrials`, `DungeonDialog`, `MobAbilities` or `MobQuirks` implementation in the active source. It maps the candidate active integration points, active data and unresolved runtime checks. This is research only.
+- Project-owner decision remains: disable Hybrid potion use in `MobTactics` and replace it with the mod's own potion-use mechanics. Do not port Hybrid's free direct-heal branch or overwrite active `AIWrapper` consumable behavior.
+- Hybrid GameHud/UI base research is already documented in Volume 1 and earlier reports. Do not repeat it without a specific unresolved dependency.
+- No Hybrid implementation, patch, APK build or runtime test is implied by these research findings.
+
+### Current active Smali baseline for the main mod
+
+- The authoritative project baseline remains the user-supplied 2026-11-19 `smali.zip`: 5,629,305 bytes; 4,936 ZIP entries; 4,719 Smali files; ZIP CRC passed; SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`.
+- Before any Smali edit, verify that exact archive is mounted in the current Project/files and recompute SHA-256 + ZIP CRC. Do not substitute the separate Hybrid research snapshot above.
+
+### Next actions after this checkpoint
+
+1. Continue from the recovered “Аудит холодного старта” findings and existing Grimoire notes. Recover exact prior observations where available; do not repeat completed Hero/GameHud research.
+2. Reconcile Companion Quickbar/selection findings with the current 2026-11-19 Smali source before editing.
+3. Keep a patch lineage ledger: source SHA → verified methods/signatures → patch files/SHA → static checks → Apktool status → installation/launch → user scenario results.
+4. Update this file and the relevant subsystem journal immediately after each meaningful finding, patch, or test. Update `PROJECT_STATUS.md` when the overall active work/status changes.
 
 ---
 
