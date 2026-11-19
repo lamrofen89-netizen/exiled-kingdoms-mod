@@ -524,3 +524,37 @@ Hybrid-only findings:
 - Keep separate ownership paths: AssetManager textures, GameAssets.own()/disposeAll() common resources, and CardFx static textures. TextureRegion references must not outlive their texture. Avoid synchronous sprite loading from draw/update paths.
 
 Hybrid evidence only; active resources must be checked before adaptation. Full details are in HYBRID_RESEARCH.md.
+
+
+## Dungeon Trials continuation checkpoint (2026-11-19)
+
+Current active Smali baseline: `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`. The archive contains 4,936 entries, all under `smali/`; it has no rules, world, Spawn, or other data files.
+
+### Family classifier
+- Hybrid `MobAbilities.familyOf(Spawn)` normalizes `spawn_ID`, `attributes`, and `spriteName` with English lowercase and checks them in a significant ordered sequence; `characterclass` is also used to distinguish caster/rogue cases.
+- Active `Spawn` has all four required fields, and active `Rules.d(String)` provides the Spawn lookup.
+- The Hybrid detailed-family-to-four-boon grouping has already been mapped in Volume 4.
+- Actual active per-Spawn parity remains unverified because the current active upload contains Smali only. Hybrid's supplied rules archive also lacks the actual Spawn definitions; the world archive has spawn tables, not the complete Spawn records.
+
+### Family damage / HIT
+- Preferred insertion boundary: active central `Character` HIT receiver, not the low-level recursive damage method.
+- Exact active `GameObject.a(String,int,DamageData)V` census: 15 direct callsites.
+- Confirmed proc-like Player-attributed secondary events requiring suppression or a carried event marker: Mage Barrier retaliation Shock and `MyMod.stormStrike`.
+- Sacred Fire sends two independent intended skill-damage packets, the second only to Undead. Do not suppress it merely because it is a second packet.
+- Active `DamageData` has no Hybrid `setProc` equivalent. Do not repurpose `Damage.projectile` or `DamageData.procs`.
+
+### UI arbitration
+- Hybrid `MobIntro.canShow()` requires Stage availability, no conversation, HUD mode zero, living Player, and no visible top-level Window on the Stage.
+- Active Stage path: `GameHud.getStage() -> Le/a/d/y.J() -> Le/a/d/y.a() -> Stage`.
+- Active conversation window `Le/a/d/p`, `InfoDialogBase`, and `HelpDialog` all inherit Scene2D `Window` (directly or via `Dialog`), so a Stage actor scan for visible attached Window instances covers these.
+- Active Player inherits `MapActor.N()Z`, which is exactly DEAD or DISABLED.
+- The active equivalent of Hybrid HUD mode-zero is not yet identified. Do not substitute a generic pause check.
+
+### Next research steps
+1. Inspect active HUD mode/input state transitions to resolve the missing mode-zero condition.
+2. Obtain the active rules/world data archive containing actual Spawn definitions; compare per-NPC classifier results against Hybrid.
+3. Define a non-invasive event marker or narrowly scoped suppression for Mage Barrier and `stormStrike`.
+4. Decide and document Sacred Fire packet scaling before implementation.
+5. Keep this branch research-only until the user explicitly requests implementation. Never claim build/test success without actual build/runtime evidence.
+
+Detailed evidence and method-level notes: `HYBRID_RESEARCH_4.md`.
