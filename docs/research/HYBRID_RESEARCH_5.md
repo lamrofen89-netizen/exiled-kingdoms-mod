@@ -1136,3 +1136,48 @@ The three active procedural templates `DG_Cave_Template`, `DG_Crypt_Template`, a
 
 **UNRESOLVED:** actual hostile NPC counts at runtime. TMX objects and spawn-table rows are not a direct population count; conditions, uniqueness, respawn, random selection and faction state affect the live actor list. The active `factions.txt` file is not in the available Library archives; the GitHub faction matrix remains reference-only.
 
+
+
+## Correction: active faction matrix is present in world(6).zip
+
+The previous map-data note incorrectly stated that the active `factions.txt` was unavailable. It is present in `world(6).zip!/world/factions.txt`.
+
+- 35 active faction records.
+- File size: 1,314 bytes.
+- SHA-256: `78a39dfaaa437ddfe4e5c12e2e60428e6e37f44ea146fcb3e03f54cd944e741f`.
+- The active WorldFactions loader consumes this data; active `GameObject.i()Z` checks whether the actor's world-faction set is hostile to Player faction code 100.
+
+Exact active factions whose `hostileto` list contains Player code 100:
+- `enemy` = 101
+- `bandits` = 102
+- `beasts` = 103
+- `angrynpc` = 104
+- `arenah6` = 108
+
+This replaces the earlier reference-only faction inference. The active matrix was used to resolve the faction of explicit map spawns and SpawnTable entries, including map-level `#guard#` / `#civilian#` substitutions where their map defaults are present.
+
+### Revised potential-hostile map count
+
+Of 91 indoor/non-house active maps, 64 have at least six potential hostile spawn objects after applying the active faction matrix and SpawnTable row factions. This remains a map-data candidate count, not a claim that six hostiles are simultaneously alive: conditions, unique flags, respawn state, summons/companions and live actor state still affect the actual DungeonTrials count.
+
+Representative active candidates:
+
+| Map | Potential hostile spawn objects | Explicit hostile | Hostile table spawners |
+|---|---:|---:|---:|
+| `D9_crypt` — Mercian Royal Crypt | 102 | 56 | 46 |
+| `C13_pits` — Forbidden Pit | 96 | 96 | 0 |
+| `D8_castle` — Castle Bluerock | 91 | 91 | 0 |
+| `D11_abbey` — Abbey of Saint Admus | 89 | 78 | 11 |
+| `F9_mausoleum` — Mausoleum | 82 | 25 | 57 |
+| `J9_castle` — Imperial Fortress | 78 | 78 | 0 |
+| `F6_temple` — Temple of the Sleepers | 77 | 77 | 0 |
+| `E9_cave` — Jabal Grotto | 70 | 23 | 47 |
+| `H4_cave` — Bappasalar Cave | 70 | 70 | 0 |
+| `H9_lair` — Urzuganar Lair | 70 | 50 | 20 |
+| `G6_cave` — Kurgua Cave | 69 | 25 | 44 |
+| `H10_mine_3` — City of the Ancients | 66 | 48 | 18 |
+| `NG_dungeon` — Unknown dungeon | 18 | 18 | 0 |
+
+For `NG_dungeon`, active faction data confirms 16 `enemy` spawns and 2 `bandits` spawns are hostile to Player; `adaon` is the one `player`-faction spawn and is excluded from the hostile count.
+
+The active faction file is now available, so the previous statement that the faction matrix was missing is superseded. Actual DungeonTrials eligibility still depends on the live hostile actor list and the runtime exclusions for summoned/companion/dead/disabled actors.
