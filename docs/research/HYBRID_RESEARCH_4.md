@@ -270,7 +270,7 @@ Hybrid `isDungeon()` requires a current `GameMap`, `outdoor == false`, `house ==
 
 The five states are `UNSEEN=0`, `DECLINED=1`, `ACTIVE=2`, `DONE=3`, `FAILED=4`. The main state, trial kind, start time and original hostile count use GameVariables keys `GL_dng_<field>_<area>`. The failure marker is a separate `GL_dngfail_<area>` key read/written through `Nemesis.get/set`, which routes it into Nemesis' player-keyed Settings namespace rather than the GameVariables store.
 
-On first eligible offer, the trial kind is selected with `FDUtils.random(0, 3) + 1` and persisted for that area. DONE and ACTIVE areas are not offered again. DECLINED and FAILED areas can be offered again; FAILED is displayed as a retry. If the UI cannot be shown, the offer is deferred by one game-time unit. The offer pauses the level and opens `DungeonDialog` with a snapshot of enemy names, average level, dominant enemy kinds and common quirks.
+On first eligible offer, the trial kind is selected with `FDUtils.random(0, 3) + 1` and persisted for that area. DONE and ACTIVE areas are not offered again. DECLINED and FAILED areas can be offered again; FAILED is displayed as a retry. If the UI cannot be shown, the offer is deferred by one game-time unit. The offer pauses the level and opens `DungeonDialog` with a snapshot of enemy names, average level, dominant enemy kinds and common quirks. The recommended level is integer average hostile level + 1 (minimum 1); the briefing retains up to four enemy-name entries and four quirk IDs.
 
 Accepting changes the state to ACTIVE, records integer-truncated game time as `start`, snapshots current hostile count as `total`, clears the failure marker, and schedules the first progress check one game-time unit later. Declining changes the state to DECLINED. Leaving an area while its state is ACTIVE changes it to DECLINED; the attempt is abandoned, not marked FAILED.
 
@@ -289,13 +289,13 @@ Completion changes the area's state to DONE, increments the runtime completed co
 
 ### Reward and boon mechanics
 
-The reward dialog gathers current non-companion NPCs from the level actor list, then offers exactly three boons:
+The reward dialog gathers every current NPC in the level actor list except companions; this collection step does not itself filter dead/disabled, summoned or non-hostile NPCs. `offerBoons()` then counts only entries with a resolved MobAbilities record. It offers exactly three boons:
 1. the boon associated with the most common MobAbilities family in the dungeon;
 2. two distinct general boons selected from indices 1..5.
 
-The general candidates are attack speed, max HP, critical chance, armor and movement speed. The family-specific candidates are damage bonuses against Undead, Beasts, People and Monsters. The two general choices are shuffled with a deterministic seed based on the area ID hash and the runtime completed counter. The family choice is the most frequent resolved family; if there is a tie, the HashMap iteration order decides which family wins.
+The general candidates are attack speed, max HP, critical chance, armor and movement speed. The family-specific candidates are damage bonuses against Undead, Beasts, People and Monsters. The two general choices are shuffled with a deterministic seed based on the area ID hash and the static runtime `COMPLETED` counter. That counter is initialized to zero and is not restored from GameVariables, so the general pair's seed sequence restarts after a process restart. The family choice is the most frequent resolved family; if there is a tie, the HashMap iteration order decides which family wins.
 
-Boon levels persist as `GL_boon_<key>` GameVariables and are multiplied by the STEP table: attack speed +2% per level, max HP +3%, critical +1%, armor +2, movement speed +2%, and family damage +5%. The actual boon effects are exposed through separate CharacterSheet modifiers and `outgoing()`, which increases positive Player-to-NPC HP damage by the selected family percentage. Choosing a boon increments its level and calls Player inventory recalculation so derived stats refresh.
+Boon levels persist as global (not area-suffixed) `GL_boon_<key>` GameVariables and are multiplied by the STEP table: attack speed +2% per level, max HP +3%, critical +1%, armor +2, movement speed +2%, and family damage +5%. The actual boon effects are exposed through separate CharacterSheet modifiers and `outgoing()`, which increases positive Player-to-NPC HP damage by the selected family percentage. Choosing a boon increments its level and calls Player inventory recalculation so derived stats refresh.
 
 ### Hidden Hybrid dependencies
 
