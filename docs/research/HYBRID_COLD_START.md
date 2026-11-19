@@ -52,7 +52,7 @@ Volume 4 contains:
 - Active `AIWrapper` consumable behavior: configured item IDs/quantities, HP/mana thresholds, quantity decrement and 3-second cooldown.
 - Explicit project decision: do not port Hybrid's free direct-heal potion branch; keep active AIWrapper authoritative.
 - Hybrid Nemesis lifecycle and active death/area-exit hooks are mapped. Ordinary lethal damage reaches Player/NPC overrides through the common Character damage resolver. Blood Contract's normal UI route guards against lethal cost. Projectile, Trap and MapEffect owner propagation is mapped, with runtime ID validity and ScriptedAction context still open. Critical content gap: all 29 Hybrid Champion Spawn IDs are absent from active bestiary/world spawn tables, and all 29 `champ_*` sprite PNGs are absent from the inspected active `sprites.zip`. The Hybrid sprite source archive is not available. See the 2026-11-20 follow-ups in Volume 4.
-- Hybrid Blood Moon timing and damage/XP modifiers are mapped. Active item ID 8870 and the `blood_shard` atlas region are absent, but active Spawn race fields/enums cover all Blood Shard eligibility categories. Active RayHandler/GameLevelRenderer ambient setter and common `:goto_3` override point are mapped; runtime lighting validation remains open.
+- Hybrid Blood Moon timing and damage/XP modifiers are mapped. Active item ID 8870 and the `blood_shard` atlas region are absent, but active Spawn race fields/enums cover all Blood Shard eligibility categories. Active damage multiplier point (CharacterSheet.a(FIZZ), primary damage before Fury) and XP multiplier point (NPC.E, after respawn penalty before Player.k) are mapped. Ambient setter/common `:goto_3` override point is mapped; runtime validation remains open.
 
 ### Dungeon Trials
 
