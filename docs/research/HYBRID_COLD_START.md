@@ -105,11 +105,21 @@ Detailed evidence: [HYBRID_RESEARCH_5.md](HYBRID_RESEARCH_5.md).
 **Lifecycle hooks now mapped:** `Player.E()V` is the Player death override reached through virtual `MapActor.E()` from the common Character damage method; `e/a/b/b.a(Transition)V` receives old `CurrentLevel` and new `Transition.area_id` before assignment, making it the central area-exit hook. Same-area reloads can be distinguished by comparing old/new IDs.
 
 **Remaining Dungeon Trials work**
-1. Decide whether the active-only `MyMod.stormStrike` splash should be excluded from the family boon; Hybrid proc-marker taxonomy recommends exclusion via a helper-owned identity tag.
-2. If implementation is authorized, add the helper and narrow hooks for family damage, Player death and area transitions against the latest Smali.
-3. Run a build and user-side game tests, especially the candidate family maps and same-area reload/death cases.
-4. Preserve all current confirmed behaviors; do not port Hybrid `SetEffects` wholesale.
+1. Variant B is selected: exclude only the active-only `MyMod.stormStrike` secondary Shock splash; retain primary Lightning Bolt, ordinary skill hits, Sacred Fire and unmarked Mage Barrier eligibility.
+2. Foundation patch v1 adds `FamilyDamageProcTag` and routes `stormStrike` splash dispatch through its temporary identity tag. This stage is infrastructure only and has no gameplay effect until the family-bonus hook is added.
+3. Next implementation: add the family-bonus calculation at the verified outer `Character` HIT damage loop, consult `FamilyDamageProcTag.isMarked(receivedDamage)`, and preserve all untagged damage events.
+4. Then integrate the remaining Dungeon Trials lifecycle/reward/UI hooks and run build plus user-side tests on candidate family maps and same-area reload/death cases.
+5. Preserve all confirmed active behaviors; do not port Hybrid `SetEffects` wholesale.
 
 ## No implementation/test claim
 
 This research session only inspected archives and updated documentation. No Smali code was changed, no patch was generated, no APK was built, and no runtime test was performed.
+
+
+### Variant B implementation status
+
+- Selected policy: exclude only `MyMod.stormStrike` secondary Shock splash from family damage bonus.
+- Foundation patch v1: `FamilyDamageProcTag_variantB_foundation_patch_v1.zip`, SHA-256 `47ea7831df09146167fb7edb583ab83fd30d1c9dcaf0bbf3a78391778ce0c544`.
+- Base Smali: `smali(20261119-083834).zip`, SHA-256 `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`.
+- The patch only installs temporary identity tagging and changes the `stormStrike` dispatch call. It is infrastructure-only; no family bonus is applied yet. The next stage must add the outer Character HIT family-bonus hook and call `FamilyDamageProcTag.isMarked()` before modifying damage.
+- ZIP CRC and static register/label checks passed. No APK build or runtime test.
