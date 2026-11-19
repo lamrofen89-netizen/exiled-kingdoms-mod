@@ -1181,3 +1181,47 @@ Representative active candidates:
 For `NG_dungeon`, active faction data confirms 16 `enemy` spawns and 2 `bandits` spawns are hostile to Player; `adaon` is the one `player`-faction spawn and is excluded from the hostile count.
 
 The active faction file is now available, so the previous statement that the faction matrix was missing is superseded. Actual DungeonTrials eligibility still depends on the live hostile actor list and the runtime exclusions for summoned/companion/dead/disabled actors.
+
+
+## Refinement: map-object conditions and stronger DungeonTrials test candidates
+
+The 64-map count above includes potential hostile spawns even when the TMX object has a `conditions` property. A stricter pass was performed using the active faction matrix:
+
+- 64 indoor/non-house maps have at least six potential hostile spawn objects.
+- 58 have at least six hostile spawn objects with no object-level `conditions` property.
+- For a SpawnTable object to count in this stricter pass, all SpawnTable rows must resolve to hostile factions. Row-level SpawnTable conditions, uniqueness, respawn and runtime actor state can still affect actual populations.
+
+Representative maps with at least six object-level-unconditional hostile spawns:
+
+| Map | Hostile spawn objects | Explicit hostile | Hostile table objects | Dominant family among these objects |
+|---|---:|---:|---:|---|
+| `C13_pits` — Forbidden Pit | 96 | 96 | 0 | Undead 96 |
+| `D11_abbey` — Abbey of Saint Admus | 89 | 78 | 11 | Undead 43, Beasts 34, People 12 |
+| `D8_castle` — Castle Bluerock | 89 | 89 | 0 | People 82 |
+| `F9_mausoleum` — Mausoleum | 82 | 25 | 57 | Undead 78, Monsters 4 |
+| `D9_crypt` — Mercian Royal Crypt | 81 | 35 | 46 | Undead 81 |
+| `J9_castle` — Imperial Fortress | 78 | 78 | 0 | People 70, Beasts 8 |
+| `F6_temple` — Temple of the Sleepers | 74 | 74 | 0 | Undead 39, People 28, Monsters 7 |
+| `H4_cave` — Bappasalar Cave | 70 | 70 | 0 | People 55, Monsters 15 |
+| `H9_lair` — Urzuganar Lair | 70 | 50 | 20 | People 68, Beasts 2 |
+| `G6_cave` — Kurgua Cave | 69 | 25 | 44 | Beasts 60, People 9 |
+| `E9_cave` — Jabal Grotto | 68 | 21 | 47 | Beasts 18, People 3 |
+| `E10_maze_2` — Maze of Lamth, level 2 | 64 | 60 | 4 | Monsters 59, Undead 5 |
+| `J9_cave` — Askatir Mine | 63 | 63 | 0 | Beasts 62, People 1 |
+| `H10_mine_3` — City of the Ancients | 61 | 43 | 18 | Undead 31, Monsters 16, Beasts 14 |
+| `I9_temple` — Temple of Blood | 60 | 13 | 47 | Undead 60 |
+
+Family counts in this table are based on explicit hostile Spawn records plus one category per table object only where every table row resolves to the same hostile category. They are candidate population composition, not the live MobAbilities count used by DungeonTrials.
+
+`NG_dungeon` is a separate conditional test candidate: 18 faction-hostile explicit spawns (16 `enemy`, 2 `bandits`) and one Player-faction Adaon, but all 19 map spawn objects have a `conditions` property. It may be useful for testing quest-state interaction, not as an unconditional baseline.
+
+### Practical test-map selection
+
+When DungeonTrials is implemented, the strongest map set for manual validation is:
+- Undead: `C13_pits` or `D9_crypt`.
+- Beasts: `J9_cave` or `G6_cave`.
+- People: `D8_castle` or `J9_castle`.
+- Monsters: `E10_maze_2`.
+- Mixed-family: `H10_mine_3` or `D11_abbey`.
+
+The game must still be used to confirm the actual live hostile count and the final most-common family; map-object analysis only selects robust candidate locations.
