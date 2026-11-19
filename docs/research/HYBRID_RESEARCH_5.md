@@ -1295,3 +1295,33 @@ For an active NPC to count as a DungeonTrials hostile candidate, preserve the Hy
 The first five predicates are now verified directly in active Smali and active `world/factions.txt`. This closes the earlier uncertainty around `MapActor.N()` and the distinction between `NPC.P()` and `NPC.I0()`.
 
 No code was changed. This is a source-level mapping only.
+
+
+## Active Player-death and area-exit hooks: source mapping complete
+
+### Player death
+
+- Active `Player.E()V` is a protected override at `Player.smali:1076`.
+- It calls `MapActor.E()` first. The base method sets state to `ActorState.DEAD` if the actor is not already DEAD/DISABLED, then Player-specific death handling continues through `GameData.L()` and related death/save logic.
+- The central damage method `Character.a(Damage;IZI)V` begins at `Character.smali:8807` and invokes virtual `MapActor.E()V` at lines 11092 and 11534 in the lethal/death branches. For a Player instance, virtual dispatch reaches `Player.E()`.
+- This is the correct narrow death hook for the DungeonTrials flawless marker. Scripted and environmental damage paths that enter the common Character damage method also reach this handler.
+
+### Area transition / leaving an active trial
+
+The central area loader is `e/a/b/b.smali` method `a(Transition)V`, starting at line 350:
+- `p1.area_id` is the destination area ID, held in `v1`.
+- The previous `GameData.CurrentLevel` is read into `v2` before any map replacement.
+- The method saves the previous level state, then assigns `GameData.CurrentLevel = v1` at line 485.
+- The loader is reached through the GameScreen update when `GameData.NewArea` contains a Transition. Player movement/door transitions and scripted area transitions converge here.
+- `CurrentLevel` is the authoritative current area ID. `GameData.currentMapName` is initialized to an empty string and no active Smali write was found; do not use it for this comparison.
+
+**Recommended hook:** before the old-area save/CurrentLevel assignment, call a helper with `(oldAreaId=v2, newAreaId=v1)`. If the old area has an ACTIVE DungeonTrials state and the IDs differ, transition it to DECLINED. If IDs match (same-area reload/respawn) or old ID is null/empty (initial load), do nothing. This avoids falsely declining a trial on same-area reload or save restoration.
+
+### Lifecycle status
+
+The active source-level hooks for all three lifecycle events are now mapped:
+- Player death → mark the current area's flawless-failure marker.
+- Leaving an area → DECLINED only when old and new area IDs differ.
+- Same-area reload/respawn → preserve ACTIVE state; a prior Player-death marker is handled by the next progress check.
+
+No code was changed. Hook placement is a verified proposal, not an implemented patch.
