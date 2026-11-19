@@ -663,3 +663,73 @@ Thus the WorldAnswer carrier/boon system cannot be ported by copying only `World
 - **Do not import Hybrid ItemPowers wholesale** as part of this research. The active mod's item-power stub and the project's existing plans for equipment systems must be treated as separate scope decisions.
 
 No Smali, rules, graphics, TMX, APK or gameplay state was modified.
+
+## World Events follow-up: active and Hybrid event data reconciled (2026-11-20)
+
+This pass closes the remaining data comparison left open in the 2026-11-19 correction above. It uses Python to inspect the active and Hybrid world/rules archives directly.
+
+### Archive provenance
+
+- Active world: `world(6).zip`, SHA-256 `f41c2b382bc6942b0f51eaeaca148c1df2582fa066e0246ddd63a2417e9645e8`.
+- Hybrid world: `world_EK_Hybrid.zip`, SHA-256 `902a9a7ffd3ed333301e62e690ec5371368eb91f5be3b4caf3b94d6c0bd89910`.
+- Active rules: `rules(8).zip`, SHA-256 `074de4cae16660f4cc78d9f7cd464e488cc991267be2804b81c71992c3bf7218`.
+- Hybrid rules: `rules_EK_Hybrid.zip`, SHA-256 `6e48b1dd46bbd214a593d8447ffe6a360c2786f282095db88952901874a79193`.
+
+### Event catalogue data: byte-identical
+
+The following files are byte-identical between active and Hybrid world archives:
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| `world/events.txt` | 5,703 | `17a2fc28fd001607c562681091a3c54a22437e4533286054d651ac471ff38478` |
+| `world/event_locations.txt` | 6,126 | `42405ae69f4160591f21374193d5108febf7e001197310966b5c206b0d6d7e3a` |
+
+Parsed catalogue facts:
+- 17 event definitions: raw rarity codes `co` = 9, `un` = 7, `ra` = 1.
+- 38 event-location rows; 37 distinct location IDs are referenced by the event definitions. `H8_tomb_1` is present in the location catalogue but unused by the current event definitions.
+- No duplicate event IDs or event-location IDs were found.
+- The 17 definitions reference 18 distinct Spawn IDs after splitting the semicolon-delimited secondary-spawn column.
+- All 18 Spawn IDs resolve in both active and Hybrid bestiary data. No missing event Spawn references were found.
+
+### Secondary spawn semantics
+
+The `spawn_id_2` field is not a single alternative selector. `DynamicEvent.getSecondarySpawnIds()` (active obfuscated counterpart `DynamicEvent.c()`) splits the field on semicolons. The corresponding `MonsterSpawn` loop iterates every returned entry and creates an NPC for each non-empty ID.
+
+Five event definitions use secondary entries. Repeated values are meaningful multiplicity, not accidental duplicate data: for example, `skeleton_archer;skeleton_archer`, `troll_shaman;troll_shaman` and `ursan;ursan` create two secondary NPCs of the same Spawn type. The minotaur entry contains two different secondary Spawn IDs.
+
+### Event Spawn records differ even though event definitions do not
+
+The active and Hybrid rules archives contain different overall bestiary sizes (607 active Spawn records versus 412 Hybrid records), but every Spawn ID used by the 17 shared World Events exists in both.
+
+For all 18 event-related Spawn records, the active `maxlevel` is exactly five levels higher than the Hybrid `maxlevel`. This is a systematic data difference and affects the Spawn definitions used by generated events; it is not a change in the event catalogue itself.
+
+Additional differences among those 18 Spawn records:
+- 10 have different `loot` strings. Several active records add a `rel_*` relic entry; some records replace a Hybrid `boss_ya1`/relic entry with a different table composition.
+- 17 have different `onAggroSound` values, reflecting the active archive's sound-set choices.
+- The six apparent `resist` differences in the raw TSV comparison are quoting/serialization differences around comma-containing values; the parsed resistance values are equivalent.
+
+The event definitions' own `minlevel`/`maxlevel` ranges are byte-identical because the full `events.txt` file is identical. Do not replace active bestiary Spawn rows with Hybrid rows to reproduce the event catalogue.
+
+### Code comparison and disposition
+
+- Active and Hybrid `WorldEvents`, `WorldEvent`, `EventLocation` and `DynamicEvent` have matching field layouts and corresponding method sets. Active method names are obfuscated, but the inspected constructor, rarity/Player-level selection, fallback to lower rarity, location knowledge selection, date initialization and secondary-spawn resolution match the Hybrid behavior.
+- Both versions load `data/world/events.txt` and `data/world/event_locations.txt`.
+- The active DynamicEvent hourly generation, duplicate/location checks, expiration pruning and MonsterSpawn integration were already traced in the preceding correction; this data pass found no reason to reimplement or port that engine.
+- `WorldEvent.drop_table` is declared in both class versions but no read/reference to that field was found in either Smali archive. Do not infer that it is an active event-loot control.
+
+### CONFIRMED
+
+- World Events catalogue and location data are byte-identical between the inspected active and Hybrid world archives.
+- All event Spawn references resolve in both inspected rules archives.
+- Active event Spawn maxlevel values are +5 versus Hybrid for all 18 referenced Spawn IDs.
+- Secondary Spawn strings are expanded into one NPC per semicolon-delimited entry; repeated IDs intentionally create repeated NPCs.
+- Active World Events engine is already present and does not need to be ported.
+
+### UNRESOLVED
+
+- Runtime validation of generated event groups, loot outcomes and expiry timing in the active game has not been performed.
+- The reason for the systematic +5 active Spawn maxlevel shift is not established by this comparison alone; treat it as an observed data difference, not a proven design rationale.
+
+### Research disposition
+
+World Events engine and event catalogue data comparison are closed for the current archive pair. Preserve the active event engine and active bestiary data. No code or data integration is authorized or implied by this research finding.
