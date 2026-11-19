@@ -431,7 +431,15 @@ Hybrid's `BloodMoon.ambient(hour)` supplies these override values while the Bloo
 
 The Hybrid renderer calls this method only after confirming `GameMap.outdoor == true`; when the method returns a color, it sets RayHandler ambient color directly and skips the normal time-of-day color branch for that frame.
 
-**Updated disposition:** ambient tint is no longer an unknown active-renderer capability. The active renderer has a verified per-frame ambient setter and a corresponding shader consumer. The remaining research question is the safest narrow point to apply the Blood Moon override without disturbing weather, map lights, or the active day/night baseline. No renderer code has been modified.
+**Updated disposition:** ambient tint is no longer an unknown active-renderer capability. The active renderer has a verified per-frame ambient setter and a corresponding shader consumer.
+
+A precise source-level hook candidate was identified in active `Le/a/a/a;->a(F)V` (`GameLevelRenderer.a(float)`):
+- The normal ambient-color branches (fog/map state and hour-of-day groups) converge at the common `:goto_3` label, active Smali line 1359.
+- Immediately there, the renderer calls `RayHandler.a(OrthographicCamera)` to set the camera, then iterates MapLights and finally calls `RayHandler.a()V`.
+- A helper call immediately before the camera/RayHandler update would therefore run after baseline ambient selection and before the light processing for that frame.
+- Hybrid's renderer applies BloodMoon.ambient after its other ambient selection and directly replaces the RayHandler color; it does not blend with the baseline. For exact Hybrid behavior, the active helper should likewise override the selected ambient RGBA only while Blood Moon is active and the map is outdoor, otherwise leave the active baseline untouched.
+
+This is a source-level candidate, not a verified runtime hook. No renderer code has been modified. Runtime testing would still be needed to check flicker, map-light interactions and transitions at the Blood Moon boundaries.
 
 ### CONFIRMED
 - Active base NPC kill-XP award boundary is identified: `NPC.E()V` computes base XP, applies the respawned-NPC /10 penalty, then calls `Player.k(I)V`. The separate `eventSpawnLocation` bonus later calls `Player.k(level * 100)` and should not automatically inherit the Blood Moon base-kill multiplier.
@@ -446,7 +454,7 @@ The Hybrid renderer calls this method only after confirming `GameMap.outdoor == 
 
 ### UNRESOLVED
 - Whether the future design should add a new item definition and import the Hybrid `blood_shard` atlas region, or deliberately reuse an existing active icon. No current active definition or matching atlas region exists.
-- Exact safe hook placement relative to active map-light/weather branches, and whether the Blood Moon tint should replace or blend with the selected active ambient color.
+- Runtime validation of the common `:goto_3` ambient override point, including map-light interactions and boundary transitions.
 - Intended balance policy for companion damage during Blood Moon.
 
 ## Enemy-system presence audit: exact current archive result
