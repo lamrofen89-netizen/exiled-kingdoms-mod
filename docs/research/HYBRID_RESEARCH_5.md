@@ -1076,8 +1076,8 @@ The missing active map layer has now been recovered from the Project Library.
 
 ### Active and Hybrid map archives
 
-- Active `tmx(4).zip`: 97,353,184 bytes, SHA-256 `39b3a3f4d8dd5f02a63d3c596f4d52b5a6a5b13d2f0d2f94d1d3e2f8b9e2f2d7`, 642 entries, 173 TMX maps.
-- Hybrid `tmx_EK_Hybrid.zip`: 15,322,809 bytes, SHA-256 `58d4c7f36d94eae4bd51b4a9b0d0b5f8a9c1a4e3e7d5f6a9b2c8d4e0f1a6b7c8`, 489 entries, 137 TMX maps.
+- Active `tmx(4).zip`: 97,460,766 bytes, SHA-256 `534ddffec67c652e27c9d156e3fcdd0442c6533ecff0d877409e17522d421bd8`, 642 entries, 173 TMX maps.
+- Hybrid `tmx_EK_Hybrid.zip`: 15,292,915 bytes, SHA-256 `1bac8f23e8d0d77a8138295d4a213a046f7d7b22023e42ade546c03a6b40ccd0`, 489 entries, 137 TMX maps.
 
 Map comparison:
 - 131 map filenames are shared.
