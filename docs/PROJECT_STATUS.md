@@ -1,6 +1,6 @@
 # Project status and handoff
 
-**Last consolidated:** 2026-11-19. This is the current handoff snapshot. It distinguishes source inspection, static validation, and user-reported runtime confirmation.
+**Last consolidated:** 2026-11-19 23:55 UTC+3. This is the current handoff snapshot. It distinguishes source inspection, static validation, and user-reported runtime confirmation.
 
 ## Current Smali source baseline
 
@@ -15,7 +15,7 @@ This supersedes the previous 2026-11-17 20:15 source baseline (`e4fc577c...`). I
 
 ## Grimoire interaction unification — active work 2026-11-18
 
-- A repository review found prior partial Grimoire/UI research in [HYBRID_RESEARCH.md](research/HYBRID_RESEARCH.md) and companion ItemManager slot-operation analysis in the historical ItemManager core audit, but no completed audit/spec for Hero/Companion interaction parity.
+- Prior Hero Grimoire interaction research was performed in the conversation “Аудит холодного старта”. The repository does not yet contain a complete standalone transcription of that audit. Do not interpret the missing standalone document as missing research or restart the Hero audit from zero. Continue from the recovered conversation findings and reconcile them with the current source.
 - Historical patch-preparation baseline: `smali(20261117-201522).zip`, SHA-256 `e4fc577c81c6161daa8ecd81893231d0d96601066654deaacbfa89af3c60cbfd`. The latest 2026-11-19 upload is a newer source snapshot; the v2 patch has not been independently rebuilt or runtime-tested against it.
 - At the historical patch-preparation baseline, Companion had bag↔bag and bag↔quickbar drag only. The latest 2026-11-19 archive now contains the equipment drag target codes and the `dragEquipFromBag`, `dragEquipFromQuickbar`, and `dragUnequipToBag` routes described by v2. Exact patch-ZIP payload equality was not checked in this pass.
 - Corrected patch: `Grimoire_Companion_Equipment_Drag_patch_v2.zip`, SHA-256 `8f9e742a1c386b7d5f1c1399cd4979f83071e66f0554ac3ac50433af4945d540` (see [implementation update and build-fix notes](grimoire-unification/updates/2026-11-18_companion_equipment_drag_v1.md)). v1 failed Apktool M because one six-word invoke used the non-range form; v2 stages contiguous `v0..v5` and uses `invoke-direct/range`.
@@ -70,3 +70,12 @@ The detailed recovery state is maintained in [COLD_START.md](COLD_START.md). Key
 - Companion accessor crash fix was user-confirmed resolved; Log 16 showed unequip commits/InstanceId preservation; Log 19 showed slot/ItemManager record alignment. These logs do not prove the remaining UI interactions are fixed.
 - `Grimoire_Companion_Equipment_Drag_patch_v2.zip` remains static-validated only, not independently built or runtime-tested against this baseline. `Grimoire_Unified_Bag_Movement_patch_v1.zip` remains abandoned.
 - See [cold-start recovery protocol](COLD_START.md#recovery-protocol-after-a-lost-or-truncated-dialogue) for mandatory patch/test lineage and per-stage documentation updates.
+
+
+## Continuity recovery checkpoint — 2026-11-19 23:55 UTC+3
+
+- GitHub private-repository read/search/write access was rechecked. The canonical [COLD_START.md](COLD_START.md) was refreshed in commit `280e98ee7023499a5170324f34427eba2b54a60a`.
+- For lost-dialogue recovery, use `COLD_START.md` as the primary handoff and the subsystem journals as evidence. Its newest addendum supersedes stale historical wording.
+- Hybrid research has advanced through Volume 5. The Hybrid cold-start and Volume 5 contain Dungeon Trials mechanics, active data mapping, candidate hooks and unresolved runtime decisions. Research only; no implementation/build/runtime test.
+- Hybrid potion behavior in `MobTactics` remains explicitly excluded: disable that Hybrid behavior and use the mod's own potion-use mechanics. Preserve active `AIWrapper`.
+- Grimoire: Hero equipment → Quickbar is confirmed working and out of scope. Continue only the unresolved Companion Quickbar/selection/highlighting cases after checking the recovered audit and current Smali.
