@@ -333,3 +333,83 @@ Current active file hashes used for this comparison:
 - Whether the active custom consumable thresholds are ideal; this pass records implementation behavior, not a balance recommendation.
 
 No Smali, rules, graphics, TMX, APK or gameplay state was modified.
+
+
+## Nemesis: persistent champion rivalry and learning loop (2026-11-19)
+
+### Identity and persistence
+
+- A Nemesis is not a generic NPC tag. `Nemesis.isNemesis(NPC)` compares the NPC's `spawn_id` against the currently selected Nemesis spawn ID.
+- The candidate IDs come from `MobQuirks.CHAMPIONS`; the map keys are sorted lexicographically to form a stable ordered list, and a persisted integer ID selects one entry.
+- Nemesis state is stored through `Settings.getGlobalVariable/setGlobalVariable`, not inside the NPC object or ordinary level state.
+- Each key is namespaced with a derived value based on the current Player name and `SkillSet.randomSkillSeed`, then prefixed `NEM_<derived>_`. This separates rivalry state between player identities/seeds in the settings store.
+- Persisted fields include selected champion ID, rank, adaptation type, kills, fled count, escaped count, move hash, next eligible ambush time and slain count.
+
+### Rank, power and learned traits
+
+When `MobAbilities.ensure()` initializes the selected Nemesis:
+- `MobAbilities$Mob.champion` is set.
+- The spawn's fixed Champion quirks are loaded.
+- Current Nemesis rank is copied into the Mob record.
+- The rank-indexed `MobQuirks.NEMESIS_LEARNS` entries are granted as extra quirks.
+- HP-percent modifier becomes at least 25, then increases by 15 per Nemesis rank.
+- NPC level is raised relative to the spawn's original max level and current Player level, capped by the Nemesis rank progression.
+
+Rank is clamped to 1–5 while active. The UI strings describe the Nemesis as learning another trick with each rank.
+
+### How the Nemesis learns from a fight
+
+- `Nemesis.recordHit()` records positive damage by DamageType ordinal only when the target Mob is a Champion and the source is Player or a Companion. It also records the engagement time.
+- `Nemesis.defense()` checks the persisted adaptation DamageType. When the incoming DamageType matches, it returns a -0.4 modifier, i.e. a 40% reduction contribution in the MobAbilities defense calculation.
+- `MobTactics.adapt()` separately adapts ordinary tier-2+ mobs after four repeated positive hits of the same non-Normal DamageType, with a 25% reduction. This is distinct from the Nemesis's between-encounter 40% learned resistance.
+- `Nemesis.remember()` chooses the DamageType that dealt the most total damage in the previous encounter and stores that as the next adaptation. It also stores the last repeated move key recorded by the Mimic/Battle-reader trait.
+- The stored move hash and adaptation are presented in the Nemesis intro/history UI.
+
+### Death, escape and reward state transitions
+
+- If a Champion/Nemesis kills the Player, `Player` calls `Nemesis.onHeroDeath(player, killerId)`. The method uses the actual killer when it is a Champion; otherwise it searches for a recently engaged Champion within a 10-second window and 900 map units. It then records the Nemesis encounter as a Player defeat.
+- When the Player leaves an area, `Nemesis.onHeroLeavesArea()` searches for a Champion engaged within the previous 8 seconds and within 700 map units. If the Champion remains alive with at least 25% HP and a higher HP fraction than the Player, the encounter is recorded as the Player fleeing.
+- A Champion that escapes through the Deserter path also calls `Nemesis.escaped()`; the Nemesis rank rises (maximum 5), escaped count is incremented, learned damage/move data is saved and a new ambush cooldown is stored.
+- Killing the active Nemesis resets its active ID/rank/adaptation/kill/flee/escape/move fields and increments the total slain counter. If a Player object is available, reward gold is calculated as `rank * 400 + (kills + fled) * 150`; item ID 8840 (`0x2288`) is added as the trophy when that item exists.
+- The Nemesis's rank therefore grows through defeating the Player, escaping from the Player, or being allowed to desert; the final kill closes the active rivalry and grants rank/history-scaled rewards.
+
+### Ambush scheduling
+
+- `Nemesis.onAreaEntered()` only schedules an ambush if a Nemesis is active, Nemesis intro is enabled, and the persisted `next` time has elapsed.
+- It rolls 1–100 and accepts values <=35 (35%); the scheduled delay is 4–10 seconds in the current game-time clock.
+- The global `Nemesis.tick()` is called from Hybrid `Player` update. It pumps MobIntro, calls `DungeonTrials.tick()`, detects area transitions and executes due ambushes only when the target area still matches and the level is not paused.
+- `ambush()` refuses to spawn if the same Nemesis is already alive in the area, or if there are no other living hostile MobAbilities records. It finds a free spot near the Player, creates the NPC from the selected champion Spawn, tags it `nemesis`, creates AI, makes it visible, notifies it of the Player, persists a ten-minute next-ambush time and initializes its MobAbilities record.
+- This is a multi-system lifecycle: Player update, area transition, Settings persistence, champion spawn table, MobAbilities initialization, AI creation, MobIntro UI and DungeonTrials tick.
+
+### Integration implications
+
+Nemesis is a strong long-term feature candidate but not a standalone spawn-on-timer helper. It depends on:
+- stable Champion spawn IDs and fixed Champion quirk definitions;
+- MobAbilities/MobQuirks runtime state and damage-type counters;
+- Player death and area-leave callsites;
+- Settings global variables with per-character namespacing;
+- a global update tick and area-transition detection;
+- NPC free-space placement, AI creation and intro UI;
+- trophy item data and reward handling.
+
+A selective port could start with persistent rivalry state and rank progression, but it would need a deliberate replacement for the Hybrid MobAbilities record and an audit of active Player death/area-leave paths. Do not copy Hybrid Player wholesale.
+
+### Evidence classification
+
+**CONFIRMED from Hybrid Smali:**
+- Settings-backed, per-player/seed namespaced Nemesis state.
+- Rank 1–5, champion selection via sorted CHAMPIONS map keys, rank-scaled HP/level and learned quirks.
+- Damage-by-type accumulation for Player/Companion hits.
+- 40% Nemesis adaptation versus the separate 25% MobTactics adaptation.
+- Player-death, area-leave, deserter-escape and Nemesis-death transitions.
+- 35% area-entry ambush roll, 4–10 second delay, hostile-presence gate and ten-minute next-ambush cooldown.
+- Nemesis death reward formula and trophy item ID 8840.
+- Global tick is called from Hybrid Player update and also advances DungeonTrials.
+
+**NOT VERIFIED:**
+- Actual in-game frequency/balance of ambushes and rank progression.
+- Whether every champion spawn key remains valid in the supplied active mod's current bestiary.
+- Whether item 8840 exists with the same meaning in the active rules data.
+- Runtime persistence behavior across multiple characters/save slots.
+
+No code, data, APK or gameplay state was modified.
