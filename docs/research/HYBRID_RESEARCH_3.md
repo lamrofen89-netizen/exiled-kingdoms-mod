@@ -516,3 +516,42 @@ The recovered `world/event_locations.txt` contains location IDs and localized kn
 | MobQuirks/MobTactics | Large integrated feature | MobAbilities record, damage/death/AI hooks, current active consumables and AI extensions |
 
 No code, rules, graphics, TMX, APK or gameplay state was modified.
+
+
+## Correction: World Events are already integrated in the active mod (2026-11-19)
+
+The previous section described Hybrid's World Events architecture but left the active-mod status open. Direct comparison against the current 2026-11-19 active Smali resolves that question: **the active mod already contains the World Events catalogue and DynamicEvent runtime system. This is not a missing Hybrid feature to port.**
+
+### Structural comparison
+
+The active archive contains all four matching classes:
+- `GameWorld/WorldEvents.smali`
+- `GameWorld/WorldEvent.smali`
+- `GameWorld/DynamicEvent.smali`
+- `GameWorld/EventLocation.smali`
+
+The active and Hybrid versions have matching field layouts and matching method counts for these classes. The active methods are obfuscated (`a()`, `b()`, etc.), but their class structure and inspected responsibilities correspond to the Hybrid named methods. Active WorldEvents loads the same two resource paths:
+- `data/world/event_locations.txt`
+- `data/world/events.txt`
+
+### Active DynamicEvent generation lifecycle
+
+The active implementation was traced beyond the catalogue selector:
+
+1. Active `GameData.a(float)` advances game time and runs its hourly world-maintenance branch when at least 45 game-time minutes have elapsed.
+2. That branch calls `GameData.f()`, the DynamicEvent generation routine.
+3. `GameData.f()` first removes expired DynamicEvents.
+4. A new event is considered only when Player level is at least 11, fewer than two DynamicEvents are active, and the 1–100 roll is <=3 (3% per eligible hourly check).
+5. It creates a DynamicEvent candidate and retries while it is duplicate or its location is already occupied, with a maximum of 100 candidate attempts.
+6. The constructor selects a level-eligible WorldEvent through the active WorldEvents catalogue, selects one of its allowed locations, generates a name from its name table, creates a loot seed in the 1–999 range, sets generationDate to current game time and expirationDate to 4–8 in-game days later (4–8 × 1,080 game-time minutes). Knowledge starts at zero.
+7. Valid instances are stored in `GameData.dynamicEvents`. Separate GameData methods prune expired events and remove events by location.
+8. Active `MonsterSpawn` reads event location/spawn selectors and resolves the DynamicEvent's primary/secondary spawn ID and generated name. The active Chronicle and event UI paths read the DynamicEvent's knowledge/title/text.
+
+### Revised disposition
+
+- **CONFIRMED: World Events catalogue and DynamicEvent lifecycle are already present in the active mod.**
+- Do not port Hybrid WorldEvents/DynamicEvent classes or replace their active equivalents.
+- The remaining legitimate comparison is the exact active `data/world/events.txt` and `event_locations.txt` dataset versus the recovered Hybrid dataset. The active rules/world data files are not part of the current Smali ZIP, so their values cannot be compared in this pass.
+- Future work should inspect whether Hybrid's event definitions add new event records or location knowledge only, not reimplement the engine.
+
+This supersedes the earlier “World Events lifecycle still open” wording in this volume. The engine lifecycle is now traced; only active-vs-Hybrid data differences remain unverified.
