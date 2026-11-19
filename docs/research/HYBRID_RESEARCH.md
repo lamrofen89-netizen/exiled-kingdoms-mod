@@ -23,8 +23,10 @@ Volume 3 is the current working journal. It revalidates the active render/camera
 2. MobQuirks (39 traits), MobAbilities dependencies and selective port boundaries.
 3. MobTactics tactical AI and the distinction between Hybrid's timed heal and active item-backed AI consumables.
 4. Nemesis progression/adaptation and WorldAnswer elite/affix systems.
-5. Blood Moon, Dungeon Trials and World Events.
-6. Remaining combat feedback, damage attribution and rendering work.
+5. Blood Moon schedule, rewards and visual hooks.
+6. Dungeon Trials state, progress, failure and boon progression.
+7. World Events catalogue vs DynamicEvent creation/persistence lifecycle.
+8. Remaining combat feedback, damage attribution and rendering work.
 
 ## Archive provenance
 
