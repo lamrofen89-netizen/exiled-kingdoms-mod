@@ -18,7 +18,7 @@ This file is the index for the multi-volume Hybrid-vs-active-mod research. Detai
 
 ## Active continuation
 
-Volume 3 is the current working journal. It revalidates the active render/camera integration boundaries against the 2026-11-19 Smali archive. Volume 2 preserves the earlier Hybrid CombatFx and damage/death research. The current active-source baseline is:
+Volume 3 is the current working journal. It revalidates the active render/camera integration boundaries against the 2026-11-19 Smali archive. Volume 2 preserves the earlier Hybrid CombatFx and damage/death research. The active research threads carried forward are:
 1. Hybrid CombatFx HitFlash and CameraShake behavior.
 2. Active Character rendering and Batch state composition.
 3. Active HIT dispatch and aggregate missingHP delta.
@@ -30,7 +30,9 @@ Volume 3 is the current working journal. It revalidates the active render/camera
 
 Volume 1 is an exact copy of the original journal before the split. Its content SHA was verified against the former main file: `9c160504895404b50737029c4a0c8236545ef3bb`.
 
-The active Smali archive used for the combat audit was `smali.zip`, SHA-256:
+Volume 2's original active Smali baseline was `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`.
+
+Volume 3 revalidates current integration boundaries against the latest active `smali.zip`, SHA-256:
 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d` (2026-11-19 upload).
 
 The Hybrid Smali archive was `smali_EK_Hybrid.zip`, SHA-256:
