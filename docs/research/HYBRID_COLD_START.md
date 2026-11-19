@@ -83,11 +83,13 @@ Detailed evidence: [HYBRID_RESEARCH_5.md](HYBRID_RESEARCH_5.md).
 - Sacred Fire's second Undead-only packet is a separate intended skill-damage event, not a confirmed proc. Do not suppress it automatically.
 - Player-owned Trap/MapEffect events can satisfy the visible Hybrid predicate; do not blanket-exclude them by source type.
 
-**Active world data**
+**Active world and map data**
 - `world(6).zip` contains 162 areas and 44 spawn tables; Hybrid world has 130 areas and 27 tables.
+- `tmx(4).zip` contains 173 maps; Hybrid TMX has 137. There are 131 shared filenames, 42 active-only and 6 Hybrid-only; 61 shared maps are byte-identical and 70 differ.
+- 91 active maps are indoor/non-house; 69 have at least six spawn objects. All 34 referenced spawn-table names resolve in `world(6).zip`; all 487 unique explicit Spawn IDs resolve in `rules(8).zip`.
 - Active has 34 area IDs and 17 table filenames not in Hybrid; no Hybrid-only table filenames. Of 27 shared tables, 25 differ.
 - Active candidate dungeon tables include `skeletons` (6 Undead rows), `skeletons2` (4 Undead), `troll_caves` (3 Monsters), `jabal_spider` (4 Beasts), `mirmek` (4 Beasts), and `ptroll_caves` (3 Monsters). Spawn-table rows are not actual mob counts.
-- Exact area-to-spawn-table mapping remains unresolved because the active map/tiled-map resource archive is not present in the current Library.
+- Active map-to-area and map-to-spawn-table mapping is now available from `tmx(4).zip` + `world(6).zip`. The TMX loader maps root `outdoor` to `GameMap.j` and `house` to `GameMap.m`. There are 91 indoor/non-house maps; 69 have at least six spawn objects. Runtime hostile counts still require in-game verification because spawn objects/tables are conditional and faction-dependent. Active `factions.txt` is not present in the current Library.
 
 **Remaining Dungeon Trials work**
 1. Find the active map resource archive and map interior area IDs to spawn tables/populations.
