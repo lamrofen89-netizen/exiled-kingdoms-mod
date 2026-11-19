@@ -126,13 +126,14 @@ The active archive does not contain the Hybrid `Rules/Nemesis`, `MobAbilities` o
 - Active `Player.E()V` is the Player death handler corresponding to Hybrid `Player.die()V`. It performs game-over/save/achievement handling and calls the base death method, but it has no Nemesis callback and no `lastAttackerId` field.
 - Active `Player.a(Damage, int, boolean, int)` receives the damage source actor ID as its second argument and delegates to Character damage handling. The active Player class has no persistent last-attacker field. A future Nemesis port would need to capture a validated source ID before the Player death handler, while treating source ID 0/environmental damage as unresolved rather than attributing it to an actor.
 - Active `NPC.E()V` is the NPC death/reward handler. It first handles regeneration/immortality/companion exceptions, then enters the actual death path, requests the AI dead state, clears conversation state, and performs loot, rewards, faction changes, respawn and on-die action handling. It does not call `MobBrain` or a Nemesis/death extension.
+- Active `Character.a(Damage, int, boolean, int)` invokes `MapActor.E()V` in two terminal damage branches. This is a virtual call, so an NPC victim dispatches to `NPC.E()V`, while the Player's own death override dispatches to `Player.E()V`.
 - Hybrid `NPC.die()V` calls `MobTactics.onDeath(Character)` after confirming the actual death path and before its reward processing. That callback invokes `Nemesis.onDeath(NPC)` among other death effects.
 
 ### Integration interpretation
 
 - Active `NPC.E()V` is the narrow candidate hook for an eventual `MobBrain.onNpcDeath(NPC)` or separate helper call. It must be placed only after the early regeneration/immortality/companion recovery branches, so a recoverable NPC is not treated as killed.
 - Active Player damage handling is the candidate point to record the latest valid attacker ID; active `Player.E()V` is the later point to process hero death. These two hooks must be coordinated, and the stored attacker must be cleared after use/level reset to avoid stale attribution.
-- The active `NPC.E()V` hook must be idempotent. Its current reward/death path can be revisited by lifecycle messages, so a future death extension needs a per-NPC handled guard or a proven one-shot boundary before it changes persistent Nemesis state.
+- A future `NPC.E()V` extension should be idempotent unless a one-shot guarantee is established. The current source confirms the virtual death dispatch, but does not yet prove whether every route can invoke the handler more than once; do not assume either behavior.
 - Nemesis is not a self-contained feature: its Champion eligibility, damage history, family/quirk learning and ambush presentation depend on MobQuirks, MobAbilities, MobIntro and Champion data. A staged port should first implement a reduced, active-compatible Nemesis state machine only after the MobRuntime/Champion data model is defined.
 
 ### CONFIRMED
