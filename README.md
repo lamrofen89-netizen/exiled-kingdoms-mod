@@ -16,7 +16,7 @@ Godot porting and unrelated experiments are outside this repository's scope.
 
 The active workstream is ItemManager audit and stabilization. The latest confirmed fix resolved Deepfrost Cognac (itemId 5037) producing empty/unusable Ground Loot bags. The cause was conflating physical non-stackability with InstanceId eligibility. The user confirmed the fix in game after loading a save in the previously empty bags.
 
-Current source baseline: `smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`.
+Current source baseline: user-supplied `smali.zip` (2026-11-19), SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`.
 
 See:
 - [Cold-start handoff](docs/COLD_START.md)
@@ -37,3 +37,6 @@ Static validation, APK build and runtime confirmation are separate statuses. Nev
 ## Security and content policy
 
 Keep this repository private unless the project owner explicitly decides otherwise. Never commit passwords, tokens, signing keys, personal save data, account exports, APKs or proprietary game assets. Raw debug logs remain excluded; publish summarized evidence and hashes instead.
+
+
+Continuity rule: after every meaningful audit, patch, test or owner decision, update `docs/COLD_START.md` and the relevant subsystem journal/status in the same work session. The cold-start file is the recovery entry point after a truncated or lost dialogue.
