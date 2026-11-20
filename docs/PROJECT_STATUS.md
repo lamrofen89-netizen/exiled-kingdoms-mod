@@ -128,3 +128,14 @@ The detailed recovery state is maintained in [COLD_START.md](COLD_START.md). Key
 - Keep ItemManager transaction logic untouched while continuing the UI investigation. No new APK build claim.
 - Detailed evidence: [2026-11-20 DragTap patch journal](grimoire-unification/updates/2026-11-20_companion_equipment_drag_tap_order_patch.md).
 
+## Companion Grimoire follow-up source audit — 2026-11-20
+
+Against `smali(20261120-042606).zip` (SHA-256 `81da027dbd9d3383a02bae2f2d5af2590cb9bbfdb06f1459960f8342c1cce107`; ZIP CRC passed):
+
+- **DoubleTap root cause confirmed:** Companion already has a 450 ms timer, but stores `lastTapTime/hasLastTap` on each `SlotTap` listener. First-tap selection calls parent `render()`, which clears/rebuilds the equipment tables and constructs new listeners. The second tap therefore sees fresh state and is treated as a first tap. Hero stores equivalent tap state on the persistent `GrimoireGearV5` controller.
+- **Empty-slot behavior mismatch confirmed:** Companion returns early from `showSlotTooltip()` when the physical slot is empty. Hero explicitly handles an empty-slot tap by equipping a compatible selected backpack item or otherwise clearing selection and showing localized empty-slot feedback.
+- Companion already highlights compatible empty equipment targets when a backpack item is selected. Preserve the current class, item-slot, ring, and two-handed/offhand eligibility checks. Hero does not keep an empty slot selected/highlighted after an ordinary empty-slot tap; parity means matching its feedback/selection behavior, not lighting every empty slot.
+- Occupied-slot switching is covered by the user's passed DragTap test matrix cases 1–6; treat that tested behavior as confirmed unless later runtime evidence contradicts it.
+
+No code changed and no APK build was performed in this audit stage. Implementation direction: parent-owned stable DoubleTap state and Hero-equivalent empty-slot handling. Keep ItemManager/InstanceId transactions, Hero Grimoire and Quickbar unchanged. Detailed analysis appended to [the DragTap patch journal](grimoire-unification/updates/2026-11-20_companion_equipment_drag_tap_order_patch.md).
+
