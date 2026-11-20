@@ -182,4 +182,4 @@ The cold-start handoff contains the full startup protocol and archive details.
 - Source-confirmed Ghost defect: saved `InputEvent` is pooled/released by `Stage.touchDown()` before `startLongDrag()` uses it. Store Stage and scalar coordinates instead.
 - Source-confirmed highlight gap: `makeSlot()` only uses normal selection state; drag state is private to `BagDrag` and never drives equipment slot backgrounds.
 - Next implementation: visual-only drag state + target frame refresh + stable Ghost coordinates. Do not modify the confirmed movement or ItemManager transfer routes.
-- No patch/build/runtime validation of a fix yet. See [audit](grimoire-unification/updates/2026-11-21_companion_drag_feedback_audit.md).
+- Candidate patch prepared locally: `Companion_Grimoire_Drag_Feedback_patch_v1.zip`, SHA-256 `7cc0f2d78152ccd1a665a8f5568704bf16981133e1404e34f5208b358169d05a`; static checks passed, but no Apktool build or runtime validation. See [audit](grimoire-unification/updates/2026-11-21_companion_drag_feedback_audit.md) and [patch notes](../patches/Companion_Grimoire_Drag_Feedback_patch_v1.md).
