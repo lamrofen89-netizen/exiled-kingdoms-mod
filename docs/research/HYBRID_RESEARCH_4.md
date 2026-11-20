@@ -793,3 +793,23 @@ The active flags are not merely descriptive classifier labels. Confirmed consume
 
 **Next research step**
 Build a per-Spawn exception list only for cases where Hybrid's classifier/ability logic gives a different result or requires a tag that the active record lacks. For each candidate, inspect active Spawn data, the active `AttributesSet` consumers, and the Hybrid `familyOf()/abilitiesFor()` branch before proposing a value. No bestiary patch is authorized or prepared at this stage.
+
+
+**Hybrid classifier applied to the 169 blank-attribute active rows**
+A direct transcription of the inspected `MobAbilities.familyOf(Spawn)` decision branches was applied to each active blank-attribute Spawn record. The resulting family labels were:
+- Soldier: 118
+- Bandit: 29
+- Monk: 8
+- Batrax: 5
+- Construct: 5
+- Wyvern: 4
+
+These are Spawn-record classifier outputs, not live NPC counts. They show that Hybrid does not require a non-empty `attributes` string to return a family for these records: Spawn ID and character class are sufficient for the branches above. The Soldier result is the classifier's fallback for records not matched by a more specific branch; it is not evidence that a missing tag should be added.
+
+**Attribute-dependent ability construction**
+Hybrid `MobAbilities.abilitiesFor(Family, Spawn)` reads `Spawn.attributes` for four direct checks:
+- `[shield]`: controls whether shield-bash ability construction is enabled in the relevant family branches.
+- `[fire_elemental]` and `[ice_elemental]`: select elemental damage behavior, with Spawn-ID fallbacks containing `red`/`fire` and `white`/`ice`.
+- `[toxic_aura]`: affects the selected damage type in the fallback branch; specific IDs such as `zombie` and `saaldarmelar` also force the Toxic branch.
+
+This is separate from `familyOf()`: an empty attributes field can still yield a specific family, while individual ability parameters may depend on an attribute or an ID fallback. The 169 rows must therefore be audited per ability branch, not "fixed" by filling attributes globally.
