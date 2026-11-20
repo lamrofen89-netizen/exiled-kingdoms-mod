@@ -170,3 +170,5 @@ No active source Smali has been modified. No approved patch has been produced. N
 - Detailed correction and exact Spawn IDs: Volume 4.
 
 - Hybrid `MobAbilities.familyOf(Spawn)` never checks `[human]`. Applying its branch order to the 20 active `[human]` rows gives Bandit 14, Caster 4, Soldier 2. This confirms the marker is orthogonal to MobAbilities family: keep it for `pizdarez`, but do not use it to assign family.
+
+- Active damage code has a related weapon-vs-target modifier pattern: `Character` reads `Item.attributes` and checks `orc_slayer`/orc, `holy`/undead, `banishing`/outsider and `beast_slayer`/beast, adding modifier damage to `Damage.hp`. Active `ItemAttributes` parses fixed `[...slayer,n]` tokens but the inspected archive has no `pizdarez` token/field. This is an architectural analogue, not proof of the custom property's exact implementation/formula. See Volume 4.
