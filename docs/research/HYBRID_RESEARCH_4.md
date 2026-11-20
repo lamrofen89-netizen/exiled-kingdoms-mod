@@ -887,3 +887,10 @@ This also confirms why the attributes audit must compare active runtime consumer
 - Do not try to add `human` to vanilla `AttributesSet` as a speculative fix. The custom weapon mechanism may use a separate raw-tag or modifier path.
 - When the source version containing `pizdarez` is available, trace the complete path: item text/parser -> stored weapon attribute -> damage/target check -> target Spawn attributes. Verify whether it reads raw Spawn attributes, a custom tag registry, or another helper.
 - The previous statement that `[human]` was simply an unrecognized/unused token is superseded. Correct interpretation: vanilla parser-unrecognized, but user-confirmed active custom target marker.
+
+
+**Hybrid family classifier cross-check for all 20 `[human]` rows**
+- The inspected Hybrid `MobAbilities.familyOf(Spawn)` method contains no `human` token check. The marker is not used by Hybrid family classification.
+- Applying the actual branch order to the 20 active Spawn records carrying `[human]` yields: Bandit 14, Caster 4, Soldier 2.
+- The result is independent of the user-confirmed `pizdarez` weapon-target behavior. `[human]` is a separate target-category marker; Hybrid family remains determined by Spawn ID, recognized family attributes, sprite/class fallback.
+- Design implication: never derive MobAbilities family from the `[human]` marker, and never remove `[human]` when preserving Hybrid family logic. A Spawn can be both a valid `pizdarez` target and a Bandit/Caster/Soldier for MobAbilities.
