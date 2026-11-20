@@ -842,3 +842,20 @@ The Hybrid `Family` enum order and `abilitiesFor()` packed-switch were inspected
 The three blank-attribute Bandit candidates are `erhar_hostile` (iron_shortsword), `bandit_male1` (iron_dagger) and `arena_roga1` (medium_bow2). Their current weapon IDs do not indicate a shield; this is not conclusive proof about their complete equipment, but no positive evidence currently supports adding `[shield]` to any of them.
 
 The precomputed Fire/Cold/Toxic damage-type selection in `abilitiesFor()` is used by other family branches; it does not create a demonstrated missing-attribute requirement for these 32 candidates. No candidate in this filtered set currently has a source-backed reason to receive a new attribute tag.
+
+
+**Active-only `[toxic_elemental]` differences are gameplay-critical**
+The three shared Spawn records with an active-only `[toxic_elemental]` tag were inspected in both bestiaries:
+- `zombie_dragon`: active familyOf result DRAGON; Hybrid result DRAGON. The earlier Spawn-ID Dragon branch wins before the elemental branch.
+- `ancient_mummy`: active familyOf result ZOMBIE; Hybrid result ZOMBIE. The earlier Undead branch wins.
+- `stormknight_captain`: active familyOf result ACID; Hybrid result SOLDIER. Active faction is `neutral`, so the normal hostile-to-Player MobAbilities eligibility gate excludes it. The family difference therefore does not normally activate MobAbilities for this Spawn.
+
+The active game does consume `toxic_elemental`:
+1. `AttributesSet(String)` parses it into `AttributesSet.toxic_elemental`.
+2. `CharacterSheet.c(DamageType)` maps DamageType ordinal 5 (confirmed as `Toxic` in `Damage$DamageType`) to the `toxic_elemental` flag.
+3. Active `Character.a(Damage,int,boolean,int)` checks that predicate before ordinary damage handling. On a match it calls `Character.l(int)` and returns.
+4. `Character.l(int)` restores HP through `CharacterSheet.j(int)`, emits green `+HP` feedback and calls the healing hook.
+
+**Confirmed effect:** Toxic damage heals a character with `[toxic_elemental]` rather than damaging it. The active-only tags on `zombie_dragon`, `stormknight_captain` and `ancient_mummy` must therefore be preserved unless a separate gameplay rebalance explicitly changes this behavior. Do not normalize these active records to Hybrid's older attribute strings.
+
+This also confirms why the attributes audit must compare active runtime consumers, not only Hybrid's family classifier. The three active tags have no family effect for the hostile Zombie Dragon and Ancient Mummy due to earlier classifier branches; Stormknight's family result differs but it is neutral. Their active Toxic-healing behavior is a separate, real gameplay difference.
