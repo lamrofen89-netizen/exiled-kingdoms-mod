@@ -894,3 +894,10 @@ This also confirms why the attributes audit must compare active runtime consumer
 - Applying the actual branch order to the 20 active Spawn records carrying `[human]` yields: Bandit 14, Caster 4, Soldier 2.
 - The result is independent of the user-confirmed `pizdarez` weapon-target behavior. `[human]` is a separate target-category marker; Hybrid family remains determined by Spawn ID, recognized family attributes, sprite/class fallback.
 - Design implication: never derive MobAbilities family from the `[human]` marker, and never remove `[human]` when preserving Hybrid family logic. A Spawn can be both a valid `pizdarez` target and a Bandit/Caster/Soldier for MobAbilities.
+
+
+**Active weapon-vs-target modifier architecture (comparison point for `pizdarez`)**
+- Active `Character` damage calculation already has a weapon-attribute-vs-target-attribute pattern. It reads the equipped weapon's `Item.attributes` (`ItemAttributes`) and, when `hasAttributes` is true, checks modifier levels such as `orc_slayer`, `holy`, `banishing` and `beast_slayer`.
+- For these modifiers it calls target `CharacterSheet.c(String)` with `orc`, `undead`, `outsider` or `beast`. On a match, the modifier level is converted into an added HP damage amount; the code adds the modifier contribution to the current `Damage.hp`.
+- Active `ItemAttributes(String)` parses fixed tokens such as `[orcslayer,1..5]`, `[holy,1..5]`, `[banishing,1..5]` and `[beastslayer,1..5]`. The inspected version has no `pizdarez` field/token.
+- This is a confirmed architectural analogue only. It does not establish that `pizdarez` uses the same parser, target accessor, level scale or damage formula. The exact custom implementation remains unresolved until the Smali/rules version containing it is available.
