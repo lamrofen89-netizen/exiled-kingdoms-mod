@@ -99,3 +99,13 @@ The detailed recovery state is maintained in [COLD_START.md](COLD_START.md). Key
 - Empty equipment cells have `SlotTap`, but `showSlotTooltip(I)V` exits immediately when the physical slot is empty.
 - The historical DoubleTap patch SHA `9b7d018d7d39dfb79865a83330546ed752bbb48a8826872ca253726756545604` remains static-only and is not integrated in current source.
 - Detailed evidence and next diagnostic step: [2026-11-19 Companion selection and Quickbar source audit](grimoire-unification/updates/2026-11-19_companion_selection_quickbar_source_audit.md). The cold-start was refreshed in commit `212c5a1131473ddd792adc0eead1af009e9fd6d3`.
+
+
+## Companion Grimoire input arbitration — 2026-11-20
+
+- New source baseline: user-uploaded `smali.zip`, SHA-256 `593a6bd44d472214b820ccfc2bcee827e85e19c2a46080824206ed0101d7543f`; ZIP CRC passed; 4,937 entries / 4,720 Smali files.
+- Prepared `Companion_Equipment_DragTap_Order_patch_v1.zip`, SHA-256 `057f84f3d4c5a6da727d0bc37e6f30f3d7adae6797493301855cb71edf704b0a`; exactly three changed Smali files.
+- Patch changes equipment listener order to BagDrag → SlotTap and makes drag suppression visible before SlotTap handles touchUp; it also clears stale suppression after normal gesture completion and at the next equipment touchDown.
+- Static ZIP, labels, register bounds and inherited callback signatures checked. No assembler/Apktool build, APK install, launch or runtime test has been performed.
+- DoubleTap remains unresolved (timestamp is still held in a listener destroyed by render); empty-slot selection remains separate; Log 19 occupied-slot switching symptom remains unexplained.
+- Runtime matrix and exact implementation evidence: [2026-11-20 patch audit](grimoire-unification/updates/2026-11-20_companion_equipment_drag_tap_order_patch.md).
