@@ -117,3 +117,14 @@ The detailed recovery state is maintained in [COLD_START.md](COLD_START.md). Key
 - Corrected replacement v1.1 uses `invoke-super/range {p0 .. p5}` for both inherited callbacks.
 - v1.1 SHA-256: `b4f5757dcf45905064128aa40efaf3e45d59734c5f39badadbfec4418577279d`; same three-file payload; ZIP CRC passed.
 - Build/runtime status remains pending user's retry. See [patch journal](grimoire-unification/updates/2026-11-20_companion_equipment_drag_tap_order_patch.md).
+
+## Companion Equipment DragTap Order v1.1 — runtime checkpoint (2026-11-20)
+
+- v1.1 patch SHA-256: `b4f5757dcf45905064128aa40efaf3e45d59734c5f39badadbfec4418577279d`; three-file payload matches byte-for-byte in the user's latest `smali(20261120-042606).zip` archive (SHA-256 `81da027dbd9d3383a02bae2f2d5af2590cb9bbfdb06f1459960f8342c1cce107`).
+- User reports test cases 1–6 passed.
+- Case 7 (InstanceId preservation on companion unequip) is confirmed by Log 20: Adaon's `itemId=101`, `instanceId=85` moved from equipment slot 105 to backpack slot 5 with the same ID; slot 105 was cleared and the operation committed.
+- This confirms only the tested unequip transaction, not every equipment category.
+- **Scope correction:** v1.1 fixes Drag/Tap ordering only. It does not solve the main Companion Grimoire problems. DoubleTap persistence, empty equipment-slot selection/highlighting, and broader selection behavior remain separate open tasks. Do not mark Companion Grimoire as complete or claim Hero parity.
+- Keep ItemManager transaction logic untouched while continuing the UI investigation. No new APK build claim.
+- Detailed evidence: [2026-11-20 DragTap patch journal](grimoire-unification/updates/2026-11-20_companion_equipment_drag_tap_order_patch.md).
+
