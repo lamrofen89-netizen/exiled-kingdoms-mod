@@ -80,3 +80,14 @@ After building from the current source tree, test:
 6. After a cancelled long press, perform a normal short tap and a new drag.
 
 Record the actual result before changing this implementation.
+
+
+## Exact source-file hashes in the current archive
+
+| Source path | SHA-256 |
+|---|---|
+| `GrimoireCompanionGearV5$EquipmentLongPress.smali` | `36e2bff18402a6c69b65eea6aee17b2c455b7d77aaa3863a3f0ad870973d67a8` |
+| `GrimoireCompanionGearV5$BagDrag.smali` | `75f8994b4316dad6ec4189eab13ea1576473b0c1edaf910ba314bc3b507d7f28` |
+| `GrimoireCompanionGearV5$SlotTap.smali` | `bcf3100716f4d01df6ff9b6ad538cb500b24656326f7f12f9eec0b2ca1f168f0` |
+| `GrimoireCompanionGearV5.smali` | `57a844b46f9e93d45a9cba17aaad3fb4a524cd4132800645e4f384e71f356e76` |
+| `ActorGestureListener.smali` | `f5760c6a4dcb664fdbb9c6452c33800d8d3628f8583086fdb5a93bec3bc92a4d` |
