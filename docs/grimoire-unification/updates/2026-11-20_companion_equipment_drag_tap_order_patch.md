@@ -1,0 +1,87 @@
+# Companion Grimoire equipment tap/drag arbitration patch — 2026-11-20
+
+## Source baseline
+
+- User-uploaded archive: `smali.zip`.
+- Size: 5,631,101 bytes.
+- ZIP entries: 4,937.
+- Smali files: 4,720.
+- ZIP CRC: passed.
+- SHA-256: `593a6bd44d472214b820ccfc2bcee827e85e19c2a46080824206ed0101d7543f`.
+- This supersedes the previous Grimoire source checkpoint `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd` for new work. No patch should be applied to the older baseline without rechecking.
+
+## Exact Scene2D event-order evidence
+
+Files inspected in this exact archive:
+
+- `GrimoireCompanionGearV5.smali`
+- `GrimoireCompanionGearV5$BagDrag.smali`
+- `GrimoireCompanionGearV5$SlotTap.smali`
+- `Stage.smali`
+- `Actor.smali`
+- `ActorGestureListener.smali`
+
+Confirmed facts:
+
+1. `makeSlot(...)` originally registered `SlotTap` first and `BagDrag` second on the same equipment Table.
+2. `Actor.notify(Event, boolean)` iterates the listener array from index 0 upward.
+3. `Stage.addTouchFocus(...)` appends each accepted listener's focus to the touch-focus array.
+4. `Stage.touchUp(...)` snapshots the touch-focus array and its size, then processes matching focus entries in array order. It removes each focus before invoking that listener.
+5. `BagDrag.touchUp(...)` runs before `SlotTap` only if registration order is changed to BagDrag → SlotTap.
+6. `ActorGestureListener.handle(Event)` calls `GestureDetector.touchUp(...)` before invoking its virtual `touchUp(InputEvent,FFII)` callback. The callback is invoked for normal touchUp, while touch-focus-cancel events are rejected by the gesture listener before that callback.
+7. Therefore an equipment-origin drag can set the shared suppression flag in BagDrag.touchUp before SlotTap's detector decides whether to emit tap. However, a drag outside tap-square may not emit tap at all, so the suppression flag must also be cleared after normal SlotTap touchUp; a new equipment touchDown clears any stale flag from an earlier unrelated drag. Do not set the flag for synthetic touch-focus cancellation.
+
+## Patch created
+
+File: `Companion_Equipment_DragTap_Order_patch_v1.zip`
+
+- SHA-256: `057f84f3d4c5a6da727d0bc37e6f30f3d7adae6797493301855cb71edf704b0a`
+- ZIP size: 24,966 bytes.
+- ZIP CRC: passed.
+- Contains exactly three changed files:
+  - `smali/net/fdgames/UI/Windows/GrimoireCompanionGearV5.smali`
+  - `smali/net/fdgames/UI/Windows/GrimoireCompanionGearV5$BagDrag.smali`
+  - `smali/net/fdgames/UI/Windows/GrimoireCompanionGearV5$SlotTap.smali`
+
+### Changes
+
+1. Equipment Table listener order is now `BagDrag` → `SlotTap`. Other Backpack and Quickbar listener registration paths are unchanged.
+2. For an active drag originating from equipment target codes 200..211, `BagDrag.touchUp` sets `dragJustEnded` before resolving the drop target and before invoking any transfer method. It does not set this flag for a synthetic touch-focus cancellation.
+3. `SlotTap.touchDown` clears stale `dragJustEnded` before a new equipment gesture.
+4. `SlotTap.touchUp` calls the inherited `ActorGestureListener.touchUp` callback and then clears `dragJustEnded`. This handles both cases: GestureDetector emitted a tap (which consumes the flag in `tap`) or movement cancelled tap recognition (no tap callback to consume it).
+5. Existing `BagDrag` transfer methods, ItemManager, InstanceId, and unequip transaction methods are unchanged.
+6. DoubleTap timestamp state remains per-`SlotTap` and still does not survive `render()`. This patch does not fix DoubleTap and does not address empty-slot selection or the unexplained Log 19 occupied-slot switching symptom.
+
+## Static validation
+
+- Patch ZIP re-opened; `ZipFile.testzip()` returned `None`.
+- Changed method labels checked for duplicates and unresolved branch labels.
+- Local register references checked against method `.locals` declarations:
+  - `makeSlot`: `.locals 12`, maximum referenced local v11.
+  - `BagDrag.touchUp`: `.locals 6`, maximum referenced local v4.
+  - new `SlotTap.touchDown`: `.locals 2`, maximum referenced local v1.
+  - new `SlotTap.touchUp`: `.locals 2`, maximum referenced local v1.
+- Inherited callback signatures were verified against the exact `ActorGestureListener.smali` in the source archive.
+- No Apktool/Smali assembler was available in this environment. Assembly/build is therefore NOT verified.
+- APK installation, launch, and runtime scenarios are NOT tested.
+
+## Runtime test matrix required
+
+1. Equipment occupied slot: short tap selects.
+2. Switch to another occupied equipment slot.
+3. Equipment → backpack drag with small movement inside GestureDetector tap-square.
+4. Equipment → backpack drag with movement outside tap-square.
+5. Equipment drag released on invalid target.
+6. Equipment drag cancelled / touch focus cancelled.
+7. After each drag outcome, next ordinary tap selects normally (no stale suppression).
+8. Bag → compatible equipment still works.
+9. Backpack → Quickbar potion binding remains unchanged.
+10. Quickbar → equipment behavior remains unchanged.
+11. Equipment → bag preserves the same InstanceId.
+12. DoubleTap remains a known separate unresolved issue; do not treat it as fixed by this patch.
+
+## Status
+
+- Patch prepared and statically checked only.
+- Not built, installed, or runtime-tested.
+- Do not mark Companion selection or DoubleTap as resolved until the user reports the runtime matrix.
