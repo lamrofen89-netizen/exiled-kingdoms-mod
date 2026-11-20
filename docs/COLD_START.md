@@ -353,3 +353,26 @@ The user's statement that cases 1–6 passed applies to the DragTap test matrix;
 
 Continue a separate Companion Grimoire UI audit against the exact `smali(20261120-042606).zip` archive. Keep ItemManager, InstanceId creation/transfer rules, and existing unequip transactions unchanged. Use narrow UI hooks or helper code where possible, and update the Grimoire journal after each verified stage.
 
+---
+
+## Continuity addendum — 2026-11-20 (Companion Grimoire follow-up source audit)
+
+Against the latest user archive `smali(20261120-042606).zip`, SHA-256 `81da027dbd9d3383a02bae2f2d5af2590cb9bbfdb06f1459960f8342c1cce107` (4,937 ZIP entries; 4,720 Smali files; ZIP CRC passed):
+
+### Confirmed findings
+
+- Companion DoubleTap is not missing: `SlotTap` contains a 450 ms timer and calls `handleEquipmentSlotDoubleTap(I)V`. The defect is timer lifetime. First-tap selection calls `showSlotTooltip()` → `render()`, which clears/rebuilds the equipment tables and creates new `SlotTap` objects. Listener-owned `hasLastTap/lastTapTime` is lost before the second tap. Hero stores equivalent state on its persistent `GrimoireGearV5` controller.
+- Companion empty equipment slot taps return early in `showSlotTooltip()`. Hero handles empty-slot taps: equip a compatible selected bag item, otherwise clear selection and show localized empty-slot feedback.
+- Companion already highlights compatible empty equipment targets for a selected bag item. Preserve its companion-specific class eligibility, slot mapping, ring handling, and two-handed/offhand restriction. Do not add a permanent generic empty-slot selection highlight: Hero does not do that.
+- Occupied equipment-slot switching passed in the user's DragTap test matrix (cases 1–6). Treat it as runtime-confirmed for those tested scenarios, not an active unresolved defect.
+
+### Next implementation stage
+
+1. Move DoubleTap pending slot/time state to the persistent Companion Grimoire controller or a stable helper. Route taps through a parent method so render-created listeners share one state.
+2. Reset pending state on long press, drag suppression, invalid/stale selection, and successful double-tap unequip.
+3. Preserve the existing selected-slot + physical-item-ID revalidation before invoking the existing unequip transaction.
+4. Make empty-slot taps follow Hero's selection clearing and localized empty-slot feedback, without disturbing valid bag→equipment equip or current accepted-target highlighting.
+5. Keep ItemManager, InstanceId, unequip transactions, Hero Grimoire and Quickbar unchanged.
+
+This is source audit only. No code patch, Apktool build, installation, or runtime result is claimed. See [the detailed Companion Grimoire journal](grimoire-unification/updates/2026-11-20_companion_equipment_drag_tap_order_patch.md).
+
