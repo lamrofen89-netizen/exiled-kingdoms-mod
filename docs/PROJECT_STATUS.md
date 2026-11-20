@@ -139,3 +139,26 @@ Against `smali(20261120-042606).zip` (SHA-256 `81da027dbd9d3383a02bae2f2d5af2590
 
 No code changed and no APK build was performed in this audit stage. Implementation direction: parent-owned stable DoubleTap state and Hero-equivalent empty-slot handling. Keep ItemManager/InstanceId transactions, Hero Grimoire and Quickbar unchanged. Detailed analysis appended to [the DragTap patch journal](grimoire-unification/updates/2026-11-20_companion_equipment_drag_tap_order_patch.md).
 
+
+
+## Current source override — 2026-11-20 (register-crash investigation)
+
+The following source baseline and active issue supersede older source dates and stale Grimoire status above.
+
+### Current user-provided archive
+
+- Archive: `smali.zip` (uploaded for the new dialogue on 2026-11-20).
+- Size: 5,632,848 bytes; ZIP entries: 4,938; Smali files: 4,721.
+- ZIP CRC: passed.
+- SHA-256: `647aeaec9eef2320a6ab81f28b0a63a1de89131b090536177987dee2c515a86b`.
+- Supersedes the previous `smali(20261120-042606).zip` baseline SHA `81da027dbd9d3383a02bae2f2d5af2590cb9bbfdb06f1459960f8342c1cce107`.
+
+### Active Companion Grimoire crash
+
+- User reports a crash when opening Companion Grimoire. The cause was already established in the preceding dialogue as a **Smali register problem**.
+- Do not reopen logging, listener-order, DoubleTap, or empty-slot behavior as competing explanations for this crash. Those are separate UI concerns.
+- Next action: recover the exact offending method/register from the prior build/crash evidence, inspect that method in this exact archive, and make a minimal register correction. This status note does not invent an offending method or register number.
+- Keep DragTap v1.1's user-confirmed behavior unchanged. ItemManager, InstanceId, transfer transactions, Hero Grimoire and Quickbar remain out of scope.
+- No source edit, APK build, install or runtime test has been performed against this new archive yet.
+
+The cold-start handoff contains the full startup protocol and archive details.
