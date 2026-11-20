@@ -144,3 +144,11 @@ No active source Smali has been modified. No approved patch has been produced. N
 - Both Spawn schemas expose classifier inputs `spawn_ID`, `attributes`, `spriteName`, `characterclass`; neither has a family/quirk field. Active bestiary: 607 unique records, 169 blank attributes, so attributes-only classification is invalid.
 - Hybrid defines 39 named quirks plus NONE. Ordinary assignment is deterministic and normally selects one trait; family thresholds are 10%, 12% or 20%. MobQuirks spans combat, defense, stats, movement, hit/death and XP paths.
 - Full evidence and unresolved active hook mapping: Volume 4, “MobAbilities / MobQuirks: runtime state, classifier inputs and integration surface”.
+
+
+### MobAbilities/MobQuirks — active Spawn.attributes audit (2026-11-20)
+- Active `rules(8).zip` has 607 Spawn records; 169 have blank `attributes`. Compared against Hybrid's 412 records, 75 of those blank active records have a matching Hybrid Spawn ID and all 75 are also blank in Hybrid. The remaining 94 have no matching Hybrid Spawn ID.
+- Active `AttributesSet(String)` recognizes 26 exact bracketed tags. `[human]` is present in some active rows but is not recognized by this parser.
+- `attributes` is gameplay data, not just a MobAbilities label: active consumers include GameStats kill categories, NPC death/reward handling, NPC growth initialization, CharacterSheet robot/shadow/giant/shield checks, and Character vampire/beast/shapechanger/silver combat paths.
+- **Disposition:** do not mass-fill the 169 blanks. Hybrid supplies no replacement tags for the 75 shared blanks and no corresponding rows for the other 94. Keep the MobAbilities classifier multi-input (`spawn_ID`, `attributes`, `spriteName`, `characterclass`). Any future attribute correction must be per-Spawn, justified against Hybrid classifier/ability branches and audited against all active consumers.
+- Detailed evidence: Volume 4, “MobAbilities/MobQuirks follow-up: audit of blank Spawn.attributes”.
