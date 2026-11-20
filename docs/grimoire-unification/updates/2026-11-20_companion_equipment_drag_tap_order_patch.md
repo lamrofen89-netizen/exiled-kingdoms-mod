@@ -149,3 +149,45 @@ Do not describe v1.1 as a general Companion Grimoire fix or as completing Grimoi
 - ItemManager transfer/identity transaction logic remains out of scope for the next UI investigation.
 - No independent APK build claim is made here.
 
+## Follow-up source audit — DoubleTap lifetime and empty-slot behavior (2026-11-20)
+
+Inspected the exact current archive `smali(20261120-042606).zip`, SHA-256 `81da027dbd9d3383a02bae2f2d5af2590cb9bbfdb06f1459960f8342c1cce107`. ZIP CRC passed (4,937 entries; 4,720 Smali files). No source edits or APK build were performed in this audit stage.
+
+### Finding A — DoubleTap logic exists, but its state owner is wrong
+
+Current `GrimoireCompanionGearV5$SlotTap.smali` already contains:
+- `lastTapTime:J`
+- `hasLastTap:Z`
+- `SystemClock.uptimeMillis()`
+- 450 ms threshold (`0x1c2`)
+- dispatch to `handleEquipmentSlotDoubleTap(I)V`
+
+The current parent `GrimoireCompanionGearV5.showSlotTooltip(I)V` selects the occupied slot and calls `render()`. Parent `render()` clears both page tables and calls `buildSlots()`; `makeSlot()` creates a new `SlotTap` for each equipment Table. Therefore the listener-local `hasLastTap/lastTapTime` state is discarded by the render triggered by the first tap. The next tap reaches a new listener with `hasLastTap=false`. This is a source-confirmed lifetime defect, not a missing timer implementation.
+
+Hero comparison: `GrimoireGearV5.tap(GearSlot)` stores `lastTap` and `lastTapTime` on the persistent GrimoireGearV5 controller, not on a disposable per-slot listener. It uses the controller's clock and the same 450 ms interval. Companion should use persistent parent-owned tap state (or an equivalent stable helper), while retaining the existing companion-specific slot/item revalidation in `handleEquipmentSlotDoubleTap`.
+
+Long-press must cancel the pending parent-level double-tap state. A tap on a different equipment slot must replace the pending slot/time rather than accidentally combining two different slots.
+
+### Finding B — empty-slot click behavior differs from Hero
+
+Companion `makeSlot()` already implements accepted-target highlighting for a selected backpack item. It checks class eligibility, item-to-slot mapping, ring alternatives, and the two-handed main-hand/offhand restriction. Preserve this behavior.
+
+However, Companion `showSlotTooltip(I)V` returns immediately when the physical equipment slot is empty. Thus a tap on an empty slot with no valid bag→slot equip operation produces no Hero-equivalent feedback and does not clear stale selection.
+
+Hero `GrimoireGearV5.tap(GearSlot)` handles an empty equipment slot explicitly: if a compatible selected backpack item exists, it equips; otherwise it clears selection and displays the localized empty-slot message. Hero's `select()` also clears selection if the resulting slot has no item. Hero does not persistently highlight an empty slot as selected. Therefore the parity target is empty-slot click handling and feedback, not permanent generic empty-slot highlighting. Keep Companion's valid-target highlight.
+
+### Finding C — occupied-slot switching
+
+Companion `showSlotTooltip()` normal branch updates `selectedItemId`, `selectedSlot`, and `selectedFromSlot` for a different occupied slot and calls `render()`. The user's latest DragTap matrix cases 1–6 are reported passed, which includes the tested occupied-slot switching case. Treat that tested path as runtime-confirmed; do not reopen it as an active defect absent a new contrary report.
+
+### Implementation direction (not yet patched)
+
+1. Move Companion double-tap timing/slot identity from `SlotTap` instances into persistent state owned by `GrimoireCompanionGearV5` (or a stable helper).
+2. Route equipment taps through one parent method so all recreated listeners consult/update the same state.
+3. Clear pending state on long press, drag suppression, invalid/stale slot state, and after a successful double-tap unequip.
+4. Revalidate selected slot and physical item ID immediately before calling the existing `unequipSlot(I)V`; do not alter the transaction itself.
+5. Implement Hero-equivalent empty-slot click feedback/selection clearing while preserving valid-target highlighting and companion eligibility checks.
+6. Leave ItemManager, InstanceId, bag/equipment transactions, Hero Grimoire, and Quickbar behavior unchanged.
+
+No patch is claimed in this section. This is source analysis and an implementation plan only.
+
