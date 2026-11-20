@@ -828,3 +828,17 @@ A static filter of the 169 rows for `AI=patroller` and active faction names conf
 | Monk (3) | `mad_monk`, `mad_monk_healer`, `master_monk` |
 
 This 32-record subset is the practical next audit boundary for checking whether blank attributes suppress a Hybrid ability parameter or whether the family/ability logic already falls back to Spawn ID/class. It is not evidence that any attribute should be added.
+
+
+**Ability-branch check for the 32 hostile Patroller candidates**
+The Hybrid `Family` enum order and `abilitiesFor()` packed-switch were inspected together; family labels alone are not enough because the switch is ordinal-based. For the 32 blank-attribute candidates, the selected branches are:
+- Soldier: `palm_strike`.
+- Construct: no family ability is added by the switch.
+- Wyvern: `stone_fist`.
+- Batrax: `tongue`.
+- Monk: `curse` and `repel`.
+- Bandit: conditional `shield_bash` when `[shield]` is present; otherwise `cleave`.
+
+The three blank-attribute Bandit candidates are `erhar_hostile` (iron_shortsword), `bandit_male1` (iron_dagger) and `arena_roga1` (medium_bow2). Their current weapon IDs do not indicate a shield; this is not conclusive proof about their complete equipment, but no positive evidence currently supports adding `[shield]` to any of them.
+
+The precomputed Fire/Cold/Toxic damage-type selection in `abilitiesFor()` is used by other family branches; it does not create a demonstrated missing-attribute requirement for these 32 candidates. No candidate in this filtered set currently has a source-backed reason to receive a new attribute tag.
