@@ -63,3 +63,6 @@ The project remains in Hybrid-vs-active source/data research. No active Smali so
 
 
 - The 18 shared Spawn attribute differences include 15 shared active `[human]` tags absent in Hybrid (plus 5 active-only Spawn IDs carrying `[human]`); the project owner confirms `[human]` is a live custom target marker for the weapon attribute `pizdarez`, although that custom implementation is absent from the inspected Smali/rules baseline and three active-only `[toxic_elemental]` tags. The latter are gameplay-critical: Toxic damage is converted into HP restoration by the active Character damage path. Preserve them rather than normalizing to Hybrid. Family differences are also checked: only neutral `stormknight_captain` changes Soldier→Acid; hostile `zombie_dragon` and `ancient_mummy` retain Dragon/Zombie due to earlier classifier branches. See Volume 4.
+
+
+- Hybrid `MobAbilities.familyOf(Spawn)` does not inspect `[human]`; the 20 active tagged records classify separately as Bandit 14, Caster 4, Soldier 2. Preserve `[human]` as the user-confirmed `pizdarez` target marker, but do not treat it as a MobAbilities family. Exact evidence in Volume 4.
