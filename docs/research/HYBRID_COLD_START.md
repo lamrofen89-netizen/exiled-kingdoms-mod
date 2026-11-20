@@ -168,3 +168,5 @@ No active source Smali has been modified. No approved patch has been produced. N
 - Current inspected Smali baseline `smali(20261119-083834).zip` and `rules(8).zip` do not contain the literal `pizdarez`; active `ItemAttributes.smali` has no such field and vanilla `CharacterSheet.c(String)` delegates to `AttributesSet.a(String)`, which has no `human` branch. This is a source/version coverage gap, not evidence that the user-reported feature is invalid.
 - Preserve all 20 tags. Do not add `human` to vanilla AttributesSet speculatively. When the source containing `pizdarez` is available, trace item parser -> weapon modifier -> target-tag check -> Spawn attributes.
 - Detailed correction and exact Spawn IDs: Volume 4.
+
+- Hybrid `MobAbilities.familyOf(Spawn)` never checks `[human]`. Applying its branch order to the 20 active `[human]` rows gives Bandit 14, Caster 4, Soldier 2. This confirms the marker is orthogonal to MobAbilities family: keep it for `pizdarez`, but do not use it to assign family.
