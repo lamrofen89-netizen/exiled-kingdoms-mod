@@ -66,3 +66,6 @@ The project remains in Hybrid-vs-active source/data research. No active Smali so
 
 
 - Hybrid `MobAbilities.familyOf(Spawn)` does not inspect `[human]`; the 20 active tagged records classify separately as Bandit 14, Caster 4, Soldier 2. Preserve `[human]` as the user-confirmed `pizdarez` target marker, but do not treat it as a MobAbilities family. Exact evidence in Volume 4.
+
+
+- Active damage handling contains a related weapon-target modifier path (`orc_slayer`, `holy`, `banishing`, `beast_slayer`) using `CharacterSheet.c(String)` and adding damage. It is an architectural analogue for `pizdarez`, not proof of its custom parser or formula; the inspected active archive lacks the `pizdarez` field/token. See Volume 4.
