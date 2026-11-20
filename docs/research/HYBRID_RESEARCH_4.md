@@ -813,3 +813,18 @@ Hybrid `MobAbilities.abilitiesFor(Family, Spawn)` reads `Spawn.attributes` for f
 - `[toxic_aura]`: affects the selected damage type in the fallback branch; specific IDs such as `zombie` and `saaldarmelar` also force the Toxic branch.
 
 This is separate from `familyOf()`: an empty attributes field can still yield a specific family, while individual ability parameters may depend on an attribute or an ID fallback. The 169 rows must therefore be audited per ability branch, not "fixed" by filling attributes globally.
+
+
+**Blank-attribute rows narrowed to likely MobAbilities runtime candidates**
+A static filter of the 169 rows for `AI=patroller` and active faction names confirmed hostile to Player (`enemy`, `bandits`, `beasts`, `angrynpc`, `arenah6`) leaves 32 Spawn records. This is only a candidate list: runtime eligibility still excludes summoned NPCs and companions, and map/quest spawn conditions determine whether a record actually appears.
+
+| Hybrid familyOf result | Candidate Spawn IDs |
+|---|---|
+| Soldier (14) | `fugitive_slave_male`, `fugitive_slave_female`, `varannari_hostile_rebel`, `primzar`, `jailer`, `J9_duremas`, `F6_azeran_clone`, `kultist`, `kaktus`, `arena_mage`, `arena_mage1`, `arena_war1`, `domovoy_vr`, `domovoy_vr1` |
+| Construct (5) | `golem_iron_lesser`, `golem_iron`, `golem_iron_1`, `golem_steel`, `golem_03` |
+| Wyvern (4) | `wyvern`, `wyvern_whelp`, `fire_drake`, `ice_drake` |
+| Batrax (3) | `batrax`, `batrax_theurgist`, `batrax_kakrak` |
+| Bandit (3) | `erhar_hostile`, `bandit_male1`, `arena_roga1` |
+| Monk (3) | `mad_monk`, `mad_monk_healer`, `master_monk` |
+
+This 32-record subset is the practical next audit boundary for checking whether blank attributes suppress a Hybrid ability parameter or whether the family/ability logic already falls back to Spawn ID/class. It is not evidence that any attribute should be added.
