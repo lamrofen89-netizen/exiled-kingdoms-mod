@@ -752,3 +752,44 @@ This follow-up maps the principal Hybrid call boundaries to the current active a
 - Exact safe placement for Undying/Loose Bones relative to active death recovery and death attribution.
 - Whether the project should port any of the 39 quirks at all, or only selected Hybrid tactical abilities.
 
+
+
+### MobAbilities/MobQuirks follow-up: audit of blank Spawn.attributes (2026-11-20)
+
+**Baselines inspected**
+- Active Smali: `smali(20261119-083834).zip`, SHA-256 `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`.
+- Active rules: `rules(8).zip`, SHA-256 `074de4cae16660f4cc78d9f7cd464e488cc991267be2804b81c71992c3bf7218`.
+- Hybrid rules: `rules_EK_Hybrid.zip`, SHA-256 `6e48b1dd46bbd214a593d8447ffe6a360c2786f282095db88952901874a79193`.
+- Both bestiary files were read directly from their ZIP archives using Python. No data or Smali files were modified.
+
+**Confirmed counts and comparison**
+- Active `rules/bestiary.txt`: 607 unique Spawn records; 169 have an empty `attributes` column.
+- Hybrid `rules/bestiary.txt`: 412 records.
+- 379 Spawn IDs are shared between active and Hybrid.
+- Of the 169 active blank-attribute records, 75 have a matching Spawn ID in Hybrid. All 75 also have an empty `attributes` field in Hybrid.
+- The other 94 active blank-attribute records have no matching Spawn ID in the inspected Hybrid bestiary.
+- Therefore, the Hybrid bestiary supplies no non-empty replacement attribute value for any of the 169 active blank records. This comparison does not establish that every blank is semantically correct; it establishes that copying Hybrid values cannot fill them.
+
+**Active parser contract**
+- Active `NPC` construction passes `Spawn.attributes` into `CharacterSheet.a(WeaponStats, armor, minlevel, resistances, attributes)`.
+- `CharacterSheet` constructs `AttributesSet(String)`, whose parser lowercases the input and searches for bracketed tokens.
+- The 26 recognized tokens are: `undead`, `goblin`, `orc`, `beast`, `detector`, `outsider`, `aberration`, `nocturne`, `regeneration`, `fire_elemental`, `toxic_elemental`, `ice_elemental`, `shock_elemental`, `ghost`, `toxic_aura`, `shield`, `giant`, `shapechanger`, `immortal`, `silver`, `explosive`, `robot`, `growth`, `shadow`, `explosive_poison`, `vampire`.
+- The literal token `[human]` occurs in active bestiary records but is not recognized by `AttributesSet(String)`; it does not set an AttributesSet flag. Do not assume arbitrary bracketed text becomes a runtime attribute.
+
+**Why blanket-filling is unsafe**
+The active flags are not merely descriptive classifier labels. Confirmed consumers include:
+- `GameStats.a(AttributesSet)`: increments killed-beast, killed-goblin, killed-orc, killed-undead, killed-outsider and killed-aberration counters from the corresponding flags.
+- `NPC.E()`: checks `undead` and `outsider` in its death/reward path.
+- `NPC` initialization: checks `growth` and initializes `growthTime`.
+- `CharacterSheet.S()/T()`: use `robot` and `shadow` in immunity/property checks; `CharacterSheet.U()` uses `giant`; the shield-property check reads `AttributesSet.shield`.
+- `Character` combat handling: uses `vampire` in HIT processing; damage calculation reads `beast`, `shapechanger` and the target's `silver` state.
+- Additional recognized flags are consumed inside `AttributesSet` methods and other active code; each proposed value must be checked against its actual consumers before changing data.
+
+**Interpretation / disposition**
+- The 169 blank fields are not a batch of proven missing values. For the 75 shared records, Hybrid confirms the same blank state. For the remaining 94, Hybrid provides no matching record.
+- The MobAbilities family classifier must continue to use its combined inputs (`spawn_ID`, `attributes`, `spriteName`, `characterclass`) rather than making `attributes` mandatory. Existing evidence already shows that the classifier can classify records with blank attributes from the other inputs.
+- Do not populate blanks merely to make the classifier easier. First identify a concrete MobAbilities/MobQuirks behavior that cannot be resolved from the existing Spawn fields, then determine whether an attribute addition is both semantically correct and safe for all active consumers.
+- If a genuinely missing semantic tag is found, treat it as a targeted bestiary correction with a per-Spawn justification and regression review, not as a general normalization pass.
+
+**Next research step**
+Build a per-Spawn exception list only for cases where Hybrid's classifier/ability logic gives a different result or requires a tag that the active record lacks. For each candidate, inspect active Spawn data, the active `AttributesSet` consumers, and the Hybrid `familyOf()/abilitiesFor()` branch before proposing a value. No bestiary patch is authorized or prepared at this stage.
