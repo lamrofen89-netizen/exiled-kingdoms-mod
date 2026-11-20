@@ -424,3 +424,14 @@ The default ActorGestureListener GestureDetector uses a 1.1-second long-press du
 A suspected render-during-drag cancellation was checked against Scene2D source. `render()` clears Table children; `Group.clearChildren()` detaches children by setting Stage/parent to null but does not call Stage.unfocus/cancelTouchFocus. Stage retains registered touch-focus records for subsequent touchUp. Therefore drag cancellation by this render is not established. No code change or patch is justified from this static audit alone.
 
 Detailed evidence and next runtime checks: [EquipmentLongPress recovery audit](grimoire-unification/updates/2026-11-20_equipment_long_press_recovery.md). No Apktool build, APK install, launch or in-game long-press test is claimed.
+
+
+## Companion Grimoire drag feedback checkpoint — 2026-11-21
+
+- New user source baseline: `smali.zip`, 5,637,752 bytes, 4,940 ZIP entries, 4,723 Smali files, ZIP CRC passed, SHA-256 `ad57b3770d7b3c7839e0bfa9f47e1e4dc77fbae949832e5f2effed24c6426145`. This supersedes the 2026-11-20 baseline `ddc7e6a0...` for this workstream.
+- User confirms equipment→backpack drag unequip works. User reports no accepted equipment-slot highlighting and no Ghost icon.
+- Confirmed Ghost root cause: `Stage.touchDown()` obtains `InputEvent` from the pool, dispatches it, then returns it to the pool before returning. `BagDrag.touchDown()` stores that object in `lastEvent`; `startLongDrag()` later passes the stale pooled object to `beginGhost()`. Replace saved event with Stage + scalar stage coordinates.
+- Confirmed highlight gap: `makeSlot()` selects `slot_lit` from normal selection fields only; there is no parent-owned drag item/source state available to target slot frame selection.
+- Preserve `dragUnequipToBag()`, `unequipSlot()`, `moveBagSlot()`, Quickbar transaction paths and ItemManager InstanceId behavior. Implement visual feedback only.
+- Detailed audit: [2026-11-21 Companion drag feedback audit](grimoire-unification/updates/2026-11-21_companion_drag_feedback_audit.md).
+- No visual patch, APK build or runtime test of a fix yet. `item_manager_debug_10.txt` only contains session start/UI lifecycle and is not useful drag evidence; raw log remains unpublished.
