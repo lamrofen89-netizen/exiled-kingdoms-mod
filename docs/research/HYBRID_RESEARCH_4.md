@@ -713,3 +713,42 @@ This is why MobQuirks cannot be treated as a passive list of stat modifiers. Its
 - Cross-reload stability of Hybrid stableRoll has not been established for active NPC unique-ID allocation.
 - Which subset of the 39 quirks and family abilities is intended for eventual adoption remains a project-scope decision.
 
+
+
+## MobAbilities/MobQuirks: first-pass active hook map (2026-11-20)
+
+This follow-up maps the principal Hybrid call boundaries to the current active archive. It identifies candidate seams only; it does not authorize or perform edits.
+
+| Hybrid behavior / caller | Active counterpart or candidate | Compatibility finding |
+|---|---|---|
+| `MobAbilities.attackSpeed(CharacterSheet)` and `MobQuirks.attackSpeed` | `CharacterSheet.H()I` -> `SheetBonus.b(CharacterSheet, weaponType)F` | Active method composes weapon speed for both hardcoded and inventory weapons. Any future modifier must compose with active Rapid Fire/Flurry behavior rather than replace it. |
+| `MobAbilities.moveSpeed(CharacterSheet)` and `MobQuirks.moveSpeed` | `Character.I()F` | Active method applies actor-state overrides, slow/rooted/speed statuses, `speedModifier` and `h0()`. A Mob-specific multiplier must preserve these branches and be restricted to the intended NPC. |
+| `MobAbilities.combatTick(NPC,target)` / `onFightTick(NPC)` | `PatrollerAI.update(I)V` -> active `MobBrain.onCombatTick(NPC)` | Active callback is a usable tactical seam, but it runs after AIWrapper consumables and the first AISkillUsage phase. It cannot retroactively preempt those actions. |
+| `MobAbilities.defense(NPC,...)` | Hybrid caller: `SetEffects.modifyIncomingSets(...)`; active candidate: target-side Character damage processing | Active archive has no `SetEffects.smali`. Do not port that wrapper wholesale. The active Character damage resolver must be mapped component-by-component before choosing a defensive hook. |
+| `MobAbilities.onHit(NPC,...)` | Hybrid caller: `SetEffects.afterContactSets(...)`; active candidate: central `Character.a(String,int,String)V` HIT receiver with `receivedDamage` | Active stores DamageData in `Character.receivedDamage` through the four-argument message overload, then enters the shared message handler. This is a candidate contact boundary, but active event ordering differs and must be preserved. |
+| `MobQuirks.onDeath(NPC)` / `MobAbilities.lootRolls` / `xpMultiplier` | `NPC.E()V` | Active death method has early regeneration/immortality/companion recovery branches before the true death/reward path. Any death/loot/XP hook must not run on those recoverable branches. |
+| `MobAbilities.afterDamage(Character)` -> Undying/Loose Bones | Active `Character.a(Damage,int,boolean,int)V` and virtual `MapActor.E()V` dispatch into `NPC.E()V` | The active resolver owns HP application and terminal state dispatch. A resurrection mechanic needs to intercept the correct lethal transition without bypassing existing regeneration, immortal and companion logic. |
+| Hybrid Mob state cache | Active `CharacterSheet.effects` exists, but active `CharacterEffects` has no `mob` field | No drop-in cache slot. A new state owner and lifecycle policy are required before any of these hooks can safely consume per-NPC trait state. |
+
+### Additional source-level distinctions
+
+- Hybrid `MobAbilities.defense` is called from `SetEffects.modifyIncomingSets`, not directly from the base Character class. Hybrid `MobAbilities.onHit` is called from `SetEffects.afterContactSets`. These are distinct incoming-damage and post-contact phases.
+- Active archive has neither `SetEffects.smali` nor Hybrid `CombatPassives.smali`. The active implementation has its own direct damage/status logic in Character and the existing mod hooks. Therefore matching names or method order from Hybrid cannot be assumed.
+- Active `Character.a(String,int,String,DamageData)V` only stores non-null DamageData in `receivedDamage` and delegates to the three-argument handler. This establishes where the data enters, but the exact safe hook must be selected inside the relevant HIT branch, not in the generic message preamble.
+- Active `NPC.E()V` begins by evaluating regeneration, immortality and companion recovery. The actual death path occurs later in the method; the full method must be re-read before any future insertion.
+
+### CONFIRMED
+
+- Active attack-speed and movement-speed calculation methods are `CharacterSheet.H()I` and `Character.I()F`.
+- Active MobBrain combat callback is placed inside PatrollerAI and runs after AIWrapper and the first AISkillUsage phase.
+- Hybrid incoming defense and post-contact quirk handling are routed through separate SetEffects methods.
+- Active has no SetEffects class; active damage handling is centered in Character and NPC methods.
+- Active NPC death has recovery branches before actual death/reward processing.
+
+### UNRESOLVED
+
+- Exact active per-component insertion points for MobQuirks defensive mitigation, Battle-reader, and on-hit effects.
+- Whether all selected MobQuirks can share one state service or need separate state records.
+- Exact safe placement for Undying/Loose Bones relative to active death recovery and death attribution.
+- Whether the project should port any of the 39 quirks at all, or only selected Hybrid tactical abilities.
+
