@@ -434,4 +434,5 @@ Detailed evidence and next runtime checks: [EquipmentLongPress recovery audit](g
 - Confirmed highlight gap: `makeSlot()` selects `slot_lit` from normal selection fields only; there is no parent-owned drag item/source state available to target slot frame selection.
 - Preserve `dragUnequipToBag()`, `unequipSlot()`, `moveBagSlot()`, Quickbar transaction paths and ItemManager InstanceId behavior. Implement visual feedback only.
 - Detailed audit: [2026-11-21 Companion drag feedback audit](grimoire-unification/updates/2026-11-21_companion_drag_feedback_audit.md).
-- No visual patch, APK build or runtime test of a fix yet. `item_manager_debug_10.txt` only contains session start/UI lifecycle and is not useful drag evidence; raw log remains unpublished.
+- Candidate visual-only patch prepared locally: `Companion_Grimoire_Drag_Feedback_patch_v1.zip`, SHA-256 `7cc0f2d78152ccd1a665a8f5568704bf16981133e1404e34f5208b358169d05a`; static checks passed, but no Apktool build or runtime test. Patch notes: `patches/Companion_Grimoire_Drag_Feedback_patch_v1.md`.
+- `item_manager_debug_10.txt` only contains session start/UI lifecycle and is not useful drag evidence; raw log remains unpublished.
