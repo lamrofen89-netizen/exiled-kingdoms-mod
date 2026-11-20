@@ -137,6 +137,8 @@ No active source Smali has been modified. No approved patch has been produced. N
 
  
 ### MobAbilities / MobQuirks architecture (2026-11-20)
+- First-pass active hook map: attack speed `CharacterSheet.H()` via `SheetBonus.b()`; movement speed `Character.I()`; tactical combat `PatrollerAI.update()` via `MobBrain.onCombatTick`; death/loot/XP `NPC.E()`; target-side HIT contact enters through `Character.a(String,int,String,DamageData)` and is handled by the shared message handler. Hybrid defensive and post-contact quirks are routed through separate `SetEffects.modifyIncomingSets` and `afterContactSets` methods, but active has no SetEffects class. Full distinctions and unresolved insertion points are in Volume 4.
+
 - Hybrid `MobAbilities.ensure(NPC)` owns a transient per-NPC `MobAbilities$Mob` record cached in `CharacterEffects.mob`. The record holds family/tier/abilities, quirk state, cooldowns, combat timers, shields, resurrection and other runtime state.
 - Active `CharacterEffects` has no Mob field; active `MobBrain` callbacks are only a PatrollerAI extension seam and do not reproduce the broader system.
 - Both Spawn schemas expose classifier inputs `spawn_ID`, `attributes`, `spriteName`, `characterclass`; neither has a family/quirk field. Active bestiary: 607 unique records, 169 blank attributes, so attributes-only classification is invalid.
