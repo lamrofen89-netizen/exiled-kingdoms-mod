@@ -162,3 +162,14 @@ The following source baseline and active issue supersede older source dates and 
 - No source edit, APK build, install or runtime test has been performed against this new archive yet.
 
 The cold-start handoff contains the full startup protocol and archive details.
+
+
+## Companion Grimoire EquipmentLongPress recovery — 2026-11-20
+
+- New authoritative user-uploaded source: `smali.zip`, 5,637,419 bytes, 4,940 ZIP entries, 4,723 Smali files, ZIP integrity passed, SHA-256 `ddc7e6a0e28ac76e0d50319cce9e8a3e20305bf8ae8c6a3f045fc787e30b8a9a`.
+- User confirmed hotfix v6 was not applied.
+- Current source already contains `GrimoireCompanionGearV5$EquipmentLongPress` with `longPress(Actor, FF)Z`, matching the parent ActorGestureListener signature. `BagDrag.startLongDrag()V` exists and the listener is registered on the equipment Table with the same BagDrag instance.
+- Equipment Table listener order: BagDrag → EquipmentLongPress → SlotTap. Both long-press listeners have separate GestureDetectors; both callbacks return true. EquipmentLongPress starts the ghost; SlotTap sets its longPressed flag, clears the pending double-tap candidate, and invokes the slot tooltip/render path.
+- Scene2D lifecycle inspection does not confirm that render cancels the drag: Group.clearChildren() detaches children without calling Stage.unfocus/cancelTouchFocus, and Stage retains registered touch-focus records.
+- No source edit or patch was made. No Apktool build, install, launch or runtime test was performed. Next step is the focused in-game long-press/drag matrix in the linked audit.
+- Full evidence: [EquipmentLongPress recovery audit](grimoire-unification/updates/2026-11-20_equipment_long_press_recovery.md).
