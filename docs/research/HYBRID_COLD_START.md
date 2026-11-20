@@ -134,3 +134,11 @@ Research remains active. Continue auditing Hybrid features and comparing their d
 ## Implementation/test status
 
 No active source Smali has been modified. No approved patch has been produced. No APK has been built and no runtime test has been performed.
+
+ 
+### MobAbilities / MobQuirks architecture (2026-11-20)
+- Hybrid `MobAbilities.ensure(NPC)` owns a transient per-NPC `MobAbilities$Mob` record cached in `CharacterEffects.mob`. The record holds family/tier/abilities, quirk state, cooldowns, combat timers, shields, resurrection and other runtime state.
+- Active `CharacterEffects` has no Mob field; active `MobBrain` callbacks are only a PatrollerAI extension seam and do not reproduce the broader system.
+- Both Spawn schemas expose classifier inputs `spawn_ID`, `attributes`, `spriteName`, `characterclass`; neither has a family/quirk field. Active bestiary: 607 unique records, 169 blank attributes, so attributes-only classification is invalid.
+- Hybrid defines 39 named quirks plus NONE. Ordinary assignment is deterministic and normally selects one trait; family thresholds are 10%, 12% or 20%. MobQuirks spans combat, defense, stats, movement, hit/death and XP paths.
+- Full evidence and unresolved active hook mapping: Volume 4, “MobAbilities / MobQuirks: runtime state, classifier inputs and integration surface”.
