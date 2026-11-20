@@ -183,3 +183,12 @@ The cold-start handoff contains the full startup protocol and archive details.
 - Source-confirmed highlight gap: `makeSlot()` only uses normal selection state; drag state is private to `BagDrag` and never drives equipment slot backgrounds.
 - Next implementation: visual-only drag state + target frame refresh + stable Ghost coordinates. Do not modify the confirmed movement or ItemManager transfer routes.
 - Candidate patch prepared locally: `Companion_Grimoire_Drag_Feedback_patch_v1.zip`, SHA-256 `7cc0f2d78152ccd1a665a8f5568704bf16981133e1404e34f5208b358169d05a`; static checks passed, but no Apktool build or runtime validation. See [audit](grimoire-unification/updates/2026-11-21_companion_drag_feedback_audit.md) and [patch notes](../patches/Companion_Grimoire_Drag_Feedback_patch_v1.md).
+
+
+## Companion Grimoire regression review — 2026-11-21
+
+- User runtime feedback on drag feedback v1: Ghost, movement, cancellation and bag→equipment feedback work; equipment→backpack drop does not unequip; highlight is too faint; bag→bag movement by drag/tap fails.
+- Current Smali baseline verified: `smali(20261120-214248).zip`, SHA-256 `a44306846176ab7335a8b77600f63819f2ed28d27448aa602f86b664fb703133`.
+- Source diagnosis: release target hit-test currently occurs after `endDragFeedback()` rebuilds tables; tap-to-move is not implemented in `BagTap`; hero uses explicit `hover`/`accept` visuals absent from companion path.
+- Next patch will address target hit-test ordering, tap-to-move parity, and highlight contrast while preserving transfer/InstanceId logic. No patch yet.
+- Details: [regression review](grimoire-unification/updates/2026-11-21_companion_drag_feedback_regression_review.md).
