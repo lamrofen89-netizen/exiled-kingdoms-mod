@@ -859,3 +859,31 @@ The active game does consume `toxic_elemental`:
 **Confirmed effect:** Toxic damage heals a character with `[toxic_elemental]` rather than damaging it. The active-only tags on `zombie_dragon`, `stormknight_captain` and `ancient_mummy` must therefore be preserved unless a separate gameplay rebalance explicitly changes this behavior. Do not normalize these active records to Hybrid's older attribute strings.
 
 This also confirms why the attributes audit must compare active runtime consumers, not only Hybrid's family classifier. The three active tags have no family effect for the hostile Zombie Dragon and Ancient Mummy due to earlier classifier branches; Stormknight's family result differs but it is neutral. Their active Toxic-healing behavior is a separate, real gameplay difference.
+
+
+### Correction: `[human]` is a mod-defined weapon-target marker (2026-11-20)
+
+**USER-CONFIRMED PROJECT BEHAVIOR**
+- The project owner confirms that the mod has a weapon attribute named `pizdarez`.
+- Weapons carrying `pizdarez` apply its effect to targets carrying the bestiary tag `[human]`.
+- Therefore `[human]` is an active custom target marker and must be preserved. It is not safe to call it unused or remove it merely because vanilla `AttributesSet` does not parse it.
+- This is a user-confirmed behavior, not independently verified from the currently inspected source archive.
+
+**Data inventory**
+- Active `rules(8).zip` contains 20 Spawn records with `[human]`.
+- 15 of those IDs also exist in Hybrid's bestiary, where the `[human]` tag is absent.
+- The other 5 active records have no Hybrid counterpart: `bandit_mage`, `bandit_mage_fire`, `bandit_mage_light`, `bandit_male_bow`, `outlaw_mag`.
+- The 15 shared records are: `bandit_male`, `bandit_ranged`, `bandit_female_elite`, `bandit_male_elite`, `bandit_male_assasin`, `outlaw`, `outlaw_archer`, `outlaw_chief`, `outlaw_archer_elite`, `outlaw_king`, `male_nightblade`, `female_nightblade`, `cultist_male`, `adventurer_1`, `adventurer_2`.
+
+**Current-source verification gap**
+- In the inspected active Smali baseline `smali(20261119-083834).zip`, SHA-256 `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`, the literal `pizdarez` does not occur in any Smali file.
+- Active `ItemAttributes.smali` exposes the parsed item-attribute fields `orc_slayer`, `beast_slayer`, `banishing`, `holy`, and the other listed vanilla item modifiers; it has no `pizdarez` field in this archive.
+- Active `CharacterSheet.c(String)` delegates to `AttributesSet.a(String)`; the latter has no `human` branch. This confirms only that the vanilla generic attribute accessor does not recognize `human`. It does **not** invalidate the project owner's report of a separate custom weapon-target mechanism.
+- The inspected `rules(8).zip` has no literal `pizdarez` in `items.txt`. Thus the exact implementation and source version for the custom property are not represented in the current archive pair.
+
+**Disposition**
+- Treat `[human]` as a reserved, active mod-defined target tag.
+- Preserve all 20 current `[human]` records; do not normalize them against Hybrid.
+- Do not try to add `human` to vanilla `AttributesSet` as a speculative fix. The custom weapon mechanism may use a separate raw-tag or modifier path.
+- When the source version containing `pizdarez` is available, trace the complete path: item text/parser -> stored weapon attribute -> damage/target check -> target Spawn attributes. Verify whether it reads raw Spawn attributes, a custom tag registry, or another helper.
+- The previous statement that `[human]` was simply an unrecognized/unused token is superseded. Correct interpretation: vanilla parser-unrecognized, but user-confirmed active custom target marker.
