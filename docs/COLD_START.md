@@ -272,3 +272,37 @@ This addendum is the newest handoff state. Where older text in this file conflic
 ### Immediate continuation point
 
 Resume by reconciling the latest “Аудит холодного старта” findings with the current GitHub Grimoire notes and the 2026-11-19 source baseline. Do not edit Smali until the exact archive is present and the relevant event paths/signatures are verified. Keep Hero equipment → Quickbar untouched. Then continue only the unresolved Companion Quickbar and Companion selection/highlighting cases, preserving the prior test matrix and patch lineage.
+
+
+---
+
+## Continuity addendum — 2026-11-20 (Companion equipment tap/drag arbitration patch)
+
+### New authoritative Smali baseline
+
+- User-uploaded `smali.zip`: 5,631,101 bytes; 4,937 ZIP entries; 4,720 Smali files; ZIP CRC passed.
+- SHA-256: `593a6bd44d472214b820ccfc2bcee827e85e19c2a46080824206ed0101d7543f`.
+- This supersedes the previous Grimoire baseline `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`.
+
+### New exact Scene2D finding
+
+- `Actor.notify` iterates listeners in registration order.
+- `Stage.addTouchFocus` appends focus entries; `Stage.touchUp` snapshots and processes them in array order.
+- Equipment cells previously registered `SlotTap` before `BagDrag`. Consequently SlotTap's GestureDetector could process tap before BagDrag marked an equipment-origin drag as ended.
+- The patch reverses registration order for equipment only, marks equipment-origin drag completion before drop resolution, clears stale suppression at the next SlotTap touchDown, and clears it after normal SlotTap touchUp even if GestureDetector did not emit tap.
+- Synthetic touch-focus cancellation is excluded from setting the suppression flag.
+- Exact method signatures and callback dispatch were checked against the same archive.
+
+### Patch
+
+- `Companion_Equipment_DragTap_Order_patch_v1.zip`
+- SHA-256: `057f84f3d4c5a6da727d0bc37e6f30f3d7adae6797493301855cb71edf704b0a`
+- Three modified Smali files only: `GrimoireCompanionGearV5.smali`, `GrimoireCompanionGearV5$BagDrag.smali`, `GrimoireCompanionGearV5$SlotTap.smali`.
+- ZIP CRC and static label/register checks passed.
+- No Smali assembler/Apktool build, APK installation, launch, or runtime test was performed.
+- DoubleTap remains unresolved because per-listener timestamp state is destroyed by render. Empty-slot selection remains a separate UX behavior. The Log 19 failure to switch between occupied slots is not yet explained by the source and must be tested separately.
+- Full evidence and runtime matrix: [2026-11-20 patch audit](grimoire-unification/updates/2026-11-20_companion_equipment_drag_tap_order_patch.md).
+
+### Immediate next step
+
+Have the user apply this three-file patch to the exact `593a6bd4...` baseline, build/install it, and run the focused drag/tap matrix in the linked journal. Do not claim success before runtime results. Keep ItemManager, InstanceId, Hero Grimoire, Backpack and Quickbar behavior out of scope except for regression checks.
