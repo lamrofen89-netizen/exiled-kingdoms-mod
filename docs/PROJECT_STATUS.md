@@ -109,3 +109,11 @@ The detailed recovery state is maintained in [COLD_START.md](COLD_START.md). Key
 - Static ZIP, labels, register bounds and inherited callback signatures checked. No assembler/Apktool build, APK install, launch or runtime test has been performed.
 - DoubleTap remains unresolved (timestamp is still held in a listener destroyed by render); empty-slot selection remains separate; Log 19 occupied-slot switching symptom remains unexplained.
 - Runtime matrix and exact implementation evidence: [2026-11-20 patch audit](grimoire-unification/updates/2026-11-20_companion_equipment_drag_tap_order_patch.md).
+
+
+## Companion DragTap patch build correction — 2026-11-20
+
+- Apktool M 2.4.0-261111 rejected patch v1 due to two six-register non-range `invoke-super` instructions in `GrimoireCompanionGearV5$SlotTap.smali`.
+- Corrected replacement v1.1 uses `invoke-super/range {p0 .. p5}` for both inherited callbacks.
+- v1.1 SHA-256: `b4f5757dcf45905064128aa40efaf3e45d59734c5f39badadbfec4418577279d`; same three-file payload; ZIP CRC passed.
+- Build/runtime status remains pending user's retry. See [patch journal](grimoire-unification/updates/2026-11-20_companion_equipment_drag_tap_order_patch.md).
