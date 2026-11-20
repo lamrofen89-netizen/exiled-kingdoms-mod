@@ -60,8 +60,10 @@ User explicitly confirmed equipment→backpack drag-to-unequip works. Do not cha
 
 - User runtime confirmation: equipment→backpack removal works.
 - Source inspection: pooled InputEvent lifecycle and missing drag-to-highlight state confirmed.
-- No code patch produced in this audit.
-- No Apktool build, APK install or runtime test of a visual fix performed.
+- Candidate patch prepared locally: `Companion_Grimoire_Drag_Feedback_patch_v1.zip`, SHA-256 `7cc0f2d78152ccd1a665a8f5568704bf16981133e1404e34f5208b358169d05a`; patch notes: [patch record](../../../patches/Companion_Grimoire_Drag_Feedback_patch_v1.md).
+- Patch contains only `GrimoireCompanionGearV5.smali` and `GrimoireCompanionGearV5$BagDrag.smali`.
+- Static validation passed: ZIP CRC, exactly two files, balanced methods, resolved branch labels, local-register bounds, and checked method signatures.
+- No Apktool assembly, APK build, install, launch or runtime validation of the visual fix performed.
 - Log `item_manager_debug_10.txt` contains only a session-start/UI-lifecycle line; it does not contain drag diagnostic evidence and was not published.
 
 ## Immediate next step
