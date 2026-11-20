@@ -316,3 +316,40 @@ Have the user apply this three-file patch to the exact `593a6bd4...` baseline, b
 - Replacement: `Companion_Equipment_DragTap_Order_patch_v1_1.zip`, SHA-256 `b4f5757dcf45905064128aa40efaf3e45d59734c5f39badadbfec4418577279d`. Same three-file payload as v1; replace all three files. ZIP CRC passed.
 - v1 is superseded. v1.1 has not yet been built or runtime-tested; await the user's next Apktool result.
 - Detailed correction appended to [the 2026-11-20 patch journal](grimoire-unification/updates/2026-11-20_companion_equipment_drag_tap_order_patch.md).
+
+---
+
+## Continuity addendum — 2026-11-20 (DragTap v1.1 runtime results and scope correction)
+
+### Current user Smali archive
+
+- `smali(20261120-042606).zip`
+- Size: 5,631,491 bytes; 4,937 ZIP entries; 4,720 Smali files.
+- ZIP CRC passed.
+- SHA-256: `81da027dbd9d3383a02bae2f2d5af2590cb9bbfdb06f1459960f8342c1cce107`.
+- The three v1.1 patch files were verified byte-for-byte against this archive.
+
+### DragTap v1.1 runtime results
+
+- Patch SHA-256: `b4f5757dcf45905064128aa40efaf3e45d59734c5f39badadbfec4418577279d`.
+- User reports cases 1–6 passed.
+- Case 7 is confirmed from Log 20: Adaon's equipment item `itemId=101`, `instanceId=85`, moved from equipment slot 105 to backpack slot 5 retaining `instanceId=85`; slot 105 was cleared and `COMPANION_UNEQUIP_COMMITTED` was logged.
+- This is evidence for the specific tested item and transaction, not a blanket guarantee for every equipment type.
+- No APK build status is inferred beyond what the user explicitly reports.
+
+### Critical scope correction
+
+DragTap v1.1 is a narrow event-order fix. It does **not** fix the main Companion Grimoire problems and must not be described as completing Companion Grimoire or Hero parity.
+
+Keep these as separate open issues:
+1. DoubleTap behavior and durable timing state across render/recreation.
+2. Empty equipment-slot selection/highlighting.
+3. Remaining Companion equipment selection behavior and broader interaction consistency.
+4. Any unverified differences from Hero Grimoire interaction behavior.
+
+The user's statement that cases 1–6 passed applies to the DragTap test matrix; do not silently reinterpret it as proof that every historical Companion Grimoire defect is fixed.
+
+### Next work
+
+Continue a separate Companion Grimoire UI audit against the exact `smali(20261120-042606).zip` archive. Keep ItemManager, InstanceId creation/transfer rules, and existing unequip transactions unchanged. Use narrow UI hooks or helper code where possible, and update the Grimoire journal after each verified stage.
+
