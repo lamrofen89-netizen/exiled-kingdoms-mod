@@ -60,3 +60,6 @@ This is a design decision only. It does not authorize implementation and does no
 ## Phase status
 
 The project remains in Hybrid-vs-active source/data research. No active Smali source has been modified, no approved patch has been produced, no APK has been built and no runtime test has been performed. Do not create further patches or begin integration until the research is complete and the project owner explicitly authorizes that phase.
+
+
+- The 18 shared Spawn attribute differences include 15 active-only `[human]` tags (unrecognized by active AttributesSet) and three active-only `[toxic_elemental]` tags. The latter are gameplay-critical: Toxic damage is converted into HP restoration by the active Character damage path. Preserve them rather than normalizing to Hybrid. Family differences are also checked: only neutral `stormknight_captain` changes Soldier→Acid; hostile `zombie_dragon` and `ancient_mummy` retain Dragon/Zombie due to earlier classifier branches. See Volume 4.
