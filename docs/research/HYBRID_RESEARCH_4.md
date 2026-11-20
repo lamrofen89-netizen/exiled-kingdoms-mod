@@ -594,3 +594,122 @@ The detailed Dungeon Trials audit has been split into [Volume 5](HYBRID_RESEARCH
 
 Latest available active Smali: `smali(20261119-083834).zip`, SHA-256 `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`. Compared with the initial Volume 4 baseline (`smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`), only three Grimoire UI files changed and one debug helper was added; the AI/Nemesis/Blood Moon audit-critical files were not changed.
 
+
+
+## MobAbilities / MobQuirks: runtime state, classifier inputs and integration surface (2026-11-20)
+
+### Source baselines and scope
+
+This pass directly inspected the recovered Hybrid Smali and the active Smali/rules archives with Python.
+
+- Active Smali: `smali(20261119-083834).zip`, SHA-256 `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`.
+- Hybrid Smali: `smali_EK_Hybrid.zip`, SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`.
+- Active rules: `rules(8).zip`, SHA-256 `074de4cae16660f4cc78d9f7cd464e488cc991267be2804b81c71992c3bf7218`.
+
+No source file was modified. This is a research-only comparison.
+
+### MobAbilities is the owner of a per-NPC runtime record
+
+Hybrid `MobAbilities.ensure(NPC)` is not just a family lookup. It:
+
+1. Requires NPC, CharacterSheet and CharacterEffects to exist.
+2. Returns the already cached `CharacterEffects.mob` record if present.
+3. Otherwise creates a `MobAbilities$Mob` record, attaches it to CharacterEffects, and initializes its runtime state.
+4. Initializes `skillEagerness` to a random value from 0.80 through 1.30.
+5. Leaves the record at default `Family.NONE` / non-hostile state for summoned NPCs, companions and NPCs not hostile to the Player.
+6. For eligible hostiles, resolves the active Spawn by `NPC.spawn_id`, marks it hostile, classifies family, resolves tier from CharacterRace, and builds its ability list from family plus Spawn data.
+7. Applies elite selection and then calls `MobQuirks.setUp`, `Nemesis.setUp` and `WorldAnswer.setUp`.
+
+The setup sequence is guarded by RuntimeException handling. A runtime failure can therefore leave an already attached record partially initialized; it does not necessarily roll the record back.
+
+The `Mob` record is substantial, not a small tag. It contains family/tier/affix/quirk state, ability lists and cooldown arrays, HP modifiers, champion/Nemesis flags, combat timers, shield and resurrection state, minion tracking, damage-type counters, banner/guard state, and other per-instance fields. Its state is transient in Hybrid because `CharacterEffects.mob` is declared `transient`.
+
+### Active version has no equivalent Mob record slot
+
+The active `CharacterEffects.smali` was inspected directly:
+
+- It has the ordinary active status/effect fields (Fury, Rage, Flurry, Rapid Fire, elemental/status flags, resistances, etc.).
+- It does **not** declare `MobAbilities$Mob` or any equivalent Mob record field.
+- Active `CharacterSheet.effects` exists, but the Hybrid cache field itself is absent.
+- Active `MobBrain` is only a callback shell: `onCombatTick` and `onIdleTick` return false; `onAttack` is empty; `onAggro` and `onTargetLost` currently delegate only to PassiveSchoolXP.
+- The MobBrain callbacks are wired only in active PatrollerAI, matching the Hybrid fact that its MobAbilities combat/tactics calls are also PatrollerAI-only.
+
+**Integration consequence:** Hybrid `ensure()` cannot be copied as-is. A port would need an explicit per-NPC state ownership strategy and must not assume the active CharacterEffects schema already contains the Mob slot. An external helper-owned state store is a possible design, but lifecycle/retention behavior and cleanup still need a separate audit before selecting it.
+
+### Spawn classification depends on several existing fields
+
+Neither active nor Hybrid Spawn has a dedicated family field or a dedicated quirk field.
+
+The Hybrid `familyOf(Spawn)` classifier reads four inputs:
+- `spawn_ID`;
+- `attributes`;
+- `spriteName`;
+- `characterclass` (notably CLERIC/WIZARD distinctions).
+
+The active Spawn class contains the corresponding fields. The active bestiary has 607 unique Spawn records; 169 have an empty `attributes` cell. Therefore an attributes-only port would be incomplete. Spawn ID and sprite-name heuristics are part of the executable classifier, not optional fallback metadata.
+
+Hybrid `abilitiesFor(family, Spawn)` also uses Spawn ID and attributes to customize ability selection (for example shield, elemental and toxic-aura cases). It is not sufficient to classify family and then attach one fixed ability list without retaining the Spawn-specific checks.
+
+The active data-family counts previously established by applying the Hybrid classifier remain: Undead 80, Beasts 84, People 322 and Monsters 121. These are classifier results across active Spawn records, not counts of live actors or guaranteed dungeon populations.
+
+### Quirk assignment is deterministic and usually single-trait
+
+Hybrid `MobQuirks` defines 39 named quirks plus NONE (40 key slots including the empty entry). `setUp` behaves as follows:
+
+- A Spawn ID in the Champion map receives its fixed pair of quirks; a small subset can receive a third trait through the separate THIRD map.
+- Otherwise, ordinary assignment is skipped for forced/special cases, tier 4+, and Spawn IDs classified by `MobProfiles.plainBeast`.
+- The normal path rolls a deterministic `quirk` value against the family-specific threshold, then selects one primary trait.
+- If the family has weaknesses, one quarter of the selection outcomes choose from weaknesses; otherwise it chooses from strengths.
+- Hardy adds 30 percentage points to mob HP, Ancient adds 25, Loose Bones initializes a tier-dependent resurrection count, and Rock adds a throw ability if the Mob does not already have one.
+
+The deterministic roll hashes the composite `spawn_id | current area | NPC unique ID | spawn coordinates | roll key` using an FNV-style loop and returns a value in 0..9999. It is therefore stable for the same composite identity; cross-reload stability depends on whether the NPC unique ID and spawn coordinates are reproduced.
+
+Family quirk thresholds are not uniform:
+- 12% for Canine, Cat, Bigbeast, Spider, Insect, Snake and Worm;
+- 10% for Construct, Robot, Fire, Ice, Shock, Acid, Dragon, Wyvern, Giant, Goblin, Goblin Caster, Bandit and Vermin;
+- 20% for the remaining families (the default branch).
+
+The Champion map contains 29 Spawn IDs. All 29 are absent from the active bestiary and active world spawn tables, as already recorded in the Nemesis content-gap audit.
+
+### MobQuirks is integrated through multiple combat and lifecycle seams
+
+The Hybrid MobAbilities implementation calls MobQuirks from several separate paths:
+
+| Hybrid MobAbilities path | Quirk service used | Functional area |
+|---|---|---|
+| `afterDamage(Character)` | `undying`, `reassemble` | lethal damage / resurrection |
+| `attackSpeed(CharacterSheet)` | `attackSpeed` | derived attack speed |
+| `combatTick(NPC, target)` | `tick`, `fightTick` | periodic and combat-state behavior |
+| `defense(NPC, attacker, Damage, DamageData)` | `etherealChance`, `read`, `defense`, `shield` | avoidance, learning, mitigation, shield pool |
+| `ensure(NPC)` | `isChampion`, `setUp` | initialization / champion traits |
+| `moveSpeed(CharacterSheet)` | `moveSpeed` | derived movement speed |
+| `offense(NPC, target, Damage)` | `has`, `offense` | outgoing damage |
+| `onHit(NPC, attacker, DamageData, ...)` | `onHit` | on-hit and secondary effects |
+| `xpMultiplier(NPC)` | `xpMultiplier` | kill XP |
+
+This is why MobQuirks cannot be treated as a passive list of stat modifiers. Its behavior spans the damage resolver, combat tick, movement/stat getters, hit handling, death handling and XP reward path. A selective port must map each chosen quirk to its own active seam; adding only the PatrollerAI callback would cover only part of the system.
+
+### CONFIRMED
+
+- Hybrid Mob state is cached per NPC through transient `CharacterEffects.mob`.
+- Active CharacterEffects has no Mob slot.
+- Active and Hybrid Spawn both expose the four classifier inputs; neither has a dedicated family/quirk field.
+- Active bestiary has 607 records and 169 empty attributes cells.
+- Hybrid family classification and ability generation use Spawn ID/attributes/sprite/class inputs.
+- Hybrid has 39 named quirks plus NONE; normal quirk assignment is deterministic and ordinarily selects one primary trait.
+- Hybrid MobQuirks is called from multiple independent combat/stat/death/XP paths.
+- The Champion map has 29 IDs; all 29 are absent from active bestiary/world spawn tables.
+
+### INTERPRETATION
+
+- A full MobAbilities/MobQuirks port is a cross-system subsystem, not a narrow AI callback feature.
+- The active MobBrain seam is useful for selected tactical decisions, but cannot by itself reproduce defensive quirks, on-hit effects, derived stat modifiers, resurrection, or XP modifiers.
+- A safe future design should separate the Mob state model from individual effect handlers and only integrate explicitly selected mechanics after each active call path is mapped.
+
+### UNRESOLVED
+
+- Exact active hook locations for every individual MobQuirks behavior have not yet been exhaustively mapped.
+- External per-NPC state storage and cleanup have not been selected or tested.
+- Cross-reload stability of Hybrid stableRoll has not been established for active NPC unique-ID allocation.
+- Which subset of the 39 quirks and family abilities is intended for eventual adoption remains a project-scope decision.
+
