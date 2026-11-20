@@ -85,3 +85,26 @@ File: `Companion_Equipment_DragTap_Order_patch_v1.zip`
 - Patch prepared and statically checked only.
 - Not built, installed, or runtime-tested.
 - Do not mark Companion selection or DoubleTap as resolved until the user reports the runtime matrix.
+
+
+## Build feedback correction — 2026-11-20
+
+User attempted Apktool M 2.4.0-261111 build and received:
+
+`Invalid register count: 6. Must be between 0 and 5, inclusive.`
+
+Exact cause in v1: the two newly added `invoke-super` instructions in `GrimoireCompanionGearV5$SlotTap.smali` used six explicit registers in the non-range invoke format:
+- `ActorGestureListener.touchDown(InputEvent,FFII)V`
+- `ActorGestureListener.touchUp(InputEvent,FFII)V`
+
+The parent method signatures are present in the exact source archive. The call sites must use the range form:
+`invoke-super/range {p0 .. p5}, ...`
+
+Corrected replacement archive:
+- `Companion_Equipment_DragTap_Order_patch_v1_1.zip`
+- SHA-256: `b4f5757dcf45905064128aa40efaf3e45d59734c5f39badadbfec4418577279d`
+- Contains the same three Smali files as v1; only the two invalid invoke forms were corrected.
+- ZIP CRC passed.
+- This is a source-level correction only. Apktool build and runtime remain unverified until the user retries.
+
+The v1 archive is superseded and must not be used. Replace all three files with v1.1 rather than applying a partial edit to the failed build tree.
