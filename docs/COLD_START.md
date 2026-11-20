@@ -376,3 +376,34 @@ Against the latest user archive `smali(20261120-042606).zip`, SHA-256 `81da027db
 
 This is source audit only. No code patch, Apktool build, installation, or runtime result is claimed. See [the detailed Companion Grimoire journal](grimoire-unification/updates/2026-11-20_companion_equipment_drag_tap_order_patch.md).
 
+
+
+## Continuity addendum — 2026-11-20 (new dialogue handoff: register-crash baseline)
+
+### New authoritative Smali archive
+
+- User uploaded the current archive as `smali.zip` for the new dialogue.
+- Size: 5,632,848 bytes.
+- ZIP entries: 4,938.
+- Smali files: 4,721.
+- ZIP CRC: passed.
+- SHA-256: `647aeaec9eef2320a6ab81f28b0a63a1de89131b090536177987dee2c515a86b`.
+- This archive supersedes all earlier source baselines, including `smali(20261120-042606).zip` SHA `81da027dbd9d3383a02bae2f2d5af2590cb9bbfdb06f1459960f8342c1cce107`. Use the newly uploaded archive for all further source inspection and edits.
+- Relevant Companion Grimoire files are present: `GrimoireCompanionGearV5.smali` (175,957 bytes), `GrimoireCompanionGearV5$SlotTap.smali` (5,933 bytes), and `GrimoireCompanionGearV5$BagDrag.smali` (15,645 bytes).
+
+### Immediate active issue: crash when opening Companion Grimoire
+
+- The cause was already established in the preceding dialogue: **Smali register handling/count/indexing is the problem**. Do not restart the diagnosis by treating logging, Scene2D listener arbitration, DoubleTap lifetime, or empty-slot behavior as the cause of this startup crash.
+- The previous assistant response incorrectly pivoted to missing Grimoire-specific logging. That was a diagnostic detour, not a new finding. General UI lifecycle logging being active does not change the already-established register diagnosis.
+- Continue from the known register failure. Re-open the exact affected method(s) in this newest archive, verify `.locals`/parameter register mapping and every affected instruction, and apply the smallest register-only correction needed. Do not invent or assume the exact offending register/method from this handoff; recover it from the preceding dialogue or the concrete build/crash evidence before editing.
+- Keep the already working DragTap v1.1 behavior intact. Do not alter ItemManager, InstanceId, equipment transfer transactions, Hero Grimoire, or Quickbar as part of the register fix.
+- No code has been changed in this checkpoint. No APK build, installation, launch, or runtime test is claimed for this new archive.
+
+### New-dialogue startup protocol
+
+1. Treat the archive SHA above as the only current source baseline.
+2. Recover the exact previously identified register failure from the preceding dialogue/build error, then verify the affected code against this archive.
+3. Use Python for extraction, register analysis, edits, diffing and ZIP validation.
+4. Before changing `.locals` or parameter usage, recalculate physical register mapping and validate invoke formats and register bounds.
+5. Produce a patch ZIP containing only changed/new Smali files; do not package the full project.
+6. Update this handoff and the Grimoire journal after the fix and each meaningful test result.
