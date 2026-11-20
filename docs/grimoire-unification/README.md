@@ -45,3 +45,13 @@ Do not make the UI controller directly own InstanceIds or persistence records.
 - Companion selected-item accessor crash fix: user confirmed the crash was resolved. Log 16 supports correct unequip commit and InstanceId preservation; Log 19 supports physical slot/ItemManager record alignment. Neither establishes full UI parity.
 - The v2 equipment drag patch is static-validated only and has not been independently built or runtime-tested against the 2026-11-19 source. The unified bag movement v1 patch is abandoned.
 - The canonical recovery instructions and patch/test evidence chain are in [project COLD_START](../COLD_START.md).
+
+
+## Continuity update — 2026-11-21
+
+- Latest user runtime report: equipment→backpack drag unequip works, but accepted equipment targets are not highlighted and the drag ghost is not visible.
+- Exact source audit and next implementation plan: [Companion drag feedback audit](updates/2026-11-21_companion_drag_feedback_audit.md).
+- Current baseline for this work: `smali.zip`, SHA-256 `ad57b3770d7b3c7839e0bfa9f47e1e4dc77fbae949832e5f2effed24c6426145`.
+- Confirmed Ghost defect: `BagDrag` retains a pooled `InputEvent` past `Stage.touchDown()`; `Stage` returns that event to its pool before long press. Replace the retained event with stable Stage/coordinate data.
+- Confirmed highlighting gap: `makeSlot()` only consults ordinary selection fields; no parent drag-state is connected to equipment target frame selection.
+- No patch or build has been produced in this audit. Preserve the working equipment→backpack transfer and ItemManager paths.
