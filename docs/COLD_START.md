@@ -436,3 +436,15 @@ Detailed evidence and next runtime checks: [EquipmentLongPress recovery audit](g
 - Detailed audit: [2026-11-21 Companion drag feedback audit](grimoire-unification/updates/2026-11-21_companion_drag_feedback_audit.md).
 - Candidate visual-only patch prepared locally: `Companion_Grimoire_Drag_Feedback_patch_v1.zip`, SHA-256 `7cc0f2d78152ccd1a665a8f5568704bf16981133e1404e34f5208b358169d05a`; static checks passed, but no Apktool build or runtime test. Patch notes: `patches/Companion_Grimoire_Drag_Feedback_patch_v1.md`.
 - `item_manager_debug_10.txt` only contains session start/UI lifecycle and is not useful drag evidence; raw log remains unpublished.
+
+
+## Companion Grimoire drag regression review — 2026-11-21
+
+- User tested `Companion_Grimoire_Drag_Feedback_patch_v1`: bag→equipment drag feedback, long-press Ghost, Ghost movement, and cancellation work. Equipment→backpack drop does not unequip; highlight is too faint versus hero Grimoire; bag→bag movement by drag or tap fails.
+- Exact current `smali.zip` inspected as `smali(20261120-214248).zip`, size 5,638,229 bytes, 4,940 entries, CRC passed, SHA-256 `a44306846176ab7335a8b77600f63819f2ed28d27448aa602f86b664fb703133`. This corrects prior mistaken hash for this upload.
+- Confirmed likely release defect: `BagDrag.touchUp()` calls `endDragFeedback()` → `render()` → `clearChildren()` and rebuilds slot tables before `Stage.hit()`/`findSlot()`. Resolve target before render/rebuild.
+- Confirmed tap-to-move is absent: `BagTap.tap()` only opens tooltip; unlike hero `GrimoireGearV5.tap()`, it never routes a selected source to `moveBagSlot()`.
+- Drag-to-move branch exists but shares the target-detection ordering issue.
+- User's video `734282.mp4` is reference for stronger hero-style accepted target highlight. Companion currently only switches to `slot_lit`; hero uses explicit hover/accept feedback.
+- Detailed findings and patch plan: [regression review](grimoire-unification/updates/2026-11-21_companion_drag_feedback_regression_review.md).
+- No regression-fix patch created yet. Preserve ItemManager transfer logic and working Ghost behavior.
