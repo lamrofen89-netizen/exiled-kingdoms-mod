@@ -306,3 +306,13 @@ Resume by reconciling the latest “Аудит холодного старта�
 ### Immediate next step
 
 Have the user apply this three-file patch to the exact `593a6bd4...` baseline, build/install it, and run the focused drag/tap matrix in the linked journal. Do not claim success before runtime results. Keep ItemManager, InstanceId, Hero Grimoire, Backpack and Quickbar behavior out of scope except for regression checks.
+
+
+## Build correction — Companion DragTap patch v1.1 (2026-11-20)
+
+- User's Apktool M 2.4.0-261111 build of patch v1 failed with `Invalid register count: 6. Must be between 0 and 5`.
+- Root cause: two `invoke-super` instructions in `GrimoireCompanionGearV5$SlotTap.smali` used six registers in the non-range form.
+- Corrected both to `invoke-super/range {p0 .. p5}`; exact parent callback signatures were verified in the active source archive.
+- Replacement: `Companion_Equipment_DragTap_Order_patch_v1_1.zip`, SHA-256 `b4f5757dcf45905064128aa40efaf3e45d59734c5f39badadbfec4418577279d`. Same three-file payload as v1; replace all three files. ZIP CRC passed.
+- v1 is superseded. v1.1 has not yet been built or runtime-tested; await the user's next Apktool result.
+- Detailed correction appended to [the 2026-11-20 patch journal](grimoire-unification/updates/2026-11-20_companion_equipment_drag_tap_order_patch.md).
