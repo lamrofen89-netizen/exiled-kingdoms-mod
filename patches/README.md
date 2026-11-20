@@ -45,3 +45,6 @@ See the change ledger for exact SHA-256 values and per-file evidence.
 - Raw debug logs.
 - APKs, proprietary game assets, saves, credentials and signing keys.
 - Superseded patch archives unless needed for historical reproducibility.
+
+
+| `Companion_Grimoire_Drag_Feedback_patch_v1.zip` | Candidate prepared locally against `smali.zip` SHA-256 `ad57b3770d7b3c7839e0bfa9f47e1e4dc77fbae949832e5f2effed24c6426145`; ZIP SHA-256 `7cc0f2d78152ccd1a665a8f5568704bf16981133e1404e34f5208b358169d05a`; static checks passed | Visual-only drag feedback: stable Stage/coordinate Ghost creation, parent-owned drag state, accepted equipment target highlighting, and cancellation cleanup. No Apktool build or runtime test. [Patch notes](Companion_Grimoire_Drag_Feedback_patch_v1.md) |
