@@ -407,3 +407,20 @@ This is source audit only. No code patch, Apktool build, installation, or runtim
 4. Before changing `.locals` or parameter usage, recalculate physical register mapping and validate invoke formats and register bounds.
 5. Produce a patch ZIP containing only changed/new Smali files; do not package the full project.
 6. Update this handoff and the Grimoire journal after the fix and each meaningful test result.
+
+
+---
+
+## Continuity addendum — 2026-11-20 (EquipmentLongPress recovery)
+
+The newest user-uploaded source archive for this continuation is `smali.zip`: 5,637,419 bytes, 4,940 ZIP entries, 4,723 Smali files, ZIP integrity passed, SHA-256 `ddc7e6a0e28ac76e0d50319cce9e8a3e20305bf8ae8c6a3f045fc787e30b8a9a`. This supersedes earlier November 20 archive hashes for new Companion Grimoire work.
+
+The user explicitly confirmed that hotfix v6 was **not applied**. Do not ask for rollback and do not recommend v6.
+
+The current archive already contains `GrimoireCompanionGearV5$EquipmentLongPress.smali` with the correct override descriptor `longPress(Actor, FF)Z`, matching `ActorGestureListener.longPress(Actor, FF)Z`. It also contains `BagDrag.startLongDrag()V` and registers the listener on each equipment Table with the same BagDrag instance. The current equipment listener order is BagDrag → EquipmentLongPress → SlotTap.
+
+The default ActorGestureListener GestureDetector uses a 1.1-second long-press duration. Both EquipmentLongPress and SlotTap have independent GestureDetectors and both implement longPress returning true. EquipmentLongPress starts the drag; SlotTap marks its own longPressed flag, clears pending double-tap state, and shows the slot tooltip.
+
+A suspected render-during-drag cancellation was checked against Scene2D source. `render()` clears Table children; `Group.clearChildren()` detaches children by setting Stage/parent to null but does not call Stage.unfocus/cancelTouchFocus. Stage retains registered touch-focus records for subsequent touchUp. Therefore drag cancellation by this render is not established. No code change or patch is justified from this static audit alone.
+
+Detailed evidence and next runtime checks: [EquipmentLongPress recovery audit](grimoire-unification/updates/2026-11-20_equipment_long_press_recovery.md). No Apktool build, APK install, launch or in-game long-press test is claimed.
