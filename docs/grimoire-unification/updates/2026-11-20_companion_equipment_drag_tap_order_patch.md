@@ -108,3 +108,44 @@ Corrected replacement archive:
 - This is a source-level correction only. Apktool build and runtime remain unverified until the user retries.
 
 The v1 archive is superseded and must not be used. Replace all three files with v1.1 rather than applying a partial edit to the failed build tree.
+
+## User runtime results — v1.1 (2026-11-20)
+
+The user reports that runtime test cases 1–6 passed. Case 7 (preservation of InstanceId when unequipping) was checked in `item_manager_debug_20.txt`.
+
+### Exact tested source archive
+
+- User-uploaded archive: `smali(20261120-042606).zip`.
+- Size: 5,631,491 bytes; 4,937 ZIP entries; 4,720 Smali files.
+- ZIP CRC: passed.
+- SHA-256: `81da027dbd9d3383a02bae2f2d5af2590cb9bbfdb06f1459960f8342c1cce107`.
+- The three files from v1.1 were compared against this archive and match byte-for-byte:
+  - `GrimoireCompanionGearV5.smali`
+  - `GrimoireCompanionGearV5$BagDrag.smali`
+  - `GrimoireCompanionGearV5$SlotTap.smali`
+- v1.1 patch ZIP SHA-256 remains `b4f5757dcf45905064128aa40efaf3e45d59734c5f39badadbfec4418577279d`.
+
+### Test results
+
+- Cases 1–6: user-reported working.
+- Case 7: confirmed by Log 20. In `GrimoireCompanionGearV5.unequipSlot()/dragUnequipToBag()`, companion Adaon equipment record `itemId=101`, `instanceId=85`, moved from equipment slot 105 to backpack slot 5 with the same `instanceId=85`. Equipment slot 105 was cleared. The operation ended with `COMPANION_UNEQUIP_COMMITTED`.
+- This confirms the tested item retained its identity through this unequip transaction; it is not a universal test of every equipment type.
+
+### Scope boundary — important
+
+v1.1 is a narrow Drag/Tap ordering fix. It does **not** resolve the main Companion Grimoire interaction problems. In particular, the following remain separate open work:
+
+1. DoubleTap behavior and durable timing state across render/recreation.
+2. Selecting/highlighting empty equipment slots.
+3. The previously reported failure to switch selection between different occupied equipment slots, unless covered by the user's six passed cases with a clarified interpretation.
+4. Broader interaction consistency/parity with Hero Grimoire.
+
+Do not describe v1.1 as a general Companion Grimoire fix or as completing Grimoire unification.
+
+### Current status
+
+- Drag/Tap patch v1.1: user runtime-confirmed for cases 1–6; InstanceId preservation in case 7 confirmed from Log 20.
+- Main Companion Grimoire issues: still open; continue with a separate source audit and targeted fixes.
+- ItemManager transfer/identity transaction logic remains out of scope for the next UI investigation.
+- No independent APK build claim is made here.
+
