@@ -191,3 +191,22 @@ Companion `showSlotTooltip()` normal branch updates `selectedItemId`, `selectedS
 
 No patch is claimed in this section. This is source analysis and an implementation plan only.
 
+
+
+## New dialogue handoff — 2026-11-20 current archive and register failure
+
+### Current source archive
+
+- User-uploaded `smali.zip`: 5,632,848 bytes; 4,938 ZIP entries; 4,721 Smali files; ZIP CRC passed.
+- SHA-256: `647aeaec9eef2320a6ab81f28b0a63a1de89131b090536177987dee2c515a86b`.
+- Supersedes the previously documented `smali(20261120-042606).zip` SHA `81da027dbd9d3383a02bae2f2d5af2590cb9bbfdb06f1459960f8342c1cce107`.
+
+### Crash diagnosis boundary
+
+The active issue is a crash when opening Companion Grimoire. The cause had already been established in the preceding dialogue: **Smali register handling/count/indexing**. Do not confuse this with the separate lack of Grimoire-specific diagnostic logging, nor restart the investigation around listener arbitration, DoubleTap timing, or empty equipment slots.
+
+The exact offending method/register is not restated here because it must be recovered from the prior build/crash evidence and checked against this newer archive before editing. No code has been changed and no APK build/runtime test is claimed for this archive.
+
+### Next step
+
+Recover the precise register failure from the previous dialogue, inspect the corresponding method in this exact archive using Python, recalculate `.locals` and parameter register mapping, then make the smallest correction. Preserve the confirmed DragTap v1.1 behavior and keep ItemManager/InstanceId transactions, Hero Grimoire and Quickbar untouched.
