@@ -54,4 +54,4 @@ Do not make the UI controller directly own InstanceIds or persistence records.
 - Current baseline for this work: `smali.zip`, SHA-256 `ad57b3770d7b3c7839e0bfa9f47e1e4dc77fbae949832e5f2effed24c6426145`.
 - Confirmed Ghost defect: `BagDrag` retains a pooled `InputEvent` past `Stage.touchDown()`; `Stage` returns that event to its pool before long press. Replace the retained event with stable Stage/coordinate data.
 - Confirmed highlighting gap: `makeSlot()` only consults ordinary selection fields; no parent drag-state is connected to equipment target frame selection.
-- No patch or build has been produced in this audit. Preserve the working equipment→backpack transfer and ItemManager paths.
+- Candidate visual-only patch prepared locally: `Companion_Grimoire_Drag_Feedback_patch_v1.zip`, SHA-256 `7cc0f2d78152ccd1a665a8f5568704bf16981133e1404e34f5208b358169d05a`; [patch notes](../../patches/Companion_Grimoire_Drag_Feedback_patch_v1.md). Static checks passed; no Apktool build or runtime test. Preserve the working equipment→backpack transfer and ItemManager paths.
