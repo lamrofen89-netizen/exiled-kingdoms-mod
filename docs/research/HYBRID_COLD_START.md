@@ -155,3 +155,5 @@ No active source Smali has been modified. No approved patch has been produced. N
 
 - Applying the inspected Hybrid `MobAbilities.familyOf(Spawn)` branches to those 169 blank active records yields: Soldier 118, Bandit 29, Monk 8, Batrax 5, Construct 5, Wyvern 4. These are Spawn classifier outputs, not live mob counts; Spawn ID/class branches resolve all 169 without requiring attributes.
 - Hybrid `abilitiesFor(Family, Spawn)` separately reads `[shield]`, `[fire_elemental]`, `[ice_elemental]`, and `[toxic_aura]`, with some Spawn-ID fallbacks. Family classification and ability parameters must therefore be audited separately.
+
+- Static filter of blank-attribute rows for `AI=patroller` plus hostile active faction names leaves 32 likely MobAbilities candidates. Runtime summoned/companion exclusion and actual map/quest spawn conditions still apply. Their family breakdown: Soldier 14, Construct 5, Wyvern 4, Batrax 3, Bandit 3, Monk 3. Exact Spawn IDs are listed in Volume 4's blank-attributes audit.
