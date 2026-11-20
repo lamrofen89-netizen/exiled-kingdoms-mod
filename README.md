@@ -14,9 +14,9 @@ Godot porting and unrelated experiments are outside this repository's scope.
 
 ## Current focus
 
-The active workstream is ItemManager audit and stabilization. The latest confirmed fix resolved Deepfrost Cognac (itemId 5037) producing empty/unusable Ground Loot bags. The cause was conflating physical non-stackability with InstanceId eligibility. The user confirmed the fix in game after loading a save in the previously empty bags.
+The active workstreams are Companion Grimoire interaction recovery and ItemManager audit/stabilization. The latest Grimoire source checkpoint confirms the EquipmentLongPress nested class and correct longPress(Actor, FF)Z override are already present in the current Smali archive; no replacement patch is justified by static inspection alone. The latest confirmed ItemManager fix resolved Deepfrost Cognac (itemId 5037) producing empty/unusable Ground Loot bags; the user confirmed the fix in game after loading a save in the previously empty bags.
 
-Current source baseline: user-supplied `smali.zip` (2026-11-19), SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`.
+Current source baseline: user-supplied `smali.zip` (2026-11-20), SHA-256 `ddc7e6a0e28ac76e0d50319cce9e8a3e20305bf8ae8c6a3f045fc787e30b8a9a` (4,940 ZIP entries; 4,723 Smali files; ZIP integrity passed).
 
 See:
 - [Cold-start handoff](docs/COLD_START.md)
@@ -40,3 +40,6 @@ Keep this repository private unless the project owner explicitly decides otherwi
 
 
 Continuity rule: after every meaningful audit, patch, test or owner decision, update `docs/COLD_START.md` and the relevant subsystem journal/status in the same work session. The cold-start file is the recovery entry point after a truncated or lost dialogue.
+
+
+Latest Companion Grimoire checkpoint: [EquipmentLongPress recovery audit](docs/grimoire-unification/updates/2026-11-20_equipment_long_press_recovery.md).
