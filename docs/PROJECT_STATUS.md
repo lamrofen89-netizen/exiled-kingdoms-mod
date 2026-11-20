@@ -173,3 +173,13 @@ The cold-start handoff contains the full startup protocol and archive details.
 - Scene2D lifecycle inspection does not confirm that render cancels the drag: Group.clearChildren() detaches children without calling Stage.unfocus/cancelTouchFocus, and Stage retains registered touch-focus records.
 - No source edit or patch was made. No Apktool build, install, launch or runtime test was performed. Next step is the focused in-game long-press/drag matrix in the linked audit.
 - Full evidence: [EquipmentLongPress recovery audit](grimoire-unification/updates/2026-11-20_equipment_long_press_recovery.md).
+
+
+## Companion Grimoire drag feedback — 2026-11-21
+
+- Current work baseline: user-uploaded `smali.zip`, SHA-256 `ad57b3770d7b3c7839e0bfa9f47e1e4dc77fbae949832e5f2effed24c6426145` (5,637,752 bytes; 4,940 ZIP entries; 4,723 Smali files; ZIP CRC passed). Supersedes prior 2026-11-20 baseline for this workstream.
+- Runtime report: equipment→backpack drag unequip works; no accepted-target highlighting and no Ghost icon.
+- Source-confirmed Ghost defect: saved `InputEvent` is pooled/released by `Stage.touchDown()` before `startLongDrag()` uses it. Store Stage and scalar coordinates instead.
+- Source-confirmed highlight gap: `makeSlot()` only uses normal selection state; drag state is private to `BagDrag` and never drives equipment slot backgrounds.
+- Next implementation: visual-only drag state + target frame refresh + stable Ghost coordinates. Do not modify the confirmed movement or ItemManager transfer routes.
+- No patch/build/runtime validation of a fix yet. See [audit](grimoire-unification/updates/2026-11-21_companion_drag_feedback_audit.md).
