@@ -326,3 +326,23 @@ A one-file candidate is prepared: `ItemManager_RestoreNull_Unknown_ClearRecords_
 - The initial v1 archive is withdrawn due to inverted InstanceId branching. Install v1.1 only.
 - F-016 remains OPEN. User is preparing runtime tests; next artifact is the complete `item_manager_debug.txt`. Reconcile by owner token + physical object identity + slot role; do not confuse same-owner physical containers or expected stackable records.
 - [Detailed F-016 audit](audits/ITEMMANAGER_F016_DIAGNOSTICS_PATCH_V1_1_2026-11-21.md) · [Finding crosswalk](itemmanager-audit/FINDING_STATUS_CROSSWALK.md) · [Patch ledger](itemmanager-audit/PATCH_CHANGE_LEDGER.md).
+
+
+## ItemManager final physical consistency checkpoint — Log 21 (2026-11-22)
+
+- Log 21 follows the Log 20 save/load sequence and checks the Hero plus all four companions.
+- `LOAD_SUCCESS` restored 60 records across PLAYER, Amarisa, Grissenda, Adaon and Hirge. All restored InstanceIds were positive and unique.
+- Physical bag/equipment scans reconciled with the corresponding ItemRecords; no invalid IDs, empty-slot orphan records, itemId mismatches or missing eligible records were reported.
+- Logs 19/20 already established exact equality between the 60-record save capture and restore snapshot. Log 21 completes the physical post-load check.
+- **F-016 CLOSED** for the accepted state. Do not add more ItemManager patches or repeat broad scans unless a new reproducible defect appears.
+- Compact acceptance record: [Log 21 final physical consistency](audits/ITEMMANAGER_LOG21_FINAL_PHYSICAL_CONSISTENCY_2026-11-22.md).
+
+### Diagnostic output policy
+
+Normal logs should contain lifecycle success/failure, meaningful item operations and actionable errors. Per-slot scans, repeated record-match traces and full snapshots are temporary opt-in diagnostics only. Do not remove safeguards or transaction checks to reduce log volume. Any Smali logging change must be based on the latest supplied archive and retain a targeted diagnostic path.
+
+### Next project sequence
+
+1. Reduce routine ItemManager diagnostic output without changing identity, persistence or transfer logic.
+2. Keep F-005 RestoreNull/unknown-version candidate separate until its remaining practical value is reviewed; do not re-run the already completed legacy multi-save scenario.
+3. Resume Hybrid research as a research-only workstream; complete dependency and compatibility mapping before implementation.
