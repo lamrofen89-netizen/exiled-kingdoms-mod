@@ -88,3 +88,12 @@ The project owner confirms that the patches represented by the changes in this a
 The current archive is the cumulative source state after those patch integrations. Historical patch ZIPs remain useful for provenance and rollback, but must not be reapplied when their changes are already present. The exact current source hash and the file-level delta are recorded in this matrix.
 
 This owner confirmation records prior validation; it does not claim that the maintainer independently assembled an APK from this archive. Static archive integrity and byte-for-byte patch matching remain separately recorded.
+
+
+## Project owner clarification — cumulative patch verification and current baseline (2026-11-21)
+
+The project owner confirms that the patches represented by the changes in this archive were discussed and validated in the current and preceding project conversations. The changed files must therefore **not** be treated as unexplained/unreviewed additions, and their already-confirmed behavior must not be sent back through the same acceptance tests without a new regression or contrary evidence.
+
+The current archive is the cumulative source state after those patch integrations. Historical patch ZIPs remain useful for provenance and rollback, but must not be reapplied when their changes are already present. The exact current source hash and the file-level delta are recorded in this matrix.
+
+This owner confirmation records prior validation; it does not claim that the maintainer independently assembled an APK from this archive. Static archive integrity and byte-for-byte patch matching remain separately recorded.
