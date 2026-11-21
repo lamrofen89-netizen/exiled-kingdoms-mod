@@ -110,13 +110,18 @@ Source inspection on 2026-11-21 confirmed that `ItemManagerPhysicalAudit.auditBa
 
 ## Physical consistency patch — user-confirmed (2026-11-21)
 
-The one-file `HeroEquipmentItemBridge.smali` VerifyError correction is recorded in [the 2026-11-21 runtime audit](audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md) and [patch notes](../patches/ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.md). The user reports that the corrected patch built/installed and the tested scenarios work. The uploaded raw source archive remains pre-patch; do not mark the payload byte-integrated until a post-patch archive is supplied and compared.
+The one-file `HeroEquipmentItemBridge.smali` VerifyError correction is recorded in [the 2026-11-21 runtime audit](audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md) and [patch notes](../patches/ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.md). The user reports successful build/install and scenario testing. The later supplied `smali.zip` contains the exact payload byte-for-byte, so source integration is confirmed.
 
 The latest log confirms 25 completed operations and the physical identity recovery case. Inactive Grissenda/Amarisa records skipped by persistence capture remain unresolved; do not add blanket cleanup. This is separate from the older Log 16/17 empty Companion-slot issue.
 
 
-## Current persistence capture change — review required
+## Current persistence capture change — previously validated cumulative patch
 
-The 2026-11-21 20:35 archive adds `ItemManagerPhysicalResolver` and updates `ItemManagerPersistence.capture()` to include records only when the corresponding bound physical slot contains the same itemId (or when an ItemManager operation is active). This addresses stale records for empty/mismatched physical slots.
+The 2026-11-21 current source includes `ItemManagerPhysicalResolver` and the corresponding `ItemManagerPersistence.capture()` physical-slot validation. The project owner confirms that these changes and their behavior were checked in the preceding project conversations. This is accepted current-source behavior, not an unreviewed candidate. Do not repeat the same acceptance test unless a new regression, contradictory log or changed source baseline appears.
 
-**Unresolved safety question:** inactive companions may not have a bound physical inventory object. If their ItemRecords are legitimate saved inventory, the new capture filter can omit them. The latest debug log shows inactive Grissenda/Amarisa records skipped for lack of physical slots, but does not prove whether those records are stale. Next test: place known unique equipment and bag items on each inactive companion, save, fully stop/reload, activate the companion, and verify itemIds and InstanceIds. Back up the save first. No blanket cleanup patch until this test is complete.
+Historical diagnostics about inactive Grissenda/Amarisa records remain part of the audit trail. They must not be converted into a new patch request or blanket-cleanup instruction without evidence from the already performed tests or a newly reproduced defect.
+
+
+## Owner confirmation — current ItemManager patch stack (2026-11-21)
+
+The project owner confirms that all patches represented in the current archive, including the changes to `ItemManagerPersistence`, `ItemManagerTraceDiagnostic`, `ItemOwnerRegistry`, `ItemStatusManager`, `HeroEquipmentItemBridge` and the added `ItemManagerPhysicalResolver`, were validated in the current and preceding project conversations. The current source is the cumulative accepted state. No patch should be reapplied and no already-confirmed scenario should be retested merely to reconstruct its history.
