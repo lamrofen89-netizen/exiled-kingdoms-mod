@@ -308,3 +308,10 @@ See [source baseline matrix](SOURCE_BASELINE_MATRIX.md), [ItemManager change led
 The final user-confirmed checkpoint supersedes earlier sections that described Companion selection, drag/tap, halo and labels as pending. Confirmed behavior: Hero and Companion halo work; Companion equipment labels are white and legible; backpack cells no longer show equipment captions over item icons; occupied-cell Quickbar tap-to-tap swaps work for Hero and Companion. The intermediate Drag Feedback, DragTap v2/v3, TapSelection and Labels/Halo candidate statuses must not be treated as current open tasks or independently reapplied. See [final runtime checkpoint](grimoire-unification/updates/2026-11-21_companion_grimoire_runtime_checkpoint.md) and the [patch index](../patches/README.md).
 
 Current source hashes for the principal Companion files are recorded in the patch index. The current archive is later than the earlier Grimoire checkpoint; use the current file hashes rather than carrying forward old snapshot hashes.
+
+
+## Next ItemManager task — F-005 RestoreNull cleanup candidate (2026-11-21)
+
+The prior user multi-save test is recovered and documented. `item_manager_debug_1(5).txt` records six same-process legacy loads with `RESTORE_NULL`; Hero records for slot 103 / itemId 100 / ID 2 and slot 105 / itemId 101 / ID 3 persist across the loads. This confirms retention but does not prove different physical instances inherited those IDs. Do not repeat the old test.
+
+A one-file candidate is prepared: `ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.zip`. It clears only `ItemStatusManager.owners` in null/unsupported-version branches, preserving canonical owner tokens, physical bindings and `nextInstanceId`. The already-integrated post-restore Hero sync and Ground Loot bind then rebuild records. Static checks passed; patch is not yet integrated, APK-built or runtime-tested. See [audit](audits/ITEMMANAGER_RESTORE_NULL_UNKNOWN_2026-11-21.md) and [patch notes](../patches/ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.md).
