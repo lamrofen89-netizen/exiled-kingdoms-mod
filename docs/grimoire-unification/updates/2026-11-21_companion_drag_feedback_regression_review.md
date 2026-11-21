@@ -74,3 +74,17 @@ This makes target picking depend on newly rebuilt Table actors before their layo
 - Quickbar and ordinary tap/card actions remain intact.
 
 No code patch was created in this regression review.
+
+
+ 
+## Follow-up implementation checkpoint — 2026-11-21
+
+The review above records the state before the follow-up candidate was prepared. Subsequent exact-source work confirms:
+
+- The active archive is `smali(20261120-214248).zip`, SHA-256 `a44306846176ab7335a8b77600f63819f2ed28d27448aa602f86b664fb703133`.
+- Both v1 payload files are already byte-identical to the active source.
+- Candidate `Companion_Grimoire_DragTap_Regression_patch_v2.zip` was prepared (SHA-256 `593cf13d09344c381a82db03821c60a0959439178c3a3d1f6815ad85685da309`). It contains only BagDrag and BagTap.
+- v2 resolves the target actor before `endDragFeedback()` rebuilds the UI, and adds bag tap-to-move through the existing `moveBagSlot()`.
+- Static label/register/ZIP checks passed. No Apktool build or runtime test.
+- Hero-style halo rendering remains open and is not included in v2.
+- Patch registry and project handoff were updated; see [v2 patch notes](../../../patches/Companion_Grimoire_DragTap_Regression_patch_v2.md).
