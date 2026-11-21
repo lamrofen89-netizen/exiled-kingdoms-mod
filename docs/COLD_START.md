@@ -598,3 +598,8 @@ No independent APK build from this exact current archive is claimed by the maint
 The final user-confirmed checkpoint supersedes older pending-status paragraphs for Companion Drag/Tap, selection, Halo and labels. Confirmed: Hero/Companion Halo; white Companion equipment labels; no equipment captions over backpack icons; occupied Quickbar cell-to-cell swap for both Hero and Companion. Do not reopen the intermediate Drag Feedback v1, DragTap v2/v3, TapSelection v1 or Labels/Halo v1 acceptance tests without a new regression report. The final current source hashes are in `patches/README.md`; older snapshot hashes remain historical only.
 
 Detailed evidence: `docs/grimoire-unification/updates/2026-11-21_companion_grimoire_runtime_checkpoint.md`.
+
+
+## Current next task — F-005 RestoreNull cleanup candidate (2026-11-21)
+
+Do not repeat the user's earlier multi-save test. The exact `item_manager_debug_1(5).txt` evidence is reconciled in the F-005 audit. The next acceptance step is to build and test `ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.zip`, checking: pre-snapshot contains old records; `RESTORE_NULL`/unknown-version clears ItemStatusManager records; post-load Hero sync and Ground Loot bind rebuild valid records; `nextInstanceId` remains monotonic; valid version-1 import is unchanged. The patch is a one-file overlay only and is not part of current `smali.zip` until the user integrates it.
