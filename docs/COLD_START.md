@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-19 (Scene2D listener recovery checkpoint)  
+**Last updated:** 2026-11-21 (Companion Grimoire labels/halo and independent restart checkpoint)  
 **Current authoritative status:** this file and the linked current documents. Historical notes must not override the latest source archive or newer runtime evidence.
 
 This is the entry point for a new ChatGPT conversation after an unexpected loss of the active dialogue. Read this file first, then the linked documents. The repository is for the Exiled Kingdoms: Enhanced Edition Android/Smali mod only.
@@ -16,15 +16,15 @@ This is the entry point for a new ChatGPT conversation after an unexpected loss 
 - Decompiled logic reference: https://github.com/knightdx91-alt/Exiled-kingdoms/tree/main/decompiled
 - Both reference repositories are lookup aids only. Verify every signature and behavior against the exact current Smali archive.
 
-## Current source baseline (2026-11-17)
+## Current source baseline (2026-11-21)
 
-User-supplied archive: `smali.zip`
+User-supplied archive: `smali.zip` (uploaded 2026-11-21)
 
-- Size: 5,626,181 bytes
-- ZIP entries: 4,936
-- Smali files: 4,719
+- Size: 5,638,497 bytes
+- ZIP entries: 4,940
+- Smali files: 4,723
 - ZIP CRC: passed.
-- SHA-256: `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`
+- SHA-256: `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`
 
 Key file hashes:
 - `smali/net/fdgames/mod/GroundLootBridge.smali`: `857e79cbd7caa5d6766fd7c71a314566c52100c673b35bb34daf544d97c207c2`
@@ -476,3 +476,19 @@ Detailed evidence and next runtime checks: [EquipmentLongPress recovery audit](g
 - Patch v1 changes only `GrimoireCompanionGearV5.smali`: occupied target calls `showBagTooltip(I)V` to switch selection; empty target calls existing `moveBagSlot(II)V`. Existing ItemManager/Quickbar movement transaction is unchanged.
 - Patch ZIP SHA-256: `e427b3c2d0882b070b6ea7ed84d6c097c78670ca28b6822efec0aa324f3acd76`. Static checks only; no Apktool build/runtime test.
 - [Patch notes](../patches/Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.md).
+
+
+## Companion Grimoire labels and Hero-style halo — 2026-11-21
+
+- Current source baseline is the 2026-11-21 `smali.zip`, SHA-256 `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`.
+- Companion already had a `slotLabel(I)` rendering path. Candidate v1 aligns its localized labels with Hero `SLOT_NAMES` terminology and adds a `GearSlotHaloDrawable` using the shared `halo` region.
+- The halo is drawn for accepted compatible equipment targets; the hovered target is brighter. `BagDrag.touchDragged()` updates hover state through Stage hit-testing without rebuilding the Grimoire during a drag.
+- Candidate ZIP SHA-256: `5f616be90693e8d6ce3f9f9d5bc816095054f0fab7587cda710b78aec1574455`; three-file payload. Static checks only; no Smali assembly, Apktool build or runtime test.
+- [Patch notes](../patches/Companion_Grimoire_Labels_Halo_patch_v1.md) and [implementation audit](../docs/grimoire-unification/updates/2026-11-21_companion_labels_halo_patch_v1.md).
+
+## Independent ItemManager restart test — logs 16/17
+
+- Log 16 is the first load/companion operations/save; the user confirms a full game stop. It contains two `SAVE_WRITTEN` events and one `LOAD_SUCCESS` event.
+- Log 17 is the fresh-process load and further operations; it contains one `LOAD_SUCCESS` and one later `SAVE_WRITTEN` event. No `ERROR`, `EXCEPTION`, `CRASH`, `FAIL`, or `DUPLICATE` markers were found.
+- Log 16 contains two Companion stale-record mismatches at Amarisa bag slots 1 and 2; the operations that touched those slots cleared/replaced them. Log 17 has no `SLOT_ITEM_MISMATCH` marker, but its physical audits still show empty slots 2, 4, 14, 16, 18 and 19 retaining ItemRecords; those records are included in the next persistence capture. Persistence survives restart, but stale empty-slot cleanup remains open.
+- [Detailed restart audit](../docs/audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md).
