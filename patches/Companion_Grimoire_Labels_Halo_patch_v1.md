@@ -29,8 +29,8 @@ Both ring slots use the same visible label, matching the Hero Grimoire.
 ### 2. Halo rendering
 
 - Adds `GrimoireCompanionGearV5$GearSlotHaloDrawable`, extending the exact in-archive `TextureRegionDrawable`.
-- Draws the existing `halo` region before the slot frame, using the Hero gold tint and 28% expansion.
-- Accepted compatible empty equipment targets use the soft halo; the live hovered target uses the stronger halo.
+- Draws the existing `halo` region before the slot frame, using the Hero gold tint, 28% expansion and the same clock-driven pulse formula.
+- Accepted compatible empty equipment targets pulse with the Hero's `GrimoireV5.clock` at alpha 0.25–0.35; the live hovered target uses alpha 0.85.
 - `BagDrag.touchDragged()` uses the existing Stage hit-test / `findSlot()` route to update the hovered equipment slot.
 - Hover updates do not call `render()`, so the active drag listener is not destroyed by rebuilding the tables mid-drag.
 - Drag begin/end reset the hover state.
@@ -38,7 +38,7 @@ Both ring slots use the same visible label, matching the Hero Grimoire.
 ## Artifact
 
 - `Companion_Grimoire_Labels_Halo_patch_v1.zip`
-- SHA-256: `5f616be90693e8d6ce3f9f9d5bc816095054f0fab7587cda710b78aec1574455`
+- SHA-256: `ab4dacfc76385b01e33e34bc00b7413e5126e639b6b1881082c561b54d380b39`
 - Contains exactly three files:
   1. `smali/net/fdgames/UI/Windows/GrimoireCompanionGearV5.smali`
   2. `smali/net/fdgames/UI/Windows/GrimoireCompanionGearV5$BagDrag.smali`
