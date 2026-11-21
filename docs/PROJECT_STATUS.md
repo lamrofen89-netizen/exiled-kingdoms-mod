@@ -315,3 +315,14 @@ Current source hashes for the principal Companion files are recorded in the patc
 The prior user multi-save test is recovered and documented. `item_manager_debug_1(5).txt` records six same-process legacy loads with `RESTORE_NULL`; Hero records for slot 103 / itemId 100 / ID 2 and slot 105 / itemId 101 / ID 3 persist across the loads. This confirms retention but does not prove different physical instances inherited those IDs. Do not repeat the old test.
 
 A one-file candidate is prepared: `ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.zip`. It clears only `ItemStatusManager.owners` in null/unsupported-version branches, preserving canonical owner tokens, physical bindings and `nextInstanceId`. The already-integrated post-restore Hero sync and Ground Loot bind then rebuild records. Static checks passed; patch is not yet integrated, APK-built or runtime-tested. See [audit](audits/ITEMMANAGER_RESTORE_NULL_UNKNOWN_2026-11-21.md) and [patch notes](../patches/ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.md).
+
+
+## F-016 read-only diagnostic checkpoint — 2026-11-21
+
+- Current source remains `smali.zip`, SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`.
+- Prepared [ItemManager F-016 diagnostics v1.1](../patches/ItemManager_F016_Consistency_Diagnostics_patch_v1_1.md), ZIP SHA-256 `b9edc70825546d4b9d3a4234840e352fa0cb1b42b97f19a8b0d7dd4e0b22dc33`, one replacement file `ItemManagerPhysicalAudit.smali`.
+- The overlay enables existing read-only scans for 20 bag slots and 12 equipment slots and classifies record match, orphan empty slot, itemId mismatch, missing eligible record and invalid InstanceId. Existing Hero/Companion hooks are reused; no new hooks or mutation logic.
+- Python static validation passed for current method/field references, callsites, method-scoped labels, register bounds, branch logic and ZIP CRC. No Apktool assembly or APK build was performed.
+- The initial v1 archive is withdrawn due to inverted InstanceId branching. Install v1.1 only.
+- F-016 remains OPEN. User is preparing runtime tests; next artifact is the complete `item_manager_debug.txt`. Reconcile by owner token + physical object identity + slot role; do not confuse same-owner physical containers or expected stackable records.
+- [Detailed F-016 audit](audits/ITEMMANAGER_F016_DIAGNOSTICS_PATCH_V1_1_2026-11-21.md) · [Finding crosswalk](itemmanager-audit/FINDING_STATUS_CROSSWALK.md) · [Patch ledger](itemmanager-audit/PATCH_CHANGE_LEDGER.md).
