@@ -157,3 +157,6 @@ This evidence supports the owner's statement that v3 was part of the backup stat
 - No patch was created from this test. The exact audit and line references are in [ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md](../audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md).
 
 Historical note: the 2026-11-19 Serializer hash verification above applies to that earlier archive only; it was not re-run as part of this 2026-11-21 checkpoint.
+
+
+Source follow-up (2026-11-21): `auditBag()` is diagnostic-only and skips zero physical itemIds; persistence capture/restore are registry-driven. Do not clear records globally in `Items.j(I)`, because some callers transfer InstanceIds rather than delete them. A dedicated owner-aware reconciliation pass remains a research item, not an approved patch. See [restart audit](../audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md).
