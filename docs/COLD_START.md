@@ -18,7 +18,7 @@ This is the entry point for a new ChatGPT conversation after an unexpected loss 
 
 ## Latest supplied source archive — 2026-11-21 15:58
 
-User-supplied archive: `smali(20261121-155808).zip`
+User-supplied archive: `smali.zip`
 
 - Size: **5,642,710 bytes**
 - ZIP entries: **4,942**
@@ -558,7 +558,7 @@ Patch details: [radial cooldown patch notes](../patches/Consumable_Radial_Cooldo
 
 ## ItemManager physical consistency correction — 2026-11-21
 
-- Latest user-supplied raw source: `smali(20261121-155808).zip`, 5,642,710 bytes, 4,942 ZIP entries, 4,725 Smali files, ZIP CRC passed, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`.
+- Latest user-supplied raw source: `smali.zip`, 5,642,710 bytes, 4,942 ZIP entries, 4,725 Smali files, ZIP CRC passed, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`.
 - User-tested overlay: `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip`, SHA-256 `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5`. One replacement: `smali/net/fdgames/mod/HeroEquipmentItemBridge.smali`, payload SHA-256 `6a9edfe6ce872a92c2c19874db3a82bec9806f0910112ad31234f05e1ca0ec3f`.
 - The crash report showed `VerifyError` in `HeroEquipmentItemBridge.onEquip`: at offset `0x52`, `v1` was Integer where Object was expected. The correction fixes typed register staging and the physical/identity swap transaction.
 - The user supplied a new `item_manager_debug_4.txt` (726,831 bytes, SHA-256 `29d74091054e7699ba46c844c455dce390df3e98021f66ec45d43e0892557934`). It is **not** the historical 2026-11-17 F-012/F-017 Log 4 despite the reused filename.
