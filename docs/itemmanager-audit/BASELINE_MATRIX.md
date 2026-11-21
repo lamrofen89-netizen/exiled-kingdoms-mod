@@ -79,3 +79,8 @@ The two source archives are different. A class/method/field observation, registe
 ## Confirmed current principle
 
 Physical stackability and InstanceId eligibility are distinct. Deepfrost Cognac (itemId 5037) is a confirmed non-stackable potion that must not be assigned an equipment InstanceId. The eligibility gate and physical merge checks must not be conflated. See the current cold-start handoff and the dated Cognac audit in `docs/audits/`.
+
+
+## Owner confirmation — current cumulative ItemManager source (2026-11-21)
+
+The project owner confirms that the ItemManager patches represented by the current source delta were discussed and tested in the preceding project conversations. The current `smali.zip` SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9` is the accepted cumulative source baseline. Do not reopen those completed patch checks absent new regression evidence. The one-file VerifyError patch matches byte-for-byte; the remaining changed files are later cumulative patch results, not payloads of that one-file patch.
