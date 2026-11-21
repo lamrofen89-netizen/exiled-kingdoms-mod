@@ -2,29 +2,35 @@
 
 This file is the authoritative index of user-supplied Smali source archives. Historical subsystem notes may retain older hashes; use this matrix to identify the current working base.
 
-## Latest supplied source archive — 2026-11-21 15:58
+## Latest supplied source archive — 2026-11-21 20:35
 
 | Field | Value |
 |---|---|
 | Archive | `smali.zip` |
-| Status | **LATEST USER-SUPPLIED SOURCE BASELINE** |
-| Size | 5,642,710 bytes |
-| ZIP entries | 4,942 |
-| Smali files | 4,725 |
+| Status | **CURRENT WORKING SOURCE BASELINE** |
+| Size | 5,645,526 bytes |
+| ZIP entries | 4,943 |
+| Smali files | 4,726 |
 | ZIP CRC | Passed |
-| SHA-256 | `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f` |
-| Provenance | User upload in the current ItemManager physical-consistency work |
-| Runtime note | The user-tested ItemManager VerifyError correction is a separate one-file overlay; it is not present byte-for-byte in this raw archive |
+| SHA-256 | `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9` |
+| Provenance | User upload, 2026-11-21 20:35 local time |
+| ItemManager VerifyError patch | Integrated; exact payload match verified |
+| APK build | Not independently claimed by the maintainer |
 
-This archive supersedes the earlier same-day `smali.zip` baseline SHA `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876` (5,642,730 bytes). The two archives have the same 4,942 entry names; three Smali files differ. `HeroEquipmentItemBridge.smali` remains at SHA-256 `aeec913b23e9eee4703572837390db9c7964005bed10d9cff3451bee9b386677` in the new archive.
+### Delta from previous supplied archive
 
-## User-tested ItemManager overlay (not yet integrated into the raw archive)
+Compared with `smali.zip` SHA `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f` (5,642,710 bytes; 4,942 entries; 4,725 Smali files), the new archive has one added class and five modified classes:
 
-- Patch: `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip`
-- ZIP SHA-256: `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5`
-- Payload: `smali/net/fdgames/mod/HeroEquipmentItemBridge.smali`
-- Payload SHA-256: `6a9edfe6ce872a92c2c19874db3a82bec9806f0910112ad31234f05e1ca0ec3f`
-- User reports successful build/install and in-game validation. The corresponding post-patch archive has not yet been uploaded, so the raw source baseline and tested overlay must remain distinct.
+| Change | Source path | SHA-256 in current archive |
+|---|---|---|
+| Modified | `smali/net/fdgames/mod/HeroEquipmentItemBridge.smali` | `6a9edfe6ce872a92c2c19874db3a82bec9806f0910112ad31234f05e1ca0ec3f` |
+| Modified | `smali/net/fdgames/mod/ItemManagerPersistence.smali` | `849471d0aba10c12b9a48c4394022d7676c5eeb06a2cdb5d94312525f2aa119d` |
+| Modified | `smali/net/fdgames/mod/ItemManagerTraceDiagnostic.smali` | `4af9248578f7d0e02c0d0375c5f942b8eaf66456701ad26ede6adb0538f800a4` |
+| Modified | `smali/net/fdgames/mod/ItemOwnerRegistry.smali` | `852df78d7bd1669981d3c0c016f3a6b7e6eae096d39a5da39e68c286de96e31c` |
+| Modified | `smali/net/fdgames/mod/ItemStatusManager.smali` | `8f2514b58f5836e9ce48448c0d98d01e9e4f995882898a5462ce7ec9996e339e` |
+| Added | `smali/net/fdgames/mod/ItemManagerPhysicalResolver.smali` | `e91049b6a66e296c5d4caa4814546c0bd33b9558493a24984a6ba0e1a7291142` |
+
+The ItemManager patch payload matches the current `HeroEquipmentItemBridge.smali` byte-for-byte. The other four modified files and the new resolver are separate changes in this archive and require their own review; do not attribute them to the one-file patch.
 
 ## Previous frozen baseline — 2026-11-21
 
