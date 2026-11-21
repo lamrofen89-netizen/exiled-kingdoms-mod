@@ -1,7 +1,7 @@
 # ItemManager patch registry and change ledger
 
 **Audit date:** 2026-11-21  
-**Current supplied Smali:** `smali.zip`, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f` (5,642,710 bytes; 4,942 ZIP entries; 4,725 Smali files; ZIP CRC passed). The tested HeroEquipmentItemBridge correction is a separate overlay, not integrated into this raw archive.
+**Current supplied Smali:** `smali.zip`, SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9` (5,645,526 bytes; 4,943 ZIP entries; 4,726 Smali files; ZIP CRC passed). The HeroEquipmentItemBridge VerifyError patch is integrated byte-for-byte. The same archive also changes four additional ItemManager classes and adds ItemManagerPhysicalResolver.
 
 This registry separates patch-artifact presence, code integration in source archives, user-reported installation, and runtime confirmation. These are not interchangeable.
 
@@ -172,3 +172,15 @@ Source follow-up (2026-11-21): `auditBag()` is diagnostic-only and skips zero ph
 - The log records 25 completed ItemManager operations, no verifier/exception/crash markers in that custom log, preserved InstanceIds on the tested Hero→Hirge transfers, and successful physical-item/record recovery in operation 25. User reports successful build/install and in-game tests.
 - Inactive Grissenda/Amarisa records without physical owner slots are skipped during capture. Their legitimacy remains unresolved; no cleanup patch is authorized by this evidence.
 - Detailed runtime record: [physical consistency audit](../audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md). Patch notes: [ItemManager Physical Consistency Fix v1](../../patches/ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.md).
+
+
+## 2026-11-21 20:35 — post-patch source integration check
+
+- Current archive: `smali.zip`, SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`, 5,645,526 bytes, 4,943 entries, 4,726 Smali files; ZIP CRC passed.
+- Previous archive: `smali.zip`, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`, 5,642,710 bytes, 4,942 entries, 4,725 Smali files.
+- Archive delta: one added file and five modified files; no files removed.
+- `HeroEquipmentItemBridge.smali` SHA-256 `6a9edfe6ce872a92c2c19874db3a82bec9806f0910112ad31234f05e1ca0ec3f` exactly matches the one-file payload in `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip` (ZIP SHA-256 `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5`). Patch integration is now **CURRENT SOURCE MATCH**; do not reapply it.
+- Other modified files: `ItemManagerPersistence.smali` SHA-256 `849471d0aba10c12b9a48c4394022d7676c5eeb06a2cdb5d94312525f2aa119d`; `ItemManagerTraceDiagnostic.smali` SHA-256 `4af9248578f7d0e02c0d0375c5f942b8eaf66456701ad26ede6adb0538f800a4`; `ItemOwnerRegistry.smali` SHA-256 `852df78d7bd1669981d3c0c016f3a6b7e6eae096d39a5da39e68c286de96e31c`; `ItemStatusManager.smali` SHA-256 `8f2514b58f5836e9ce48448c0d98d01e9e4f995882898a5462ce7ec9996e339e`.
+- Added `ItemManagerPhysicalResolver.smali`, SHA-256 `e91049b6a66e296c5d4caa4814546c0bd33b9558493a24984a6ba0e1a7291142`.
+- The new persistence capture path checks the physical itemId for a stable owner/slot before serializing a record, unless an ItemManager operation is active. This may correctly omit stale empty/mismatched slot records, but could also omit legitimate inactive-companion inventory if no physical object is bound. Keep this as an unresolved safety question pending a save/full-stop/reload/activate test with known items on inactive companions.
+- This check proves exact source integration and archive integrity, not APK build or runtime testing of the 20:35 archive.
