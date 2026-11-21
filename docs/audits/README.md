@@ -4,6 +4,7 @@ Current audits and historical records for the Exiled Kingdoms Android/Smali proj
 
 ## Current
 
+- [Independent ItemManager restart validation, logs 16/17 — 2026-11-21](ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md) — save/full-stop/fresh-load succeeds; stale ItemRecords in physically empty Companion bag slots remain an open reconciliation issue.
 - [Deepfrost Cognac Ground Loot / InstanceId eligibility — 2026-11-17](ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md) — resolved and runtime-confirmed by the project owner.
 
 ## Historical
