@@ -23,3 +23,6 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 
 
 - [F-005 RestoreNull / Unknown-Version audit](ITEMMANAGER_RESTORE_NULL_UNKNOWN_2026-11-21.md): prior multi-save legacy-load test recovered and reconciled; one-file cleanup candidate prepared, pending user build/runtime acceptance.
+
+
+- [ItemManager Log 21 final physical consistency — 2026-11-22](ITEMMANAGER_LOG21_FINAL_PHYSICAL_CONSISTENCY_2026-11-22.md): compact closure record for F-016 after save/restore and all-owner physical inventory checks.
