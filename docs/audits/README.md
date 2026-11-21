@@ -20,3 +20,6 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 
 
 Current-source note (2026-11-21): the project owner confirms that the ItemManager changes represented in the latest `smali.zip` were already validated in the preceding project conversations. See [source baseline matrix](../SOURCE_BASELINE_MATRIX.md) and [patch change ledger](../itemmanager-audit/PATCH_CHANGE_LEDGER.md). Do not reopen completed patch tests without new evidence.
+
+
+- [F-005 RestoreNull / Unknown-Version audit](ITEMMANAGER_RESTORE_NULL_UNKNOWN_2026-11-21.md): prior multi-save legacy-load test recovered and reconciled; one-file cleanup candidate prepared, pending user build/runtime acceptance.
