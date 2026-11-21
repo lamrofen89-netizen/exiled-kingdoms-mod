@@ -2,7 +2,18 @@
 
 **Updated:** 2026-11-19
 
-## Latest Smali source supplied in this conversation — 2026-11-21
+## Current Smali source supplied in this conversation — 2026-11-21 20:35
+
+- File: `smali.zip`
+- SHA-256: `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`
+- Size: 5,645,526 bytes
+- ZIP entries: 4,943
+- Smali files: 4,726
+- ZIP CRC test: passed.
+- `HeroEquipmentItemBridge.smali` matches the VerifyError patch payload byte-for-byte.
+- Five other ItemManager classes changed and `ItemManagerPhysicalResolver.smali` was added. See [the main source baseline matrix](../SOURCE_BASELINE_MATRIX.md) and [physical consistency audit](../audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md).
+
+## Previous Smali source supplied — 2026-11-21 15:58
 
 - File: `smali.zip`
 - SHA-256: `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`
@@ -10,7 +21,7 @@
 - ZIP entries: 4,942
 - Smali files: 4,725
 - ZIP CRC test: passed.
-- The user-tested `HeroEquipmentItemBridge.smali` VerifyError correction is a separate one-file overlay and is not byte-integrated in this raw archive. See [2026-11-21 physical consistency audit](../audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md).
+- This archive contains the pre-patch HeroEquipmentItemBridge and is the comparison base for the 20:35 source delta.
 
 ## Previous 2026-11-19 source archive
 
