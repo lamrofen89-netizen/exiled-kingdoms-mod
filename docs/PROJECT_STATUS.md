@@ -346,3 +346,14 @@ Normal logs should contain lifecycle success/failure, meaningful item operations
 1. Reduce routine ItemManager diagnostic output without changing identity, persistence or transfer logic.
 2. Keep F-005 RestoreNull/unknown-version candidate separate until its remaining practical value is reviewed; do not re-run the already completed legacy multi-save scenario.
 3. Resume Hybrid research as a research-only workstream; complete dependency and compatibility mapping before implementation.
+
+
+## Project direction and ItemManager logging reduction — 2026-11-22
+
+The next development workstream is the **Equipment Upgrade Module**, the feature for which ItemManager was originally planned. Hybrid research is explicitly deferred and is not the next task.
+
+The uploaded source baseline is `smali.zip`, SHA-256 `d36ea6a35033669396bff99f53dec82f48ff2c3edb93b916d34b6601c145abf9` (4,946 ZIP entries; 4,729 Smali files; ZIP CRC passed).
+
+Prepared [ItemManager lightweight logging patch v1](../patches/ItemManager_Logging_Lightweight_patch_v1.md), ZIP SHA-256 `28170d2f033d45bddedbe27a28abab047219b6a4c03e9076597e3afb926cf78e`. It changes only `ItemStatusDebugLog.smali` and `ItemManagerTraceDiagnostic.smali`: verbose file logging is off by default, expensive diagnostic string construction is skipped, and operation nesting bookkeeping remains intact. The physical audit was already disabled and is unchanged. The patch is documented and stored in `patches/`; it has not yet been integrated into the user's working source, Apktool-built or runtime-tested.
+
+**Next sequence:** install/build and smoke-test the logging reduction; then open a new design/audit dialogue for the Equipment Upgrade Module. Keep ItemManager stable as its identity/ownership foundation. Do not start Hybrid work unless the user explicitly reopens it.
