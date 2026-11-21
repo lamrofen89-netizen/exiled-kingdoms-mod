@@ -119,8 +119,13 @@ This supersedes the earlier Grimoire candidate baseline SHA `6f926d50c869bb1142a
 
 ## Current frozen Smali source baseline
 
-- User upload: `smali.zip` (2026-11-21, after radial cooldown integration).
-- SHA-256: `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`.
-- 5,642,730 bytes; 4,942 ZIP entries; 4,725 Smali files; ZIP CRC passed.
-- Supersedes the earlier same-day Grimoire baseline `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`.
+- User upload: `smali.zip` (2026-11-21, cumulative ItemManager update).
+- SHA-256: `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`.
+- 5,645,526 bytes; 4,943 ZIP entries; 4,726 Smali files; ZIP CRC passed.
+- Supersedes the 20:35 predecessor SHA `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f` and the earlier radial cooldown baseline `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`.
 - See [source baseline matrix](../docs/SOURCE_BASELINE_MATRIX.md).
+
+
+## ItemManager cumulative patch status — current source (2026-11-21)
+
+`ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip` is integrated byte-for-byte in the current archive. The other ItemManager file changes and `ItemManagerPhysicalResolver.smali` are the cumulative result of earlier patch work, and the project owner confirms their effects were tested in the preceding conversations. They are accepted current-source changes, not a fresh unreviewed candidate. Do not reapply or request duplicate acceptance tests. See [the change ledger](../docs/itemmanager-audit/PATCH_CHANGE_LEDGER.md).
