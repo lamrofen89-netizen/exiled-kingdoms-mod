@@ -71,3 +71,12 @@ v2 is not safe to install as-is: user crash report confirmed an `IllegalAccessEr
 | Patch | Status | Documentation |
 |---|---|---|
 | `Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.zip` | Static candidate against source SHA `2cb1dd8857aa91bc80ba36c729aea4ec0e8c895f86e263617d7c9d94c0860a53`; one modified Smali file. Occupied tap changes selection; empty tap moves selected item. Build/runtime pending. | [v1 patch notes](Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.md) |
+
+
+## Companion Grimoire labels and Hero-style halo — 2026-11-21
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `Companion_Grimoire_Labels_Halo_patch_v1.zip` | Three-file static candidate against source SHA `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`; aligns localized slot labels with Hero terminology and adds accepted/hover halo rendering. No Smali assembly, Apktool build or runtime test. Binary is delivered in the conversation, not hosted here. | [v1 patch notes](Companion_Grimoire_Labels_Halo_patch_v1.md) and [implementation audit](../docs/grimoire-unification/updates/2026-11-21_companion_labels_halo_patch_v1.md) |
+
+Current source for this candidate: `smali.zip`, SHA-256 `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`. Candidate ZIP SHA-256: `5f616be90693e8d6ce3f9f9d5bc816095054f0fab7587cda710b78aec1574455`.
