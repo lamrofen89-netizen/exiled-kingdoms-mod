@@ -187,3 +187,14 @@ These are the hashes of the current cumulative source, not claims that every his
 - Static checks passed; no Apktool assembly, APK build, installation or runtime test by the maintainer.
 - F-016 remains open pending user runtime logs and full record/physical-slot reconciliation. The original v1 archive (SHA-256 `0d6a5b99c5d70deffff9af1daf19f02d78de51363a28b31fb690cc6b537207ec`) is withdrawn due to inverted InstanceId branching; use v1.1 only.
 - [Patch notes](ItemManager_F016_Consistency_Diagnostics_patch_v1_1.md) · [Audit](../docs/audits/ITEMMANAGER_F016_DIAGNOSTICS_PATCH_V1_1_2026-11-21.md) · [Change ledger](../docs/itemmanager-audit/PATCH_CHANGE_LEDGER.md).
+
+
+## ItemManager lightweight logging patch v1 — 2026-11-22
+
+- Patch ZIP: `ItemManager_Logging_Lightweight_patch_v1.zip`
+- SHA-256: `28170d2f033d45bddedbe27a28abab047219b6a4c03e9076597e3afb926cf78e`
+- Base `smali.zip` SHA-256: `d36ea6a35033669396bff99f53dec82f48ff2c3edb93b916d34b6601c145abf9`
+- Two replacement files: `ItemStatusDebugLog.smali`, `ItemManagerTraceDiagnostic.smali`.
+- Verbose file output is disabled by default; diagnostic formatting is skipped. Operation bookkeeping remains enabled for persistence integration.
+- Static checks passed. Apktool build and runtime test pending.
+- [Patch notes](ItemManager_Logging_Lightweight_patch_v1.md).
