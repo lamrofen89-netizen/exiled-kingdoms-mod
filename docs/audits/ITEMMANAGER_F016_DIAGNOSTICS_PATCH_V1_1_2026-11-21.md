@@ -79,3 +79,11 @@ The user has already performed the inactive-companion save/restart/recruit seque
 ## Next step
 
 The user is preparing the in-game tests with v1.1. The next evidence artifact is the complete `item_manager_debug.txt`; then run a Python reconciliation grouped by owner token + physical object identity + slot role, and report exact counts and any exceptions.
+
+
+## Final disposition — Log 21 (2026-11-22)
+
+The planned all-owner physical reconciliation has now been completed. Logs 19/20 establish exact equality between the 60-record save capture and restore snapshot. Log 21 follows the load and checks Hero plus Amarisa, Grissenda, Adaon and Hirge. All 60 restored InstanceIds are positive and unique; the observed physical bag/equipment slots match their ItemRecords. No invalid InstanceId, empty-slot orphan record, itemId mismatch or missing eligible record was reported.
+
+**F-016 CLOSED for the accepted state.** The diagnostic overlay served its purpose as temporary test instrumentation. It is not a permanent runtime requirement. Do not repeat the full scan unless a new reproducible consistency defect appears. See [the compact Log 21 acceptance record](ITEMMANAGER_LOG21_FINAL_PHYSICAL_CONSISTENCY_2026-11-22.md).
+
