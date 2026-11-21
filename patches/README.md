@@ -185,5 +185,5 @@ These are the hashes of the current cumulative source, not claims that every his
 - Prepared against current `smali.zip` SHA `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`.
 - Enables existing read-only physical/record scans and adds correct InstanceId validity classification. No new hooks and no mutation/cleanup.
 - Static checks passed; no Apktool assembly, APK build, installation or runtime test by the maintainer.
-- F-016 remains open pending user runtime logs and full record/physical-slot reconciliation. The original v1 archive is withdrawn due to inverted InstanceId branching; use v1.1 only.
+- F-016 remains open pending user runtime logs and full record/physical-slot reconciliation. The original v1 archive (SHA-256 `0d6a5b99c5d70deffff9af1daf19f02d78de51363a28b31fb690cc6b537207ec`) is withdrawn due to inverted InstanceId branching; use v1.1 only.
 - [Patch notes](ItemManager_F016_Consistency_Diagnostics_patch_v1_1.md) · [Audit](../docs/audits/ITEMMANAGER_F016_DIAGNOSTICS_PATCH_V1_1_2026-11-21.md) · [Change ledger](../docs/itemmanager-audit/PATCH_CHANGE_LEDGER.md).
