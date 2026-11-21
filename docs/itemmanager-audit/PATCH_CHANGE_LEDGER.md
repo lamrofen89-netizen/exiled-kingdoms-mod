@@ -220,3 +220,24 @@ Disposition:
 - Do not reapply historical patch ZIPs whose payloads are already integrated.
 - Keep the old archive hashes as historical baselines; the current archive supersedes them for new work.
 - This is not a claim that the maintainer independently assembled an APK from the current archive.
+
+
+## 2026-11-21 — local patch-artifact reconciliation against current source
+
+The patch ZIPs present in the working audit folder were opened with Python, ZIP CRC-checked, and each Smali payload compared byte-for-byte with the current `smali.zip` (`c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`). Results:
+
+| Artifact | ZIP SHA-256 | Payload match | Current disposition |
+|---|---|---:|---|
+| `ItemManager_Diagnostics_Audit_patch_v1.zip` | `40b5c646be05ee662fe189228b3427d09ac8988f7419333e9f1e6fa7efde6517` | 0/1 | Superseded by diagnostics v2 |
+| `ItemManager_Diagnostics_Audit_patch_v2.zip` | `2bf3fae42bb9fa79bbdd30416859770e166b9430dd9afb7f193e33660ab34b46` | 3/3 | Fully integrated: `ItemManagerPhysicalAudit`, `CompanionQuickbarHooks`, `CompanionQuickbarDebugLog` |
+| `ItemManager_Physical_Consistency_Fix_v1.zip` | `e35dc33481cdab80f2f41c3cd1ab99ccae9096da7c510d120bb8c34d4e6b3363` | 4/6 | Four payloads remain exact; `HeroEquipmentItemBridge` and `ItemStatusManager` were subsequently revised |
+| `ItemManager_Physical_Consistency_Fix_v1_register_fix.zip` | `144b2c6c7c46c113dad70e04086318b1597ce899e2a8462690ab92f49e38d0f2` | 1/1 | Integrated exact current `ItemStatusManager` payload |
+| `ItemManager_Physical_Consistency_Fix_v1_register_fix2.zip` | `9533023315eda2254c716b87e55681aa6c7f52aa851b0f8445465fae45e529c9` | 0/1 | Superseded by final VerifyError correction |
+| `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip` | `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5` | 1/1 | Integrated exact current `HeroEquipmentItemBridge` payload |
+| `ItemManager_CrossOwner_Equip_Fix_v1.zip` | `8c67551b3703b3ae225b0c38a059a3bdbeffff05ab77b298221ca11086f418b6` | 0/2 | Historical candidate; do not apply over current source |
+| `ItemManager_CrossOwner_Equip_Fix_v2.zip` | `cdbe7d6b24cadf14d0f54661eeee504b60a6655a2a9cbb7b1cb1275806439274` | 0/2 | Historical candidate; do not apply over current source |
+| `ItemManager_Log4_Baseline_Record_2026-11-21.zip` | `016ef4b30b91b95cba5ad51a98b64d43948dbf47da3cdb267c5d727625222a20` | 0 Smali files | Documentation-only record, not a code patch |
+
+The two nonmatching payloads in the six-file Physical Consistency v1 ZIP are not missing features: the current `ItemStatusManager` matches the later `register_fix` artifact, and current `HeroEquipmentItemBridge` matches the final `verify_crash_fix` artifact. The four other v1 payloads (`ItemManagerPersistence`, `ItemManagerTraceDiagnostic`, `ItemOwnerRegistry`, `ItemManagerPhysicalResolver`) remain exact matches.
+
+The CrossOwner v1/v2 ZIPs are historical intermediate candidates. Their payloads are not byte-identical to current source and must not be reapplied. The current accepted cross-owner behavior is carried by the later `HeroEquipmentItemBridge` implementation, whose final payload is exact-matched above. The project owner confirms that the patch sequence and its behavior were tested in the preceding project conversations.
