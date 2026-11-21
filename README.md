@@ -16,13 +16,14 @@ Godot porting and unrelated experiments are outside this repository's scope.
 
 The Companion Grimoire halo, equipment-slot labels, bag-label suppression, Hero/Companion Quickbar occupied-cell swap, and radial consumable cooldown are user-confirmed working. ItemManager audit/stabilization remains a separate workstream.
 
-Current source baseline: user-supplied `smali.zip` (2026-11-21, post radial cooldown integration), 5,642,730 bytes, 4,942 ZIP entries, 4,725 Smali files, ZIP CRC passed; SHA-256 `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`.
+Latest supplied source baseline: `smali(20261121-155808).zip` (2026-11-21), 5,642,710 bytes, 4,942 ZIP entries, 4,725 Smali files, ZIP CRC passed; SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`. The user-tested ItemManager VerifyError correction is a separate overlay not yet byte-integrated into this raw archive.
 
 See:
 - [Cold-start handoff](docs/COLD_START.md)
 - [Project rules](docs/PROJECT_RULES.md)
 - [Current status](docs/PROJECT_STATUS.md)\n- [Source baseline matrix](docs/SOURCE_BASELINE_MATRIX.md)
 - [ItemManager architecture and audit status](docs/ITEM_MANAGER.md)
+- [Latest ItemManager physical consistency audit](docs/audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md)
 - [Audit index](docs/audits/README.md)\n- [Complete ItemManager audit archive](docs/itemmanager-audit/README.md)
 - [ItemManager patch registry and Smali change ledger](docs/itemmanager-audit/PATCH_CHANGE_LEDGER.md)\n- [ItemManager audit source-baseline matrix](docs/itemmanager-audit/BASELINE_MATRIX.md)
 - [Latest Cognac audit](docs/audits/ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md)
