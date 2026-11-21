@@ -27,7 +27,7 @@ The historical 2026-11-17 F-012/F-017 file named `item_manager_debug_4.txt` is a
 
 ## Installation and compatibility
 
-Apply the single-file replacement to the matching Smali source tree. Do not apply it twice. The 2026-11-21 archive supplied for preparation contains the pre-patch version of this file, so the patch must be present in the effective build source. A later post-patch archive is required before the payload can be marked byte-integrated into the frozen source baseline.
+The 15:58 preparation archive contained the pre-patch file. The later 20:35 `smali.zip` was verified to contain this exact payload byte-for-byte. The patch is already integrated in the current source; do not apply it again. Older source archives still require the patch if they are used as the build base.
 
 ## Remaining ItemManager work
 
