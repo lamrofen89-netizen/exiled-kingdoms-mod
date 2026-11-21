@@ -135,3 +135,90 @@ These are open questions, not confirmed bugs.
 ## Phase gate
 
 Research only. No Smali changes, patch archives, APK builds, runtime tests or integration work until the complete Hybrid research is finished and the project owner explicitly authorizes implementation.
+
+
+## 9. Additional confirmed behavior: damage-type adaptation and trait-state structure
+
+The detailed MobQuirks catalogue in Volume 3 and the MobAbilities state audit in Volume 4 add several important distinctions to the first defensive pass.
+
+### MobTactics damage adaptation (separate from MobQuirks)
+
+Hybrid `MobTactics.adapt()` tracks positive damage of non-Normal DamageTypes for mobs of tier 2 or higher:
+
+- It counts hits by DamageType in per-mob state.
+- After four hits of the same type, that type becomes adapted.
+- Subsequent damage of that type is reduced to 75% of its prior value.
+- Adaptation state belongs to the separate `MobTactics$Tactics` record inside `MobAbilities$Mob`.
+
+This is not the same as a permanent trait such as Scarred, Thick Hide or Veteran. It is a learned, per-instance combat response. Do not implement it as an AttributesSet flag or fold it into the MobQuirks defense formula. Its exact counting semantics (per Damage component versus per HIT event, repeated components in one DamageData, and reset/expiry behavior) still need direct method-body verification.
+
+### Quirk storage: two primary slots plus extra bitmask
+
+Hybrid `MobQuirks` does not store all traits in a flat list. Its Mob record has:
+- `quirk1` and `quirk2` primary slots;
+- an `extra` bitmask for trait IDs 30–39;
+- `all()` to produce the combined trait list;
+- `has()` to test either primary slots or the extra bitmask;
+- `give()` to add traits in the extra-bitmask range.
+
+Ordinary assignment usually chooses one primary trait. Champion Spawn IDs can receive a fixed pair and a subset can receive a third trait. This qualifies the earlier shorthand that normal mobs have a single trait: it is true for the ordinary random path, not a universal limit on champions or scripted exceptions.
+
+### Deterministic assignment and family thresholds
+
+Trait assignment is stable for a composite spawn identity rather than rerolled freely on every load:
+
+- The stable roll hashes Spawn ID, current area, NPC unique ID, spawn coordinates and a named roll key using an FNV-style loop, producing 0..9999.
+- Ordinary assignment is skipped for forced/special cases, tier 4+, and Spawn IDs classified as plain beasts.
+- Family thresholds: 12% for Canine, Cat, Bigbeast, Spider, Insect, Snake and Worm; 10% for Construct, Robot, Fire, Ice, Shock, Acid, Dragon, Wyvern, Giant, Goblin, Goblin Caster, Bandit and Vermin; 20% for the remaining families.
+- When the family has weaknesses, one quarter of selection outcomes choose from the weakness list; otherwise selection is from the strength list.
+- Explicit Champion IDs use fixed trait pairs, with a separate map for selected third traits.
+
+The hash is deterministic for the same composite input. Cross-reload stability in the active project remains unresolved until its NPC unique-ID allocation and coordinate restoration are audited.
+
+### Additional exact trait facts established by the inspected Hybrid methods
+
+- `Fast Heal`: `tick()` checks once per second and heals 2% max HP when allowed. It checks `noRegenUntil`; damage/fire paths can suppress healing.
+- `Hardy`: adds 30 percentage points to the Mob HP-percent modifier during setup.
+- `Ancient`: adds 25 percentage points to the Mob HP-percent modifier during setup.
+- `Loose Bones`: initializes a tier-dependent number of reassemblies.
+- `Rock`: setup adds a ranged `rock` ability if the mob does not already have a throw ability.
+- `Mana Shield`: initial shield pool is 20% max HP, minimum 5; absorbed damage is subtracted before ordinary HP damage and the shield breaks when depleted.
+- `Undying`: permits one resurrection unless the last hit type is Fire or Spirit.
+- `Battle-reader`: processes Player/companion DamageData, ignores proc-generated DamageData and tracks repeated move keys before its response.
+- `Deserter` and `Summoner`: their transitions are handled by `fightTick()`; `summon()` creates one or two temporary NPCs depending on Champion/Nemesis status.
+
+The exact method-level formulas for Fading, Shell, Reflector, the ordinary defense modifiers and Battle-reader's move-key threshold are still not documented here. Player-facing trait text is not treated as sufficient executable evidence.
+
+### Implications for the active architecture
+
+The active project currently has no Hybrid Mob record slot. If a future design selects these behaviors, their state categories should remain distinct:
+
+1. **Persistent per-NPC trait identity:** selected quirks and champion/scripted exceptions.
+2. **Derived combat modifiers:** offense, defense, attack speed and movement speed.
+3. **Combat learning/tactical state:** per-DamageType adaptation counters, Battle-reader history, flee/kite/summon timers.
+4. **Resource pools and lifecycle counters:** Mana Shield HP, Loose Bones reassemblies, Fast Heal suppression timer.
+5. **Transient action tracking:** reflection recursion guard, current attacker/target and temporary summoned-minion references.
+
+This is a conceptual separation inferred from the Hybrid state fields and call graph, not a proposed implementation architecture. The active storage strategy remains unselected.
+
+## 10. Updated findings and remaining work
+
+### Confirmed
+- Hybrid damage adaptation is a MobTactics behavior: tier 2+, four hits of one positive non-Normal damage type, then 25% reduction to subsequent damage of that type.
+- Adaptation is stored per MobTactics instance and is separate from MobQuirks trait modifiers.
+- MobQuirks uses two primary trait slots plus an extra bitmask for trait IDs 30–39.
+- Ordinary trait assignment usually yields one trait; Champion mappings can assign two and sometimes three.
+- Assignment uses stable rolls based on Spawn ID, area, NPC unique ID, spawn coordinates and roll key; family thresholds are 10%, 12% or 20%.
+- Fast Heal heals 2% max HP once per second when not suppressed; Hardy and Ancient add 30 and 25 HP-percentage points respectively; Loose Bones initializes tier-dependent resurrection count; Rock can add a ranged ability.
+- Mana Shield, Battle-reader and Undying behavior summaries remain as recorded above.
+
+### Unresolved
+- Whether adaptation counts each Damage component or each HIT event, and whether four repeated components in one event can complete the threshold.
+- Whether adaptation counters reset, decay, or persist for the full mob lifetime.
+- Exact order between adaptation and MobQuirks defense, Mana Shield, Shell, Fading and Reflector.
+- Exact formulas/conditions for Fading, Shell, Reflector, Scarred, Thick Hide, Veteran, Brittle and Rotten.
+- Exact Battle-reader move-key generation, repeat count, cooldown and response effect.
+- Active equivalent coverage for non-HIT damage sources and proc-generated damage.
+- Active per-NPC state lifecycle, cleanup and object reuse semantics.
+
+No implementation or patch work has been performed.
