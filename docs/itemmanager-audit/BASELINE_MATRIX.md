@@ -103,3 +103,14 @@ The project owner confirms that the ItemManager patches represented by the curre
 - Candidate overlay: `ItemManager_F016_Consistency_Diagnostics_patch_v1_1.zip`, SHA-256 `b9edc70825546d4b9d3a4234840e352fa0cb1b42b97f19a8b0d7dd4e0b22dc33`; one replacement file. Payload SHA-256: `3d93bf3f99f9fbc763774059cabcba09c0f7c0dbe4e17995255f3226c12a194f`.
 - v1.1 is not integrated into the current baseline. The original v1 ZIP (`0d6a5b99c5d70deffff9af1daf19f02d78de51363a28b31fb690cc6b537207ec`) is withdrawn due to inverted InstanceId classification.
 - Static checks passed; no Apktool assembly or runtime confirmation. See [F-016 diagnostics audit](../audits/ITEMMANAGER_F016_DIAGNOSTICS_PATCH_V1_1_2026-11-21.md).
+
+
+## 2026-11-22 — latest supplied source archive
+
+- Archive: `smali.zip`
+- SHA-256: `d36ea6a35033669396bff99f53dec82f48ff2c3edb93b916d34b6601c145abf9`
+- Size: 5,649,474 bytes
+- ZIP entries: 4,946
+- Smali files: 4,729
+- ZIP CRC: passed
+- This is the latest user-supplied source baseline for preparing [ItemManager lightweight logging patch v1](../../patches/ItemManager_Logging_Lightweight_patch_v1.md). The logging patch is a separate, not-yet-integrated delta; do not treat its payload as already present in this archive.
