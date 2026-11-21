@@ -222,3 +222,33 @@ This is a conceptual separation inferred from the Hybrid state fields and call g
 - Active per-NPC state lifecycle, cleanup and object reuse semantics.
 
 No implementation or patch work has been performed.
+
+
+## 11. Active damage-source coverage matrix
+
+The prior active source-attribution audit in Volume 2 supplies a concrete producer map. Its direct-call census was performed on an earlier active archive snapshot (`smali.zip`, SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`). The later Cold Start comparison reports that the critical Character/NPC/GameObject/Spawn/DamageData files remained byte-identical in the 2026-11-19 active snapshot, but before any future implementation the exact producer files and signatures must still be rechecked in the then-current archive.
+
+| Damage route | Active delivery path | Source/attribution detail | Defense-audit consequence |
+|---|---|---|---|
+| Ordinary Character attack | Character HIT with DamageData | Sender is the attacking actor; primary Damage list and procs are separate stages | Standard path, but defense must define whether proc components are eligible |
+| Projectile type b/c | Projectile sends HIT through resolved owner object | Owner is sender; type b targets first collision candidate, type c can hit multiple candidates with AlreadyHit tracking | Usually has actor attribution; projectile type matters |
+| Projectile type d | Projectile delegates to AreaEffects with owner ID and explosion ID | Downstream explosion damage path was not fully traced in the prior audit | Still unresolved; do not assume it follows ordinary projectile HIT |
+| Trap | Trap sends HIT through owner object when resolved, otherwise through Trap instance | Triggering actor ID is target; trap owner and trigger actor are distinct | Sender is not necessarily the actual damage origin; trap-mediated route must be classified separately |
+| Owned MapEffect | MapEffect sends HIT through resolved owner object | owner_id supplies sender | HIT path, but periodic damage and effect identity remain relevant |
+| Ownerless MapEffect | MapEffect directly calls shared Character Damage method | Sender ID zero/no resolved owner | Bypasses HIT aggregate and must not be mistaken for Player damage |
+| Static environmental MapEffect | MapStaticEffects creates MapEffect with ownerId=0 | Includes tags such as lava/gas families; actual damage depends on active MapEffectData | Concrete environmental, ownerless route |
+| ScriptedAction | Six direct Damage branches call shared Character Damage method | Sender/actor comes from CompanionItemUseContext; receiver and sender may differ | Bypasses ordinary HIT DamageData context |
+| Internal proc damage | HIT handler calls shared Damage method for secondary proc components | Retains enclosing HIT source ID; occurs after primary aggregate delta | Must not be counted as a new external producer or automatically treated as a primary hit |
+
+### Coverage conclusions
+
+- A HIT-only defense observer misses ownerless MapEffect and ScriptedAction direct Damage.
+- A shared per-component Damage boundary can cover more actual damage routes, but does not inherently identify producer category, full DamageData, move identity or MapEffect ID.
+- Sender ID zero must remain an explicit unknown/no-resolved-actor value. It must never be silently mapped to Player.
+- Trap trigger actor and trap owner are separate identities.
+- Projectile explosion type d requires the downstream AreaEffects path to be traced before its damage attribution can be declared covered.
+- DamageType alone cannot identify the environmental effect. If a trait is meant to respond differently to lava, gas, explosion, beam or blizzard, the producer/effect ID must be available.
+- The prior archive-wide census found 13 invokes of `Character.a(Damage,boolean,int)`: one NPC override delegation, one Player override delegation, one MapEffect fallback, four internal Character paths and six ScriptedAction branches. This is a census of that exact signature in that older archive, not a universal claim about every possible damage mechanism.
+
+**Status:** producer paths above are source-confirmed in the cited prior audit. Full current-archive revalidation, projectile type-d downstream coverage, and runtime behavior remain unresolved.
+
