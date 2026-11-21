@@ -186,3 +186,8 @@ The project owner clarified that the current active build does **not** implement
 - Active ordinary HIT applies primary Damage components and calculates its aggregate missingHP delta before processing secondary procs. The active shared Damage method also receives MapEffect and ScriptedAction direct damage, so route coverage must be decided per quirk.
 - Active has no Hybrid SetEffects wrapper or Mob state slot. No defensive hook is selected or implemented yet.
 - Volume 6 records the 2026-11-21 correction: `pizdarez` is not implemented in the current active build; `[human]` is retained as data only and does not prove a current runtime effect.
+
+
+- Volume 6 follow-up: Hybrid MobTactics separately implements damage-type adaptation for tier 2+ mobs: after four hits of the same positive non-Normal DamageType, subsequent damage of that type is reduced to 75%. This is distinct from MobQuirks defense. The exact counter granularity/reset behavior and ordering against Mana Shield/Fading/Shell remain unresolved.
+- Hybrid MobQuirks state uses two primary slots plus an extra bitmask for IDs 30–39; ordinary mobs usually receive one trait, while Champion mappings can assign two and sometimes three. Assignment uses stable rolls over Spawn ID, area, NPC unique ID and spawn coordinates; active cross-reload identity stability has not been established.
+- Volume 6 also records exact confirmed values for Fast Heal (2% max HP once per second when permitted), Hardy (+30 HP percentage points), Ancient (+25), Mana Shield (20% max HP, minimum 5) and the unresolved exact formulas for Fading, Shell, Reflector and Battle-reader.
