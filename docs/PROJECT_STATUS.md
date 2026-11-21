@@ -231,5 +231,5 @@ The cold-start handoff contains the full startup protocol and archive details.
 ## Companion Grimoire labels and halo candidate — 2026-11-21
 
 - Current baseline: `smali.zip`, SHA-256 `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`.
-- Candidate `Companion_Grimoire_Labels_Halo_patch_v1.zip`, SHA-256 `5f616be90693e8d6ce3f9f9d5bc816095054f0fab7587cda710b78aec1574455`, contains three files. It aligns the Companion slot names with Hero terminology and adds accepted/hover halo rendering through a Drawable wrapper and live Stage hit-testing.
+- Candidate `Companion_Grimoire_Labels_Halo_patch_v1.zip`, SHA-256 `ab4dacfc76385b01e33e34bc00b7413e5126e639b6b1881082c561b54d380b39`, contains three files. It aligns the Companion slot names with Hero terminology and adds accepted/hover halo rendering through a Drawable wrapper and live Stage hit-testing.
 - Static validation only; no Apktool build or runtime test. [Patch notes](../patches/Companion_Grimoire_Labels_Halo_patch_v1.md).
