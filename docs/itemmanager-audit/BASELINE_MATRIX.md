@@ -2,7 +2,17 @@
 
 **Updated:** 2026-11-19
 
-## Latest Smali source supplied in this conversation
+## Latest Smali source supplied in this conversation — 2026-11-21
+
+- File: `smali(20261121-155808).zip`
+- SHA-256: `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`
+- Size: 5,642,710 bytes
+- ZIP entries: 4,942
+- Smali files: 4,725
+- ZIP CRC test: passed.
+- The user-tested `HeroEquipmentItemBridge.smali` VerifyError correction is a separate one-file overlay and is not byte-integrated in this raw archive. See [2026-11-21 physical consistency audit](../audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md).
+
+## Previous 2026-11-19 source archive
 
 - File: `smali.zip`
 - SHA-256: `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`
