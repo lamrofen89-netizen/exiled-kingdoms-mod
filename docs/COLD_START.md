@@ -16,17 +16,17 @@ This is the entry point for a new ChatGPT conversation after an unexpected loss 
 - Decompiled logic reference: https://github.com/knightdx91-alt/Exiled-kingdoms/tree/main/decompiled
 - Both reference repositories are lookup aids only. Verify every signature and behavior against the exact current Smali archive.
 
-## Latest supplied source archive — 2026-11-21 15:58
+## Current working source baseline — 2026-11-21 20:35
 
 User-supplied archive: `smali.zip`
 
-- Size: **5,642,710 bytes**
-- ZIP entries: **4,942**
-- Smali files: **4,725**
+- Size: **5,645,526 bytes**
+- ZIP entries: **4,943**
+- Smali files: **4,726**
 - ZIP CRC: passed.
-- SHA-256: `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`
+- SHA-256: `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`
 
-This supersedes the earlier same-day raw archive SHA `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`. The HeroEquipmentItemBridge VerifyError correction was tested as a separate overlay and is not yet byte-integrated into this raw archive. The user reports successful build/install and runtime tests of that overlay; no build is claimed by the maintainer.
+This archive supersedes the earlier 2026-11-21 source SHA `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`. The one-file ItemManager VerifyError correction is now byte-integrated. Five other ItemManager classes changed and `ItemManagerPhysicalResolver.smali` was added in the same archive; those additional changes are tracked separately and need review. See the [source baseline matrix](SOURCE_BASELINE_MATRIX.md) and [ItemManager patch ledger](itemmanager-audit/PATCH_CHANGE_LEDGER.md).
 
 ## Mandatory working rules
 
@@ -563,6 +563,14 @@ Patch details: [radial cooldown patch notes](../patches/Consumable_Radial_Cooldo
 - The crash report showed `VerifyError` in `HeroEquipmentItemBridge.onEquip`: at offset `0x52`, `v1` was Integer where Object was expected. The correction fixes typed register staging and the physical/identity swap transaction.
 - The user supplied a new `item_manager_debug_4.txt` (726,831 bytes, SHA-256 `29d74091054e7699ba46c844c455dce390df3e98021f66ec45d43e0892557934`). It is **not** the historical 2026-11-17 F-012/F-017 Log 4 despite the reused filename.
 - The new log contains 25 completed operations and no verifier/exception/crash markers in the custom diagnostic log. Operation 25 confirms a physical-item/ItemRecord mismatch was reconciled and committed. User reports the corrected patch built/installed and tested successfully. Do not claim an independent maintainer build.
-- **Integration caveat:** the raw archive above still contains the pre-patch HeroEquipmentItemBridge (SHA-256 `aeec913b23e9eee4703572837390db9c7964005bed10d9cff3451bee9b386677`). The tested patch is an overlay, not yet byte-integrated in a post-patch archive. Obtain/inspect a post-patch archive before changing this status or adding the file to `verified-smali/`.
+- **Integration status:** the new 20:35 archive contains the exact patch payload byte-for-byte. Integration is confirmed. The archive also contains five other changed ItemManager classes and one new resolver, which require separate review.
 - Inactive Grissenda/Amarisa ItemRecords are skipped by persistence capture when no physical slot is available. Whether these are stale orphan records or legitimate unloaded companion state is unresolved. Do not clear them globally. Test by saving with inactive companions, restarting, activating each companion, and comparing physical slots/InstanceIds.
 - Detailed record: [ItemManager physical consistency audit](audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md). Patch notes: [ItemManager Physical Consistency Fix v1](../patches/ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.md).
+
+
+### Current ItemManager priority after 20:35 source update
+
+The new source adds physical-slot validation to persistence capture. It skips records when the physical slot is empty or its itemId differs from the ItemRecord, except during an in-flight ItemManager operation. The resolver maps stable owner tokens back to currently bound physical objects.
+
+**Critical unresolved risk:** an inactive companion may have legitimate ItemRecords while its physical inventory object is not bound. Such records can be skipped from the save snapshot. Before changing code, test with known items in inactive Grissenda/Amarisa bags and equipment: save, fully stop the app, reload, activate each companion, and compare every physical item and InstanceId. Preserve a backup save. Do not globally clear or rewrite these records until the test distinguishes unloaded valid state from stale orphans.
+
