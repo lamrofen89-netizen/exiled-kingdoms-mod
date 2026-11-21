@@ -97,3 +97,8 @@ The project owner confirms that the patches represented by the changes in this a
 The current archive is the cumulative source state after those patch integrations. Historical patch ZIPs remain useful for provenance and rollback, but must not be reapplied when their changes are already present. The exact current source hash and the file-level delta are recorded in this matrix.
 
 This owner confirmation records prior validation; it does not claim that the maintainer independently assembled an APK from this archive. Static archive integrity and byte-for-byte patch matching remain separately recorded.
+
+
+## Additional patch lineage verification — 2026-11-21
+
+The current archive also contains the exact three-file payload from `ItemManager_Diagnostics_Audit_patch_v2.zip` (ZIP SHA-256 `2bf3fae42bb9fa79bbdd30416859770e166b9430dd9afb7f193e33660ab34b46`): `ItemManagerPhysicalAudit.smali`, `CompanionQuickbarHooks.smali` and `CompanionQuickbarDebugLog.smali`. Diagnostics v1 is superseded. Compared with the 15:18 baseline (`5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`), the current source has one added class and eight modified classes; compared with the 15:58 baseline (`70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`), it has one added class and five modified classes. These are cumulative patch-stage differences, not unexplained edits. See the [patch change ledger](itemmanager-audit/PATCH_CHANGE_LEDGER.md) for artifact-level matching and supersession details.
