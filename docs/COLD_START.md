@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-21 (radial consumable cooldown runtime confirmation and frozen Smali baseline)  
+**Last updated:** 2026-11-21 (latest Smali archive and ItemManager physical consistency patch runtime confirmation)  
 **Current authoritative status:** this file and the linked current documents. Historical notes must not override the latest source archive or newer runtime evidence.
 
 This is the entry point for a new ChatGPT conversation after an unexpected loss of the active dialogue. Read this file first, then the linked documents. The repository is for the Exiled Kingdoms: Enhanced Edition Android/Smali mod only.
@@ -552,3 +552,17 @@ The owner reports that the feature works in game. The four-file patch payload is
 
 Patch details: [radial cooldown patch notes](../patches/Consumable_Radial_Cooldown_patch_v1_1_register_fix.md).
 
+
+
+---
+
+## ItemManager physical consistency correction — 2026-11-21
+
+- Latest user-supplied raw source: `smali(20261121-155808).zip`, 5,642,710 bytes, 4,942 ZIP entries, 4,725 Smali files, ZIP CRC passed, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`.
+- User-tested overlay: `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip`, SHA-256 `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5`. One replacement: `smali/net/fdgames/mod/HeroEquipmentItemBridge.smali`, payload SHA-256 `6a9edfe6ce872a92c2c19874db3a82bec9806f0910112ad31234f05e1ca0ec3f`.
+- The crash report showed `VerifyError` in `HeroEquipmentItemBridge.onEquip`: at offset `0x52`, `v1` was Integer where Object was expected. The correction fixes typed register staging and the physical/identity swap transaction.
+- The user supplied a new `item_manager_debug_4.txt` (726,831 bytes, SHA-256 `29d74091054e7699ba46c844c455dce390df3e98021f66ec45d43e0892557934`). It is **not** the historical 2026-11-17 F-012/F-017 Log 4 despite the reused filename.
+- The new log contains 25 completed operations and no verifier/exception/crash markers in the custom diagnostic log. Operation 25 confirms a physical-item/ItemRecord mismatch was reconciled and committed. User reports the corrected patch built/installed and tested successfully. Do not claim an independent maintainer build.
+- **Integration caveat:** the raw archive above still contains the pre-patch HeroEquipmentItemBridge (SHA-256 `aeec913b23e9eee4703572837390db9c7964005bed10d9cff3451bee9b386677`). The tested patch is an overlay, not yet byte-integrated in a post-patch archive. Obtain/inspect a post-patch archive before changing this status or adding the file to `verified-smali/`.
+- Inactive Grissenda/Amarisa ItemRecords are skipped by persistence capture when no physical slot is available. Whether these are stale orphan records or legitimate unloaded companion state is unresolved. Do not clear them globally. Test by saving with inactive companions, restarting, activating each companion, and comparing physical slots/InstanceIds.
+- Detailed record: [ItemManager physical consistency audit](audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md). Patch notes: [ItemManager Physical Consistency Fix v1](../patches/ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.md).
