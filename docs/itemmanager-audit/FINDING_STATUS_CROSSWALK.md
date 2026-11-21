@@ -54,7 +54,7 @@ This crosswalk does not rewrite the historical findings register. It records whi
 
 ### Must not be promoted to “fixed” without more evidence
 
-- F-005 has runtime-confirmed record retention across legacy loads; a narrow cleanup patch candidate is prepared, with identity misassignment still conditional. F-013, F-022 and F-024 remain conditional/deprioritized. F-012/F-014/F-015 have stronger path-specific evidence; F-016 remains OPEN pending full physical-slot/ItemRecord reconciliation and current-build diagnostic logs. F-017 remains conditional. F-019 is closed for the current supplied data set.
+- F-005 has runtime-confirmed record retention across legacy loads; a narrow cleanup patch candidate is prepared, with identity misassignment still conditional. F-013, F-022 and F-024 remain conditional/deprioritized. F-012/F-014/F-015 have stronger path-specific evidence; F-016 is CLOSED for the accepted state by Logs 19–21. F-017 remains conditional. F-019 is closed for the current supplied data set.
 - F-025's old repeated-seed failure mechanism is guarded in current source, but the new late-add-after-seed lifecycle case needs a current-build runtime test.
 - F-019 is only partially addressed; one tested grant path is not proof for all grant callers.
 - F-023 is an established Open/conditional finding in later continuation sections; the compact v1.47 register needs a correction. F-027 remains undefined in the available v1.31/v1.32 documents and requires the missing intermediate history.
@@ -84,7 +84,7 @@ A narrow one-file patch candidate now clears only `ItemStatusManager.owners` in 
 
 The current accepted source base remains `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`. The diagnostic overlay is [ItemManager_F016_Consistency_Diagnostics_patch_v1_1.zip](../../patches/ItemManager_F016_Consistency_Diagnostics_patch_v1_1.md), SHA-256 `b9edc70825546d4b9d3a4234840e352fa0cb1b42b97f19a8b0d7dd4e0b22dc33`, one-file replacement. It enables the existing read-only physical audit and adds the positive-InstanceId classification. The original v1 artifact is withdrawn due to an inverted branch; do not install it.
 
-The next user test should scan Hero and each companion through the existing UI hooks, then save, fully stop, reload and scan again. Reconcile by owner token + physical object identity + slot role. Treat stackable-without-record as expected. Do not infer corruption from repeated OwnerTokens or repeated IDs until legitimate object aliases are excluded. F-016 stays OPEN until unexplained discrepancies are zero. See the detailed [audit and test plan](../audits/ITEMMANAGER_F016_DIAGNOSTICS_PATCH_V1_1_2026-11-21.md).
+Historical next-test instructions in this section are superseded by Log 21. The full Hero/four-companion post-load reconciliation is complete and F-016 is CLOSED for the accepted state. Retain the diagnostic audit as historical methodology; do not repeat broad scans without a new defect. See [Log 21 acceptance](../audits/ITEMMANAGER_LOG21_FINAL_PHYSICAL_CONSISTENCY_2026-11-22.md).
 
 
 ## Log 21 closure update — 2026-11-22
