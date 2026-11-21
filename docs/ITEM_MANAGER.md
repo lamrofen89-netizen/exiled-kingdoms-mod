@@ -1,8 +1,9 @@
 # ItemManager architecture, invariants and current audit status
 
 **Last consolidated:** 2026-11-21  
-**Current source baseline:** `smali.zip` (2026-11-21 upload), SHA-256 `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8` (5,638,497 bytes; 4,940 ZIP entries; 4,723 Smali files; ZIP CRC passed)  
-**Latest audit:** [Independent restart validation, logs 16/17](audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md)
+**Current supplied source baseline:** `smali(20261121-155808).zip`, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f` (5,642,710 bytes; 4,942 ZIP entries; 4,725 Smali files; ZIP CRC passed). The user-tested HeroEquipmentItemBridge correction is a separate overlay not yet integrated into this raw archive.  
+**Latest runtime audit:** [Physical consistency and VerifyError correction](audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md)  
+**Independent persistence audit:** [Restart validation, logs 16/17](audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md)
 
 ## Full audit archive
 
@@ -61,9 +62,9 @@ Owner tokens observed in the project include:
 - This is runtime evidence for the tested route only. The exact source archive/build that produced these logs is not independently identified, and a forced process restart between save and load is not proven.
 - The next complementary scenario is Hero → Ground Loot → Companion backpack/equipment → Save/Load.
 
-## Current source baseline
+## Previous source baseline (2026-11-19, historical)
 
-- Archive: `smali.zip` (latest user-supplied archive, 2026-11-19).
+- Archive: `smali.zip` (user-supplied archive, 2026-11-19).
 - SHA-256: `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`.
 - Size: 5,629,305 bytes.
 - ZIP entries: 4,936.
@@ -106,3 +107,9 @@ The save/restart/load lifecycle succeeds in an independent character context. Th
 
 
 Source inspection on 2026-11-21 confirmed that `ItemManagerPhysicalAudit.auditBag()` intentionally skips empty physical slots, while persistence capture/restore serialize registry records without physical-slot reconciliation. `Items.j(I)` is a generic physical mutation and cannot be patched with an unconditional `clearSlot`, because transfer callers may move the record with `swapSlots()`. See the detailed source-level diagnosis in [the log16/17 audit](audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md).
+
+## Physical consistency patch — user-confirmed (2026-11-21)
+
+The one-file `HeroEquipmentItemBridge.smali` VerifyError correction is recorded in [the 2026-11-21 runtime audit](audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md) and [patch notes](../patches/ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.md). The user reports that the corrected patch built/installed and the tested scenarios work. The uploaded raw source archive remains pre-patch; do not mark the payload byte-integrated until a post-patch archive is supplied and compared.
+
+The latest log confirms 25 completed operations and the physical identity recovery case. Inactive Grissenda/Amarisa records skipped by persistence capture remain unresolved; do not add blanket cleanup. This is separate from the older Log 16/17 empty Companion-slot issue.
