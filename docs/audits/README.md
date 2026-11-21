@@ -4,7 +4,7 @@ Current audits and historical records for the Exiled Kingdoms Android/Smali proj
 
 ## Current
 
-- [ItemManager physical consistency and HeroEquipmentItemBridge VerifyError — 2026-11-21](ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md) — one-file correction user-tested; inactive companion owner records remain an open persistence question.
+- [ItemManager physical consistency and HeroEquipmentItemBridge VerifyError — 2026-11-21](ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md) — one-file correction integrated byte-for-byte in current source; cumulative ItemManager patch changes owner-confirmed as previously tested.
 - [Independent ItemManager restart validation, logs 16/17 — 2026-11-21](ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md) — save/full-stop/fresh-load succeeds; stale ItemRecords in physically empty Companion bag slots remain an open reconciliation issue.
 - [Deepfrost Cognac Ground Loot / InstanceId eligibility — 2026-11-17](ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md) — resolved and runtime-confirmed by the project owner.
 
@@ -14,3 +14,6 @@ Current audits and historical records for the Exiled Kingdoms Android/Smali proj
 - [Stackable InstanceId guard v1](ITEMMANAGER_NO_STACKABLE_INSTANCEID_GUARD_v1.md) — historical patch audit; consult current source before reusing implementation details.
 
 Historical audits must not be silently rewritten. When new evidence supersedes an old conclusion, update the current status documents and add a new dated audit.
+
+
+Current-source note (2026-11-21): the project owner confirms that the ItemManager changes represented in the latest `smali.zip` were already validated in the preceding project conversations. See [source baseline matrix](../SOURCE_BASELINE_MATRIX.md) and [patch change ledger](../itemmanager-audit/PATCH_CHANGE_LEDGER.md). Do not reopen completed patch tests without new evidence.
