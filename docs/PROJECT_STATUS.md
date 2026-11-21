@@ -281,14 +281,14 @@ Detailed record: [Companion Grimoire runtime checkpoint](grimoire-unification/up
 - It corrects the `onEquip` verifier type conflict (register `v1`, offset `0x52`) and fixes the equipment identity transaction to use the actual target inventory and validated cross-owner swap/transfer operations.
 - The user reports successful build/install and in-game testing. Log: [2026-11-21 physical consistency audit](audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md).
 - The 20:35 archive contains the exact patched file payload; source integration is confirmed. No need to reapply the patch.
-- Open follow-up: determine whether inactive Grissenda/Amarisa ItemRecords skipped by persistence capture are stale or belong to unloaded physical inventories. Do not add blanket record cleanup.
+- Historical follow-up concerning inactive Grissenda/Amarisa ItemRecords: the project owner confirms that the related persistence changes and their effects were checked in the preceding project conversations. This is no longer a request to repeat the same test. Do not add blanket record cleanup; reopen only if a new data-loss symptom or contradictory log appears.
 
 
 ## ItemManager source delta review — 2026-11-21 20:35
 
 The latest archive differs from the 15:58 archive in six paths: five modified classes (`HeroEquipmentItemBridge`, `ItemManagerPersistence`, `ItemManagerTraceDiagnostic`, `ItemOwnerRegistry`, `ItemStatusManager`) and one new helper (`ItemManagerPhysicalResolver`). Exact hashes and archive details are in [the source baseline matrix](SOURCE_BASELINE_MATRIX.md).
 
-The persistence capture now resolves a stable OwnerToken to its bound physical object and filters records when the physical slot is empty or contains a different itemId. This is intended to prevent stale records from being serialized, but creates an unresolved inactive-companion risk: if a valid companion inventory is not bound while the companion is inactive, its records may be omitted from the save. Next step is a controlled save/full-stop/reload test with known items in inactive Grissenda and Amarisa, followed by activation and InstanceId comparison. Do not patch further until this distinction is proven.
+The persistence capture now resolves a stable OwnerToken to its bound physical object and filters records when the physical slot is empty or contains a different itemId. This is intended to prevent stale records from being serialized, but creates an unresolved inactive-companion risk: if a valid companion inventory is not bound while the companion is inactive, its records may be omitted from the save. The project owner subsequently confirmed that the patch behavior and its tests were covered in the preceding project conversations. This older proposed test is superseded as a pending action; do not repeat it without new regression evidence.
 
 
 ## Current accepted source baseline and cumulative patch status — 2026-11-21
