@@ -71,3 +71,11 @@ Do not make the UI controller directly own InstanceIds or persistence records.
 - v3 candidate adds `GrimoireCompanionGearV5.handleBagTapTarget(I)V` and makes BagTap call the owner method. This keeps private field access within the declaring class.
 - [v3 patch notes](../../patches/Companion_Grimoire_DragTap_AccessFix_patch_v3.md). Static checks only; no build/runtime confirmation.
 - Separate `cancelEquipmentSlotTap()` null-receiver NPE remains open.
+
+
+## Occupied-slot tap selection correction — 2026-11-21
+
+- Latest inspected source: `smali(20261121-094209).zip`, SHA-256 `2cb1dd8857aa91bc80ba36c729aea4ec0e8c895f86e263617d7c9d94c0860a53`.
+- Log 13 confirms the occupied-slot tap was incorrectly routed into `moveBagSlot()`.
+- Patch v1 corrects only the decision in `handleBagTapTarget(I)V`: occupied slot selects that item; empty slot receives the selected item. Existing `moveBagSlot()` transaction is untouched.
+- [Patch notes](../../patches/Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.md). Static checks passed; runtime test pending.
