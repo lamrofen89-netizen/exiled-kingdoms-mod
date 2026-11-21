@@ -3,7 +3,7 @@
 **Date:** 2026-11-21  
 **Runtime evidence:** newly uploaded `item_manager_debug_4.txt` (726,831 bytes; SHA-256 `29d74091054e7699ba46c844c455dce390df3e98021f66ec45d43e0892557934`).  
 **Important filename distinction:** this is not the historical `item_manager_debug_4.txt` from 2026-11-17 used for F-012/F-017. The two uploads have different content and hashes.  
-**Source archive inspected:** `smali(20261121-155808).zip`, 5,642,710 bytes, 4,942 ZIP entries, 4,725 Smali files, ZIP CRC passed; SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`.  
+**Source archive inspected:** `smali.zip`, 5,642,710 bytes, 4,942 ZIP entries, 4,725 Smali files, ZIP CRC passed; SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`.  
 **Patch:** `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip`, SHA-256 `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5`.  
 **Patch payload:** only `smali/net/fdgames/mod/HeroEquipmentItemBridge.smali`; payload SHA-256 `6a9edfe6ce872a92c2c19874db3a82bec9806f0910112ad31234f05e1ca0ec3f`.
 
