@@ -35,7 +35,7 @@ See the change ledger for exact SHA-256 values and per-file evidence.
 
 ## Current Smali source baseline
 
-- User-supplied archive: `smali(20261121-155808).zip` (2026-11-21).
+- User-supplied archive: `smali.zip` (2026-11-21).
 - SHA-256: `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`.
 - 5,642,710 bytes; 4,942 ZIP entries; 4,725 Smali files; ZIP CRC passed.
 - `Helpers/Serializer.smali` retains the recorded F-012/F-017 post-restore payload hash.
