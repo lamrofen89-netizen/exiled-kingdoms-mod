@@ -102,3 +102,8 @@ This owner confirmation records prior validation; it does not claim that the mai
 ## Additional patch lineage verification — 2026-11-21
 
 The current archive also contains the exact three-file payload from `ItemManager_Diagnostics_Audit_patch_v2.zip` (ZIP SHA-256 `2bf3fae42bb9fa79bbdd30416859770e166b9430dd9afb7f193e33660ab34b46`): `ItemManagerPhysicalAudit.smali`, `CompanionQuickbarHooks.smali` and `CompanionQuickbarDebugLog.smali`. Diagnostics v1 is superseded. Compared with the 15:18 baseline (`5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`), the current source has one added class and eight modified classes; compared with the 15:58 baseline (`70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`), it has one added class and five modified classes. These are cumulative patch-stage differences, not unexplained edits. See the [patch change ledger](itemmanager-audit/PATCH_CHANGE_LEDGER.md) for artifact-level matching and supersession details.
+
+
+## Pending F-005 patch overlay — not part of current baseline (2026-11-21)
+
+`ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.zip` is a separate one-file candidate, not integrated into the current `smali.zip`. Current baseline `ItemManagerPersistence.smali` SHA-256: `849471d0aba10c12b9a48c4394022d7676c5eeb06a2cdb5d94312525f2aa119d`. Candidate payload SHA-256: `59400ea63bb8995f6b987b9e5aabeb94a283fc8784845f018a43a0ed650e6`. Patch ZIP SHA-256: `5302159f96edcd1b785e3a0aa1a7be4ea2d152b8a4660762a4e7656b745660e6`. Static validation only; do not treat the candidate as installed or runtime-tested. Current baseline hash remains `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`.
