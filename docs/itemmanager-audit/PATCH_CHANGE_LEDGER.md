@@ -264,6 +264,6 @@ The compact rows above now follow `FINDING_STATUS_CROSSWALK.md` rather than the 
 - Current source already contains read-only bag/equipment audit methods and their Hero/Companion callsites, but `enabled=false`. v1.1 enables the scan and classifies matching records with zero/negative InstanceIds as `INVALID_INSTANCE_ID`.
 - Static Python checks verified referenced methods/fields, existing callsites, method-scoped branch labels, local-register bounds, the positive/non-positive InstanceId branch and ZIP CRC.
 - No Apktool assembly or APK build was performed. Not integrated or runtime-tested.
-- The first v1 archive is withdrawn because its InstanceId branch was inverted. Do not install v1; use v1.1 only.
+- The originally uploaded v1 ZIP SHA-256 `0d6a5b99c5d70deffff9af1daf19f02d78de51363a28b31fb690cc6b537207ec` is withdrawn because its InstanceId branch was inverted. Do not install v1; use v1.1 only.
 - F-016 remains OPEN. v1.1 does not clear records, enumerate every record independently of physical objects, or automatically count cross-container duplicate IDs. Full log reconciliation remains necessary.
 - [Patch notes](../../patches/ItemManager_F016_Consistency_Diagnostics_patch_v1_1.md) · [F-016 audit and test plan](../audits/ITEMMANAGER_F016_DIAGNOSTICS_PATCH_V1_1_2026-11-21.md).
