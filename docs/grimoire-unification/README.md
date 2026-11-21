@@ -63,3 +63,11 @@ Do not make the UI controller directly own InstanceIds or persistence records.
 - v1 Drag Feedback payload is already integrated byte-for-byte in the active source. User test confirmed Ghost behavior and exposed release/tap/highlight defects.
 - v2 static candidate addresses release target hit-test ordering and missing bag tap-to-move. See [v2 patch notes](../../patches/Companion_Grimoire_DragTap_Regression_patch_v2.md).
 - v2 does not implement the Hero `halo` drawing path; Companion highlight parity remains open. No Apktool build or runtime confirmation.
+
+
+## BagTap access violation correction — 2026-11-21
+
+- Runtime evidence: `crash_1795253490762.txt` reports `IllegalAccessError` because BagTap directly accesses private selection fields of its enclosing class.
+- v3 candidate adds `GrimoireCompanionGearV5.handleBagTapTarget(I)V` and makes BagTap call the owner method. This keeps private field access within the declaring class.
+- [v3 patch notes](../../patches/Companion_Grimoire_DragTap_AccessFix_patch_v3.md). Static checks only; no build/runtime confirmation.
+- Separate `cancelEquipmentSlotTap()` null-receiver NPE remains open.
