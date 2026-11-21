@@ -395,3 +395,32 @@ Additional effects:
 **CONFIRMED:** Fading's 40% minimum; Shell -0.50/+0.25 by detected-enemy identity; Reflector same-type quarter-damage proc; Battle-reader eligibility/key/deduplication/threshold/cooldown; complete defense order; adaptation per-component count and 75% reduction.
 
 **UNRESOLVED:** Mob-record teardown/reuse; possible Reflector recursion through two Reflector NPCs; exact active equivalents; projectile type-d attribution. No code changed.
+
+
+## 14. Active per-component damage seam revalidated on 2026-11-21 archive
+
+Active archive inspected with Python:
+- `smali(20261121-155808).zip`
+- SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`
+- 4,942 ZIP entries.
+
+### 14.1. Exact active component path
+
+- `Character.a(Damage;IZI)V` begins at `Character.smali:8807`.
+- It calls `CharacterSheet.a(Damage)I` at `Character.smali:9578`.
+- `CharacterSheet.a(Damage)I` begins at `CharacterSheet.smali:1663`.
+- That method computes active armor/protection or resistance/projectile reduction, then calls `CharacterStats.a(I)V` at line 1755.
+- `CharacterStats.a(I)V` adds the resulting damage amount directly to `missingHP` (lines 261–268 in this archive).
+- The shared Character component method later contains lethal transitions through virtual `MapActor.E()`; this remains downstream of the per-component mitigation.
+
+### 14.2. Context and limitations
+
+The active component boundary receives the individual Damage object and sender/source integer (p2). It is therefore a stronger candidate for a per-component mitigation effect than a post-HIT observer, because it runs before `CharacterSheet.a(Damage)` and before the missingHP mutation.
+
+However:
+- `CharacterSheet.a(Damage)` itself receives only Damage and the target sheet. It has no attacker object, sender ID, full DamageData or move identity.
+- `Character.a(Damage;IZI)` has broader context, but complete DamageData is not a formal parameter. It reads `Character.receivedDamage` in a later branch; direct damage producers can bypass HIT and may not have a fresh receivedDamage object.
+- Therefore a future helper cannot blindly treat `receivedDamage` as the current packet for every direct Damage call. It must explicitly distinguish ordinary HIT dispatch from ownerless MapEffect/ScriptedAction direct calls and preserve sender ID zero as unknown.
+- The exact source-ID resolution semantics and current-message freshness must be traced for each producer before choosing a final hook.
+
+**Status:** current active component/mitigation/missingHP path revalidated. This is a candidate seam, not an approved insertion point. No Smali was changed, no patch created, no APK built and no runtime test performed.
