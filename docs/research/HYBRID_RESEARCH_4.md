@@ -901,3 +901,19 @@ This also confirms why the attributes audit must compare active runtime consumer
 - For these modifiers it calls target `CharacterSheet.c(String)` with `orc`, `undead`, `outsider` or `beast`. On a match, the modifier level is converted into an added HP damage amount; the code adds the modifier contribution to the current `Damage.hp`.
 - Active `ItemAttributes(String)` parses fixed tokens such as `[orcslayer,1..5]`, `[holy,1..5]`, `[banishing,1..5]` and `[beastslayer,1..5]`. The inspected version has no `pizdarez` field/token.
 - This is a confirmed architectural analogue only. It does not establish that `pizdarez` uses the same parser, target accessor, level scale or damage formula. The exact custom implementation remains unresolved until the Smali/rules version containing it is available.
+
+
+## Correction: `pizdarez` is not implemented in the current active build (2026-11-21)
+
+The project owner clarified that the current active build does **not** implement `pizdarez`. The earlier wording in the 2026-11-20 `[human]` section described the intended/custom behavior as present in the mod; that wording must not be interpreted as proof that the current build contains the weapon attribute or its execution path.
+
+Correct status:
+- `pizdarez` is a planned/custom mechanic, not an implemented feature in the current active build.
+- The current inspected active Smali/rules baselines contain no verified implementation of its parser, stored weapon field, target check or damage effect.
+- `[human]` remains present in 20 active Spawn records and should be preserved as project data, but its presence alone does not establish an active runtime effect.
+- Do not count `pizdarez` among existing active mechanics or use it as evidence that `[human]` is currently consumed at runtime.
+- Keep the intended design relationship (weapon marker `pizdarez` -> target marker `[human]`) as a future requirement only. Its implementation details and formula remain out of scope until the Hybrid research phase is complete and implementation is explicitly authorized.
+
+This correction supersedes the earlier implication that `pizdarez` was already active. It does not change the separate MobAbilities finding that Hybrid `familyOf(Spawn)` does not use `[human]` for family classification.
+
+**Status:** USER-CONFIRMED correction; no source edit, patch, APK build or runtime test.
