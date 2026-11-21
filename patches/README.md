@@ -175,3 +175,15 @@ These are the hashes of the current cumulative source, not claims that every his
 - Static checks passed. Not yet integrated, APK-built or runtime-tested.
 - The user's earlier multi-save test is already documented and is not to be repeated; acceptance should verify the new clear/reseed behavior.
 - [Patch notes](ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.md) · [Audit](../docs/audits/ITEMMANAGER_RESTORE_NULL_UNKNOWN_2026-11-21.md)
+
+
+## ItemManager F-016 read-only diagnostics — 2026-11-21
+
+- Patch: `ItemManager_F016_Consistency_Diagnostics_patch_v1_1.zip`
+- ZIP SHA-256: `b9edc70825546d4b9d3a4234840e352fa0cb1b42b97f19a8b0d7dd4e0b22dc33`
+- One replacement: `smali/net/fdgames/mod/ItemManagerPhysicalAudit.smali`; payload SHA-256: `3d93bf3f99f9fbc763774059cabcba09c0f7c0dbe4e17995255f3226c12a194f`.
+- Prepared against current `smali.zip` SHA `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`.
+- Enables existing read-only physical/record scans and adds correct InstanceId validity classification. No new hooks and no mutation/cleanup.
+- Static checks passed; no Apktool assembly, APK build, installation or runtime test by the maintainer.
+- F-016 remains open pending user runtime logs and full record/physical-slot reconciliation. The original v1 archive is withdrawn due to inverted InstanceId branching; use v1.1 only.
+- [Patch notes](ItemManager_F016_Consistency_Diagnostics_patch_v1_1.md) · [Audit](../docs/audits/ITEMMANAGER_F016_DIAGNOSTICS_PATCH_V1_1_2026-11-21.md) · [Change ledger](../docs/itemmanager-audit/PATCH_CHANGE_LEDGER.md).
