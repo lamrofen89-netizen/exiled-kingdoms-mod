@@ -135,3 +135,37 @@
 В текущем архиве отсутствуют старые классы `EkFeat` и `EkUpgradeButton`, а также старый ключ `item_upg_`. Старый аудит описывает другую версию. Текущая реализация кузницы пока состоит из UI/репутационной панели; основную механику нужно проектировать на базе актуальных ItemManager API.
 
 Никакие новые upgrade helper-классы этим документом ещё не созданы. APK не собирался.
+
+
+## Дополнение: подтверждённый путь Grimoire в базе 2026-11-22
+
+### Hero GrimoireGearV5
+
+Класс: `net/fdgames/UI/Windows/GrimoireGearV5.smali`.
+
+Подтверждённые методы:
+- `backpack()` возвращает `player.sheet.l()` типа `Items`.
+- `selectedIndex()` возвращает `selIndex`.
+- `selectedItem()` возвращает `itemAt(selArea, selIndex)`.
+- `itemAt(area, index)`:
+  - area=1 и index 0..19: читает `Items.ItemsSlot.itemID` из backpack;
+  - area=2 и index 0..11: читает экипировку через `CharacterSheet.e(index)`.
+
+Следовательно, `selectedItem()` возвращает только базовый itemId. Для апгрейда его недостаточно: сервису нужно дополнительно получить текущую область/индекс и физический owner object. В классе уже есть поля `selArea` и `selIndex`, но их доступность из нового helper-класса нужно решить через точечный bridge/accessor, а не отражением или догадкой.
+
+Внутри GearV5 экипировочные слоты ItemManager адресуются в отдельном диапазоне 100 + slotCode. Для backpack используется индекс 0..19.
+
+### Companion GrimoireCompanionGearV5
+
+В построении экипировочных слотов Companion Grimoire сначала читается физический itemId через `readSlot(CharacterInventory, slotCode)`, затем для ItemManager используется ключ `100 + slotCode` и вызов `getInstanceId(owner, identitySlot, itemId)`.
+
+В построении backpack-слотов Companion Grimoire вызывает `getInstanceId(owner, bagSlot, itemId)` для занятого слота.
+
+Это подтверждает одинаковую модель адресации:
+- backpack: реальные индексы 0..19;
+- equipment: 100 + slotCode;
+- базовый itemId передаётся отдельно и сверяется с записью.
+
+### Вывод для первой реализации
+
+Не надо встраивать новую логику в `selectedItem()` или менять его смысл. Лучше добавить отдельный bridge, который по текущему выбору Grimoire возвращает проверенную тройку `owner + identitySlot + itemId`. Перед любой записью статуса нужно повторно прочитать физический itemId из того же owner/slot и сравнить его с выбранным itemId. Это защищает от устаревшего выбора, если предмет успел переместиться или слот изменился.
