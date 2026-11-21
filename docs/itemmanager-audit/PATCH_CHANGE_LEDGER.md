@@ -1,7 +1,7 @@
 # ItemManager patch registry and change ledger
 
 **Audit date:** 2026-11-21  
-**Current inspected Smali:** `smali.zip`, SHA-256 `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8` (5,638,497 bytes; 4,940 ZIP entries; 4,723 Smali files; ZIP CRC passed)
+**Current supplied Smali:** `smali(20261121-155808).zip`, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f` (5,642,710 bytes; 4,942 ZIP entries; 4,725 Smali files; ZIP CRC passed). The tested HeroEquipmentItemBridge correction is a separate overlay, not integrated into this raw archive.
 
 This registry separates patch-artifact presence, code integration in source archives, user-reported installation, and runtime confirmation. These are not interchangeable.
 
@@ -167,7 +167,7 @@ Source follow-up (2026-11-21): `auditBag()` is diagnostic-only and skips zero ph
 - Patch: `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip`, SHA-256 `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5`.
 - One-file payload: `smali/net/fdgames/mod/HeroEquipmentItemBridge.smali`, SHA-256 `6a9edfe6ce872a92c2c19874db3a82bec9806f0910112ad31234f05e1ca0ec3f`.
 - The source archive still contains the pre-patch file (SHA-256 `aeec913b23e9eee4703572837390db9c7964005bed10d9cff3451bee9b386677`). Therefore the patch is a separately recorded, user-tested overlay, not yet byte-integrated into the raw archive. A post-patch archive is required to close integration verification.
-- Crash report: `crash_1795279200634.txt`, SHA-256 `fdf58c903f2e9fe81030a33f866e557af2b0a8d1cd6509c0e0c4f2f3c047d34a`? [hash to be checked before relying on it]. Root cause: verifier saw register `v1` as Integer where Object was expected at offset `0x52` in `onEquip`.
+- Crash report: `crash_1795279200634.txt`, SHA-256 `fdf58c903f2e9fe81030a33f866e557af2b0a8d1cd6509c0e0c4f2f3c047d34a`. Root cause: verifier saw register `v1` as Integer where Object was expected at offset `0x52` in `onEquip`.
 - New runtime log: `item_manager_debug_4.txt`, 726,831 bytes, SHA-256 `29d74091054e7699ba46c844c455dce390df3e98021f66ec45d43e0892557934`. This is a new 2026-11-21 upload and is not the historical 2026-11-17 F-012/F-017 Log 4.
 - The log records 25 completed ItemManager operations, no verifier/exception/crash markers in that custom log, preserved InstanceIds on the tested Hero→Hirge transfers, and successful physical-item/record recovery in operation 25. User reports successful build/install and in-game tests.
 - Inactive Grissenda/Amarisa records without physical owner slots are skipped during capture. Their legitimacy remains unresolved; no cleanup patch is authorized by this evidence.
