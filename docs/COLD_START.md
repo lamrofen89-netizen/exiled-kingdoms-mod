@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-21 (radial consumable cooldown runtime confirmation and frozen Smali baseline)nion Grimoire final runtime confirmation and Smali baseline)  
+**Last updated:** 2026-11-21 (radial consumable cooldown runtime confirmation and frozen Smali baseline)  
 **Current authoritative status:** this file and the linked current documents. Historical notes must not override the latest source archive or newer runtime evidence.
 
 This is the entry point for a new ChatGPT conversation after an unexpected loss of the active dialogue. Read this file first, then the linked documents. The repository is for the Exiled Kingdoms: Enhanced Edition Android/Smali mod only.
@@ -86,6 +86,7 @@ The [latest release-focus checkpoint](itemmanager-audit/updates/ItemManager_Rele
 ## Read these documents next
 
 1. [Current project status](PROJECT_STATUS.md)
+2. [Source baseline matrix](SOURCE_BASELINE_MATRIX.md)
 2. [ItemManager architecture and audit status](ITEM_MANAGER.md)
 3. [Project rules](PROJECT_RULES.md)
 4. [GitHub maintenance policy](GITHUB_MAINTENANCE.md)
