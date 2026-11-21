@@ -16,17 +16,17 @@ This is the entry point for a new ChatGPT conversation after an unexpected loss 
 - Decompiled logic reference: https://github.com/knightdx91-alt/Exiled-kingdoms/tree/main/decompiled
 - Both reference repositories are lookup aids only. Verify every signature and behavior against the exact current Smali archive.
 
-## Current source baseline (2026-11-21, frozen after radial cooldown confirmation)
+## Latest supplied source archive — 2026-11-21 15:58
 
-User-supplied archive: `smali.zip` (latest upload, after the radial consumable cooldown patch)
+User-supplied archive: `smali(20261121-155808).zip`
 
-- Size: **5,642,730 bytes**
+- Size: **5,642,710 bytes**
 - ZIP entries: **4,942**
 - Smali files: **4,725**
 - ZIP CRC: passed.
-- SHA-256: `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`
+- SHA-256: `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`
 
-This is the authoritative working baseline from 2026-11-21 onward, superseding the earlier same-day Grimoire baseline `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`. It contains the four radial cooldown patch payloads byte-for-byte. The source archive is frozen as supplied by the owner; no APK build is claimed by the maintainer.
+This supersedes the earlier same-day raw archive SHA `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`. The HeroEquipmentItemBridge VerifyError correction was tested as a separate overlay and is not yet byte-integrated into this raw archive. The user reports successful build/install and runtime tests of that overlay; no build is claimed by the maintainer.
 
 ## Mandatory working rules
 
