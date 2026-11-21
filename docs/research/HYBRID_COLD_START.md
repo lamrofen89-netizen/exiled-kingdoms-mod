@@ -217,3 +217,10 @@ The project owner clarified that the current active build does **not** implement
 - `CharacterSheet.a(Damage)I` (CharacterSheet.smali:1663) applies active armor/resistance/projectile mitigation and calls `CharacterStats.a(I)V`; that method adds to `missingHP`.
 - Candidate per-component seam is before CharacterSheet.a(Damage), but CharacterSheet lacks attacker/DamageData context. Character's `receivedDamage` field is not guaranteed fresh for direct MapEffect/ScriptedAction routes.
 - Full details in Volume 6 §14. Candidate only, not an approved hook. No code changed.
+
+
+### Projectile type-d path closed at source level — 2026-11-21
+- Active `Projectile` type d calls `AreaEffects.b(x,y,ownerId,explosionID)`, not a direct single-target HIT.
+- AreaEffects creates multiple MapEffectEntity instances carrying owner ID and effect ID. Their embedded MapEffect applies periodic damage to actors in its collision rectangle.
+- Each periodic tick sends HIT through the resolved owner when possible; otherwise it directly calls Character damage with no resolved attacker context.
+- Full trace in Volume 6 §15. Runtime/effect-data timing remains open.
