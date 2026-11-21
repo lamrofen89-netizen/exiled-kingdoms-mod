@@ -30,7 +30,7 @@ Compared with `smali.zip` SHA `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094
 | Modified | `smali/net/fdgames/mod/ItemStatusManager.smali` | `8f2514b58f5836e9ce48448c0d98d01e9e4f995882898a5462ce7ec9996e339e` |
 | Added | `smali/net/fdgames/mod/ItemManagerPhysicalResolver.smali` | `e91049b6a66e296c5d4caa4814546c0bd33b9558493a24984a6ba0e1a7291142` |
 
-The ItemManager patch payload matches the current `HeroEquipmentItemBridge.smali` byte-for-byte. The other four modified files and the new resolver are separate changes in this archive and require their own review; do not attribute them to the one-file patch.
+The `HeroEquipmentItemBridge.smali` payload matches `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip` byte-for-byte. The remaining four modified files and the added resolver are the cumulative results of earlier ItemManager patches, not payloads of that one-file VerifyError patch. The project owner confirms these changes and their effects were already reviewed and tested in the preceding project conversations. They are accepted current-source changes; do not reopen their acceptance tests or treat them as unexplained additions without new contradictory evidence.
 
 ## Previous frozen baseline — 2026-11-21
 
@@ -79,3 +79,12 @@ This archive superseded the earlier same-day Grimoire baseline `8bf9ce46b097d79e
 3. Patch preparation base, frozen working baseline, and APK build identity are separate facts.
 4. Exact patch-payload matches prove source integration, not APK build or runtime by themselves.
 5. Keep raw APKs, proprietary assets, saves, credentials, signing keys and raw debug logs out of this repository.
+
+
+## Project owner clarification — cumulative patch verification and current baseline (2026-11-21)
+
+The project owner confirms that the patches represented by the changes in this archive were discussed and validated in the current and preceding project conversations. The changed files must therefore **not** be treated as unexplained/unreviewed additions, and their already-confirmed behavior must not be sent back through the same acceptance tests without a new regression or contrary evidence.
+
+The current archive is the cumulative source state after those patch integrations. Historical patch ZIPs remain useful for provenance and rollback, but must not be reapplied when their changes are already present. The exact current source hash and the file-level delta are recorded in this matrix.
+
+This owner confirmation records prior validation; it does not claim that the maintainer independently assembled an APK from this archive. Static archive integrity and byte-for-byte patch matching remain separately recorded.
