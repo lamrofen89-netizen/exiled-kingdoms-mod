@@ -16,7 +16,7 @@ Godot porting and unrelated experiments are outside this repository's scope.
 
 The Companion Grimoire halo, equipment-slot labels, bag-label suppression, Hero/Companion Quickbar occupied-cell swap, and radial consumable cooldown are user-confirmed working. ItemManager audit/stabilization remains a separate workstream.
 
-Latest supplied source baseline: `smali(20261121-155808).zip` (2026-11-21), 5,642,710 bytes, 4,942 ZIP entries, 4,725 Smali files, ZIP CRC passed; SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`. The user-tested ItemManager VerifyError correction is a separate overlay not yet byte-integrated into this raw archive.
+Latest supplied source baseline: `smali.zip` (2026-11-21 20:35), 5,645,526 bytes, 4,943 ZIP entries, 4,726 Smali files, ZIP CRC passed; SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`. The ItemManager VerifyError patch is integrated byte-for-byte. Five additional ItemManager classes changed and one resolver class was added; see the source baseline matrix.
 
 See:
 - [Cold-start handoff](docs/COLD_START.md)
