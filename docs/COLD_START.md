@@ -603,3 +603,12 @@ Detailed evidence: `docs/grimoire-unification/updates/2026-11-21_companion_grimo
 ## Current next task — F-005 RestoreNull cleanup candidate (2026-11-21)
 
 Do not repeat the user's earlier multi-save test. The exact `item_manager_debug_1(5).txt` evidence is reconciled in the F-005 audit. The next acceptance step is to build and test `ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.zip`, checking: pre-snapshot contains old records; `RESTORE_NULL`/unknown-version clears ItemStatusManager records; post-load Hero sync and Ground Loot bind rebuild valid records; `nextInstanceId` remains monotonic; valid version-1 import is unchanged. The patch is a one-file overlay only and is not part of current `smali.zip` until the user integrates it.
+
+
+## F-016 diagnostics handoff — 2026-11-21
+
+- Continue from current Smali SHA `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`.
+- The user is preparing tests with `ItemManager_F016_Consistency_Diagnostics_patch_v1_1.zip` (SHA-256 `b9edc70825546d4b9d3a4234840e352fa0cb1b42b97f19a8b0d7dd4e0b22dc33`). It replaces only `ItemManagerPhysicalAudit.smali`. Patch notes and full test protocol: [F-016 diagnostics audit](audits/ITEMMANAGER_F016_DIAGNOSTICS_PATCH_V1_1_2026-11-21.md).
+- **Do not install the original v1 artifact.** It had inverted InstanceId status branching. v1.1 is corrected and statically checked; no Apktool build/APK runtime test by the maintainer.
+- F-016 remains OPEN. The patch only enables read-only scans and corrects InstanceId classification. It does not clean records or perform a global duplicate-ID count.
+- After the user's test, inspect the complete `item_manager_debug.txt` with Python. Reconcile by owner token + physical object identity + slot role; distinguish multiple `Items` objects sharing one OwnerToken. Keep stackable-without-record as expected.
