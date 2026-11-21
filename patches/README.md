@@ -110,7 +110,7 @@ This supersedes the earlier Grimoire candidate baseline SHA `6f926d50c869bb1142a
 
 - Patch ZIP SHA-256: `d6234866dbef2c3cf7e5bddcd92e7acb9814ec7a90d6c0e2b84f25f39c242293`.
 - Preparation base: `smali(20261121-132513).zip`, SHA-256 `2c987ccee0a5768fd604d28e33da7802f3ac0c40777305bd096f8850a0f6d3bf`.
-- Frozen integrated source: `smali.zip`, SHA-256 `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`; 5,642,730 bytes; 4,942 ZIP entries; 4,725 Smali files; ZIP CRC passed.
+- Previous frozen integrated source: `smali.zip`, SHA-256 `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`; 5,642,730 bytes; 4,942 ZIP entries; 4,725 Smali files; ZIP CRC passed. Superseded by the 20:35 source archive above.
 - All four patch payload files are exact byte-for-byte matches in the frozen source.
 - The patch ZIP is documented here; its binary is not implied to be hosted in this repository.
 - User runtime confirmation: independent Hero/Companion cooldowns; four in-game seconds; radial dark sector reveals the icon; no numeric timer; Grimoire and Quickbar; game-time pause behavior; item-use logic and touch handling preserved.
