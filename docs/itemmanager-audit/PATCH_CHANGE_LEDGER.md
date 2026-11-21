@@ -1,7 +1,7 @@
 # ItemManager patch registry and change ledger
 
-**Audit date:** 2026-11-19  
-**Current Smali:** `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d` (5,629,305 bytes; 4,936 ZIP entries; 4,719 Smali files; ZIP CRC passed)
+**Audit date:** 2026-11-21  
+**Current inspected Smali:** `smali.zip`, SHA-256 `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8` (5,638,497 bytes; 4,940 ZIP entries; 4,723 Smali files; ZIP CRC passed)
 
 This registry separates patch-artifact presence, code integration in source archives, user-reported installation, and runtime confirmation. These are not interchangeable.
 
@@ -144,5 +144,16 @@ This evidence supports the owner's statement that v3 was part of the backup stat
 - Exact source-file equality proves code presence in a supplied Smali archive, not which APK was installed at a given time.
 - A patch ZIP hash proves the identity of the artifact, not its installation.
 - Runtime evidence applies only to the tested build and scenarios recorded in the project logs.
-- The 2026-11-19 uploaded Smali is the latest inspected source, not a claim of APK assembly or runtime testing by the assistant.
+- The 2026-11-21 uploaded Smali is the latest inspected source in this checkpoint, not a claim of APK assembly or runtime testing by the assistant.
 - The one-time cache is a concrete candidate in the regression chronology, not a confirmed sole root cause. Reproduce the late-add-after-seed scenario before changing it.
+
+
+## Independent restart validation — logs 16/17 (2026-11-21)
+
+- The logs cover a full save, full game stop and fresh-process load on a separate character context (Companion Amarisa).
+- The persistence pipeline reports `LOAD_SUCCESS` and `SAVE_WRITTEN` in both logs; no fatal/error markers were found.
+- Log 16 exposed two Companion stale-record mismatches when adding items to bag slots 1 and 2; those stale records were cleared/replaced by the corresponding slot mutations.
+- Log 17 has no `SLOT_ITEM_MISMATCH` marker, but the final physical audit still shows empty bag slots 2, 4, 14, 16, 18 and 19 retaining ItemRecords. Those records are captured again for save. This is a stale empty-slot cleanup gap, not evidence of a persistence serialization failure.
+- No patch was created from this test. The exact audit and line references are in [ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md](../audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md).
+
+Historical note: the 2026-11-19 Serializer hash verification above applies to that earlier archive only; it was not re-run as part of this 2026-11-21 checkpoint.
