@@ -2,17 +2,17 @@
 
 **Last consolidated:** 2026-11-21. This is the current handoff snapshot. It distinguishes source inspection, static validation, and user-reported runtime confirmation.
 
-## Current source baseline (2026-11-21, frozen after radial cooldown confirmation)
+## Latest supplied source baseline (2026-11-21 15:58)
 
-User-supplied archive: `smali.zip` (latest upload, after the radial consumable cooldown patch)
+User-supplied archive: `smali(20261121-155808).zip`, after the radial cooldown and Grimoire updates.
 
-- Size: **5,642,730 bytes**
+- Size: **5,642,710 bytes**
 - ZIP entries: **4,942**
 - Smali files: **4,725**
 - ZIP CRC: passed.
-- SHA-256: `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`
+- SHA-256: `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`
 
-This is the authoritative working baseline from 2026-11-21 onward, superseding the earlier same-day Grimoire baseline `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`. It contains the four radial cooldown patch payloads byte-for-byte. The source archive is frozen as supplied by the owner; no APK build is claimed by the maintainer.
+This supersedes the earlier same-day `smali.zip` baseline SHA `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`. The HeroEquipmentItemBridge VerifyError correction tested later is a separate overlay and is not byte-integrated in this raw archive. The user reports successful build/install and in-game validation of that patch; the maintainer did not build the APK.
 
 ## Grimoire interaction unification — active work 2026-11-18
 
@@ -273,3 +273,12 @@ Detailed record: [Companion Grimoire runtime checkpoint](grimoire-unification/up
 - Confirmed behavior: independent Hero/Companion consumable cooldowns, four in-game seconds, radial icon reveal instead of numeric timers, display in Grimoire and Quickbar, progress based on game time, visual-only overlay.
 - ZIP integrity passed. The v1.1 register fix was prepared after the v1 build error; user confirms the resulting feature works in game. No independent APK build is claimed.
 - Detailed record: [patch notes](../patches/Consumable_Radial_Cooldown_patch_v1_1_register_fix.md).
+
+
+## ItemManager physical consistency correction — 2026-11-21
+
+- Patch: `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip`, SHA-256 `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5`; one-file payload `HeroEquipmentItemBridge.smali`.
+- It corrects the `onEquip` verifier type conflict (register `v1`, offset `0x52`) and fixes the equipment identity transaction to use the actual target inventory and validated cross-owner swap/transfer operations.
+- The user reports successful build/install and in-game testing. Log: [2026-11-21 physical consistency audit](audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md).
+- The raw source archive still contains the pre-patch file. Keep source-baseline integration separate until a post-patch archive is uploaded.
+- Open follow-up: determine whether inactive Grissenda/Amarisa ItemRecords skipped by persistence capture are stale or belong to unloaded physical inventories. Do not add blanket record cleanup.
