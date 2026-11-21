@@ -64,3 +64,25 @@ The log alone does not establish whether these records are stale orphan records 
 - The latest supplied source archive above contains the pre-patch `HeroEquipmentItemBridge.smali` (SHA-256 `aeec913b23e9eee4703572837390db9c7964005bed10d9cff3451bee9b386677`). The replacement payload has a different hash. Therefore the patch is recorded as a tested overlay on the supplied source, not as byte-integrated into that uploaded archive.
 - The next post-patch Smali archive must be checked before declaring the replacement part of the frozen source baseline or adding it to `verified-smali/`.
 - Raw diagnostic logs and crash reports remain outside GitHub; only their summarized evidence and hashes are recorded here.
+
+
+## Post-patch source archive verification — 2026-11-21 20:35
+
+A new user-supplied `smali.zip` was inspected with Python:
+
+- Size: 5,645,526 bytes; 4,943 ZIP entries; 4,726 Smali files; ZIP CRC passed.
+- Archive SHA-256: `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`.
+- `HeroEquipmentItemBridge.smali`: 17,389 bytes; SHA-256 `6a9edfe6ce872a92c2c19874db3a82bec9806f0910112ad31234f05e1ca0ec3f`.
+- The file is byte-for-byte identical to the only payload in `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip` (patch ZIP SHA-256 `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5`). The patch is now integrated in the current source; do not reapply.
+
+Comparison against the previous 15:58 archive (`70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`) found one added file and five modified files, no removals. In addition to HeroEquipmentItemBridge, the changes affect `ItemManagerPersistence`, `ItemManagerTraceDiagnostic`, `ItemOwnerRegistry`, `ItemStatusManager`, and add `ItemManagerPhysicalResolver`. These additional changes are outside the one-file patch and are recorded separately in the source matrix and patch ledger.
+
+### New persistence capture behavior and open safety question
+
+The current `ItemManagerPersistence.capture()` resolves each stable OwnerToken and slot to a bound physical inventory/container object. It includes the ItemRecord only when the physical itemId is positive and equals the record's itemId. If an ItemManager operation is active, this physical validation is bypassed so capture does not inspect a mid-mutation state. Missing physical slots and physical mismatches are logged and skipped.
+
+This is a plausible stale-record filter, but inactive companions may have legitimate saved ItemRecords while their physical inventory objects are not bound. The latest 2026-11-21 diagnostic log showed records for inactive Grissenda and Amarisa skipped due to no physical slot. That alone does not prove data loss, but it creates a concrete risk that valid inactive-companion inventory may be omitted from a save snapshot.
+
+**Next required test:** back up the save; place known unique equipment and bag items on Grissenda and Amarisa; make each companion inactive; save; fully stop the game; reload; activate each companion; compare physical itemIds, ItemRecords and InstanceIds; then save/reload once more. Do not add blanket cleanup or modify persistence until the test establishes whether those skipped records are stale or valid unloaded state.
+
+This archive verification is static source/archive evidence only. It does not claim that an APK was built or runtime-tested from this exact 20:35 archive.
