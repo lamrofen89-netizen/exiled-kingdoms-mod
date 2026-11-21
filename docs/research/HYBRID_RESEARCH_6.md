@@ -424,3 +424,54 @@ However:
 - The exact source-ID resolution semantics and current-message freshness must be traced for each producer before choosing a final hook.
 
 **Status:** current active component/mitigation/missingHP path revalidated. This is a candidate seam, not an approved insertion point. No Smali was changed, no patch created, no APK built and no runtime test performed.
+
+
+## 15. Projectile type-d explosion path traced through AreaEffects and MapEffect
+
+The previously open projectile type-d route was traced in the same active archive `smali(20261121-155808).zip` (SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`).
+
+### 15.1. Projectile dispatch
+
+In `Projectile.smali`, the type-d branch:
+- reads projectile x/y;
+- resolves the collision object used as owner/sender;
+- reads `Projectile.explosionID`;
+- calls `AreaEffects.b(x,y,ownerId,explosionID)`;
+- marks the projectile destroyed.
+
+It does **not** directly send a single HIT DamageData packet to the collision target.
+
+### 15.2. AreaEffects expansion
+
+`AreaEffects.b(IIILjava/lang/String;)V`:
+- creates the central fire/explosion visual;
+- creates MapEffectEntity instances at the center and surrounding cardinal/diagonal offsets;
+- passes the same owner ID and explosion ID into each created effect;
+- uses different placement probabilities for the nearby offsets.
+
+Each created MapEffectEntity constructor stores `caster_id`, the effect ID and coordinates, creates a `MapEffect` helper from that ID and owner ID, and marks it fully active when the entity is active.
+
+### 15.3. Periodic damage and attribution
+
+`MapEffectEntity.a(float)` updates the embedded MapEffect. `MapEffect.a(float,float)` performs the periodic collision/damage work:
+- requires the effect to be drawn, fully active, and configured with positive damage;
+- checks the effect's damage interval before processing;
+- gets actors intersecting the MapEffect collision rectangle;
+- creates a new DamageData for each eligible target using the MapEffect's configured DamageType and damage amount (with the existing random range/configuration modifiers);
+- if `owner_id > 0` and resolves to a MapSprite, sends `HIT` through that owner object with the target's ID and the new DamageData;
+- otherwise directly invokes `Character.a(Damage;IZI)V` on the target with the Damage component and zero-valued context arguments.
+
+The ownerless fallback therefore bypasses the ordinary HIT handler and does not carry a resolved attacker object. The owner-resolved path is an ordinary HIT dispatch, but it represents periodic area-effect damage, not the original projectile collision packet.
+
+### 15.4. Updated coverage conclusion
+
+Projectile type d is now traced through its full source-level chain:
+`Projectile(type d) -> AreaEffects.b -> MapEffectEntity -> MapEffect periodic tick -> owner-resolved HIT OR ownerless direct Character Damage`.
+
+The original owner ID and explosion/effect ID are preserved into the MapEffect. The final damage event may nevertheless lose resolved-actor context when the owner is zero or no longer resolves. A future damage observer must distinguish:
+- original projectile event;
+- later periodic MapEffect tick;
+- owner-resolved MapEffect HIT;
+- ownerless MapEffect direct Damage fallback.
+
+**Status:** source-level type-d producer chain closed for this archive. Runtime behavior and exact per-effect timing/data remain separate questions. No code changed.
