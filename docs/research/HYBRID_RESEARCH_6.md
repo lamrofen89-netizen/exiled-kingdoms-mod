@@ -298,3 +298,100 @@ This remains an exact-signature census, not proof that every possible damage rou
 - The active archive now contains a newer custom MyMod stormStrike HIT callsite; its policy remains the separately recorded Variant B decision: exclude only the secondary Shock splash, not the primary Lightning Bolt.
 
 **Status:** active source-call census revalidated on the 2026-11-21 15:58 archive. This does not resolve Hybrid method formulas, runtime coverage, or the full projectile type-d chain. No source changes, patch, APK build or runtime test was performed.
+
+## 13. Exact Hybrid incoming-defense pipeline and trait formulas
+
+The Hybrid source archive was recovered from the Project Library and directly re-inspected with Python:
+- `smali_EK_Hybrid.zip`, SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`, 2,205 ZIP entries, CRC passed.
+- Methods inspected: `MobAbilities.defense`, `MobQuirks.etherealChance/read/defense/shield/moveKey`, `MobTactics.adapt/tactics`, and the caller in `SetEffects`.
+
+### 13.1. Exact order, once per Damage component
+
+`SetEffects` calls `MobAbilities.defense(NPC, attacker, Damage, DamageData)` separately for every Damage component, passing the same DamageData reference for components from one packet.
+
+Order inside `MobAbilities.defense`:
+1. Resolve Mob record; return if absent.
+2. For Normal damage only, evaluate ethereal dodge. Ghost and Shadow families are eligible; active smoke also enables it. Base chance: Ghost 25%, other eligible family 20%, active smoke 50%. Then apply `etherealChance`.
+3. Cache dodge result in `SetEffects.State` by DamageData identity. Components in one packet reuse the same roll. A successful dodge sets this component HP to zero and returns.
+4. Record positive Fire contact in `lastFireAt`.
+5. Apply timed guard, affix, WorldAnswer guard/struck, Construct-vs-Normal, distant-Insect, nearby-Soldier-group and collapsed-state modifiers.
+6. Call `MobQuirks.read`; success sets this component HP to zero and returns.
+7. Add `MobQuirks.defense` multiplier.
+8. Add `Nemesis.defense`.
+9. Call `Nemesis.recordHit`.
+10. Call `MobTactics.adapt` (may mutate component HP directly).
+11. Apply combined multiplier: `round(hp * max(0.1, multiplier))), clamped to >=0.
+12. Apply `MobQuirks.shield`.
+
+Therefore Battle-reader precedes quirk/Nemesis mitigation and adaptation; Mana Shield is last among these stages.
+
+### 13.2. Fading
+
+- Trait 22: `etherealChance` returns `max(baseChance,40)`; this is a 40% minimum, not a fixed chance.
+- Applies only to the Normal-damage ethereal branch. It does not apply to non-Normal damage.
+- A 50% smoke chance remains 50%.
+- Dodge is cached per DamageData, so all components of one packet share the same dodge result.
+
+### 13.3. Shell and Reflector
+
+**Shell, trait 38**
+- Requires non-null attacker and positive incoming component HP.
+- Compares `NPC.detectedEnemyID` with `attacker.getUniqueID()`.
+- Current detected attacker: adds -0.50 to the damage multiplier.
+- Any other attacker: adds +0.25.
+- Null attacker: no Shell adjustment.
+- Shell message cooldown: 6 seconds (`shellSaidAt`).
+- The executable check is exact detected-enemy identity, not geometric side/rear position. Do not substitute the player-facing description for the code condition.
+
+**Reflector, trait 37**
+- Requires non-Normal DamageType, non-null attacker, incoming component HP > 1.
+- Summoned NPC attackers are excluded; Player attackers are eligible.
+- Creates same-type secondary DamageData with `max(1, incomingHP / 4)` (integer division).
+- Sets secondary `setProc=true` and sends HIT to attacker's unique ID.
+- Dispatch is wrapped in RuntimeException catch; exceptions are swallowed.
+- This method itself does not test `setProc` before reflecting. No explicit recursion guard is visible here; two Reflector NPCs interacting needs wider message-route analysis before being called safe.
+
+### 13.4. MobQuirks.defense modifiers
+
+The method starts with the negative Banner Guard contribution, then adds:
+
+| Trait | Condition | Multiplier |
+|---|---|---:|
+| Coward (8) | Always in this method | -0.15 |
+| Thick Hide (13) | Normal damage | -0.20 |
+| Veteran (16) | Normal damage, attacker exists, Manhattan distance <=80 | -0.20 |
+| Brittle (28) | Normal damage | +0.25 |
+| Rotten (29) | Fire damage | +0.30 |
+| Old (6) | Always in this method | +0.10 |
+
+Additional effects:
+- Fear Fire (39): positive Fire component, `now >= fearAt`, and `MobProfiles.fearsFire(NPC,Mob)` true: sets `fearAt=now+20s`, `MobTactics.fled=true`, `fleeUntil=now+2s`. Does not zero the damage.
+- Fast Heal (23): positive Fire or Toxic component sets `noRegenUntil=now+5s`.
+- Shell and Reflector execute in this same method.
+
+### 13.5. Battle-reader exact repeat logic
+
+- Trait 30 only; requires non-null DamageData and positive current component HP.
+- Eligible attacker: Player or NPC with `isCompanion()==true`; hostile NPCs/other actor types rejected.
+- `setProc=true` packets are ignored.
+- `readKeyData` prevents multiple count increments from the same DamageData object.
+- Key = `originatingAnimationId` when present; otherwise `basic:<DamageType>` plus `:p` if `Damage.projectile` is true.
+- New key resets count to 1; same key increments it.
+- Normal trigger threshold: `readCount > 3`, i.e. fourth occurrence.
+- Nemesis that recognizes the move (`key.hashCode()==Nemesis.knownMove()`) uses `readCount > 1`, i.e. second occurrence.
+- Success requires `now >= readReadyAt`; resets count to 0, sets `readReadyAt=now+10s`, and stores this DamageData in `readData`.
+- If the same DamageData is encountered again after a successful read, `read()` returns true, so remaining components in that packet are also zeroed. One multi-component packet cannot count as several repeated moves.
+
+### 13.6. Damage adaptation granularity resolved
+
+- Because `SetEffects` invokes `MobAbilities.defense` once per Damage component, `MobTactics.adapt` increments `elementHits[type]` once per positive non-Normal Damage component for tier >=2.
+- Fourth qualifying component marks `adapted[type]=true`.
+- Each subsequent component of that type is multiplied by 0.75 and rounded with `Math.round`.
+- Counters/flags live in lazily created `MobTactics$Tactics` attached to the Mob record. The accessor only initializes if absent; no decay/reset path was found in `adapt` or `tactics()`. This supports persistence for the Mob-record lifetime, but record teardown/reuse remains a separate lifecycle question.
+- Four qualifying components inside one DamageData can reach the threshold. The accurate unit is **Damage component**, not necessarily separate attack animations or HIT messages.
+
+### 13.7. Status
+
+**CONFIRMED:** Fading's 40% minimum; Shell -0.50/+0.25 by detected-enemy identity; Reflector same-type quarter-damage proc; Battle-reader eligibility/key/deduplication/threshold/cooldown; complete defense order; adaptation per-component count and 75% reduction.
+
+**UNRESOLVED:** Mob-record teardown/reuse; possible Reflector recursion through two Reflector NPCs; exact active equivalents; projectile type-d attribution. No code changed.
