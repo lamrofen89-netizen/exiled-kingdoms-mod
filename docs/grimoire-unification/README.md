@@ -55,3 +55,11 @@ Do not make the UI controller directly own InstanceIds or persistence records.
 - Confirmed Ghost defect: `BagDrag` retains a pooled `InputEvent` past `Stage.touchDown()`; `Stage` returns that event to its pool before long press. Replace the retained event with stable Stage/coordinate data.
 - Confirmed highlighting gap: `makeSlot()` only consults ordinary selection fields; no parent drag-state is connected to equipment target frame selection.
 - Candidate visual-only patch prepared locally: `Companion_Grimoire_Drag_Feedback_patch_v1.zip`, SHA-256 `7cc0f2d78152ccd1a665a8f5568704bf16981133e1404e34f5208b358169d05a`; [patch notes](../../patches/Companion_Grimoire_Drag_Feedback_patch_v1.md). Static checks passed; no Apktool build or runtime test. Preserve the working equipment→backpack transfer and ItemManager paths.
+
+
+## Drag/drop regression correction — 2026-11-21
+
+- Active inspected source: `smali(20261120-214248).zip`, SHA-256 `a44306846176ab7335a8b77600f63819f2ed28d27448aa602f86b664fb703133`. Earlier 2026-11-19 and `ad57...` references are stale/incorrect for this upload.
+- v1 Drag Feedback payload is already integrated byte-for-byte in the active source. User test confirmed Ghost behavior and exposed release/tap/highlight defects.
+- v2 static candidate addresses release target hit-test ordering and missing bag tap-to-move. See [v2 patch notes](../../patches/Companion_Grimoire_DragTap_Regression_patch_v2.md).
+- v2 does not implement the Hero `halo` drawing path; Companion highlight parity remains open. No Apktool build or runtime confirmation.
