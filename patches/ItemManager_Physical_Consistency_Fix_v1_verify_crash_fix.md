@@ -2,7 +2,7 @@
 
 **Status:** user-reported build/install and runtime confirmation on 2026-11-21.  
 **Patch ZIP SHA-256:** `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5`  
-**Preparation source:** `smali(20261121-155808).zip`, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`.  
+**Preparation source:** `smali.zip`, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`.  
 **Payload:** one replacement file, `smali/net/fdgames/mod/HeroEquipmentItemBridge.smali`.  
 **Payload SHA-256:** `6a9edfe6ce872a92c2c19874db3a82bec9806f0910112ad31234f05e1ca0ec3f`.
 
