@@ -210,3 +210,10 @@ The project owner clarified that the current active build does **not** implement
 - Battle-reader uses animation ID or fallback damage-type/projectile key; normal trigger is fourth occurrence, known Nemesis move second occurrence; 10s cooldown; one DamageData cannot inflate count across its components, and a successful read suppresses remaining components in that packet.
 - Adaptation is per positive non-Normal Damage component, not per attack/HIT: tier 2+, fourth component marks type adapted, later components of that type are multiplied by 0.75 and rounded.
 - Exact trait formulas and caveats are in Volume 6 §13. No implementation authorized or performed.
+
+
+### Active component-damage seam refresh — 2026-11-21 15:58
+- `Character.a(Damage;IZI)V` begins at Character.smali:8807; calls `CharacterSheet.a(Damage)I` at Character.smali:9578.
+- `CharacterSheet.a(Damage)I` (CharacterSheet.smali:1663) applies active armor/resistance/projectile mitigation and calls `CharacterStats.a(I)V`; that method adds to `missingHP`.
+- Candidate per-component seam is before CharacterSheet.a(Damage), but CharacterSheet lacks attacker/DamageData context. Character's `receivedDamage` field is not guaranteed fresh for direct MapEffect/ScriptedAction routes.
+- Full details in Volume 6 §14. Candidate only, not an approved hook. No code changed.
