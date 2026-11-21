@@ -2,20 +2,17 @@
 
 **Last consolidated:** 2026-11-21. This is the current handoff snapshot. It distinguishes source inspection, static validation, and user-reported runtime confirmation.
 
-## Current Smali source baseline
+## Current source baseline (2026-11-21, frozen after radial cooldown confirmation)
 
-- Archive: `smali.zip` (user-uploaded 2026-11-21, post Companion Grimoire fixes)
-- Size: 5,642,114 bytes
-- ZIP entries: 4,941
-- Smali files: 4,724
-- ZIP CRC: passed
-- SHA-256: `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`
+User-supplied archive: `smali.zip` (latest upload, after the radial consumable cooldown patch)
 
-This is the newest user-supplied control archive in the current work session. It supersedes the earlier 2026-11-21 baseline SHA `6f926d50...` for current source inspection. The archive filename is the uploaded `smali.zip`; no timestamped filename was supplied, so none is inferred.
+- Size: **5,642,730 bytes**
+- ZIP entries: **4,942**
+- Smali files: **4,725**
+- ZIP CRC: passed.
+- SHA-256: `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`
 
-This supersedes the earlier 2026-11-19 and 2026-11-21 09:42 source snapshots for current Grimoire and ItemManager source inspection. Recompute hashes again before any edit if a newer upload appears.
-
-This supersedes the previous 2026-11-17 20:15 source baseline (`e4fc577c...`). It is source, not an APK build. Per-file hashes for ItemManager classes are recorded in [ITEM_MANAGER.md](ITEM_MANAGER.md). The latest archive's `Helpers/Serializer.smali` exactly matches the F-012/F-017 post-restore candidate payload (`c01dabb3...`); see the updated patch ledger.
+This is the authoritative working baseline from 2026-11-21 onward, superseding the earlier same-day Grimoire baseline `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`. It contains the four radial cooldown patch payloads byte-for-byte. The source archive is frozen as supplied by the owner; no APK build is claimed by the maintainer.
 
 ## Grimoire interaction unification — active work 2026-11-18
 
@@ -264,3 +261,15 @@ Patch lineage:
 Validation boundary: archive CRC and exact patch-payload comparisons passed. User confirmed runtime behavior. No APK build is claimed by this checkpoint.
 
 Detailed record: [Companion Grimoire runtime checkpoint](grimoire-unification/updates/2026-11-21_companion_grimoire_runtime_checkpoint.md).
+
+
+## Consumable radial cooldown — user runtime-confirmed (2026-11-21)
+
+- User reports: **“Все работает. Я доволен.”**
+- Frozen source: `smali.zip`, 5,642,730 bytes, 4,942 ZIP entries, 4,725 Smali files, ZIP CRC passed, SHA-256 `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`.
+- Patch: `Consumable_Radial_Cooldown_patch_v1_1_register_fix.zip`, SHA-256 `d6234866dbef2c3cf7e5bddcd92e7acb9814ec7a90d6c0e2b84f25f39c242293`.
+- Preparation base: `smali(20261121-132513).zip`, SHA-256 `2c987ccee0a5768fd604d28e33da7802f3ac0c40777305bd096f8850a0f6d3bf`.
+- All four patch payload files are byte-for-byte identical to the corresponding files in the frozen source archive. The archive has one new Smali file relative to the prior Grimoire base.
+- Confirmed behavior: independent Hero/Companion consumable cooldowns, four in-game seconds, radial icon reveal instead of numeric timers, display in Grimoire and Quickbar, progress based on game time, visual-only overlay.
+- ZIP integrity passed. The v1.1 register fix was prepared after the v1 build error; user confirms the resulting feature works in game. No independent APK build is claimed.
+- Detailed record: [patch notes](../patches/Consumable_Radial_Cooldown_patch_v1_1_register_fix.md).
