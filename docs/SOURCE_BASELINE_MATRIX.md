@@ -6,7 +6,7 @@ This file is the authoritative index of user-supplied Smali source archives. His
 
 | Field | Value |
 |---|---|
-| Archive | `smali(20261121-155808).zip` |
+| Archive | `smali.zip` |
 | Status | **LATEST USER-SUPPLIED SOURCE BASELINE** |
 | Size | 5,642,710 bytes |
 | ZIP entries | 4,942 |
