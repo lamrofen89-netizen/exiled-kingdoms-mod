@@ -5,6 +5,7 @@
 **Previously documented source:** SHA-256 `229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`
 **Previous uploaded archive inspected 2026-11-17:** SHA-256 `e4fc577c81c6161daa8ecd81893231d0d96601066654deaacbfa89af3c60cbfd` (4,936 entries; 4,719 Smali files; ZIP CRC passed).
 **Latest uploaded archive inspected 2026-11-19:** SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d` (5,629,305 bytes; 4,936 entries; 4,719 Smali files; ZIP CRC passed). Its `Helpers/Serializer.smali` exactly matches the F-012/F-017 post-restore candidate payload. Runtime evidence from earlier APKs is not automatically attributable to this archive.  
+**Current accepted source baseline rechecked 2026-11-21:** `smali.zip`, SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9` (5,645,526 bytes; 4,943 ZIP entries; 4,726 Smali files; ZIP CRC passed).  
 **Related evidence:** [Patch registry and Smali change ledger](PATCH_CHANGE_LEDGER.md)
 
 This crosswalk does not rewrite the historical findings register. It records which findings have direct evidence of a later code change, which remain unchanged, and where the audit documents themselves disagree.
@@ -53,7 +54,7 @@ This crosswalk does not rewrite the historical findings register. It records whi
 
 ### Must not be promoted to “fixed” without more evidence
 
-- F-005 has runtime-confirmed record retention across legacy loads; a narrow cleanup patch candidate is prepared, with identity misassignment still conditional. F-013, F-022 and F-024 remain conditional/deprioritized. F-012/F-014/F-015/F-016 have stronger current-source evidence; F-017 remains conditional. F-019 is closed for the current supplied data set.
+- F-005 has runtime-confirmed record retention across legacy loads; a narrow cleanup patch candidate is prepared, with identity misassignment still conditional. F-013, F-022 and F-024 remain conditional/deprioritized. F-012/F-014/F-015 have stronger path-specific evidence; F-016 remains OPEN pending full physical-slot/ItemRecord reconciliation and current-build diagnostic logs. F-017 remains conditional. F-019 is closed for the current supplied data set.
 - F-025's old repeated-seed failure mechanism is guarded in current source, but the new late-add-after-seed lifecycle case needs a current-build runtime test.
 - F-019 is only partially addressed; one tested grant path is not proof for all grant callers.
 - F-023 is an established Open/conditional finding in later continuation sections; the compact v1.47 register needs a correction. F-027 remains undefined in the available v1.31/v1.32 documents and requires the missing intermediate history.
