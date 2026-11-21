@@ -14,14 +14,14 @@ Godot porting and unrelated experiments are outside this repository's scope.
 
 ## Current focus
 
-The active workstreams are Companion Grimoire final regression closure and ItemManager audit/stabilization. The Companion Grimoire halo, equipment-slot labels, bag-label suppression, and Hero/Companion Quickbar occupied-cell swap are now user-confirmed working. The latest user-supplied Smali archive contains the final tested source payload for these changes.
+The Companion Grimoire halo, equipment-slot labels, bag-label suppression, Hero/Companion Quickbar occupied-cell swap, and radial consumable cooldown are user-confirmed working. ItemManager audit/stabilization remains a separate workstream.
 
-Current source baseline: user-supplied `smali.zip` (2026-11-21, post Grimoire fixes), 5,642,114 bytes, 4,941 ZIP entries, 4,724 Smali files, ZIP CRC passed; SHA-256 `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`.
+Current source baseline: user-supplied `smali.zip` (2026-11-21, post Grimoire fixes), 5,642,730 bytes, 4,942 ZIP entries, 4,725 Smali files, ZIP CRC passed; SHA-256 `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`.
 
 See:
 - [Cold-start handoff](docs/COLD_START.md)
 - [Project rules](docs/PROJECT_RULES.md)
-- [Current status](docs/PROJECT_STATUS.md)
+- [Current status](docs/PROJECT_STATUS.md)\n- [Source baseline matrix](docs/SOURCE_BASELINE_MATRIX.md)
 - [ItemManager architecture and audit status](docs/ITEM_MANAGER.md)
 - [Audit index](docs/audits/README.md)\n- [Complete ItemManager audit archive](docs/itemmanager-audit/README.md)
 - [ItemManager patch registry and Smali change ledger](docs/itemmanager-audit/PATCH_CHANGE_LEDGER.md)\n- [ItemManager audit source-baseline matrix](docs/itemmanager-audit/BASELINE_MATRIX.md)
@@ -43,3 +43,5 @@ Continuity rule: after every meaningful audit, patch, test or owner decision, up
 
 
 Latest Companion Grimoire checkpoint: [2026-11-21 runtime confirmation and fixed Smali baseline](docs/grimoire-unification/updates/2026-11-21_companion_grimoire_runtime_checkpoint.md).
+
+Latest cooldown checkpoint: [radial consumable cooldown, user runtime-confirmed](patches/Consumable_Radial_Cooldown_patch_v1_1_register_fix.md).
