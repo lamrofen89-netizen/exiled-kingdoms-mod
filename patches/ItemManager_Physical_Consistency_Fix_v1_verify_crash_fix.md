@@ -49,3 +49,8 @@ The project owner confirms that this VerifyError fix and the related ItemManager
 ## Owner confirmation of cumulative integration — 2026-11-21
 
 The project owner confirms that this VerifyError fix and the related ItemManager changes represented in the current cumulative source were tested in the preceding project conversations. The latest `smali.zip` contains this patch payload byte-for-byte. The additional current-source changes in `ItemManagerPersistence`, `ItemManagerTraceDiagnostic`, `ItemOwnerRegistry`, `ItemStatusManager` and `ItemManagerPhysicalResolver` belong to the surrounding patch sequence and were also validated in those conversations; they are not part of this one-file ZIP. Do not reapply this patch or reopen those completed tests without new regression evidence.
+
+
+## Superseding note — inactive companion persistence follow-up (2026-11-21)
+
+The earlier note describing inactive Grissenda/Amarisa records as an unresolved follow-up predates the project owner's clarification. The owner confirms the related ItemManager changes and their effects were tested in the preceding project conversations. The proposed duplicate save/reload test is therefore not a pending task. The current cumulative source is accepted; investigate this area again only if new regression evidence appears.
