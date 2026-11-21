@@ -252,3 +252,49 @@ The prior active source-attribution audit in Volume 2 supplies a concrete produc
 
 **Status:** producer paths above are source-confirmed in the cited prior audit. Full current-archive revalidation, projectile type-d downstream coverage, and runtime behavior remain unresolved.
 
+
+
+## 12. Active damage-route census revalidated against 2026-11-21 archive
+
+A fresh archive-wide Python scan was performed against the latest available active Smali archive in the Project Library:
+
+- Archive: `smali(20261121-155808).zip`
+- SHA-256: `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`
+- ZIP entries: 4,942
+
+### 12.1. Direct HIT dispatch census
+
+The exact direct-call signature `GameObject.a(String,int,DamageData)V` still has **15 callsites** in this archive:
+
+| Source file | Callsites | Confirmed role from local code |
+|---|---:|---|
+| `Character.smali` | 7 | Ordinary attack, Cleave primary/secondary targets, direct active-skill packets and Mage Barrier reflection |
+| `e/a/d/m1.smali` | 2 | Sacred Fire main packet and Undead-only additional packet |
+| `Projectile.smali` | 2 | Projectile type b single-target dispatch and type c multi-target dispatch; type d still delegates to AreaEffects |
+| `Trap.smali` | 2 | Owner-resolved HIT and ownerless Trap-instance HIT fallback |
+| `MapEffect.smali` | 1 | Owner-resolved MapEffect HIT; ownerless branch is a direct Character Damage call |
+| `MyMod.smali` | 1 | Secondary Shock HIT emitted by the custom stormStrike path |
+| **Total** | **15** | |
+
+This confirms the earlier 15-callsite count on a newer active archive, while the source-file distribution and exact line positions have shifted. The two Trap branches preserve the distinction between resolved owner and Trap-as-sender fallback. The MapEffect HIT call remains conditional on a positive owner ID and successful owner resolution.
+
+### 12.2. Direct shared-Damage census
+
+The exact direct-call signature `Character.a(Damage,boolean,int,int)V` still has **13 callsites**:
+
+- NPC and Player override delegations: 2.
+- MapEffect direct fallback: 1.
+- Internal Character damage paths: 4.
+- ScriptedAction direct damage branches: 6.
+
+This remains an exact-signature census, not proof that every possible damage route in the game has been discovered. It does confirm that the previously documented six ScriptedAction branches and ownerless MapEffect path are still present in the 2026-11-21 archive.
+
+### 12.3. Coverage implications unchanged
+
+- A HIT-only observer still cannot cover all active damage: ownerless MapEffect and ScriptedAction direct Damage bypass the outer HIT dispatch.
+- Sender ID zero remains unknown/no resolved actor and must not be mapped to Player.
+- Trap owner and triggering actor remain separate identities.
+- Projectile type d still requires a complete downstream AreaEffects trace before its damage attribution is considered covered.
+- The active archive now contains a newer custom MyMod stormStrike HIT callsite; its policy remains the separately recorded Variant B decision: exclude only the secondary Shock splash, not the primary Lightning Bolt.
+
+**Status:** active source-call census revalidated on the 2026-11-21 15:58 archive. This does not resolve Hybrid method formulas, runtime coverage, or the full projectile type-d chain. No source changes, patch, APK build or runtime test was performed.
