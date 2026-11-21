@@ -481,7 +481,7 @@ Detailed evidence and next runtime checks: [EquipmentLongPress recovery audit](g
 ## Companion Grimoire labels and Hero-style halo — 2026-11-21
 
 - Current source baseline is the 2026-11-21 `smali.zip`, SHA-256 `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`.
-- Companion already had a `slotLabel(I)` rendering path. Candidate v1 aligns its localized labels with Hero `SLOT_NAMES` terminology and adds a `GearSlotHaloDrawable` using the shared `halo` region.
+- Companion already had a `slotLabel(I)` rendering path. Candidate v1 aligns its localized labels with Hero `SLOT_NAMES` terminology and adds a `GearSlotHaloDrawable` using the shared `halo` region and Hero's `sin(clock * 6)` pulse (accepted alpha 0.25–0.35; hovered alpha 0.85).
 - The halo is drawn for accepted compatible equipment targets with the Hero's clock-driven alpha pulse (0.25–0.35); the hovered target uses stronger alpha (0.85). `BagDrag.touchDragged()` updates hover state through Stage hit-testing without rebuilding the Grimoire during a drag.
 - Candidate ZIP SHA-256: `ab4dacfc76385b01e33e34bc00b7413e5126e639b6b1881082c561b54d380b39`; three-file payload. Static checks only; no Smali assembly, Apktool build or runtime test.
 - [Patch notes](../patches/Companion_Grimoire_Labels_Halo_patch_v1.md) and [implementation audit](../docs/grimoire-unification/updates/2026-11-21_companion_labels_halo_patch_v1.md).
