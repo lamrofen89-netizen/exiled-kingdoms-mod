@@ -492,3 +492,8 @@ Detailed evidence and next runtime checks: [EquipmentLongPress recovery audit](g
 - Log 17 is the fresh-process load and further operations; it contains one `LOAD_SUCCESS` and one later `SAVE_WRITTEN` event. No `ERROR`, `EXCEPTION`, `CRASH`, `FAIL`, or `DUPLICATE` markers were found.
 - Log 16 contains two Companion stale-record mismatches at Amarisa bag slots 1 and 2; the operations that touched those slots cleared/replaced them. Log 17 has no `SLOT_ITEM_MISMATCH` marker, but its physical audits still show empty slots 2, 4, 14, 16, 18 and 19 retaining ItemRecords; those records are included in the next persistence capture. Persistence survives restart, but stale empty-slot cleanup remains open.
 - [Detailed restart audit](../docs/audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md).
+
+
+### ItemManager empty-slot reconciliation source finding
+
+`ItemManagerPhysicalAudit.auditBag()` deliberately skips empty physical slots and is read-only; persistence capture/restore serialize valid registry records without comparing physical inventory. Generic `Items.j(I)` cannot receive a global `clearSlot` hook because some callers transfer the record via `swapSlots()`. The stale-record issue therefore needs a separate owner-aware reconciliation design after owner binding, not a blind global clear. Details and exact source hashes are in [the log16/17 audit](audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md).
