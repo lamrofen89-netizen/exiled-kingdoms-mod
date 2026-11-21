@@ -192,3 +192,12 @@ The cold-start handoff contains the full startup protocol and archive details.
 - Source diagnosis: release target hit-test currently occurs after `endDragFeedback()` rebuilds tables; tap-to-move is not implemented in `BagTap`; hero uses explicit `hover`/`accept` visuals absent from companion path.
 - Next patch will address target hit-test ordering, tap-to-move parity, and highlight contrast while preserving transfer/InstanceId logic. No patch yet.
 - Details: [regression review](grimoire-unification/updates/2026-11-21_companion_drag_feedback_regression_review.md).
+
+
+## Companion Grimoire drag/drop regression patch v2 — 2026-11-21
+
+- Active source baseline: `smali(20261120-214248).zip`, SHA-256 `a44306846176ab7335a8b77600f63819f2ed28d27448aa602f86b664fb703133`. This corrects stale 2026-11-19 baseline references for this Grimoire task.
+- `Companion_Grimoire_Drag_Feedback_patch_v1` is already integrated byte-for-byte in the active source. User runtime test confirmed Ghost/follow/cancel and bag→equipment feedback, but exposed equipment→bag release, bag→bag drag/tap, and weak highlight issues.
+- Static candidate `Companion_Grimoire_DragTap_Regression_patch_v2.zip`, SHA-256 `593cf13d09344c381a82db03821c60a0959439178c3a3d1f6815ad85685da309`, contains only BagDrag and BagTap. It moves hit-test before render/rebuild and adds tap-to-move using existing moveBagSlot. Static checks passed; build/runtime pending.
+- Hero-style halo rendering remains open and is explicitly not included in v2. No claim of full regression closure.
+- See [v2 patch notes](../patches/Companion_Grimoire_DragTap_Regression_patch_v2.md) and [regression review](grimoire-unification/updates/2026-11-21_companion_drag_feedback_regression_review.md).
