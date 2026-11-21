@@ -267,3 +267,12 @@ The compact rows above now follow `FINDING_STATUS_CROSSWALK.md` rather than the 
 - The originally uploaded v1 ZIP SHA-256 `0d6a5b99c5d70deffff9af1daf19f02d78de51363a28b31fb690cc6b537207ec` is withdrawn because its InstanceId branch was inverted. Do not install v1; use v1.1 only.
 - F-016 remains OPEN. v1.1 does not clear records, enumerate every record independently of physical objects, or automatically count cross-container duplicate IDs. Full log reconciliation remains necessary.
 - [Patch notes](../../patches/ItemManager_F016_Consistency_Diagnostics_patch_v1_1.md) · [F-016 audit and test plan](../audits/ITEMMANAGER_F016_DIAGNOSTICS_PATCH_V1_1_2026-11-21.md).
+
+
+## 2026-11-22 — Log 21 acceptance and diagnostic policy
+
+- Logs 19/20: all 60 ItemRecords match exactly between save capture and restore snapshot.
+- Log 21: after load, Hero and all four companions were checked. All 60 restored InstanceIds were positive and unique; physical bag/equipment observations matched; no invalid IDs, empty-slot orphan records, itemId mismatches or missing eligible records were reported.
+- F-016 is CLOSED for the accepted state. Do not treat the F-016 diagnostic overlay as a permanent feature or reapply it as a new patch.
+- Normal logging should be concise. Per-slot scans, repeated match traces and full snapshots are temporary opt-in diagnostics. Preserve transaction and persistence safeguards.
+- Compact evidence: [Log 21 final physical consistency](../audits/ITEMMANAGER_LOG21_FINAL_PHYSICAL_CONSISTENCY_2026-11-22.md).
