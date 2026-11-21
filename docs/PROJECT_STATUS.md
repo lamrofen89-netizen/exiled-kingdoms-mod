@@ -289,3 +289,15 @@ Detailed record: [Companion Grimoire runtime checkpoint](grimoire-unification/up
 The latest archive differs from the 15:58 archive in six paths: five modified classes (`HeroEquipmentItemBridge`, `ItemManagerPersistence`, `ItemManagerTraceDiagnostic`, `ItemOwnerRegistry`, `ItemStatusManager`) and one new helper (`ItemManagerPhysicalResolver`). Exact hashes and archive details are in [the source baseline matrix](SOURCE_BASELINE_MATRIX.md).
 
 The persistence capture now resolves a stable OwnerToken to its bound physical object and filters records when the physical slot is empty or contains a different itemId. This is intended to prevent stale records from being serialized, but creates an unresolved inactive-companion risk: if a valid companion inventory is not bound while the companion is inactive, its records may be omitted from the save. Next step is a controlled save/full-stop/reload test with known items in inactive Grissenda and Amarisa, followed by activation and InstanceId comparison. Do not patch further until this distinction is proven.
+
+
+## Current accepted source baseline and cumulative patch status — 2026-11-21
+
+- Current archive: `smali.zip`, SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`, 5,645,526 bytes, 4,943 ZIP entries, 4,726 Smali files; ZIP CRC passed.
+- The ItemManager VerifyError patch payload is integrated byte-for-byte.
+- The other ItemManager source changes in this archive and the added physical resolver are the cumulative results of patches discussed in this and preceding project conversations. The project owner confirms their changes and effects were already tested there.
+- These changes are accepted current-source state. Do not request duplicate tests or reapply their patches unless a new regression appears.
+- Historical notes that described these paths as awaiting separate review are superseded by this owner clarification.
+- No independent maintainer APK build is claimed.
+
+See [source baseline matrix](SOURCE_BASELINE_MATRIX.md), [ItemManager change ledger](itemmanager-audit/PATCH_CHANGE_LEDGER.md), and [ItemManager status](ITEM_MANAGER.md).
