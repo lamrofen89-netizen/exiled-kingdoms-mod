@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-21 (Companion Grimoire final runtime confirmation and Smali baseline)  
+**Last updated:** 2026-11-21 (radial consumable cooldown runtime confirmation and frozen Smali baseline)nion Grimoire final runtime confirmation and Smali baseline)  
 **Current authoritative status:** this file and the linked current documents. Historical notes must not override the latest source archive or newer runtime evidence.
 
 This is the entry point for a new ChatGPT conversation after an unexpected loss of the active dialogue. Read this file first, then the linked documents. The repository is for the Exiled Kingdoms: Enhanced Edition Android/Smali mod only.
@@ -16,24 +16,17 @@ This is the entry point for a new ChatGPT conversation after an unexpected loss 
 - Decompiled logic reference: https://github.com/knightdx91-alt/Exiled-kingdoms/tree/main/decompiled
 - Both reference repositories are lookup aids only. Verify every signature and behavior against the exact current Smali archive.
 
-## Current source baseline (2026-11-21)
+## Current source baseline (2026-11-21, frozen after radial cooldown confirmation)
 
-User-supplied archive: `smali.zip` (latest upload in the 2026-11-21 Grimoire session)
+User-supplied archive: `smali.zip` (latest upload, after the radial consumable cooldown patch)
 
-- Size: 5,642,114 bytes
-- ZIP entries: 4,941
-- Smali files: 4,724
+- Size: **5,642,730 bytes**
+- ZIP entries: **4,942**
+- Smali files: **4,725**
 - ZIP CRC: passed.
-- SHA-256: `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`
+- SHA-256: `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`
 
-This supersedes the earlier 2026-11-21 source baseline SHA `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8` for current Grimoire work. Use this exact archive as the control source until a newer upload is supplied.
-
-Key file hashes:
-- `smali/net/fdgames/mod/GroundLootBridge.smali`: `857e79cbd7caa5d6766fd7c71a314566c52100c673b35bb34daf544d97c207c2`
-- `smali/net/fdgames/mod/ItemStatusManager.smali`: `5285ca0a59ee2deea6fd259cfe6bd503a6c21c712fd171569e849653df3b5f5b`
-- `smali/net/fdgames/mod/GroundLootPickupBridge.smali`: `6440decf212f13d5841503ac33091431dafbcf831038625380cf571b56e640cf`
-
-This supersedes the baseline recorded in the 2026-11-13 audit. Never use old Smali hashes as the current base.
+This is the authoritative working baseline from 2026-11-21 onward, superseding the earlier same-day Grimoire baseline `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`. It contains the four radial cooldown patch payloads byte-for-byte. The source archive is frozen as supplied by the owner; no APK build is claimed by the maintainer.
 
 ## Mandatory working rules
 
@@ -538,3 +531,23 @@ Detailed evidence and next runtime checks: [EquipmentLongPress recovery audit](g
 Archive CRC and byte-for-byte patch/source comparisons passed. User runtime confirmation is recorded; no APK build is claimed.
 
 Detailed evidence: [Companion Grimoire runtime checkpoint](grimoire-unification/updates/2026-11-21_companion_grimoire_runtime_checkpoint.md).
+
+
+---
+
+## Consumable radial cooldown — runtime-confirmed (2026-11-21)
+
+The owner reports that the feature works in game. The four-file patch payload is integrated byte-for-byte in the frozen source baseline above.
+
+- Patch: `Consumable_Radial_Cooldown_patch_v1_1_register_fix.zip`
+- Patch SHA-256: `d6234866dbef2c3cf7e5bddcd92e7acb9814ec7a90d6c0e2b84f25f39c242293`
+- Preparation base: `smali(20261121-132513).zip`, SHA-256 `2c987ccee0a5768fd604d28e33da7802f3ac0c40777305bd096f8850a0f6d3bf`
+- The v1.1 correction fixed the v1 assembler error `Invalid register: v18`.
+- Payload paths: `smali/e/a/a/CooldownRadialRenderer.smali`, `smali/net/fdgames/mod/CooldownCounterHooks.smali`, `smali/net/fdgames/mod/CompanionCooldownCounterActor.smali`, `smali/net/fdgames/UI/Windows/GrimoireGearV5$GearSlot.smali`.
+- Runtime-confirmed behavior: independent Hero/Companion consumable cooldowns; four in-game seconds; radial dark overlay progressively reveals the icon; no numeric counters; Grimoire slots and Quickbar; pause follows game time while Grimoire is open.
+- The visual overlay preserves item-use logic and does not capture touch input.
+- Exact payload-to-current-source comparisons passed for all four files. ZIP CRC passed for the frozen source archive and patch ZIP.
+- User reports successful in-game operation. Do not claim an independently performed Apktool build or APK test by the maintainer.
+
+Patch details: [radial cooldown patch notes](../patches/Consumable_Radial_Cooldown_patch_v1_1_register_fix.md).
+
