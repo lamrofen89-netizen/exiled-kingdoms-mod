@@ -99,3 +99,26 @@ Current source for this candidate: `smali.zip`, SHA-256 `6f926d50c869bb1142afd9e
 Latest user upload `smali.zip` (2026-11-21): 5,642,114 bytes; 4,941 ZIP entries; 4,724 Smali files; ZIP CRC passed; SHA-256 `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`.
 
 This supersedes the earlier Grimoire candidate baseline SHA `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8` for new work. The ZIP binaries themselves are delivered in the conversation; this registry entry does not imply the binary is hosted in GitHub.
+
+
+## Consumable radial cooldown — 2026-11-21
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `Consumable_Radial_Cooldown_patch_v1_1_register_fix.zip` | **User runtime-confirmed.** Four-file payload matches the frozen current Smali source byte-for-byte. Supersedes v1, which failed assembly due to an invalid register. | [v1.1 patch notes](Consumable_Radial_Cooldown_patch_v1_1_register_fix.md) |
+
+- Patch ZIP SHA-256: `d6234866dbef2c3cf7e5bddcd92e7acb9814ec7a90d6c0e2b84f25f39c242293`.
+- Preparation base: `smali(20261121-132513).zip`, SHA-256 `2c987ccee0a5768fd604d28e33da7802f3ac0c40777305bd096f8850a0f6d3bf`.
+- Frozen integrated source: `smali.zip`, SHA-256 `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`; 5,642,730 bytes; 4,942 ZIP entries; 4,725 Smali files; ZIP CRC passed.
+- All four patch payload files are exact byte-for-byte matches in the frozen source.
+- The patch ZIP is documented here; its binary is not implied to be hosted in this repository.
+- User runtime confirmation: independent Hero/Companion cooldowns; four in-game seconds; radial dark sector reveals the icon; no numeric timer; Grimoire and Quickbar; game-time pause behavior; item-use logic and touch handling preserved.
+- No independent Apktool build or APK test is claimed by the maintainer.
+
+## Current frozen Smali source baseline
+
+- User upload: `smali.zip` (2026-11-21, after radial cooldown integration).
+- SHA-256: `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`.
+- 5,642,730 bytes; 4,942 ZIP entries; 4,725 Smali files; ZIP CRC passed.
+- Supersedes the earlier same-day Grimoire baseline `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`.
+- See [source baseline matrix](../docs/SOURCE_BASELINE_MATRIX.md).
