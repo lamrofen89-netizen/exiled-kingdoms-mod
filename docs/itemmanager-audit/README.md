@@ -4,6 +4,8 @@ This directory contains the complete source-document archive transferred from th
 
 ## Start here
 
+- [2026-11-21 HeroEquipmentItemBridge VerifyError and physical consistency runtime check](../audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md) — current user-tested one-file correction and open inactive-companion persistence question. Note that its `item_manager_debug_4.txt` is a different upload from the historical 2026-11-17 F-012/F-017 Log 4.
+- [Physical Consistency Fix v1 patch notes](../../patches/ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.md).
 - [Patch registry and Smali change ledger](PATCH_CHANGE_LEDGER.md) — exact ZIP hashes, source-archive comparisons and integration status.
 - [Finding status crosswalk](FINDING_STATUS_CROSSWALK.md) — what later patches changed, what remains open, and stale/conflicting finding-register entries.
 - [Latest lifecycle follow-up: F-005 and F-012](updates/ItemManager_Lifecycle_F005_F012_2026-11-17.md) — current-source evidence and corrected conclusions.
