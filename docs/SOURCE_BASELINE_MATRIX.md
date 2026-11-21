@@ -2,12 +2,36 @@
 
 This file is the authoritative index of user-supplied Smali source archives. Historical subsystem notes may retain older hashes; use this matrix to identify the current working base.
 
-## Current frozen baseline — 2026-11-21
+## Latest supplied source archive — 2026-11-21 15:58
+
+| Field | Value |
+|---|---|
+| Archive | `smali(20261121-155808).zip` |
+| Status | **LATEST USER-SUPPLIED SOURCE BASELINE** |
+| Size | 5,642,710 bytes |
+| ZIP entries | 4,942 |
+| Smali files | 4,725 |
+| ZIP CRC | Passed |
+| SHA-256 | `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f` |
+| Provenance | User upload in the current ItemManager physical-consistency work |
+| Runtime note | The user-tested ItemManager VerifyError correction is a separate one-file overlay; it is not present byte-for-byte in this raw archive |
+
+This archive supersedes the earlier same-day `smali.zip` baseline SHA `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876` (5,642,730 bytes). The two archives have the same 4,942 entry names; three Smali files differ. `HeroEquipmentItemBridge.smali` remains at SHA-256 `aeec913b23e9eee4703572837390db9c7964005bed10d9cff3451bee9b386677` in the new archive.
+
+## User-tested ItemManager overlay (not yet integrated into the raw archive)
+
+- Patch: `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip`
+- ZIP SHA-256: `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5`
+- Payload: `smali/net/fdgames/mod/HeroEquipmentItemBridge.smali`
+- Payload SHA-256: `6a9edfe6ce872a92c2c19874db3a82bec9806f0910112ad31234f05e1ca0ec3f`
+- User reports successful build/install and in-game validation. The corresponding post-patch archive has not yet been uploaded, so the raw source baseline and tested overlay must remain distinct.
+
+## Previous frozen baseline — 2026-11-21
 
 | Field | Value |
 |---|---|
 | Archive | `smali.zip` |
-| Status | **FROZEN WORKING BASELINE** |
+| Status | **PREVIOUS FROZEN BASELINE** |
 | Size | 5,642,730 bytes |
 | ZIP entries | 4,942 |
 | Smali files | 4,725 |
@@ -17,10 +41,7 @@ This file is the authoritative index of user-supplied Smali source archives. His
 | Runtime note | User confirms radial consumable cooldown and preceding Grimoire behavior work |
 | APK build | Not independently claimed by the maintainer |
 
-This archive supersedes the earlier same-day Grimoire baseline:
-
-- `smali.zip`, 5,642,114 bytes, 4,941 ZIP entries, 4,724 Smali files.
-- SHA-256: `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`.
+This archive superseded the earlier same-day Grimoire baseline `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`.
 
 ## Immediate predecessor used to prepare the radial cooldown patch
 
