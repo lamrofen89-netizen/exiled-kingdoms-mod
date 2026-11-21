@@ -2,17 +2,17 @@
 
 **Last consolidated:** 2026-11-21. This is the current handoff snapshot. It distinguishes source inspection, static validation, and user-reported runtime confirmation.
 
-## Latest supplied source baseline (2026-11-21 15:58)
+## Current supplied source baseline (2026-11-21 20:35)
 
 User-supplied archive: `smali.zip`, after the radial cooldown and Grimoire updates.
 
-- Size: **5,642,710 bytes**
+- Size: **5,645,526 bytes**
 - ZIP entries: **4,942**
 - Smali files: **4,725**
 - ZIP CRC: passed.
-- SHA-256: `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`
+- SHA-256: `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`
 
-This supersedes the earlier same-day `smali.zip` baseline SHA `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`. The HeroEquipmentItemBridge VerifyError correction tested later is a separate overlay and is not byte-integrated in this raw archive. The user reports successful build/install and in-game validation of that patch; the maintainer did not build the APK.
+This supersedes the earlier same-day `smali.zip` baseline SHA `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`. The current archive contains the exact HeroEquipmentItemBridge VerifyError correction payload byte-for-byte. Five other ItemManager classes were modified and ItemManagerPhysicalResolver.smali was added in the same update. The maintainer verified source/archive integrity, not an APK build.
 
 ## Grimoire interaction unification — active work 2026-11-18
 
@@ -266,7 +266,7 @@ Detailed record: [Companion Grimoire runtime checkpoint](grimoire-unification/up
 ## Consumable radial cooldown — user runtime-confirmed (2026-11-21)
 
 - User reports: **“Все работает. Я доволен.”**
-- Frozen source: `smali.zip`, 5,642,730 bytes, 4,942 ZIP entries, 4,725 Smali files, ZIP CRC passed, SHA-256 `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`.
+- Frozen source: `smali.zip`, 5,642,730 bytes, 4,943 ZIP entries, 4,726 Smali files, ZIP CRC passed, SHA-256 `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`.
 - Patch: `Consumable_Radial_Cooldown_patch_v1_1_register_fix.zip`, SHA-256 `d6234866dbef2c3cf7e5bddcd92e7acb9814ec7a90d6c0e2b84f25f39c242293`.
 - Preparation base: `smali(20261121-132513).zip`, SHA-256 `2c987ccee0a5768fd604d28e33da7802f3ac0c40777305bd096f8850a0f6d3bf`.
 - All four patch payload files are byte-for-byte identical to the corresponding files in the frozen source archive. The archive has one new Smali file relative to the prior Grimoire base.
@@ -280,5 +280,12 @@ Detailed record: [Companion Grimoire runtime checkpoint](grimoire-unification/up
 - Patch: `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip`, SHA-256 `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5`; one-file payload `HeroEquipmentItemBridge.smali`.
 - It corrects the `onEquip` verifier type conflict (register `v1`, offset `0x52`) and fixes the equipment identity transaction to use the actual target inventory and validated cross-owner swap/transfer operations.
 - The user reports successful build/install and in-game testing. Log: [2026-11-21 physical consistency audit](audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md).
-- The raw source archive still contains the pre-patch file. Keep source-baseline integration separate until a post-patch archive is uploaded.
+- The 20:35 archive contains the exact patched file payload; source integration is confirmed. No need to reapply the patch.
 - Open follow-up: determine whether inactive Grissenda/Amarisa ItemRecords skipped by persistence capture are stale or belong to unloaded physical inventories. Do not add blanket record cleanup.
+
+
+## ItemManager source delta review — 2026-11-21 20:35
+
+The latest archive differs from the 15:58 archive in six paths: five modified classes (`HeroEquipmentItemBridge`, `ItemManagerPersistence`, `ItemManagerTraceDiagnostic`, `ItemOwnerRegistry`, `ItemStatusManager`) and one new helper (`ItemManagerPhysicalResolver`). Exact hashes and archive details are in [the source baseline matrix](SOURCE_BASELINE_MATRIX.md).
+
+The persistence capture now resolves a stable OwnerToken to its bound physical object and filters records when the physical slot is empty or contains a different itemId. This is intended to prevent stale records from being serialized, but creates an unresolved inactive-companion risk: if a valid companion inventory is not bound while the companion is inactive, its records may be omitted from the save. Next step is a controlled save/full-stop/reload test with known items in inactive Grissenda and Amarisa, followed by activation and InstanceId comparison. Do not patch further until this distinction is proven.
