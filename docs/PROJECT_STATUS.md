@@ -210,3 +210,12 @@ The cold-start handoff contains the full startup protocol and archive details.
 - Static ZIP/CRC and code-reference checks passed; build/runtime pending. v2 must not be installed as-is.
 - Separate older NPE in `cancelEquipmentSlotTap()` has a null receiver from `SlotTap.tap()`; not included in v3 pending source/patch-stack verification.
 - See [v3 notes](../patches/Companion_Grimoire_DragTap_AccessFix_patch_v3.md).
+
+
+## Companion Grimoire occupied-slot tap correction — 2026-11-21
+
+- Latest active source inspected: `smali(20261121-094209).zip`, SHA-256 `2cb1dd8857aa91bc80ba36c729aea4ec0e8c895f86e263617d7c9d94c0860a53`.
+- Log 13 confirms unintended `moveBagSlot → Items.swapSlots` on taps to occupied destination slots; no fatal exception was present.
+- Prepared `Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.zip` (SHA-256 `e427b3c2d0882b070b6ea7ed84d6c097c78670ca28b6822efec0aa324f3acd76`), one modified file. Occupied destination now changes selection; empty destination retains tap-to-move.
+- Static validation only. Apktool build and runtime confirmation pending.
+- [Patch notes](../patches/Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.md).
