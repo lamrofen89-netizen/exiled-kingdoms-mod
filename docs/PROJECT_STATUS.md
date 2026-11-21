@@ -1,17 +1,17 @@
 # Project status and handoff
 
-**Last consolidated:** 2026-11-19. This is the current handoff snapshot. It distinguishes source inspection, static validation, and user-reported runtime confirmation.
+**Last consolidated:** 2026-11-21. This is the current handoff snapshot. It distinguishes source inspection, static validation, and user-reported runtime confirmation.
 
 ## Current Smali source baseline
 
-- Archive: `smali(20261119-083834).zip` (user-uploaded as `smali.zip` in the current conversation)
-- Size: 5,630,815 bytes
-- ZIP entries: 4,937
-- Smali files: 4,720
+- Archive: `smali.zip` (user-uploaded 2026-11-21)
+- Size: 5,638,497 bytes
+- ZIP entries: 4,940
+- Smali files: 4,723
 - ZIP CRC: passed
-- SHA-256: `f3bb034ab7e9c8a58e0bd1137f361cebbba7e07cd22c74f73dababb75b7f03cd`
+- SHA-256: `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`
 
-This supersedes the previous 2026-11-19 archive SHA `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d` for current Grimoire source work. Recompute hashes again before any edit if a newer upload appears.
+This supersedes the earlier 2026-11-19 and 2026-11-21 09:42 source snapshots for current Grimoire and ItemManager source inspection. Recompute hashes again before any edit if a newer upload appears.
 
 This supersedes the previous 2026-11-17 20:15 source baseline (`e4fc577c...`). It is source, not an APK build. Per-file hashes for ItemManager classes are recorded in [ITEM_MANAGER.md](ITEM_MANAGER.md). The latest archive's `Helpers/Serializer.smali` exactly matches the F-012/F-017 post-restore candidate payload (`c01dabb3...`); see the updated patch ledger.
 
@@ -219,3 +219,17 @@ The cold-start handoff contains the full startup protocol and archive details.
 - Prepared `Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.zip` (SHA-256 `e427b3c2d0882b070b6ea7ed84d6c097c78670ca28b6822efec0aa324f3acd76`), one modified file. Occupied destination now changes selection; empty destination retains tap-to-move.
 - Static validation only. Apktool build and runtime confirmation pending.
 - [Patch notes](../patches/Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.md).
+
+
+## Independent ItemManager restart validation — 2026-11-21
+
+- Logs 16/17 cover a different character context (Amarisa), with a save, full game stop, fresh load, and further companion item operations.
+- `LOAD_SUCCESS` and `SAVE_WRITTEN` are present in both logs; no fatal/error markers were found.
+- Log 16 had two Companion stale-record mismatches in bag slots 1/2, cleared when those slots were mutated. Log 17 has no mismatch marker but still persists ItemRecords in physically empty companion bag slots 2, 4, 14, 16, 18 and 19. This is an open cleanup issue, not a persistence failure.
+- [Detailed audit](audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md).
+
+## Companion Grimoire labels and halo candidate — 2026-11-21
+
+- Current baseline: `smali.zip`, SHA-256 `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`.
+- Candidate `Companion_Grimoire_Labels_Halo_patch_v1.zip`, SHA-256 `5f616be90693e8d6ce3f9f9d5bc816095054f0fab7587cda710b78aec1574455`, contains three files. It aligns the Companion slot names with Hero terminology and adds accepted/hover halo rendering through a Drawable wrapper and live Stage hit-testing.
+- Static validation only; no Apktool build or runtime test. [Patch notes](../patches/Companion_Grimoire_Labels_Halo_patch_v1.md).
