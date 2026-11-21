@@ -54,7 +54,7 @@ Russian labels are localized in the same method. Both ring slots use the same la
 ## Artifact and validation
 
 - Candidate ZIP: `Companion_Grimoire_Labels_Halo_patch_v1.zip`
-- SHA-256: `5f616be90693e8d6ce3f9f9d5bc816095054f0fab7587cda710b78aec1574455`
+- SHA-256: `ab4dacfc76385b01e33e34bc00b7413e5126e639b6b1881082c561b54d380b39`
 - Exactly three replacement/new files:
   - `GrimoireCompanionGearV5.smali`
   - `GrimoireCompanionGearV5$BagDrag.smali`
