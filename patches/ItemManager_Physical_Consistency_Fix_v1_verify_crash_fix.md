@@ -1,6 +1,6 @@
 # ItemManager Physical Consistency Fix v1 — VerifyError correction
 
-**Status:** user-reported build/install and runtime confirmation on 2026-11-21.  
+**Status:** user-reported build/install and runtime confirmation on 2026-11-21; exact payload is byte-integrated in the current 2026-11-21 20:35 `smali.zip`.  
 **Patch ZIP SHA-256:** `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5`  
 **Preparation source:** `smali.zip`, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`.  
 **Payload:** one replacement file, `smali/net/fdgames/mod/HeroEquipmentItemBridge.smali`.  
@@ -32,3 +32,10 @@ Apply the single-file replacement to the matching Smali source tree. Do not appl
 ## Remaining ItemManager work
 
 The new log also shows inactive Grissenda/Amarisa owner records being skipped by persistence capture when no physical slot is available. Their legitimacy is unresolved. Keep this separate from the VerifyError fix and do not add blanket cleanup. See [the audit journal](../docs/audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md).
+
+
+## Current source integration — 2026-11-21 20:35
+
+The newly supplied `smali.zip` has SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`, size 5,645,526 bytes, 4,943 ZIP entries and 4,726 Smali files; ZIP CRC passed. Its `smali/net/fdgames/mod/HeroEquipmentItemBridge.smali` is 17,389 bytes and SHA-256 `6a9edfe6ce872a92c2c19874db3a82bec9806f0910112ad31234f05e1ca0ec3f`, exactly matching this patch payload. The patch is therefore **integrated / exact match** in the current source. Do not reapply it.
+
+The same archive includes separate ItemManager changes in `ItemManagerPersistence`, `ItemManagerTraceDiagnostic`, `ItemOwnerRegistry`, `ItemStatusManager`, plus the new `ItemManagerPhysicalResolver`. Those changes are not part of this one-file patch and require separate review. Exact archive delta is recorded in the [source baseline matrix](../docs/SOURCE_BASELINE_MATRIX.md).
