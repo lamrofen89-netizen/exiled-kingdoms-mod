@@ -39,3 +39,8 @@ The new log also shows inactive Grissenda/Amarisa owner records being skipped by
 The newly supplied `smali.zip` has SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`, size 5,645,526 bytes, 4,943 ZIP entries and 4,726 Smali files; ZIP CRC passed. Its `smali/net/fdgames/mod/HeroEquipmentItemBridge.smali` is 17,389 bytes and SHA-256 `6a9edfe6ce872a92c2c19874db3a82bec9806f0910112ad31234f05e1ca0ec3f`, exactly matching this patch payload. The patch is therefore **integrated / exact match** in the current source. Do not reapply it.
 
 The same archive includes separate ItemManager changes in `ItemManagerPersistence`, `ItemManagerTraceDiagnostic`, `ItemOwnerRegistry`, `ItemStatusManager`, plus the new `ItemManagerPhysicalResolver`. Those changes are not part of this one-file patch and require separate review. Exact archive delta is recorded in the [source baseline matrix](../docs/SOURCE_BASELINE_MATRIX.md).
+
+
+## Owner confirmation of cumulative integration — 2026-11-21
+
+The project owner confirms that this VerifyError fix and the related ItemManager changes represented in the current cumulative source were tested in the preceding project conversations. The latest `smali.zip` contains this patch payload byte-for-byte. The additional current-source changes in `ItemManagerPersistence`, `ItemManagerTraceDiagnostic`, `ItemOwnerRegistry`, `ItemStatusManager` and `ItemManagerPhysicalResolver` belong to the surrounding patch sequence and were also validated in those conversations; they are not part of this one-file ZIP. Do not reapply this patch or reopen those completed tests without new regression evidence.
