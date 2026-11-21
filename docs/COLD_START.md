@@ -574,3 +574,20 @@ The new source adds physical-slot validation to persistence capture. It skips re
 
 **Critical unresolved risk:** an inactive companion may have legitimate ItemRecords while its physical inventory object is not bound. Such records can be skipped from the save snapshot. Before changing code, test with known items in inactive Grissenda/Amarisa bags and equipment: save, fully stop the app, reload, activate each companion, and compare every physical item and InstanceId. Preserve a backup save. Do not globally clear or rewrite these records until the test distinguishes unloaded valid state from stale orphans.
 
+
+
+## Cold-start correction — current accepted source and patch history (2026-11-21)
+
+### Current source
+
+- User archive: `smali.zip`
+- SHA-256: `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`
+- Size: 5,645,526 bytes; 4,943 ZIP entries; 4,726 Smali files; ZIP CRC passed.
+
+### ItemManager patch state
+
+The `HeroEquipmentItemBridge` VerifyError fix is integrated byte-for-byte. The other ItemManager source changes (`ItemManagerPersistence`, `ItemManagerTraceDiagnostic`, `ItemOwnerRegistry`, `ItemStatusManager`) and added `ItemManagerPhysicalResolver` are cumulative results of patches documented in this and preceding project conversations. The project owner confirms that the changes and their effects were already checked in those conversations. Treat them as accepted, previously tested source state. Do not repeat their acceptance tests or reapply their patch ZIPs absent new regression evidence.
+
+Any older paragraphs in this handoff that label the additional ItemManager source delta as awaiting a separate review, or describe the current archive as pre-patch, are superseded by this correction. Historical archive hashes remain valid for their original snapshots and must not be overwritten.
+
+No independent APK build from this exact current archive is claimed by the maintainer. The next work should target genuinely open findings or newly reported regressions, not replay completed tests.
