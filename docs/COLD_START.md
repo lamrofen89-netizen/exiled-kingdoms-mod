@@ -457,3 +457,12 @@ Detailed evidence and next runtime checks: [EquipmentLongPress recovery audit](g
 - Prepared `Companion_Grimoire_DragTap_Regression_patch_v2.zip`, SHA-256 `593cf13d09344c381a82db03821c60a0959439178c3a3d1f6815ad85685da309`, exactly two files: `GrimoireCompanionGearV5$BagDrag.smali` and `GrimoireCompanionGearV5$BagTap.smali`. It resolves target hit-test before feedback render/rebuild and adds selected-source tap-to-move via existing `moveBagSlot()`. Static checks passed; no Apktool/build/runtime test.
 - v2 does **not** implement Hero-style halo rendering. Hero `GearSlot.draw()` explicitly draws the `halo` atlas region for `accept` / `hover`; Companion currently uses `slot_lit`. Keep visual parity as a separate open task; do not call v2 complete for all reported regressions.
 - Patch notes: [v2 notes](../patches/Companion_Grimoire_DragTap_Regression_patch_v2.md). Regression evidence: [2026-11-21 review](grimoire-unification/updates/2026-11-21_companion_drag_feedback_regression_review.md).
+
+
+## Companion Grimoire BagTap access crash — 2026-11-21
+
+- User reported that v2 is functionally improved but crashes. Retrieved crash report `crash_1795253490762.txt`: `IllegalAccessError` because `BagTap` directly reads private fields `selectedFromSlot`, `selectedItemId`, and `selectedSlot` from `GrimoireCompanionGearV5`.
+- Prepared v3 access-fix candidate `Companion_Grimoire_DragTap_AccessFix_patch_v3.zip`, SHA-256 `efd127d1806526e12ea1f6cbb9a66881903348d1710c774f64b722dbd01e8b7d`. It adds owner method `handleBagTapTarget(I)V` to the main class and routes BagTap through it; no direct private selection-field reads remain in BagTap.
+- Static ZIP/CRC and reference checks passed. No Apktool build or runtime test.
+- A second report `crash_1795202745052.txt` shows a separate NPE: `cancelEquipmentSlotTap()` writes to a null receiver, called by `SlotTap.tap()`. This is not changed by v3 and needs separate verification against the exact installed source/patch stack.
+- v3 notes: [patch documentation](../patches/Companion_Grimoire_DragTap_AccessFix_patch_v3.md). v2 is superseded for installation because it contains the confirmed access violation.
