@@ -45,7 +45,7 @@ No Apktool/Smali assembly or APK build was performed. Runtime compatibility is n
 
 ## Version correction
 
-The initially uploaded `ItemManager_F016_Consistency_Diagnostics_patch_v1.zip` is withdrawn and must not be installed. Its InstanceId status branch was inverted. v1.1 corrects that branch and contains only the one replacement Smali file.
+The initially uploaded `ItemManager_F016_Consistency_Diagnostics_patch_v1.zip` (ZIP SHA-256 `0d6a5b99c5d70deffff9af1daf19f02d78de51363a28b31fb690cc6b537207ec`) is withdrawn and must not be installed. Its InstanceId status branch was inverted. v1.1 corrects that branch and contains only the one replacement Smali file.
 
 ## Test protocol
 
