@@ -448,3 +448,12 @@ Detailed evidence and next runtime checks: [EquipmentLongPress recovery audit](g
 - User's video `734282.mp4` is reference for stronger hero-style accepted target highlight. Companion currently only switches to `slot_lit`; hero uses explicit hover/accept feedback.
 - Detailed findings and patch plan: [regression review](grimoire-unification/updates/2026-11-21_companion_drag_feedback_regression_review.md).
 - No regression-fix patch created yet. Preserve ItemManager transfer logic and working Ghost behavior.
+
+ 
+## Companion Grimoire drag/drop continuation — 2026-11-21 (v2 static candidate)
+
+- Exact active source remains `smali(20261120-214248).zip`, SHA-256 `a44306846176ab7335a8b77600f63819f2ed28d27448aa602f86b664fb703133` (5,638,229 bytes, 4,940 ZIP entries, CRC passed). This supersedes stale Grimoire hashes in earlier paragraphs; historical entries are retained as history.
+- The two files from `Companion_Grimoire_Drag_Feedback_patch_v1` are already byte-identical to this source. v1 is integrated in this source snapshot; do not reapply it. Its user test exposed three remaining issues: equipment→bag release no-op, bag→bag drag/tap no-op, and weak target highlight.
+- Prepared `Companion_Grimoire_DragTap_Regression_patch_v2.zip`, SHA-256 `593cf13d09344c381a82db03821c60a0959439178c3a3d1f6815ad85685da309`, exactly two files: `GrimoireCompanionGearV5$BagDrag.smali` and `GrimoireCompanionGearV5$BagTap.smali`. It resolves target hit-test before feedback render/rebuild and adds selected-source tap-to-move via existing `moveBagSlot()`. Static checks passed; no Apktool/build/runtime test.
+- v2 does **not** implement Hero-style halo rendering. Hero `GearSlot.draw()` explicitly draws the `halo` atlas region for `accept` / `hover`; Companion currently uses `slot_lit`. Keep visual parity as a separate open task; do not call v2 complete for all reported regressions.
+- Patch notes: [v2 notes](../patches/Companion_Grimoire_DragTap_Regression_patch_v2.md). Regression evidence: [2026-11-21 review](grimoire-unification/updates/2026-11-21_companion_drag_feedback_regression_review.md).
