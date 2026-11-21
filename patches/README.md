@@ -59,3 +59,8 @@ See the change ledger for exact SHA-256 values and per-file evidence.
 | `Companion_Grimoire_DragTap_Regression_patch_v2.zip` | Static candidate, not built or runtime-tested. Fixes target hit-test ordering and adds bag tap-to-move. Hero-style halo highlight remains open. | [v2 notes](Companion_Grimoire_DragTap_Regression_patch_v2.md) |
 
 Current Grimoire source baseline for this work: `smali(20261120-214248).zip`, SHA-256 `a44306846176ab7335a8b77600f63819f2ed28d27448aa602f86b664fb703133`. The older 2026-11-19 baseline block above is historical and does not describe this newer upload.
+
+
+| `Companion_Grimoire_DragTap_AccessFix_patch_v3.zip` | Static access-fix candidate. Supersedes v2 for installation: fixes confirmed BagTap `IllegalAccessError` by moving private-state inspection into the owning class. Build/runtime pending. Separate SlotTap NPE remains open. | [v3 notes](Companion_Grimoire_DragTap_AccessFix_patch_v3.md) |
+
+v2 is not safe to install as-is: user crash report confirmed an `IllegalAccessError` from BagTap reading private fields. Use v3 candidate instead, pending build/runtime test.
