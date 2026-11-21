@@ -1,8 +1,8 @@
 # ItemManager architecture, invariants and current audit status
 
-**Last consolidated:** 2026-11-19  
-**Current source baseline:** `smali.zip`, SHA-256 `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d` (5,629,305 bytes; 4,936 ZIP entries; 4,719 Smali files; ZIP CRC passed)  
-**Latest audit:** [Deepfrost Cognac Ground Loot audit](audits/ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md)
+**Last consolidated:** 2026-11-21  
+**Current source baseline:** `smali.zip` (2026-11-21 upload), SHA-256 `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8` (5,638,497 bytes; 4,940 ZIP entries; 4,723 Smali files; ZIP CRC passed)  
+**Latest audit:** [Independent restart validation, logs 16/17](audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md)
 
 ## Full audit archive
 
@@ -98,3 +98,8 @@ Armor-set auditing remains paused until ItemManager is finalized and the equipme
 - Keep static inspection, APK build, installation, launch and scenario-specific runtime confirmation separate.
 - Never claim an APK was built or tested unless it actually was.
 - Keep raw debug logs out of GitHub; publish summarized evidence and SHA-256 hashes.
+
+
+## Independent full-stop restart validation — logs 16/17 (2026-11-21)
+
+The save/restart/load lifecycle succeeds in an independent character context. The remaining issue is stale ItemRecords in physically empty Companion bag slots: log 17's final physical audit shows empty slots 2, 4, 14, 16, 18 and 19 retaining records, and the same records are included in persistence capture. See the [detailed audit](audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md). Do not treat the absence of `SLOT_ITEM_MISMATCH` markers as proof that the registry is clean.
