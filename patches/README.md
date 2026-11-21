@@ -164,3 +164,14 @@ Current `smali.zip` (`c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b
 - `CompanionQuickbarDebugLog.smali`: `9202d0409ff7129526741f6fbd95ec4204f004a0e1901548e85b6655717c7264`
 
 These are the hashes of the current cumulative source, not claims that every historical ZIP remains byte-identical. The final runtime checkpoint and current source baseline supersede the older patch-preparation snapshots.
+
+
+## ItemManager F-005 RestoreNull cleanup candidate — 2026-11-21
+
+- Patch: `ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.zip`
+- ZIP SHA-256: `5302159f96edcd1b785e3a0aa1a7be4ea2d152b8a4660762a4e7656b745660e6`
+- One replacement: `smali/net/fdgames/mod/ItemManagerPersistence.smali`
+- Clears `ItemStatusManager.owners` for null and unsupported-version snapshots; preserves canonical owner tokens, object bindings and the monotonic `nextInstanceId` counter.
+- Static checks passed. Not yet integrated, APK-built or runtime-tested.
+- The user's earlier multi-save test is already documented and is not to be repeated; acceptance should verify the new clear/reseed behavior.
+- [Patch notes](ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.md) · [Audit](../docs/audits/ITEMMANAGER_RESTORE_NULL_UNKNOWN_2026-11-21.md)
