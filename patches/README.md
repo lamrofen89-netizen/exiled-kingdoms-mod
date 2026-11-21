@@ -134,3 +134,8 @@ This supersedes the earlier Grimoire candidate baseline SHA `6f926d50c869bb1142a
 ## ItemManager cumulative patch status — current source (2026-11-21)
 
 `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip` is integrated byte-for-byte in the current archive. The other ItemManager file changes and `ItemManagerPhysicalResolver.smali` are the cumulative result of earlier patch work, and the project owner confirms their effects were tested in the preceding conversations. They are accepted current-source changes, not a fresh unreviewed candidate. Do not reapply or request duplicate acceptance tests. See [the change ledger](../docs/itemmanager-audit/PATCH_CHANGE_LEDGER.md).
+
+
+## ItemManager patch artifact lineage — reconciled with current Smali
+
+The working audit folder's patch ZIPs were compared file-by-file with current `smali.zip` (SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`). `ItemManager_Diagnostics_Audit_patch_v2.zip` matches all three payloads; diagnostics v1 is superseded. `ItemManager_Physical_Consistency_Fix_v1.zip` matches four of six files; its ItemStatusManager and HeroEquipmentItemBridge files were replaced by the later exact-matching `register_fix` and `verify_crash_fix` patches respectively. The final VerifyError patch is fully integrated. CrossOwner Equip v1/v2 are historical candidates and are not exact matches to current source; do not reapply them. The project owner confirms the patch sequence and behavior were tested in the preceding project conversations. Full hashes and per-file results are in the [ItemManager change ledger](../docs/itemmanager-audit/PATCH_CHANGE_LEDGER.md).
