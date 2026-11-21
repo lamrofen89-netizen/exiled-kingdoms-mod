@@ -301,3 +301,10 @@ The persistence capture now resolves a stable OwnerToken to its bound physical o
 - No independent maintainer APK build is claimed.
 
 See [source baseline matrix](SOURCE_BASELINE_MATRIX.md), [ItemManager change ledger](itemmanager-audit/PATCH_CHANGE_LEDGER.md), and [ItemManager status](ITEM_MANAGER.md).
+
+
+## Companion Grimoire final accepted checkpoint — supersedes earlier pending notes (2026-11-21)
+
+The final user-confirmed checkpoint supersedes earlier sections that described Companion selection, drag/tap, halo and labels as pending. Confirmed behavior: Hero and Companion halo work; Companion equipment labels are white and legible; backpack cells no longer show equipment captions over item icons; occupied-cell Quickbar tap-to-tap swaps work for Hero and Companion. The intermediate Drag Feedback, DragTap v2/v3, TapSelection and Labels/Halo candidate statuses must not be treated as current open tasks or independently reapplied. See [final runtime checkpoint](grimoire-unification/updates/2026-11-21_companion_grimoire_runtime_checkpoint.md) and the [patch index](../patches/README.md).
+
+Current source hashes for the principal Companion files are recorded in the patch index. The current archive is later than the earlier Grimoire checkpoint; use the current file hashes rather than carrying forward old snapshot hashes.
