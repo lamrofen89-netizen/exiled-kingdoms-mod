@@ -64,3 +64,10 @@ Current Grimoire source baseline for this work: `smali(20261120-214248).zip`, SH
 | `Companion_Grimoire_DragTap_AccessFix_patch_v3.zip` | Static access-fix candidate. Supersedes v2 for installation: fixes confirmed BagTap `IllegalAccessError` by moving private-state inspection into the owning class. Build/runtime pending. Separate SlotTap NPE remains open. | [v3 notes](Companion_Grimoire_DragTap_AccessFix_patch_v3.md) |
 
 v2 is not safe to install as-is: user crash report confirmed an `IllegalAccessError` from BagTap reading private fields. Use v3 candidate instead, pending build/runtime test.
+
+
+## Companion Grimoire tap selection correction — 2026-11-21
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.zip` | Static candidate against source SHA `2cb1dd8857aa91bc80ba36c729aea4ec0e8c895f86e263617d7c9d94c0860a53`; one modified Smali file. Occupied tap changes selection; empty tap moves selected item. Build/runtime pending. | [v1 patch notes](Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.md) |
