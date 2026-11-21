@@ -177,3 +177,12 @@ No active source Smali has been modified. No approved patch has been produced. N
 ### Correction: `pizdarez` is planned, not implemented (2026-11-21)
 
 The project owner clarified that the current active build does **not** implement `pizdarez`. Treat it only as a future custom weapon-target mechanic requirement. The 20 active bestiary records carrying `[human]` remain unchanged and must be preserved as data, but their presence does not prove that a runtime consumer currently exists. Do not count `pizdarez` among implemented active mechanics. The previous 2026-11-20 wording in Volume 4 that described `pizdarez` as active is superseded by the correction appended to Volume 4 on 2026-11-21.
+
+
+### MobQuirks defensive audit — Volume 6 (2026-11-21)
+- Volume 6 begins the incoming-defense audit and separates confirmed Hybrid behavior from unresolved formulas and active insertion points.
+- Hybrid incoming defense (`MobAbilities.defense`) and post-contact effects (`MobAbilities.onHit`) are separate phases. Defensive dispatch includes Fading/ethereal avoidance, Battle-reader, damage modifiers and Mana Shield.
+- Mana Shield is a separate shield-HP pool (20% max HP, minimum 5) that absorbs damage before normal HP loss. Battle-reader reads Player/companion DamageData, ignores proc-generated DamageData and tracks repeated move keys. Exact thresholds, timing and remaining formulas still require direct method-level extraction.
+- Active ordinary HIT applies primary Damage components and calculates its aggregate missingHP delta before processing secondary procs. The active shared Damage method also receives MapEffect and ScriptedAction direct damage, so route coverage must be decided per quirk.
+- Active has no Hybrid SetEffects wrapper or Mob state slot. No defensive hook is selected or implemented yet.
+- Volume 6 records the 2026-11-21 correction: `pizdarez` is not implemented in the current active build; `[human]` is retained as data only and does not prove a current runtime effect.
