@@ -9,6 +9,7 @@ For the full file-level history, exact archive hashes, source-snapshot compariso
 | Patch | Status | Documentation |
 |---|---|---|
 | `DeepfrostCognac_GroundLoot_InstanceEligibility_patch_v1.zip` | Integrated in current Smali (all 7 files exact match); installed by user and runtime-confirmed. | [2026-11-17 audit](../docs/audits/ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md) |
+| `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip` | One-file overlay; user reports successful build/install and runtime tests. Not byte-integrated into the latest raw source archive yet. ZIP SHA-256: `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5`. | [Patch notes](ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.md) · [runtime audit](../docs/audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md) |
 | `ItemManager_NoStackableInstanceId_guard_patch_v1.zip` | Installed by user; runtime-confirmed for tested stackable-ID prevention scenario | [v1 audit](../docs/audits/ITEMMANAGER_NO_STACKABLE_INSTANCEID_GUARD_v1.md) |
 | `ItemManager_Companion_Sale_SlotMove_patch_v2.zip` | Installed by user; partial runtime confirmation | [v2 patch notes](ItemManager_Companion_Sale_SlotMove_patch_v2.md) |
 | `HeroToCompanion_IdentityTransfer_patch_v1.zip` | Superseded; experimental baseline | [v1 patch notes](HeroToCompanion_IdentityTransfer_patch_v1.md) |
@@ -34,11 +35,11 @@ See the change ledger for exact SHA-256 values and per-file evidence.
 
 ## Current Smali source baseline
 
-- User-supplied archive: `smali.zip` (latest upload 2026-11-19).
-- SHA-256: `48c0b7a3659da8efa99ed3059dc0b418d511e8769c5cbc503f2a04b0d40e740d`.
-- 5,629,305 bytes; 4,936 ZIP entries; 4,719 Smali files; ZIP CRC passed.
-- `Helpers/Serializer.smali` exactly matches the F-012/F-017 post-restore patch payload.
-- This supersedes the previous 2026-11-17 source snapshot. Source presence does not establish APK build/runtime status.
+- User-supplied archive: `smali(20261121-155808).zip` (2026-11-21).
+- SHA-256: `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`.
+- 5,642,710 bytes; 4,942 ZIP entries; 4,725 Smali files; ZIP CRC passed.
+- `Helpers/Serializer.smali` retains the recorded F-012/F-017 post-restore payload hash.
+- The HeroEquipmentItemBridge correction is a separate tested overlay and is not yet present in this raw archive. Source integration and user runtime confirmation remain separate statuses.
 
 ## Excluded from repository
 
