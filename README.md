@@ -14,9 +14,9 @@ Godot porting and unrelated experiments are outside this repository's scope.
 
 ## Current focus
 
-The Companion Grimoire halo, equipment-slot labels, bag-label suppression, Hero/Companion Quickbar occupied-cell swap, and radial consumable cooldown are user-confirmed working. ItemManager audit/stabilization remains a separate workstream.
+The Companion Grimoire halo, equipment-slot labels, bag-label suppression, Hero/Companion Quickbar occupied-cell swap, and radial consumable cooldown are user-confirmed working. ItemManager physical consistency correction and the cumulative changes in the current source have been validated in the project conversations; remaining work is limited to genuinely open audit findings and new regressions.
 
-Latest supplied source baseline: `smali.zip` (2026-11-21 20:35), 5,645,526 bytes, 4,943 ZIP entries, 4,726 Smali files, ZIP CRC passed; SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`. The ItemManager VerifyError patch is integrated byte-for-byte. Five additional ItemManager classes changed and one resolver class was added; see the source baseline matrix.
+Latest supplied source baseline: `smali.zip` (2026-11-21 20:35), 5,645,526 bytes, 4,943 ZIP entries, 4,726 Smali files, ZIP CRC passed; SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`. The ItemManager VerifyError patch is integrated byte-for-byte. The other ItemManager source changes and the added physical resolver are part of the cumulative, previously validated patch sequence confirmed by the project owner; see the source baseline matrix and change ledger.
 
 See:
 - [Cold-start handoff](docs/COLD_START.md)
@@ -46,3 +46,6 @@ Continuity rule: after every meaningful audit, patch, test or owner decision, up
 Latest Companion Grimoire checkpoint: [2026-11-21 runtime confirmation and fixed Smali baseline](docs/grimoire-unification/updates/2026-11-21_companion_grimoire_runtime_checkpoint.md).
 
 Latest cooldown checkpoint: [radial consumable cooldown, user runtime-confirmed](patches/Consumable_Radial_Cooldown_patch_v1_1_register_fix.md).
+
+
+Current baseline confirmation (2026-11-21): the latest `smali.zip` SHA-256 is `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`. The owner confirms the patches represented in this cumulative source, including their behavior, were checked in the preceding project conversations. Do not repeat those acceptance tests absent new evidence.
