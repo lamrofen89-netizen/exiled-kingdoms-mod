@@ -77,6 +77,6 @@ v2 is not safe to install as-is: user crash report confirmed an `IllegalAccessEr
 
 | Patch | Status | Documentation |
 |---|---|---|
-| `Companion_Grimoire_Labels_Halo_patch_v1.zip` | Three-file static candidate against source SHA `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`; aligns localized slot labels with Hero terminology and adds accepted/hover halo rendering. No Smali assembly, Apktool build or runtime test. Binary is delivered in the conversation, not hosted here. | [v1 patch notes](Companion_Grimoire_Labels_Halo_patch_v1.md) and [implementation audit](../docs/grimoire-unification/updates/2026-11-21_companion_labels_halo_patch_v1.md) |
+| `Companion_Grimoire_Labels_Halo_patch_v1.zip` | Three-file static candidate against source SHA `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`; aligns localized slot labels with Hero terminology and adds Hero-style pulsing accepted/hover halo rendering. No Smali assembly, Apktool build or runtime test. Binary is delivered in the conversation, not hosted here. | [v1 patch notes](Companion_Grimoire_Labels_Halo_patch_v1.md) and [implementation audit](../docs/grimoire-unification/updates/2026-11-21_companion_labels_halo_patch_v1.md) |
 
 Current source for this candidate: `smali.zip`, SHA-256 `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`. Candidate ZIP SHA-256: `ab4dacfc76385b01e33e34bc00b7413e5126e639b6b1881082c561b54d380b39`.
