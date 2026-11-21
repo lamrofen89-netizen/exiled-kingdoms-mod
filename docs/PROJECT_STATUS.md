@@ -4,7 +4,7 @@
 
 ## Latest supplied source baseline (2026-11-21 15:58)
 
-User-supplied archive: `smali(20261121-155808).zip`, after the radial cooldown and Grimoire updates.
+User-supplied archive: `smali.zip`, after the radial cooldown and Grimoire updates.
 
 - Size: **5,642,710 bytes**
 - ZIP entries: **4,942**
