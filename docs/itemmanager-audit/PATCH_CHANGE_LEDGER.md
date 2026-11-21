@@ -276,3 +276,15 @@ The compact rows above now follow `FINDING_STATUS_CROSSWALK.md` rather than the 
 - F-016 is CLOSED for the accepted state. Do not treat the F-016 diagnostic overlay as a permanent feature or reapply it as a new patch.
 - Normal logging should be concise. Per-slot scans, repeated match traces and full snapshots are temporary opt-in diagnostics. Preserve transaction and persistence safeguards.
 - Compact evidence: [Log 21 final physical consistency](../audits/ITEMMANAGER_LOG21_FINAL_PHYSICAL_CONSISTENCY_2026-11-22.md).
+
+
+## 2026-11-22 — lightweight logging patch v1
+
+- Patch: `ItemManager_Logging_Lightweight_patch_v1.zip`
+- ZIP SHA-256: `28170d2f033d45bddedbe27a28abab047219b6a4c03e9076597e3afb926cf78e`
+- Replacements: `ItemStatusDebugLog.smali`, `ItemManagerTraceDiagnostic.smali` only.
+- Based on supplied `smali.zip` SHA-256 `d36ea6a35033669396bff99f53dec82f48ff2c3edb93b916d34b6601c145abf9`.
+- Default file logging is disabled; log entry points skip string formatting. Trace operation ID/depth bookkeeping and `isOperationActive()` are preserved for persistence behavior.
+- `ItemManagerPhysicalAudit.enabled` was already false and remains unchanged.
+- Static Python checks and ZIP CRC passed. No Apktool assembly, APK build or runtime test. Do not mark integrated until the user builds and tests it.
+- [Patch notes](../../patches/ItemManager_Logging_Lightweight_patch_v1.md).
