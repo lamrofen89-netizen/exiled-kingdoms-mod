@@ -324,7 +324,7 @@ A one-file candidate is prepared: `ItemManager_RestoreNull_Unknown_ClearRecords_
 - The overlay enables existing read-only scans for 20 bag slots and 12 equipment slots and classifies record match, orphan empty slot, itemId mismatch, missing eligible record and invalid InstanceId. Existing Hero/Companion hooks are reused; no new hooks or mutation logic.
 - Python static validation passed for current method/field references, callsites, method-scoped labels, register bounds, branch logic and ZIP CRC. No Apktool assembly or APK build was performed.
 - The initial v1 archive is withdrawn due to inverted InstanceId branching. Install v1.1 only.
-- F-016 remains OPEN. User is preparing runtime tests; next artifact is the complete `item_manager_debug.txt`. Reconcile by owner token + physical object identity + slot role; do not confuse same-owner physical containers or expected stackable records.
+- Historical pre-Log-21 status: F-016 was OPEN while the user prepared runtime diagnostics. This was superseded by the Log 21 all-owner reconciliation; F-016 is now CLOSED for the accepted state.
 - [Detailed F-016 audit](audits/ITEMMANAGER_F016_DIAGNOSTICS_PATCH_V1_1_2026-11-21.md) · [Finding crosswalk](itemmanager-audit/FINDING_STATUS_CROSSWALK.md) · [Patch ledger](itemmanager-audit/PATCH_CHANGE_LEDGER.md).
 
 
@@ -341,11 +341,9 @@ A one-file candidate is prepared: `ItemManager_RestoreNull_Unknown_ClearRecords_
 
 Normal logs should contain lifecycle success/failure, meaningful item operations and actionable errors. Per-slot scans, repeated record-match traces and full snapshots are temporary opt-in diagnostics only. Do not remove safeguards or transaction checks to reduce log volume. Any Smali logging change must be based on the latest supplied archive and retain a targeted diagnostic path.
 
-### Next project sequence
+### Superseded historical next-step note
 
-1. Reduce routine ItemManager diagnostic output without changing identity, persistence or transfer logic.
-2. Keep F-005 RestoreNull/unknown-version candidate separate until its remaining practical value is reviewed; do not re-run the already completed legacy multi-save scenario.
-3. Resume Hybrid research as a research-only workstream; complete dependency and compatibility mapping before implementation.
+The three-step plan above is historical and no longer active. F-016 is closed by Log 21, and the logging reduction is prepared as patch v1. The next feature workstream is the Equipment Upgrade Module. Hybrid research is deferred by explicit user decision.
 
 
 ## Project direction and ItemManager logging reduction — 2026-11-22
@@ -357,3 +355,8 @@ The uploaded source baseline is `smali.zip`, SHA-256 `d36ea6a35033669396bff99f53
 Prepared [ItemManager lightweight logging patch v1](../patches/ItemManager_Logging_Lightweight_patch_v1.md), ZIP SHA-256 `28170d2f033d45bddedbe27a28abab047219b6a4c03e9076597e3afb926cf78e`. It changes only `ItemStatusDebugLog.smali` and `ItemManagerTraceDiagnostic.smali`: verbose file logging is off by default, expensive diagnostic string construction is skipped, and operation nesting bookkeeping remains intact. The physical audit was already disabled and is unchanged. The patch is documented and stored in `patches/`; it has not yet been integrated into the user's working source, Apktool-built or runtime-tested.
 
 **Next sequence:** install/build and smoke-test the logging reduction; then open a new design/audit dialogue for the Equipment Upgrade Module. Keep ItemManager stable as its identity/ownership foundation. Do not start Hybrid work unless the user explicitly reopens it.
+
+
+### Historical-plan supersession
+
+Any older PROJECT_STATUS entry that lists Hybrid as the next workstream or F-016 as awaiting a full physical scan is superseded by the 2026-11-22 decisions: Log 21 closed F-016; lightweight logging patch v1 is prepared; the next feature is the Equipment Upgrade Module. Hybrid remains deferred.
