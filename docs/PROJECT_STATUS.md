@@ -7,12 +7,12 @@
 User-supplied archive: `smali.zip`, after the radial cooldown and Grimoire updates.
 
 - Size: **5,645,526 bytes**
-- ZIP entries: **4,942**
-- Smali files: **4,725**
+- ZIP entries: **4,943**
+- Smali files: **4,726**
 - ZIP CRC: passed.
 - SHA-256: `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`
 
-This supersedes the earlier same-day `smali.zip` baseline SHA `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`. The current archive contains the exact HeroEquipmentItemBridge VerifyError correction payload byte-for-byte. Five other ItemManager classes were modified and ItemManagerPhysicalResolver.smali was added in the same update. The maintainer verified source/archive integrity, not an APK build.
+This supersedes the earlier same-day `smali.zip` baseline SHA `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876`. The current archive contains the exact HeroEquipmentItemBridge VerifyError correction payload byte-for-byte. Four additional ItemManager classes were modified alongside HeroEquipmentItemBridge, and ItemManagerPhysicalResolver.smali was added in the same update. The maintainer verified source/archive integrity, not an APK build.
 
 ## Grimoire interaction unification — active work 2026-11-18
 
