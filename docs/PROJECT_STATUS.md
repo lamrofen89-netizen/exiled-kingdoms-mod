@@ -4,12 +4,14 @@
 
 ## Current Smali source baseline
 
-- Archive: `smali.zip` (user-uploaded 2026-11-21)
-- Size: 5,638,497 bytes
-- ZIP entries: 4,940
-- Smali files: 4,723
+- Archive: `smali.zip` (user-uploaded 2026-11-21, post Companion Grimoire fixes)
+- Size: 5,642,114 bytes
+- ZIP entries: 4,941
+- Smali files: 4,724
 - ZIP CRC: passed
-- SHA-256: `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`
+- SHA-256: `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`
+
+This is the newest user-supplied control archive in the current work session. It supersedes the earlier 2026-11-21 baseline SHA `6f926d50...` for current source inspection. The archive filename is the uploaded `smali.zip`; no timestamped filename was supplied, so none is inferred.
 
 This supersedes the earlier 2026-11-19 and 2026-11-21 09:42 source snapshots for current Grimoire and ItemManager source inspection. Recompute hashes again before any edit if a newer upload appears.
 
@@ -233,3 +235,32 @@ The cold-start handoff contains the full startup protocol and archive details.
 - Current baseline: `smali.zip`, SHA-256 `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`.
 - Candidate `Companion_Grimoire_Labels_Halo_patch_v1.zip`, SHA-256 `ab4dacfc76385b01e33e34bc00b7413e5126e639b6b1881082c561b54d380b39`, contains three files. It aligns the Companion slot names with Hero terminology and adds Hero-style pulsing accepted/hover halo rendering through a Drawable wrapper and live Stage hit-testing.
 - Static validation only; no Apktool build or runtime test. [Patch notes](../patches/Companion_Grimoire_Labels_Halo_patch_v1.md).
+
+
+## Companion Grimoire final runtime checkpoint — 2026-11-21
+
+User confirmed: **“Супер. Все работает.”** after installing the final bag-label suppression patch.
+
+Confirmed runtime behavior:
+- Halo works for both Hero and Companion.
+- Companion equipment-slot labels are visible and legible in white.
+- Backpack cells no longer draw equipment-slot captions over item icons.
+- Hero Quickbar occupied-cell selection followed by tapping another occupied cell swaps the two bindings rather than unbinding one.
+- Companion Quickbar swap behavior also works.
+- The final current source contains the exact one-file payload from `Companion_Grimoire_Bag_Item_Labels_Fix_v1.zip`.
+- The three non-drawable files from `Companion_Hero_Quickbar_Swap_and_Slot_Labels_patch_v3.zip` also match the current archive byte-for-byte.
+
+Current source file SHA-256:
+- `GrimoireGearV5.smali`: `708312a85cd45441bd05f81bebafc5445a1ff6d7452132824d7814a1148c41c0`
+- `GrimoireCompanionGearV5.smali`: `080322e280d99de8c2c44e03bbac61e1fc6c2f75ba3865073a35b07e4d250af6`
+- `GrimoireCompanionGearV5$GearSlotHaloDrawable.smali`: `83406e6f2a809e321144cf53bf49bb1fccdfa79814090683af7ae8a5f131550b`
+- `CompanionQuickbarHooks.smali`: `616c56a93ec59576823cb977c8a5871180260a035126080566eb921a498fcf00`
+
+Patch lineage:
+- `Companion_Hero_Quickbar_Swap_and_Slot_Labels_patch_v3.zip`: SHA-256 `1aaa751af35732cdd0019a377ef0f0346dd52964acef221067af040ba5413426`; its three unaffected payload files match current Smali. The drawable was subsequently revised by later label patches.
+- `Companion_Grimoire_White_Slot_Labels_patch_v2.zip`: SHA-256 `ca57af381006ad359c5e0290959135af9216a373727a1027bd0802e2833d5273`; user reported no visible change. Treat as superseded, not as the final fix.
+- `Companion_Grimoire_Bag_Item_Labels_Fix_v1.zip`: SHA-256 `cc7ced894dad3ee71c02eab8eea4485f9e34af2f145fdfeb38a9cc3d12ff9af0`; one-file payload exactly matches the current archive. User confirmed the result in game.
+
+Validation boundary: archive CRC and exact patch-payload comparisons passed. User confirmed runtime behavior. No APK build is claimed by this checkpoint.
+
+Detailed record: [Companion Grimoire runtime checkpoint](grimoire-unification/updates/2026-11-21_companion_grimoire_runtime_checkpoint.md).

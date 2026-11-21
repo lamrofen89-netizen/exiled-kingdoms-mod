@@ -88,3 +88,18 @@ Do not make the UI controller directly own InstanceIds or persistence records.
 - The hover update does not rebuild the Grimoire during pointer movement.
 - Candidate ZIP SHA-256: `ab4dacfc76385b01e33e34bc00b7413e5126e639b6b1881082c561b54d380b39`. Three-file static candidate; no assembly/build/runtime test.
 - [Patch notes](../../patches/Companion_Grimoire_Labels_Halo_patch_v1.md) · [Source and log audit](updates/2026-11-21_companion_labels_halo_patch_v1.md).
+
+
+## Final runtime confirmation and frozen source baseline — 2026-11-21
+
+The user confirmed the final Companion Grimoire fixes work in game.
+
+- Halo works for Hero and Companion.
+- Companion equipment-slot labels are legible in white.
+- Backpack item cells no longer show equipment captions over their icons.
+- Occupied-cell Quickbar swap works for Hero and Companion.
+- The final one-file caption-scope patch exactly matches the latest supplied Smali archive.
+
+Current control archive: `smali.zip`, 5,642,114 bytes, 4,941 entries, 4,724 Smali files, CRC passed, SHA-256 `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`.
+
+The final patch and exact payload comparison are documented in [the runtime checkpoint](updates/2026-11-21_companion_grimoire_runtime_checkpoint.md) and [patch notes](../../patches/Companion_Grimoire_Bag_Item_Labels_Fix_v1.md). This checkpoint supersedes the earlier candidate-only status of the labels/halo patch for the tested behavior. No APK build is claimed.

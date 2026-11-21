@@ -80,3 +80,22 @@ v2 is not safe to install as-is: user crash report confirmed an `IllegalAccessEr
 | `Companion_Grimoire_Labels_Halo_patch_v1.zip` | Three-file static candidate against source SHA `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`; aligns localized slot labels with Hero terminology and adds Hero-style pulsing accepted/hover halo rendering. No Smali assembly, Apktool build or runtime test. Binary is delivered in the conversation, not hosted here. | [v1 patch notes](Companion_Grimoire_Labels_Halo_patch_v1.md) and [implementation audit](../docs/grimoire-unification/updates/2026-11-21_companion_labels_halo_patch_v1.md) |
 
 Current source for this candidate: `smali.zip`, SHA-256 `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`. Candidate ZIP SHA-256: `ab4dacfc76385b01e33e34bc00b7413e5126e639b6b1881082c561b54d380b39`.
+
+
+## Companion Grimoire final accepted patch — 2026-11-21
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `Companion_Grimoire_Bag_Item_Labels_Fix_v1.zip` | **User runtime-confirmed.** One-file payload matches the latest supplied Smali archive byte-for-byte. Prevents equipment captions from drawing over backpack item icons while preserving visible white captions on equipment slots. | [v1 patch notes](Companion_Grimoire_Bag_Item_Labels_Fix_v1.md) and [runtime checkpoint](../docs/grimoire-unification/updates/2026-11-21_companion_grimoire_runtime_checkpoint.md) |
+
+- Patch ZIP SHA-256: `cc7ced894dad3ee71c02eab8eea4485f9e34af2f145fdfeb38a9cc3d12ff9af0`.
+- Current source archive SHA-256: `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`.
+- Exact source payload: `GrimoireCompanionGearV5$GearSlotHaloDrawable.smali`, SHA-256 `83406e6f2a809e321144cf53bf49bb1fccdfa79814090683af7ae8a5f131550b`.
+- The v3 quickbar/slot-label patch's three other files remain exact matches in current source; its Drawable was superseded by subsequent caption fixes.
+- The intermediate white-label v2 patch was reported by the user to have no visible effect and is not the final accepted fix.
+
+### Frozen Grimoire source baseline
+
+Latest user upload `smali.zip` (2026-11-21): 5,642,114 bytes; 4,941 ZIP entries; 4,724 Smali files; ZIP CRC passed; SHA-256 `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`.
+
+This supersedes the earlier Grimoire candidate baseline SHA `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8` for new work. The ZIP binaries themselves are delivered in the conversation; this registry entry does not imply the binary is hosted in GitHub.

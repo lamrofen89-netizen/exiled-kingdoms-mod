@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-21 (Companion Grimoire labels/halo and independent restart checkpoint)  
+**Last updated:** 2026-11-21 (Companion Grimoire final runtime confirmation and Smali baseline)  
 **Current authoritative status:** this file and the linked current documents. Historical notes must not override the latest source archive or newer runtime evidence.
 
 This is the entry point for a new ChatGPT conversation after an unexpected loss of the active dialogue. Read this file first, then the linked documents. The repository is for the Exiled Kingdoms: Enhanced Edition Android/Smali mod only.
@@ -18,13 +18,15 @@ This is the entry point for a new ChatGPT conversation after an unexpected loss 
 
 ## Current source baseline (2026-11-21)
 
-User-supplied archive: `smali.zip` (uploaded 2026-11-21)
+User-supplied archive: `smali.zip` (latest upload in the 2026-11-21 Grimoire session)
 
-- Size: 5,638,497 bytes
-- ZIP entries: 4,940
-- Smali files: 4,723
+- Size: 5,642,114 bytes
+- ZIP entries: 4,941
+- Smali files: 4,724
 - ZIP CRC: passed.
-- SHA-256: `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`
+- SHA-256: `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`
+
+This supersedes the earlier 2026-11-21 source baseline SHA `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8` for current Grimoire work. Use this exact archive as the control source until a newer upload is supplied.
 
 Key file hashes:
 - `smali/net/fdgames/mod/GroundLootBridge.smali`: `857e79cbd7caa5d6766fd7c71a314566c52100c673b35bb34daf544d97c207c2`
@@ -497,3 +499,42 @@ Detailed evidence and next runtime checks: [EquipmentLongPress recovery audit](g
 ### ItemManager empty-slot reconciliation source finding
 
 `ItemManagerPhysicalAudit.auditBag()` deliberately skips empty physical slots and is read-only; persistence capture/restore serialize valid registry records without comparing physical inventory. Generic `Items.j(I)` cannot receive a global `clearSlot` hook because some callers transfer the record via `swapSlots()`. The stale-record issue therefore needs a separate owner-aware reconciliation design after owner binding, not a blind global clear. Details and exact source hashes are in [the log16/17 audit](audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md).
+
+
+---
+
+## Final Companion Grimoire checkpoint — 2026-11-21
+
+**Runtime status: user-confirmed working.** The owner installed the final patch and confirmed that all reported issues are resolved.
+
+- Hero and Companion halo rendering works.
+- Companion equipment-slot captions are visible in white.
+- Backpack cells do not show equipment-slot captions over item icons.
+- Hero Quickbar occupied-cell tap → another occupied cell performs a binding swap.
+- Companion Quickbar occupied-cell swap also works.
+- No change to ItemManager transfer/identity logic is part of this checkpoint.
+
+### Exact current Smali base
+
+- User upload: `smali.zip`
+- Size: 5,642,114 bytes; 4,941 ZIP entries; 4,724 Smali files.
+- ZIP CRC: passed.
+- SHA-256: `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`.
+
+### Payload verification
+
+- The current archive contains the exact one-file payload from `Companion_Grimoire_Bag_Item_Labels_Fix_v1.zip` (ZIP SHA-256 `cc7ced894dad3ee71c02eab8eea4485f9e34af2f145fdfeb38a9cc3d12ff9af0`).
+- Three unaffected files from `Companion_Hero_Quickbar_Swap_and_Slot_Labels_patch_v3.zip` match byte-for-byte. The Drawable from v3 was later revised; do not treat the original v3 Drawable as the final version.
+- The intermediate `Companion_Grimoire_White_Slot_Labels_patch_v2.zip` did not produce a visible change according to the user and is superseded by the final bag-label fix.
+- The final patch ZIP is a one-file replacement. It suppresses caption rendering for backpack slot codes 300–319 while retaining equipment captions for codes 200–211.
+
+### Current Grimoire source file hashes
+
+- `GrimoireGearV5.smali`: `708312a85cd45441bd05f81bebafc5445a1ff6d7452132824d7814a1148c41c0`
+- `GrimoireCompanionGearV5.smali`: `080322e280d99de8c2c44e03bbac61e1fc6c2f75ba3865073a35b07e4d250af6`
+- `GrimoireCompanionGearV5$GearSlotHaloDrawable.smali`: `83406e6f2a809e321144cf53bf49bb1fccdfa79814090683af7ae8a5f131550b`
+- `CompanionQuickbarHooks.smali`: `616c56a93ec59576823cb977c8a5871180260a035126080566eb921a498fcf00`
+
+Archive CRC and byte-for-byte patch/source comparisons passed. User runtime confirmation is recorded; no APK build is claimed.
+
+Detailed evidence: [Companion Grimoire runtime checkpoint](grimoire-unification/updates/2026-11-21_companion_grimoire_runtime_checkpoint.md).

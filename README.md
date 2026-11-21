@@ -14,9 +14,9 @@ Godot porting and unrelated experiments are outside this repository's scope.
 
 ## Current focus
 
-The active workstreams are Companion Grimoire interaction recovery and ItemManager audit/stabilization. The latest Grimoire source checkpoint confirms the EquipmentLongPress nested class and correct longPress(Actor, FF)Z override are already present in the current Smali archive; no replacement patch is justified by static inspection alone. The latest confirmed ItemManager fix resolved Deepfrost Cognac (itemId 5037) producing empty/unusable Ground Loot bags; the user confirmed the fix in game after loading a save in the previously empty bags.
+The active workstreams are Companion Grimoire final regression closure and ItemManager audit/stabilization. The Companion Grimoire halo, equipment-slot labels, bag-label suppression, and Hero/Companion Quickbar occupied-cell swap are now user-confirmed working. The latest user-supplied Smali archive contains the final tested source payload for these changes.
 
-Current source baseline: user-supplied `smali.zip` (2026-11-20), SHA-256 `ddc7e6a0e28ac76e0d50319cce9e8a3e20305bf8ae8c6a3f045fc787e30b8a9a` (4,940 ZIP entries; 4,723 Smali files; ZIP integrity passed).
+Current source baseline: user-supplied `smali.zip` (2026-11-21, post Grimoire fixes), 5,642,114 bytes, 4,941 ZIP entries, 4,724 Smali files, ZIP CRC passed; SHA-256 `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`.
 
 See:
 - [Cold-start handoff](docs/COLD_START.md)
@@ -42,4 +42,4 @@ Keep this repository private unless the project owner explicitly decides otherwi
 Continuity rule: after every meaningful audit, patch, test or owner decision, update `docs/COLD_START.md` and the relevant subsystem journal/status in the same work session. The cold-start file is the recovery entry point after a truncated or lost dialogue.
 
 
-Latest Companion Grimoire checkpoint: [EquipmentLongPress recovery audit](docs/grimoire-unification/updates/2026-11-20_equipment_long_press_recovery.md).
+Latest Companion Grimoire checkpoint: [2026-11-21 runtime confirmation and fixed Smali baseline](docs/grimoire-unification/updates/2026-11-21_companion_grimoire_runtime_checkpoint.md).
