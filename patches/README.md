@@ -129,3 +129,8 @@ This supersedes the earlier Grimoire candidate baseline SHA `6f926d50c869bb1142a
 ## ItemManager cumulative patch status — current source (2026-11-21)
 
 `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip` is integrated byte-for-byte in the current archive. The other ItemManager file changes and `ItemManagerPhysicalResolver.smali` are the cumulative result of earlier patch work, and the project owner confirms their effects were tested in the preceding conversations. They are accepted current-source changes, not a fresh unreviewed candidate. Do not reapply or request duplicate acceptance tests. See [the change ledger](../docs/itemmanager-audit/PATCH_CHANGE_LEDGER.md).
+
+
+## ItemManager cumulative patch status — current source (2026-11-21)
+
+`ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip` is integrated byte-for-byte in the current archive. The other ItemManager file changes and `ItemManagerPhysicalResolver.smali` are the cumulative result of earlier patch work, and the project owner confirms their effects were tested in the preceding conversations. They are accepted current-source changes, not a fresh unreviewed candidate. Do not reapply or request duplicate acceptance tests. See [the change ledger](../docs/itemmanager-audit/PATCH_CHANGE_LEDGER.md).
