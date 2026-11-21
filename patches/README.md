@@ -57,29 +57,29 @@ See the change ledger for exact SHA-256 values and per-file evidence.
 
 | Patch | Status | Documentation |
 |---|---|---|
-| `Companion_Grimoire_Drag_Feedback_patch_v1.zip` | Payload already integrated byte-for-byte in active source `a443068...`; user-confirmed Ghost/follow/cancel and bag→equipment feedback, but regressions remain. Do not reapply. | [v1 notes](Companion_Grimoire_Drag_Feedback_patch_v1.md) and [regression review](../docs/grimoire-unification/updates/2026-11-21_companion_drag_feedback_regression_review.md) |
-| `Companion_Grimoire_DragTap_Regression_patch_v2.zip` | Static candidate, not built or runtime-tested. Fixes target hit-test ordering and adds bag tap-to-move. Hero-style halo highlight remains open. | [v2 notes](Companion_Grimoire_DragTap_Regression_patch_v2.md) |
+| `Companion_Grimoire_Drag_Feedback_patch_v1.zip` | Historical intermediate; its drag-feedback work was followed by the later DragTap sequence. The final Companion Grimoire state is user-confirmed working; do not reapply this older patch. | [v1 notes](Companion_Grimoire_Drag_Feedback_patch_v1.md) and [regression review](../docs/grimoire-unification/updates/2026-11-21_companion_drag_feedback_regression_review.md) |
+| `Companion_Grimoire_DragTap_Regression_patch_v2.zip` | Intermediate candidate superseded by the later access-fix and tap-selection sequence; do not install v2 alone. Final current Companion Grimoire behavior is owner-confirmed working. | [v2 notes](Companion_Grimoire_DragTap_Regression_patch_v2.md) |
 
 Current Grimoire source baseline for this work: `smali(20261120-214248).zip`, SHA-256 `a44306846176ab7335a8b77600f63819f2ed28d27448aa602f86b664fb703133`. The older 2026-11-19 baseline block above is historical and does not describe this newer upload.
 
 
-| `Companion_Grimoire_DragTap_AccessFix_patch_v3.zip` | Static access-fix candidate. Supersedes v2 for installation: fixes confirmed BagTap `IllegalAccessError` by moving private-state inspection into the owning class. Build/runtime pending. Separate SlotTap NPE remains open. | [v3 notes](Companion_Grimoire_DragTap_AccessFix_patch_v3.md) |
+| `Companion_Grimoire_DragTap_AccessFix_patch_v3.zip` | Intermediate access-fix stage in the cumulative DragTap sequence. Its standalone pending status is superseded by the later user-confirmed Companion Grimoire checkpoint. Do not reapply independently. | [v3 notes](Companion_Grimoire_DragTap_AccessFix_patch_v3.md) |
 
-v2 is not safe to install as-is: user crash report confirmed an `IllegalAccessError` from BagTap reading private fields. Use v3 candidate instead, pending build/runtime test.
+Historical note: v2 alone was unsafe because of the confirmed `IllegalAccessError`; v3 was the intermediate access correction. The final accepted source supersedes both standalone candidates.
 
 
 ## Companion Grimoire tap selection correction — 2026-11-21
 
 | Patch | Status | Documentation |
 |---|---|---|
-| `Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.zip` | Static candidate against source SHA `2cb1dd8857aa91bc80ba36c729aea4ec0e8c895f86e263617d7c9d94c0860a53`; one modified Smali file. Occupied tap changes selection; empty tap moves selected item. Build/runtime pending. | [v1 patch notes](Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.md) |
+| `Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.zip` | Intermediate tap-selection stage in the cumulative Companion Grimoire work. The project owner confirms the resulting changes were tested in the preceding conversations; the final current source supersedes this standalone candidate. | [v1 patch notes](Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.md) |
 
 
 ## Companion Grimoire labels and Hero-style halo — 2026-11-21
 
 | Patch | Status | Documentation |
 |---|---|---|
-| `Companion_Grimoire_Labels_Halo_patch_v1.zip` | Three-file static candidate against source SHA `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`; aligns localized slot labels with Hero terminology and adds Hero-style pulsing accepted/hover halo rendering. No Smali assembly, Apktool build or runtime test. Binary is delivered in the conversation, not hosted here. | [v1 patch notes](Companion_Grimoire_Labels_Halo_patch_v1.md) and [implementation audit](../docs/grimoire-unification/updates/2026-11-21_companion_labels_halo_patch_v1.md) |
+| `Companion_Grimoire_Labels_Halo_patch_v1.zip` | Intermediate implementation stage. Hero-style halo and Companion equipment labels are now user runtime-confirmed; later source edits and the final bag-label fix supersede this standalone candidate. | [v1 patch notes](Companion_Grimoire_Labels_Halo_patch_v1.md) and [implementation audit](../docs/grimoire-unification/updates/2026-11-21_companion_labels_halo_patch_v1.md) |
 
 Current source for this candidate: `smali.zip`, SHA-256 `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`. Candidate ZIP SHA-256: `ab4dacfc76385b01e33e34bc00b7413e5126e639b6b1881082c561b54d380b39`.
 
@@ -139,3 +139,28 @@ This supersedes the earlier Grimoire candidate baseline SHA `6f926d50c869bb1142a
 ## ItemManager patch artifact lineage — reconciled with current Smali
 
 The working audit folder's patch ZIPs were compared file-by-file with current `smali.zip` (SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`). `ItemManager_Diagnostics_Audit_patch_v2.zip` matches all three payloads; diagnostics v1 is superseded. `ItemManager_Physical_Consistency_Fix_v1.zip` matches four of six files; its ItemStatusManager and HeroEquipmentItemBridge files were replaced by the later exact-matching `register_fix` and `verify_crash_fix` patches respectively. The final VerifyError patch is fully integrated. CrossOwner Equip v1/v2 are historical candidates and are not exact matches to current source; do not reapply them. The project owner confirms the patch sequence and behavior were tested in the preceding project conversations. Full hashes and per-file results are in the [ItemManager change ledger](../docs/itemmanager-audit/PATCH_CHANGE_LEDGER.md).
+
+
+## Companion Grimoire — final accepted state (2026-11-21)
+
+The older Drag Feedback v1, DragTap v2/v3, TapSelection v1 and Labels/Halo v1 entries above describe intermediate stages. Their old `candidate` / `build pending` statuses are superseded by the final user-confirmed checkpoint. Do not reinstall or retest those intermediate ZIPs as independent patches.
+
+User-confirmed final behavior:
+- Halo works for Hero and Companion.
+- Companion equipment-slot labels are visible and white.
+- Backpack cells no longer draw equipment-slot captions over item icons.
+- Tapping one occupied Quickbar cell and then another occupied cell swaps bindings for both Hero and Companion.
+- The final one-file `Companion_Grimoire_Bag_Item_Labels_Fix_v1.zip` payload remains exact in current source.
+
+Current `smali.zip` (`c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`) Grimoire-related file hashes:
+- `GrimoireGearV5.smali`: `708312a85cd45441bd05f81bebafc5445a1ff6d7452132824d7814a1148c41c0`
+- `GrimoireCompanionGearV5.smali`: `452bcbea8206b989dd520a952dab6037cfdf5cb00f04088db318ab033abeeadf`
+- `GrimoireCompanionGearV5$BagDrag.smali`: `19425a95626058b5285c1af3602c9a54ab0b5dfed7dbdc837e28893224aca678`
+- `GrimoireCompanionGearV5$BagTap.smali`: `c921e1da80d6c66cad5579da3a8994cd5ab88a4a7256650096320e74b0e568d0`
+- `GrimoireCompanionGearV5$EquipmentLongPress.smali`: `36e2bff18402a6c69b65eea6aee17b2c455b7d77aaa3863a3f0ad870973d67a8`
+- `GrimoireCompanionGearV5$GearSlotHaloDrawable.smali`: `83406e6f2a809e321144cf53bf49bb1fccdfa79814090683af7ae8a5f131550b`
+- `GrimoireCompanionGearV5$SlotTap.smali`: `bcf3100716f4d01df6ff9b6ad538cb500b24656326f7f12f9eec0b2ca1f168f0`
+- `CompanionQuickbarHooks.smali`: `20e2f458c79d79b871345aa583de5bb42c046f5c2874f4c6b954ac9148f711a3`
+- `CompanionQuickbarDebugLog.smali`: `9202d0409ff7129526741f6fbd95ec4204f004a0e1901548e85b6655717c7264`
+
+These are the hashes of the current cumulative source, not claims that every historical ZIP remains byte-identical. The final runtime checkpoint and current source baseline supersede the older patch-preparation snapshots.
