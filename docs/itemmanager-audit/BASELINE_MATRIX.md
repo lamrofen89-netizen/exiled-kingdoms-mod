@@ -89,3 +89,8 @@ The project owner confirms that the ItemManager patches represented by the curre
 ## Owner confirmation — current cumulative ItemManager source (2026-11-21)
 
 The project owner confirms that the ItemManager patches represented by the current source delta were discussed and tested in the preceding project conversations. The current `smali.zip` SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9` is the accepted cumulative source baseline. Do not reopen those completed patch checks absent new regression evidence. The one-file VerifyError patch matches byte-for-byte; the remaining changed files are later cumulative patch results, not payloads of that one-file patch.
+
+
+## Pending F-005 patch overlay — not part of current baseline (2026-11-21)
+
+`ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.zip` is a separate one-file candidate, not integrated into the current `smali.zip`. Current baseline `ItemManagerPersistence.smali` SHA-256: `849471d0aba10c12b9a48c4394022d7676c5eeb06a2cdb5d94312525f2aa119d`. Candidate payload SHA-256: `59400ea63bb8995f6b987b9e5aabeb94a283fc8784845f018a43a0ed650e6`. Patch ZIP SHA-256: `5302159f96edcd1b785e3a0aa1a7be4ea2d152b8a4660762a4e7656b745660e6`. Static validation only; do not treat the candidate as installed or runtime-tested. Current baseline hash remains `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`.
