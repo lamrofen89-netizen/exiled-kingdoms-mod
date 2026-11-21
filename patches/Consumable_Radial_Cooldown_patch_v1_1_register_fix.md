@@ -33,7 +33,7 @@ The owner reports the feature works in game. This is user-reported runtime confi
 
 ## Current integrated source
 
-The user's new `smali.zip` upload (2026-11-21) contains all four payload files exactly:
+The user's new frozen `smali.zip` upload (2026-11-21) has SHA-256 `5c4056f60f7d1d8ce55433750c789c7d6fe55924bfe5e36406f524b3f649b876` (5,642,730 bytes; 4,942 ZIP entries; 4,725 Smali files; ZIP CRC passed) and contains all four payload files exactly:
 
 - `CooldownRadialRenderer.smali`: `04378e585e57133d25b803a5b136bd8ea0093f1a84909fd4fb927c5f836faa3a`
 - `CooldownCounterHooks.smali`: `3227d1e79b8211f4c91f952af6e485c3ea90208314528c53310762f1fedbc394`
