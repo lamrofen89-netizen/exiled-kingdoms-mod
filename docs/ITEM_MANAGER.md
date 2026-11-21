@@ -103,3 +103,6 @@ Armor-set auditing remains paused until ItemManager is finalized and the equipme
 ## Independent full-stop restart validation — logs 16/17 (2026-11-21)
 
 The save/restart/load lifecycle succeeds in an independent character context. The remaining issue is stale ItemRecords in physically empty Companion bag slots: log 17's final physical audit shows empty slots 2, 4, 14, 16, 18 and 19 retaining records, and the same records are included in persistence capture. See the [detailed audit](audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md). Do not treat the absence of `SLOT_ITEM_MISMATCH` markers as proof that the registry is clean.
+
+
+Source inspection on 2026-11-21 confirmed that `ItemManagerPhysicalAudit.auditBag()` intentionally skips empty physical slots, while persistence capture/restore serialize registry records without physical-slot reconciliation. `Items.j(I)` is a generic physical mutation and cannot be patched with an unconditional `clearSlot`, because transfer callers may move the record with `swapSlots()`. See the detailed source-level diagnosis in [the log16/17 audit](audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md).
