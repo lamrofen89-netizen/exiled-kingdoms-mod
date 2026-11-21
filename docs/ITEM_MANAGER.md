@@ -139,3 +139,12 @@ The post-Log-20 load and physical scan covered the Hero and all four companions.
 **Disposition: F-016 CLOSED for the accepted state.** No broad ItemManager diagnostics or new patch is needed without a newly reproduced defect. See [the compact Log 21 acceptance record](audits/ITEMMANAGER_LOG21_FINAL_PHYSICAL_CONSISTENCY_2026-11-22.md).
 
 Routine logging policy: lifecycle outcomes, meaningful transfers/equips and actionable errors only. Per-slot scans and repeated match traces are opt-in diagnostics; preserve all identity and transaction safeguards when reducing verbosity.
+
+
+## Current supplied source and logging reduction — 2026-11-22
+
+Latest supplied baseline: `smali.zip`, SHA-256 `d36ea6a35033669396bff99f53dec82f48ff2c3edb93b916d34b6601c145abf9` (4,946 ZIP entries; 4,729 Smali files; ZIP CRC passed).
+
+The [lightweight logging patch](../patches/ItemManager_Logging_Lightweight_patch_v1.md) disables verbose ItemManager file output by default and skips expensive formatting while disabled. It preserves operation tracking used by persistence. Only the two diagnostic classes are replaced; ItemManager identity, ownership, persistence and transfer logic are untouched. Patch is prepared, not yet build/runtime-tested.
+
+ItemManager is now the stable foundation for the planned Equipment Upgrade Module. Hybrid research is deferred. Do not modify ItemManager internals for the upgrade module unless a concrete requirement cannot be met through the existing identity/status APIs.
