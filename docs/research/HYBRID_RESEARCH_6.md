@@ -475,3 +475,25 @@ The original owner ID and explosion/effect ID are preserved into the MapEffect. 
 - ownerless MapEffect direct Damage fallback.
 
 **Status:** source-level type-d producer chain closed for this archive. Runtime behavior and exact per-effect timing/data remain separate questions. No code changed.
+
+
+## 16. Hybrid Mob-record lifecycle and cleanup audit
+
+A full Hybrid Smali reference scan for `CharacterEffects.mob` found six field accesses across the archive:
+
+- `MobAbilities.ensure(NPC)`: reads the field; returns the existing Mob record immediately if non-null; otherwise creates and assigns a new `MobAbilities$Mob`.
+- `MobAbilities.mob(CharacterSheet)`: read-only accessor; returns the current field or null.
+- `Character.r0()`: reads the current Mob reference, creates a new `CharacterEffects` object, then copies the same Mob reference into the new effects object.
+
+No other direct field write or explicit null-clear of `CharacterEffects.mob` was found in the Hybrid archive.
+
+### Lifecycle implications
+
+- Mob state is attached to the NPC's CharacterEffects, not to a global map keyed by NPC ID.
+- `ensure()` does not revalidate or rebuild an existing Mob record against the NPC's current Spawn ID, family, tier or identity. Existing state wins.
+- The `Character.r0()` code path preserves the same Mob object when it replaces CharacterEffects, so any state in the Mob record (quirks, adaptation counters, Battle-reader history, shield pool and cooldowns) survives that effects-object replacement.
+- No explicit cleanup routine for the Mob record was found in the scanned Smali. Ordinary object reachability/garbage collection may reclaim it when the owning NPC/CharacterSheet/effects become unreachable, but this is not an explicit game-level reset.
+- The `r0()` method had no direct `->r0()V` callsites in the archive-wide literal invoke scan. Its presence proves a preservation path exists in code, not that the path is exercised during normal gameplay.
+- NPC object pooling/reuse or save/load reconstruction was not proven either way by this field-reference census.
+
+**Status:** the record's attachment, lazy initialization, existing-record reuse and effects-replacement preservation are source-confirmed. Exact NPC removal/reuse and save/load lifecycle remain unresolved. This also qualifies the earlier adaptation note: adaptation persists at least as long as the same Mob record remains attached; no claim is made that it survives NPC destruction or a reconstructed NPC.
