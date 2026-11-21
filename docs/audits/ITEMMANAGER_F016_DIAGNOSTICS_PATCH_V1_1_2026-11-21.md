@@ -33,7 +33,7 @@ The current `c17d285...` source's `auditBag()` invokes `auditSlot()` for each of
 - ZIP SHA-256: `b9edc70825546d4b9d3a4234840e352fa0cb1b42b97f19a8b0d7dd4e0b22dc33`
 - Payload SHA-256: `3d93bf3f99f9fbc763774059cabcba09c0f7c0dbe4e17995255f3226c12a194f`
 - One replacement: `smali/net/fdgames/mod/ItemManagerPhysicalAudit.smali`.
-- The original v1 artifact is withdrawn because its InstanceId status branch was inverted. Install v1.1 only.
+- The originally uploaded v1 ZIP SHA-256 `0d6a5b99c5d70deffff9af1daf19f02d78de51363a28b31fb690cc6b537207ec` is withdrawn because its InstanceId status branch was inverted. Install v1.1 only.
 - Static verification: exact method/field references checked against the base; existing hook callsites confirmed; method-scoped labels and register bounds checked with Python; branch truth table checked; ZIP CRC passed.
 - No Smali assembly, Apktool build, APK install or runtime test has been performed by the maintainer.
 
