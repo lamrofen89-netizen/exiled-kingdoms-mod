@@ -466,3 +466,13 @@ Detailed evidence and next runtime checks: [EquipmentLongPress recovery audit](g
 - Static ZIP/CRC and reference checks passed. No Apktool build or runtime test.
 - A second report `crash_1795202745052.txt` shows a separate NPE: `cancelEquipmentSlotTap()` writes to a null receiver, called by `SlotTap.tap()`. This is not changed by v3 and needs separate verification against the exact installed source/patch stack.
 - v3 notes: [patch documentation](../patches/Companion_Grimoire_DragTap_AccessFix_patch_v3.md). v2 is superseded for installation because it contains the confirmed access violation.
+
+
+## Companion Grimoire tap selection correction — 2026-11-21
+
+- Latest user source: `smali(20261121-094209).zip`, 5,638,458 bytes, SHA-256 `2cb1dd8857aa91bc80ba36c729aea4ec0e8c895f86e263617d7c9d94c0860a53`, ZIP CRC passed.
+- Log 13 contains no crash. It repeatedly records `BagTap → handleBagTapTarget → moveBagSlot → Items.swapSlots` when an occupied second slot is tapped.
+- Root cause: `handleBagTapTarget(I)V` did not distinguish occupied and empty destination slots.
+- Patch v1 changes only `GrimoireCompanionGearV5.smali`: occupied target calls `showBagTooltip(I)V` to switch selection; empty target calls existing `moveBagSlot(II)V`. Existing ItemManager/Quickbar movement transaction is unchanged.
+- Patch ZIP SHA-256: `e427b3c2d0882b070b6ea7ed84d6c097c78670ca28b6822efec0aa324f3acd76`. Static checks only; no Apktool build/runtime test.
+- [Patch notes](../patches/Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.md).
