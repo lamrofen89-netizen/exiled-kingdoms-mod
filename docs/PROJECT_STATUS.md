@@ -201,3 +201,12 @@ The cold-start handoff contains the full startup protocol and archive details.
 - Static candidate `Companion_Grimoire_DragTap_Regression_patch_v2.zip`, SHA-256 `593cf13d09344c381a82db03821c60a0959439178c3a3d1f6815ad85685da309`, contains only BagDrag and BagTap. It moves hit-test before render/rebuild and adds tap-to-move using existing moveBagSlot. Static checks passed; build/runtime pending.
 - Hero-style halo rendering remains open and is explicitly not included in v2. No claim of full regression closure.
 - See [v2 patch notes](../patches/Companion_Grimoire_DragTap_Regression_patch_v2.md) and [regression review](grimoire-unification/updates/2026-11-21_companion_drag_feedback_regression_review.md).
+
+
+## Companion Grimoire v2 crash and v3 access fix — 2026-11-21
+
+- Confirmed v2 runtime crash from `crash_1795253490762.txt`: `IllegalAccessError` in `BagTap.tap()` on private parent field `selectedFromSlot` (and the listener also directly accessed private `selectedItemId` / `selectedSlot`).
+- v3 candidate `Companion_Grimoire_DragTap_AccessFix_patch_v3.zip`, SHA-256 `efd127d1806526e12ea1f6cbb9a66881903348d1710c774f64b722dbd01e8b7d`, moves selection inspection into owner method `handleBagTapTarget(I)V`. BagTap no longer reads private selection fields.
+- Static ZIP/CRC and code-reference checks passed; build/runtime pending. v2 must not be installed as-is.
+- Separate older NPE in `cancelEquipmentSlotTap()` has a null receiver from `SlotTap.tap()`; not included in v3 pending source/patch-stack verification.
+- See [v3 notes](../patches/Companion_Grimoire_DragTap_AccessFix_patch_v3.md).
