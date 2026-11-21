@@ -6,7 +6,7 @@ Goal: make Hero and Companion Grimoire item management behave consistently while
 
 - Prior partial research exists in [Hybrid/UI research](../research/HYBRID_RESEARCH.md) and the historical [ItemManager core audit](../itemmanager-audit/archive/source-baseline-2026-11-14-15/ItemManager_Audit_v1_5_3_CORE.md).
 - Earlier Hero Grimoire interaction research exists in the prior conversation “Аудит холодного старта”. The current repository notes do not fully reproduce that audit. Do not treat the absence of a standalone audit file in this folder as evidence that the work was never done; recover the prior findings and reconcile them before repeating analysis.
-- Current source baseline: `smali(20261117-201522).zip`, SHA-256 `e4fc577c81c6161daa8ecd81893231d0d96601066654deaacbfa89af3c60cbfd`.
+- Current source baseline: `smali.zip` (2026-11-21 upload), SHA-256 `6f926d50c869bb1142afd9e6e84673ddb6dece8e10b4cd1fa4922ba326ceaba8`.
 - Companion already had `BagDrag` for backpack↔backpack and backpack↔quickbar. It did not support equipment drag targets.
 - Companion equipment drag/drop v2 is prepared after fixing a six-word invoke register-list error: [implementation update](updates/2026-11-18_companion_equipment_drag_v1.md).
 - v2 fixes the user's Apktool M build error by staging six consecutive argument registers and using `invoke-direct/range`. ZIP CRC and invoke/register scans pass. **Not independently assembled or runtime-tested.**
@@ -79,3 +79,12 @@ Do not make the UI controller directly own InstanceIds or persistence records.
 - Log 13 confirms the occupied-slot tap was incorrectly routed into `moveBagSlot()`.
 - Patch v1 corrects only the decision in `handleBagTapTarget(I)V`: occupied slot selects that item; empty slot receives the selected item. Existing `moveBagSlot()` transaction is untouched.
 - [Patch notes](../../patches/Companion_Grimoire_TapSelection_EmptySlotMove_patch_v1.md). Static checks passed; runtime test pending.
+
+
+## Companion labels and halo — 2026-11-21
+
+- `slotLabel(I)` and label placement were already present in Companion source; v1 aligns the displayed names with Hero `SLOT_NAMES` terminology.
+- Hero uses the `halo` region in `GearSlot.draw()`. Companion previously had only `slot`/`slot_lit` frame backgrounds. Candidate v1 adds a Drawable that draws the shared halo behind accepted targets and strengthens the currently hovered equipment target via Stage hit-testing.
+- The hover update does not rebuild the Grimoire during pointer movement.
+- Candidate ZIP SHA-256: `5f616be90693e8d6ce3f9f9d5bc816095054f0fab7587cda710b78aec1574455`. Three-file static candidate; no assembly/build/runtime test.
+- [Patch notes](../../patches/Companion_Grimoire_Labels_Halo_patch_v1.md) · [Source and log audit](updates/2026-11-21_companion_labels_halo_patch_v1.md).
