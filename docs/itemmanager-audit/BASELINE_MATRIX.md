@@ -4,7 +4,7 @@
 
 ## Latest Smali source supplied in this conversation — 2026-11-21
 
-- File: `smali(20261121-155808).zip`
+- File: `smali.zip`
 - SHA-256: `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`
 - Size: 5,642,710 bytes
 - ZIP entries: 4,942
