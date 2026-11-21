@@ -202,3 +202,21 @@ Disposition:
 - Do not reapply historical patch ZIPs whose payloads are already integrated.
 - Keep the old archive hashes as historical baselines; the current archive supersedes them for new work.
 - This is not a claim that the maintainer independently assembled an APK from the current archive.
+
+
+## 2026-11-21 — owner confirmation: cumulative ItemManager patch stack accepted
+
+The project owner clarified that the patches represented by the current archive's delta are contained in this and preceding project conversations, and that their changes and effects were already checked in those conversations. The earlier provisional wording that the non-`HeroEquipmentItemBridge` delta required a separate review is superseded.
+
+Current source `smali.zip`:
+- SHA-256: `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`
+- Size: 5,645,526 bytes; 4,943 ZIP entries; 4,726 Smali files; ZIP CRC passed.
+- `HeroEquipmentItemBridge.smali` is an exact byte-for-byte match for `ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.zip`.
+- The other changed paths are the cumulative result of prior ItemManager patches: `ItemManagerPersistence.smali`, `ItemManagerTraceDiagnostic.smali`, `ItemOwnerRegistry.smali`, `ItemStatusManager.smali`, and added `ItemManagerPhysicalResolver.smali`.
+
+Disposition:
+- Treat the current six-path source delta as previously reviewed and tested by the project owner in the referenced project conversations.
+- Do not repeat the acceptance tests or classify these files as unexplained changes without new contradictory evidence.
+- Do not reapply historical patch ZIPs whose payloads are already integrated.
+- Keep the old archive hashes as historical baselines; the current archive supersedes them for new work.
+- This is not a claim that the maintainer independently assembled an APK from the current archive.
