@@ -48,3 +48,14 @@ See the change ledger for exact SHA-256 values and per-file evidence.
 
 
 | `Companion_Grimoire_Drag_Feedback_patch_v1.zip` | Candidate prepared locally against `smali.zip` SHA-256 `ad57b3770d7b3c7839e0bfa9f47e1e4dc77fbae949832e5f2effed24c6426145`; ZIP SHA-256 `7cc0f2d78152ccd1a665a8f5568704bf16981133e1404e34f5208b358169d05a`; static checks passed | Visual-only drag feedback: stable Stage/coordinate Ghost creation, parent-owned drag state, accepted equipment target highlighting, and cancellation cleanup. No Apktool build or runtime test. [Patch notes](Companion_Grimoire_Drag_Feedback_patch_v1.md) |
+
+
+ 
+## Companion Grimoire drag/drop regression — 2026-11-21
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `Companion_Grimoire_Drag_Feedback_patch_v1.zip` | Payload already integrated byte-for-byte in active source `a443068...`; user-confirmed Ghost/follow/cancel and bag→equipment feedback, but regressions remain. Do not reapply. | [v1 notes](Companion_Grimoire_Drag_Feedback_patch_v1.md) and [regression review](../docs/grimoire-unification/updates/2026-11-21_companion_drag_feedback_regression_review.md) |
+| `Companion_Grimoire_DragTap_Regression_patch_v2.zip` | Static candidate, not built or runtime-tested. Fixes target hit-test ordering and adds bag tap-to-move. Hero-style halo highlight remains open. | [v2 notes](Companion_Grimoire_DragTap_Regression_patch_v2.md) |
+
+Current Grimoire source baseline for this work: `smali(20261120-214248).zip`, SHA-256 `a44306846176ab7335a8b77600f63819f2ed28d27448aa602f86b664fb703133`. The older 2026-11-19 baseline block above is historical and does not describe this newer upload.
