@@ -84,7 +84,7 @@ Do not make the UI controller directly own InstanceIds or persistence records.
 ## Companion labels and halo — 2026-11-21
 
 - `slotLabel(I)` and label placement were already present in Companion source; v1 aligns the displayed names with Hero `SLOT_NAMES` terminology.
-- Hero uses the `halo` region in `GearSlot.draw()`. Companion previously had only `slot`/`slot_lit` frame backgrounds. Candidate v1 adds a Drawable that draws the shared halo behind accepted targets and strengthens the currently hovered equipment target via Stage hit-testing.
+- Hero uses the `halo` region in `GearSlot.draw()`. Companion previously had only `slot`/`slot_lit` frame backgrounds. Candidate v1 adds a Drawable that draws the shared halo behind accepted targets with the Hero clock-driven pulse and strengthens the currently hovered equipment target via Stage hit-testing.
 - The hover update does not rebuild the Grimoire during pointer movement.
 - Candidate ZIP SHA-256: `ab4dacfc76385b01e33e34bc00b7413e5126e639b6b1881082c561b54d380b39`. Three-file static candidate; no assembly/build/runtime test.
 - [Patch notes](../../patches/Companion_Grimoire_Labels_Halo_patch_v1.md) · [Source and log audit](updates/2026-11-21_companion_labels_halo_patch_v1.md).
