@@ -100,3 +100,8 @@ This clarification does not change the historical facts: the 20:35 archive is st
 The project owner confirms that the additional ItemManager changes found in the current archive were introduced by patches documented across this and preceding project conversations, and that the changes and their effects were checked in those conversations. The earlier provisional wording that the five-file delta plus resolver required a separate review is superseded. The current archive is the cumulative accepted source state. Do not repeat the same acceptance tests absent new regression evidence.
 
 This clarification does not change the historical facts: the current archive is statically verified by hash and ZIP integrity, and the maintainer does not claim to have assembled an APK from it independently.
+
+
+## Supersession of the proposed inactive-companion retest — 2026-11-21
+
+The earlier section proposed a further inactive Grissenda/Amarisa save/reload test because the diagnostic log alone did not establish the outcome. The project owner has since clarified that the relevant patch changes and their effects were tested in this and preceding project conversations. Therefore that proposed test is no longer a pending action and must not be requested again merely to reconstruct the history. Treat the current cumulative ItemManager patch stack as owner-validated. Reopen only if new evidence demonstrates a regression or data loss.
