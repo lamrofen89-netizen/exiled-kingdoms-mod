@@ -130,3 +130,12 @@ The project owner confirms that all patches represented in the current archive, 
 ## Owner confirmation — current ItemManager patch stack (2026-11-21)
 
 The project owner confirms that all patches represented in the current archive, including the changes to `ItemManagerPersistence`, `ItemManagerTraceDiagnostic`, `ItemOwnerRegistry`, `ItemStatusManager`, `HeroEquipmentItemBridge` and the added `ItemManagerPhysicalResolver`, were validated in the current and preceding project conversations. The current source is the cumulative accepted state. No patch should be reapplied and no already-confirmed scenario should be retested merely to reconstruct its history.
+
+
+## Final physical consistency acceptance — Log 21 (2026-11-22)
+
+The post-Log-20 load and physical scan covered the Hero and all four companions. The restored snapshot contained 60 records across five owners; all InstanceIds were positive and unique. Physical bag/equipment observations matched their records, with no invalid IDs, orphan empty-slot records, itemId mismatches or missing eligible identity records. Logs 19/20 had already established exact save-capture/restore equality for the same 60-record set.
+
+**Disposition: F-016 CLOSED for the accepted state.** No broad ItemManager diagnostics or new patch is needed without a newly reproduced defect. See [the compact Log 21 acceptance record](audits/ITEMMANAGER_LOG21_FINAL_PHYSICAL_CONSISTENCY_2026-11-22.md).
+
+Routine logging policy: lifecycle outcomes, meaningful transfers/equips and actionable errors only. Per-slot scans and repeated match traces are opt-in diagnostics; preserve all identity and transaction safeguards when reducing verbosity.
