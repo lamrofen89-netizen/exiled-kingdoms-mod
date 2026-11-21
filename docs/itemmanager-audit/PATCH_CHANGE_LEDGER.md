@@ -29,6 +29,7 @@ This registry separates patch-artifact presence, code integration in source arch
 | `ItemManager_PostRestoreSync_F012_F017_patch_v1.zip` | `1410d9b6f12dced2bc90ffc52d18ab31f1905a3d4354995f45070e0f16b008ac` | 1 | Exact `Helpers/Serializer.smali` match in the 2026-11-19 uploaded archive | INTEGRATED / EXACT MATCH in current source. Post-restore Hero sync and Ground Loot bind calls are present. APK build/runtime on this archive are not established. F-005 remains separate. See `updates/ItemManager_PostRestoreSync_F012_F017_patch_v1.md`. |
 | `ItemManager_LoadLifecycle_F005_F012_F019_patch_v1.zip` | `cac97414597315531924bdb6a1609fc75494ec5cead91c2179b4c44388ddc1db` | 2 | The complete two-file candidate is not established as integrated. Current `Serializer.smali` contains the separately tracked F-012/F-017 post-restore payload, but this does not prove equality with the combined candidate; its `ItemManagerPersistence.smali` changes remain unverified/absent. | Candidate only as a complete patch; do not apply as-is. Its Green Card registration intent predates the equipment-only eligibility decision and conflicts with the later classification of Green Card (2621) as GENERAL/no InstanceId. F-005 still needs a separately scoped correction. |
 | `DeepfrostCognac_GroundLoot_InstanceEligibility_patch_v1.zip` | `15a6e7d923ba593f26e3a9479fc87bdd3ae2f5973e088650221ff35c8dac84e9` | 7 | All 7 files exactly match current archive | Integrated/current and user runtime-confirmed: Cognac appeared in previously empty bags after save reload and tested operations worked (Log 10). |
+| `ItemManager_F016_Consistency_Diagnostics_patch_v1_1.zip` | `b9edc70825546d4b9d3a4234840e352fa0cb1b42b97f19a8b0d7dd4e0b22dc33` | 1 | Candidate replacement of `ItemManagerPhysicalAudit.smali`; current source has the audit disabled by default and lacks the InstanceId status check | Static-validated against current `c17d285...` base; not integrated, assembled, installed or runtime-tested. v1 is withdrawn due to an inverted InstanceId branch. Use v1.1 only. See patch notes and F-016 audit. |
 
 Patch ZIP integrity: the seven artifacts checked in the earlier audit passed Python `testzip()`; their recorded file counts and SHA-256 values are retained above. The newly revalidated 2026-11-19 source match for the post-restore patch is based on the extracted Smali file hash, not on a fresh re-check of that patch ZIP binary. This does not establish APK build status.
 
@@ -251,3 +252,18 @@ The compact rows above now follow `FINDING_STATUS_CROSSWALK.md` rather than the 
 ## F-005 patch candidate prepared — 2026-11-21
 
 `ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.zip` changes only `ItemManagerPersistence.smali`. It adds pre-restore snapshots and clears `ItemStatusManager.owners` in `RESTORE_NULL` and `RESTORE_UNKNOWN_VERSION`. It intentionally preserves `ItemOwnerRegistry`, physical bindings and `nextInstanceId`. ZIP SHA-256: `5302159f96edcd1b785e3a0aa1a7be4ea2d152b8a4660762a4e7656b745660e6`. Payload SHA-256: `59400ea63bb8995f6b987b9e5aabeb94a283fc8784845f018a43a0ed650e6b35`. Static checks passed; not yet integrated, assembled or runtime-tested. See [audit](../audits/ITEMMANAGER_RESTORE_NULL_UNKNOWN_2026-11-21.md) and [patch notes](../../patches/ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.md).
+
+
+## F-016 read-only diagnostics patch v1.1 — 2026-11-21
+
+- Patch ZIP: `ItemManager_F016_Consistency_Diagnostics_patch_v1_1.zip`
+- ZIP SHA-256: `b9edc70825546d4b9d3a4234840e352fa0cb1b42b97f19a8b0d7dd4e0b22dc33`
+- One replacement: `smali/net/fdgames/mod/ItemManagerPhysicalAudit.smali`
+- Payload SHA-256: `3d93bf3f99f9fbc763774059cabcba09c0f7c0dbe4e17995255f3226c12a194f`
+- Preparation base: current `smali.zip`, SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`.
+- Current source already contains read-only bag/equipment audit methods and their Hero/Companion callsites, but `enabled=false`. v1.1 enables the scan and classifies matching records with zero/negative InstanceIds as `INVALID_INSTANCE_ID`.
+- Static Python checks verified referenced methods/fields, existing callsites, method-scoped branch labels, local-register bounds, the positive/non-positive InstanceId branch and ZIP CRC.
+- No Apktool assembly or APK build was performed. Not integrated or runtime-tested.
+- The first v1 archive is withdrawn because its InstanceId branch was inverted. Do not install v1; use v1.1 only.
+- F-016 remains OPEN. v1.1 does not clear records, enumerate every record independently of physical objects, or automatically count cross-container duplicate IDs. Full log reconciliation remains necessary.
+- [Patch notes](../../patches/ItemManager_F016_Consistency_Diagnostics_patch_v1_1.md) · [F-016 audit and test plan](../audits/ITEMMANAGER_F016_DIAGNOSTICS_PATCH_V1_1_2026-11-21.md).
