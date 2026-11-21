@@ -591,3 +591,10 @@ The `HeroEquipmentItemBridge` VerifyError fix is integrated byte-for-byte. The o
 Any older paragraphs in this handoff that label the additional ItemManager source delta as awaiting a separate review, or describe the current archive as pre-patch, are superseded by this correction. Historical archive hashes remain valid for their original snapshots and must not be overwritten.
 
 No independent APK build from this exact current archive is claimed by the maintainer. The next work should target genuinely open findings or newly reported regressions, not replay completed tests.
+
+
+## Companion Grimoire final accepted checkpoint — status correction (2026-11-21)
+
+The final user-confirmed checkpoint supersedes older pending-status paragraphs for Companion Drag/Tap, selection, Halo and labels. Confirmed: Hero/Companion Halo; white Companion equipment labels; no equipment captions over backpack icons; occupied Quickbar cell-to-cell swap for both Hero and Companion. Do not reopen the intermediate Drag Feedback v1, DragTap v2/v3, TapSelection v1 or Labels/Halo v1 acceptance tests without a new regression report. The final current source hashes are in `patches/README.md`; older snapshot hashes remain historical only.
+
+Detailed evidence: `docs/grimoire-unification/updates/2026-11-21_companion_grimoire_runtime_checkpoint.md`.
