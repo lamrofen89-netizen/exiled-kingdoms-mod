@@ -125,3 +125,8 @@ Historical diagnostics about inactive Grissenda/Amarisa records remain part of t
 ## Owner confirmation — current ItemManager patch stack (2026-11-21)
 
 The project owner confirms that all patches represented in the current archive, including the changes to `ItemManagerPersistence`, `ItemManagerTraceDiagnostic`, `ItemOwnerRegistry`, `ItemStatusManager`, `HeroEquipmentItemBridge` and the added `ItemManagerPhysicalResolver`, were validated in the current and preceding project conversations. The current source is the cumulative accepted state. No patch should be reapplied and no already-confirmed scenario should be retested merely to reconstruct its history.
+
+
+## Owner confirmation — current ItemManager patch stack (2026-11-21)
+
+The project owner confirms that all patches represented in the current archive, including the changes to `ItemManagerPersistence`, `ItemManagerTraceDiagnostic`, `ItemOwnerRegistry`, `ItemStatusManager`, `HeroEquipmentItemBridge` and the added `ItemManagerPhysicalResolver`, were validated in the current and preceding project conversations. The current source is the cumulative accepted state. No patch should be reapplied and no already-confirmed scenario should be retested merely to reconstruct its history.
