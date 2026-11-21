@@ -54,3 +54,22 @@ Therefore, the absence of a mismatch marker in log 17 must not be read as a clea
 - Verify whether any empty bag slot may legitimately retain an ItemRecord due to the original game's item-container model. Current evidence points to stale records, but the cleanup must be checked against the source's supported owner/slot mappings.
 - Compare the stale slot records before/after the first operation that touches each slot.
 - Keep this investigation separate from the Grimoire label/halo UI patch.
+
+
+## Source-level explanation of stale empty-slot records (2026-11-21)
+
+The current Smali explains why these records are not detected or removed automatically:
+
+- `ItemManagerPhysicalAudit.auditBag()` loops bag slots 0..19 but calls `auditSlot()` only when the physical itemId is positive (current `ItemManagerPhysicalAudit.smali`, lines 18–29). Empty physical slots are logged, then skipped. The class explicitly documents that it does not create or repair records; `auditSlot()` only reads `getRecordIfExists()` (lines 68–69 and 149–197).
+- `ItemStatusManager.getRecord()` returns null immediately when itemId <= 0 (lines 32–43); that path does not clear the existing slot record.
+- `ItemManagerPersistence.capture()` serializes eligible records already present in the owner map (lines 54–97), without checking the physical inventory.
+- `ItemManagerPersistence.restore()` recreates every valid persisted record by owner and slot (lines 182–216), also without checking physical inventory.
+- Generic `Items.j(I)` physically empties a slot but does not clear ItemStatusManager itself (current `Items.smali`, lines 1102–1165). Some transaction callers explicitly clear the record; equipment-transfer callers instead move it with `swapSlots()`. Adding a global clear inside `Items.j()` would therefore be unsafe without transaction-aware handling.
+
+This is a registry-vs-physical reconciliation gap, not a failed save/load. The physical audit is intentionally read-only. A future fix should be a separate owner-aware reconciliation pass after Hero/Companion inventories and equipment are bound, and must first account for valid bag/equipment slot aliases and InstanceId transfers. No cleanup patch is authorized by the present evidence.
+
+Relevant current file hashes:
+- `ItemManagerPhysicalAudit.smali`: `9e64e835b0386e0f8787955936be3e7d68e5ccfb62ed5e9ede400f3ff55f5f24`
+- `ItemStatusManager.smali`: `5285ca0a59ee2deea6fd259cfe6bd503a6c21c712fd171569e849653df3b5f5b`
+- `ItemManagerPersistence.smali`: `d4b7bdfd2dfcd1f041a7bf1904bd24bda3f987587af9b0a6e7fb4c89bad2a988`
+- `Items.smali`: `2a297e8bf6a91fb203bd0a90c8f6852de306895c898862e8d33b39db4fb7fea9`
