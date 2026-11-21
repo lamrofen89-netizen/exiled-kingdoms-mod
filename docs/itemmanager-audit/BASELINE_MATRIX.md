@@ -94,3 +94,12 @@ The project owner confirms that the ItemManager patches represented by the curre
 ## Pending F-005 patch overlay — not part of current baseline (2026-11-21)
 
 `ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.zip` is a separate one-file candidate, not integrated into the current `smali.zip`. Current baseline `ItemManagerPersistence.smali` SHA-256: `849471d0aba10c12b9a48c4394022d7676c5eeb06a2cdb5d94312525f2aa119d`. Candidate payload SHA-256: `59400ea63bb8995f6b987b9e5aabeb94a283fc8784845f018a43a0ed650e6`. Patch ZIP SHA-256: `5302159f96edcd1b785e3a0aa1a7be4ea2d152b8a4660762a4e7656b745660e6`. Static validation only; do not treat the candidate as installed or runtime-tested. Current baseline hash remains `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`.
+
+
+## F-016 diagnostics overlay — candidate only (2026-11-21)
+
+- Base archive remains the current `c17d285...` source above; no new source archive was introduced.
+- Current `ItemManagerPhysicalAudit.smali` SHA-256: `d0633885da8b05c2e33deb722d72c7868a0b99e36f3bd372f3abaf7cf7e0024e`.
+- Candidate overlay: `ItemManager_F016_Consistency_Diagnostics_patch_v1_1.zip`, SHA-256 `b9edc70825546d4b9d3a4234840e352fa0cb1b42b97f19a8b0d7dd4e0b22dc33`; one replacement file. Payload SHA-256: `3d93bf3f99f9fbc763774059cabcba09c0f7c0dbe4e17995255f3226c12a194f`.
+- v1.1 is not integrated into the current baseline. The original v1 ZIP (`0d6a5b99c5d70deffff9af1daf19f02d78de51363a28b31fb690cc6b537207ec`) is withdrawn due to inverted InstanceId classification.
+- Static checks passed; no Apktool assembly or runtime confirmation. See [F-016 diagnostics audit](../audits/ITEMMANAGER_F016_DIAGNOSTICS_PATCH_V1_1_2026-11-21.md).
