@@ -1,7 +1,7 @@
 # ItemManager architecture, invariants and current audit status
 
 **Last consolidated:** 2026-11-21  
-**Current supplied source baseline:** `smali.zip`, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f` (5,642,710 bytes; 4,942 ZIP entries; 4,725 Smali files; ZIP CRC passed). The user-tested HeroEquipmentItemBridge correction is a separate overlay not yet integrated into this raw archive.  
+**Current supplied source baseline:** `smali.zip`, SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9` (5,645,526 bytes; 4,943 ZIP entries; 4,726 Smali files; ZIP CRC passed). The HeroEquipmentItemBridge VerifyError patch is byte-integrated. Five additional ItemManager classes changed and one resolver class was added; see the source baseline matrix.  
 **Latest runtime audit:** [Physical consistency and VerifyError correction](audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md)  
 **Independent persistence audit:** [Restart validation, logs 16/17](audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md)
 
@@ -113,3 +113,10 @@ Source inspection on 2026-11-21 confirmed that `ItemManagerPhysicalAudit.auditBa
 The one-file `HeroEquipmentItemBridge.smali` VerifyError correction is recorded in [the 2026-11-21 runtime audit](audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md) and [patch notes](../patches/ItemManager_Physical_Consistency_Fix_v1_verify_crash_fix.md). The user reports that the corrected patch built/installed and the tested scenarios work. The uploaded raw source archive remains pre-patch; do not mark the payload byte-integrated until a post-patch archive is supplied and compared.
 
 The latest log confirms 25 completed operations and the physical identity recovery case. Inactive Grissenda/Amarisa records skipped by persistence capture remain unresolved; do not add blanket cleanup. This is separate from the older Log 16/17 empty Companion-slot issue.
+
+
+## Current persistence capture change — review required
+
+The 2026-11-21 20:35 archive adds `ItemManagerPhysicalResolver` and updates `ItemManagerPersistence.capture()` to include records only when the corresponding bound physical slot contains the same itemId (or when an ItemManager operation is active). This addresses stale records for empty/mismatched physical slots.
+
+**Unresolved safety question:** inactive companions may not have a bound physical inventory object. If their ItemRecords are legitimate saved inventory, the new capture filter can omit them. The latest debug log shows inactive Grissenda/Amarisa records skipped for lack of physical slots, but does not prove whether those records are stale. Next test: place known unique equipment and bag items on each inactive companion, save, fully stop/reload, activate the companion, and verify itemIds and InstanceIds. Back up the save first. No blanket cleanup patch until this test is complete.
