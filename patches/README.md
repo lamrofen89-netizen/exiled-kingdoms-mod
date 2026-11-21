@@ -91,9 +91,9 @@ Current source for this candidate: `smali.zip`, SHA-256 `6f926d50c869bb1142afd9e
 | `Companion_Grimoire_Bag_Item_Labels_Fix_v1.zip` | **User runtime-confirmed.** One-file payload matches the latest supplied Smali archive byte-for-byte. Prevents equipment captions from drawing over backpack item icons while preserving visible white captions on equipment slots. | [v1 patch notes](Companion_Grimoire_Bag_Item_Labels_Fix_v1.md) and [runtime checkpoint](../docs/grimoire-unification/updates/2026-11-21_companion_grimoire_runtime_checkpoint.md) |
 
 - Patch ZIP SHA-256: `cc7ced894dad3ee71c02eab8eea4485f9e34af2f145fdfeb38a9cc3d12ff9af0`.
-- Current source archive SHA-256: `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3`.
+- Current source archive SHA-256 at the original checkpoint: `8bf9ce46b097d79e734ec64f1c4e934856bc7ccabb3e2f67d16fe4d72796c5a3` (historical; superseded by current cumulative archive `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`).
 - Exact source payload: `GrimoireCompanionGearV5$GearSlotHaloDrawable.smali`, SHA-256 `83406e6f2a809e321144cf53bf49bb1fccdfa79814090683af7ae8a5f131550b`.
-- The v3 quickbar/slot-label patch's three other files remain exact matches in current source; its Drawable was superseded by subsequent caption fixes.
+- At the original 8bf9 checkpoint, three non-drawable files from the v3 quickbar/slot-label patch matched that archive. The later cumulative source has further edits to Companion Grimoire controller/Quickbar files; use the current hashes in the final accepted-state section below rather than assuming the old matches still apply.
 - The intermediate white-label v2 patch was reported by the user to have no visible effect and is not the final accepted fix.
 
 ### Frozen Grimoire source baseline
