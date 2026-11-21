@@ -201,3 +201,12 @@ The project owner clarified that the current active build does **not** implement
 - Direct `Character.a(Damage,boolean,int,int)V` callsites remain 13: NPC/Player delegations 2, MapEffect fallback 1, internal Character 4, ScriptedAction 6.
 - Therefore HIT-only observation still misses ownerless MapEffect and ScriptedAction direct damage. Trap owner vs triggering actor remains distinct; sender ID 0 remains unknown, never Player. Projectile type d -> AreaEffects is still unresolved.
 - Full details and exact source locations are in Volume 6 §12. Hybrid MobQuirks method-body formulas remain blocked pending access to the exact Hybrid source archive.
+
+
+### Hybrid defense extraction update — Volume 6 §13
+- Recovered and revalidated `smali_EK_Hybrid.zip` (SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`).
+- Exact order per Damage component: ethereal dodge (Normal only, cached per DamageData) -> guard/family/WorldAnswer modifiers -> Battle-reader -> MobQuirks defense -> Nemesis defense/recordHit -> MobTactics adaptation -> combined multiplier -> Mana Shield.
+- Fading makes ethereal chance at least 40%; Shell applies -0.50 against the exact detected enemy and +0.25 against other attackers; Reflector returns same-type max(1, HP/4) as setProc HIT, excluding summoned NPC attackers.
+- Battle-reader uses animation ID or fallback damage-type/projectile key; normal trigger is fourth occurrence, known Nemesis move second occurrence; 10s cooldown; one DamageData cannot inflate count across its components, and a successful read suppresses remaining components in that packet.
+- Adaptation is per positive non-Normal Damage component, not per attack/HIT: tier 2+, fourth component marks type adapted, later components of that type are multiplied by 0.75 and rounded.
+- Exact trait formulas and caveats are in Volume 6 §13. No implementation authorized or performed.
