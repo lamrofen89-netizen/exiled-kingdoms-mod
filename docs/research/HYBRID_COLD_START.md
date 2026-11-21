@@ -193,3 +193,11 @@ The project owner clarified that the current active build does **not** implement
 - Volume 6 also records exact confirmed values for Fast Heal (2% max HP once per second when permitted), Hardy (+30 HP percentage points), Ancient (+25), Mana Shield (20% max HP, minimum 5) and the unresolved exact formulas for Fading, Shell, Reflector and Battle-reader.
 
 - Volume 6 now includes the active damage-source coverage matrix from Volume 2: ordinary HIT, projectile types b/c, unresolved projectile type d -> AreaEffects, traps (owner vs triggering actor), owned/ownerless MapEffects, static environment MapEffects with owner ID 0, ScriptedAction direct Damage and internal proc damage. HIT-only observation is insufficient; sender ID 0 must remain unknown, not Player. Older direct-call census is explicitly version-qualified pending current-archive revalidation.
+
+
+### Active damage-route census refresh — 2026-11-21 15:58
+- Revalidated against `smali(20261121-155808).zip`, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`, 4,942 ZIP entries.
+- Direct `GameObject.a(String,int,DamageData)V` callsites remain 15: Character 7, Sacred Fire helper `e/a/d/m1.smali` 2, Projectile 2, Trap 2, MapEffect 1, MyMod stormStrike 1.
+- Direct `Character.a(Damage,boolean,int,int)V` callsites remain 13: NPC/Player delegations 2, MapEffect fallback 1, internal Character 4, ScriptedAction 6.
+- Therefore HIT-only observation still misses ownerless MapEffect and ScriptedAction direct damage. Trap owner vs triggering actor remains distinct; sender ID 0 remains unknown, never Player. Projectile type d -> AreaEffects is still unresolved.
+- Full details and exact source locations are in Volume 6 §12. Hybrid MobQuirks method-body formulas remain blocked pending access to the exact Hybrid source archive.
