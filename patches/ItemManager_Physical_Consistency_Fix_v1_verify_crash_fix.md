@@ -1,0 +1,34 @@
+# ItemManager Physical Consistency Fix v1 — VerifyError correction
+
+**Status:** user-reported build/install and runtime confirmation on 2026-11-21.  
+**Patch ZIP SHA-256:** `abff3a7b9e45c79747169039217ff3c7057c22425ab18c176f537522bc1a07b5`  
+**Preparation source:** `smali(20261121-155808).zip`, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`.  
+**Payload:** one replacement file, `smali/net/fdgames/mod/HeroEquipmentItemBridge.smali`.  
+**Payload SHA-256:** `6a9edfe6ce872a92c2c19874db3a82bec9806f0910112ad31234f05e1ca0ec3f`.
+
+## Problem
+
+The previous build crashed with a verifier error in `HeroEquipmentItemBridge.onEquip(CharacterInventory, int, int[])`: at offset `0x52`, `v1` was typed as Integer but consumed as `java.lang.Object`.
+
+## Change
+
+The one-file replacement corrects register allocation and typed argument staging, uses the pre-mutation equipment snapshot to identify the displaced item, reads the new item from the actual target slot, and routes the identity update through the validated cross-owner swap. The unequip path transfers the record from the actual equipment owner to the Hero backpack. Hero-only owner binding and removal cleanup remain guarded by the real player-inventory identity.
+
+## Validation
+
+- Patch ZIP integrity: passed.
+- Patch contains exactly one Smali file.
+- User supplied the subsequent `item_manager_debug_4.txt` (2026-11-21; SHA-256 `29d74091054e7699ba46c844c455dce390df3e98021f66ec45d43e0892557934`).
+- The log records 25 completed ItemManager operations and no verifier/exception/crash markers.
+- Operation 25 confirms the physical-item/ItemRecord reconciliation path and ends with `EQUIP_COMMITTED`.
+- The project owner reports that the patch built/installed and the tested game scenarios work.
+
+The historical 2026-11-17 F-012/F-017 file named `item_manager_debug_4.txt` is a different upload. Do not conflate the two logs.
+
+## Installation and compatibility
+
+Apply the single-file replacement to the matching Smali source tree. Do not apply it twice. The 2026-11-21 archive supplied for preparation contains the pre-patch version of this file, so the patch must be present in the effective build source. A later post-patch archive is required before the payload can be marked byte-integrated into the frozen source baseline.
+
+## Remaining ItemManager work
+
+The new log also shows inactive Grissenda/Amarisa owner records being skipped by persistence capture when no physical slot is available. Their legitimacy is unresolved. Keep this separate from the VerifyError fix and do not add blanket cleanup. See [the audit journal](../docs/audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md).
