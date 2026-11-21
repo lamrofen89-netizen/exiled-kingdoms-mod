@@ -224,3 +224,9 @@ The project owner clarified that the current active build does **not** implement
 - AreaEffects creates multiple MapEffectEntity instances carrying owner ID and effect ID. Their embedded MapEffect applies periodic damage to actors in its collision rectangle.
 - Each periodic tick sends HIT through the resolved owner when possible; otherwise it directly calls Character damage with no resolved attacker context.
 - Full trace in Volume 6 §15. Runtime/effect-data timing remains open.
+
+
+### Hybrid Mob-record lifecycle audit — Volume 6 §16
+- Archive-wide scan found six direct `CharacterEffects.mob` accesses: lazy create/reuse in `MobAbilities.ensure`, read-only accessor, and one `Character.r0()` path that copies the same Mob reference into a newly created CharacterEffects.
+- No explicit clear/cleanup write found. Existing Mob records are returned without Spawn/family/tier revalidation. The `r0()` method had no direct literal invoke callsites, so execution frequency is unknown.
+- Mob state persists while the same record remains attached; NPC destruction/reuse and save/load lifecycle remain unresolved.
