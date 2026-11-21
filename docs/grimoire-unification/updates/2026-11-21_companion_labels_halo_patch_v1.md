@@ -39,14 +39,14 @@ Russian labels are localized in the same method. Both ring slots use the same la
 
 ## Halo source comparison
 
-- Hero `GrimoireGearV5$GearSlot.draw()` draws the shared `halo` region before the slot frame.
+- Hero `GrimoireGearV5$GearSlot.draw()` draws the shared `halo` region before the slot frame, using `sin(clock * 6)` to pulse accepted-target alpha between 0.25 and 0.35 and alpha 0.85 for hover.
 - The Hero halo uses a warm gold tint, expands approximately 28% beyond the slot bounds, and distinguishes accepted targets from the currently hovered target.
 - Companion previously changed only the `slot` / `slot_lit` frame background and did not draw the `halo` region.
 
 ## Candidate v1 changes
 
 - Adds `GrimoireCompanionGearV5$GearSlotHaloDrawable`, a `TextureRegionDrawable` wrapper that draws the same `halo` region before the slot frame.
-- Accepted compatible empty equipment targets receive the soft gold halo.
+- Accepted compatible empty equipment targets pulse with the Hero's `GrimoireV5.clock` at alpha 0.25–0.35; the hovered compatible target uses alpha 0.85.
 - `BagDrag.touchDragged()` resolves the current Stage hit target and updates `dragHoverSlot`; the hovered compatible equipment slot receives the stronger halo.
 - The hover state is read during drawing. No `render()` call is added to pointer movement, avoiding a mid-drag table rebuild.
 - `beginDragFeedback()` and `endDragFeedback()` reset the hover slot.
@@ -65,7 +65,7 @@ Russian labels are localized in the same method. Both ring slots use the same la
 
 ## Acceptance test still required
 
-1. Drag a compatible backpack item over equipment: all accepted slots show the soft halo; the slot under the pointer becomes brighter.
+1. Drag a compatible backpack item over equipment: all accepted slots show the clock-driven soft pulse; the slot under the pointer becomes brighter.
 2. Move the pointer between targets and away from equipment: hover emphasis follows and clears without rebuilding the Grimoire.
 3. Release over a valid slot: existing equipment transfer and InstanceId behavior remain unchanged.
 4. Cancel the drag: all halo states clear.
