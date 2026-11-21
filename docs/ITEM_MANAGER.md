@@ -1,7 +1,7 @@
 # ItemManager architecture, invariants and current audit status
 
 **Last consolidated:** 2026-11-21  
-**Current supplied source baseline:** `smali(20261121-155808).zip`, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f` (5,642,710 bytes; 4,942 ZIP entries; 4,725 Smali files; ZIP CRC passed). The user-tested HeroEquipmentItemBridge correction is a separate overlay not yet integrated into this raw archive.  
+**Current supplied source baseline:** `smali.zip`, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f` (5,642,710 bytes; 4,942 ZIP entries; 4,725 Smali files; ZIP CRC passed). The user-tested HeroEquipmentItemBridge correction is a separate overlay not yet integrated into this raw archive.  
 **Latest runtime audit:** [Physical consistency and VerifyError correction](audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md)  
 **Independent persistence audit:** [Restart validation, logs 16/17](audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md)
 
