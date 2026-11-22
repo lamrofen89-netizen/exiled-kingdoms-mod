@@ -287,3 +287,50 @@ HPBonus, ManaBonus, resistances and trait bonuses are not displayed as upgradeab
 4. Only then decide whether to expand the upgrade contract to HP/Mana/Resistance/Traits.
 
 No source Smali was changed in this follow-up.
+
+
+## Follow-up: ground-loot ownership and ItemManager identity path (current archive)
+
+Current archive rechecked on 2026-11-22:
+- `smali.zip` SHA-256: `123481802b6785bb90f4f85cb3bfb62dcb730df90e03dea8920a9db77ea0fa50`
+- 5,669,427 bytes; 4,963 ZIP entries; 4,746 Smali files; ZIP CRC passed.
+
+This archive supersedes the older source baseline at the top of this audit for all new findings below.
+
+### Ground Loot is already a registered ItemManager owner
+
+The earlier statement that ItemManager has no Ground Loot owner support was incomplete and is corrected here.
+
+Verified source chain:
+1. `GroundLootBridge.ownerId(Loot)` creates a stable key from `GameData.CurrentLevel + ":" + Loot.uniqueID` (`GameObject.m()I`).
+2. `GroundLootBridge.bindLoot(Loot)` obtains `Loot.h() Items` and binds it through `ItemOwnerRegistry.bindItems(items, "GROUND_LOOT", ownerId)`.
+3. `GroundLootBridge.bindLevel(GameLevelData)` iterates the level's `loots` ArrayList, calls `bindLoot()`, then `GroundLootIdentitySeed.onLootBound()`.
+4. `ItemManagerSaveBridge.afterLoad(SaveGameData)` calls `GroundLootBridge.bindLevel(GameLevelData.s())` after ItemManager persistence restore and hero/party owner binding.
+5. `GroundLootPickupBridge.begin(Items, slot, itemId)` accepts only an Items object whose resolved owner token has type `GROUND_LOOT`; it ensures an InstanceId exists before pickup.
+6. After physical pickup, `GroundLootPickupBridge.finish()` transfers the record from the exact ground slot to the exact newly inserted hero backpack slot using `ItemStatusManager.transferSlotIfMatches()`.
+7. `GroundLootBridge.mergeSlot()` also binds source and destination Loot instances and transfers eligible non-stackable equipment records when merging ground piles.
+
+Consequently, after a Loot has been bound, the exact `Items` returned by `Loot.h()` can be passed to `ForgeUpgradeData.getLevel(items, physicalSlot, itemId)`. `ForgeUpgradeData` / `ItemStatusManager` resolve the Items object to its canonical OwnerToken. A generic Lootable object itself should not be passed as the ItemManager owner.
+
+### Important lifecycle caveat
+
+`Loot.h()` itself simply returns its private `items` field; unlike `WorldContainer.h()` and `MapContainer.h()`, it does not bind on access. Binding occurs through `GroundLootBridge.bindLevel()` after load and explicit `GroundLootBridge.bindLoot()` calls in ground-loot merge paths. Therefore a UI hook must not assume that every newly-created, not-yet-bound Loot object is registered merely because `h()` was called.
+
+`WorldContainer.h()` binds via `ContainerOwnerBindingBridge.bindWorldContainer()` using its stable `id`. `MapContainer.h()` binds via `bindMapContainer()` using current level and map coordinates. Those are separate container owner types and must not be conflated with `GROUND_LOOT`.
+
+### Implication for the missing tooltip upgrade display
+
+The ground-loot item record is not inherently inaccessible. The likely missing piece is the display path failing to request the level from the already-bound Items owner + selected physical slot, or the selected-item details UI only rendering base `Rules.Item` values.
+
+The next audit target is therefore the exact selected-item details/tooltip builder used by the Lootable window. It should pass:
+- the `Items` object returned by the current `Lootable.h()`;
+- the selected physical slot index;
+- the verified `itemId` from that same slot.
+
+The bridge must re-read `items.d(slot)` and require it to equal the expected itemId before reading the level. If the Loot owner is not yet bound, return level 0 without creating an owner token or InstanceId. UI display must remain read-only.
+
+### Scope correction
+
+The previous recommendation to add a new generic Lootable-to-owner resolver is unnecessary for already-bound ground Loot, WorldContainer and MapContainer paths. Reuse the established owner bindings and exact Items object. Do not change ItemManager transfer/persistence internals for a display-only tooltip fix.
+
+No source Smali was changed during this audit update.
