@@ -114,3 +114,46 @@ The resistance path is now traced through the CharacterSheet API:
 ### Safe candidate point
 
 The natural extension point remains the resistance aggregation in `CharacterInventory.u()V`, where the real inventory owner, itemId and canonical equipment slot are available. Add the per-instance Forge contribution to the inventory resistance aggregate before `CharacterSheet.a(ResistanceType)` combines it with effects. Do not modify the hardcoded-resistance branch or effect-resistance storage. Before implementation, inspect the exact resistance aggregation block and confirm it is recalculated on every equipment change through the normal inventory refresh.
+
+
+## Follow-up: exact resistance-to-damage calculation
+
+The current Smali confirms the following complete path for non-physical damage:
+
+1. `CharacterSheet.b(DamageType)` maps the incoming damage type to one of the six `ResistanceType` values and calls `CharacterSheet.a(ResistanceType)`.
+2. `CharacterSheet.a(ResistanceType)` obtains inventory resistance (unless `hardcoded_resistances` is set), adds effect resistance and applicable skill/trait contributions.
+3. `CharacterSheet.a(DamageType)` converts the resulting raw resistance using a diminishing-return curve:
+   - 0–50: unchanged;
+   - 51–80: excess above 50 is divided by 2, then added to 50;
+   - 81–110: excess above 80 is divided by 3, then added to 65;
+   - above 110: excess above 110 is divided by 4, then added to 75.
+   Integer division is used.
+4. The converted value is passed to `CharacterSheet.a(damage, resistance)`. This method applies the reduction to incoming elemental damage. Its implementation returns zero damage when resistance is at least 100; otherwise it computes `damage * (100 - resistance) / 100` using integer division.
+5. The damage-type branch for `DamageType.Normal` is separate and uses armor/defense logic, not the elemental resistance path.
+
+The `MITIGATION_CAP` field is initialized to 0.15 in CharacterSheet but has no read references elsewhere in the current Smali archive. It must not be treated as an active universal resistance cap. The 15% constant seen in the physical-damage branch is a minimum-damage safeguard for that separate armor calculation, not an elemental resistance cap.
+
+DamageType-to-ResistanceType mapping confirmed from the enum constructors and switch:
+- Fire → Fire
+- Cold → Cold
+- Shock → Shock
+- Death → Death
+- Toxic → Toxic
+- Spirit → Spirit
+- Normal → no elemental resistance; separate armor path
+
+### Updated conclusion for Forge resistance bonus
+
+No additional Forge-specific clamp is required at the storage layer based on current evidence. The existing nonlinear conversion and 100% effective reduction boundary are applied downstream to the total resistance. A Forge bonus added to the inventory resistance aggregate will therefore pass through the same vanilla diminishing-return curve and damage calculation as item/effect/skill resistance.
+
+Do not add the Forge level directly to post-conversion damage reduction: it belongs in the raw inventory resistance total, before `CharacterSheet.a(ResistanceType)` and the diminishing-return conversion.
+
+## Correction: off-hand participation differs by stat
+
+The exact current `CharacterInventory.u()V` blocks show:
+- Armor: off-hand contributes only when `twohander == false`.
+- Resistance: off-hand contributes only when `twohander == false`.
+- HPBonus: off-hand contributes whenever `slot_offhand != 0`; this block does not check `twohander`.
+- ManaBonus: same as HPBonus; this block does not check `twohander`.
+
+Thus a shared all-stats equipment loop would not preserve vanilla behavior. A Forge HP/Mana integration must mirror the unconditional off-hand inclusion of those two vanilla aggregates, while Armor/Resistance must retain the twohander guard.
