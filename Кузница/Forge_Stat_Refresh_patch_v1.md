@@ -6,7 +6,7 @@
 
 ## Patch archive
 - `Forge_Stat_Refresh_patch_v1.zip`
-- SHA-256: `4a42b9608c1801ce21f9cd65db635ba52cfbf1f2f1fad003707128d2e83282af`
+- SHA-256: `a0e4820b006ab44662f4603d1379c104fa582322992ae0bac34ddd4eb80d941b`
 
 ## Files
 - New: `smali/net/fdgames/mod/ForgeStatRefreshBridge.smali`
