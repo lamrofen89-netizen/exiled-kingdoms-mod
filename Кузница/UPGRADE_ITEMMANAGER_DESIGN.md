@@ -517,3 +517,22 @@ ForgeSelectionBridge.capture():
 - upgrade/cancel/finish должны работать с исходным owner/slot/itemId, без физического перемещения предмета.
 
 До завершения preview и кнопок нельзя считать сценарий полностью готовым. Но физический временный контейнер больше не является обязательной частью решения.
+### Найдена критическая ошибка жизненного цикла Grimoire selection mode
+
+Полная трассировка `GrimoireV5` уточнила расположение `ForgeSelectionBridge.onGrimoireClosed()`:
+
+- вызов находится в конце `burst(FFI)V`;
+- `finishOpening()` вызывает `burst(...)` при завершении ОТКРЫТИЯ книги;
+- `finishClosing()` вызывает `removeNow()` и выполняет afterClose, но не вызывает burst;
+- `closeNow()` напрямую вызывает `finishClosing()`.
+
+Следовательно, текущий hook `onGrimoireClosed()` срабатывает при открытии Grimoire, а не при закрытии. При `beginSelection()` флаг selecting устанавливается в true, затем открывается Grimoire; после завершения анимации открытия `burst()` ошибочно вызывает `onGrimoireClosed()`, сбрасывает selecting и открывает Forge поверх/под открытым Grimoire. Это объясняет, почему режим выбора мог прекращаться ещё до нажатия кнопки предмета.
+
+### Обязательное исправление
+
+1. Удалить `ForgeSelectionBridge.onGrimoireClosed()` из `burst(FFI)V`.
+2. Вызвать его из `finishClosing()V` после `removeNow()` (или в гарантированном участке успешного закрытия).
+3. При успешном выборе callback сначала выполняет capture, который сбрасывает selecting, затем `closeNow()`; close hook увидит selecting=false и не откроет Forge повторно, после чего callback явно вызовет `ForgeWindow.open()`.
+4. При обычном закрытии без выбора selecting останется true до finishClosing; hook сбросит режим и откроет Forge.
+
+Это не косметическая правка: текущий hook находится на противоположном этапе жизненного цикла и способен сам отменять режим выбора. Исправление должно войти в первый интеграционный patch.
