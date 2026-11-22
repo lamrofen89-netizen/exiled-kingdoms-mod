@@ -198,3 +198,16 @@ These are the hashes of the current cumulative source, not claims that every his
 - Verbose file output is disabled by default; diagnostic formatting is skipped. Operation bookkeeping remains enabled for persistence integration.
 - Static checks passed. Apktool build and runtime test pending.
 - [Patch notes](ItemManager_Logging_Lightweight_patch_v1.md).
+
+
+## Forge information panel reference — 2026-11-22
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `forge_panel_patch.zip` | **User screenshot-confirmed; exact payload integrated** in current `smali.zip`. All three files match byte-for-byte. Do not reapply over this source. | [Forge panel reference and construction rules](Forge_Panel_Reference_v1.md) |
+
+- Patch ZIP SHA-256: `363e2a7187e112a9ed8022f3281395aecaa55768e34c9778b2acb4a54dc7e93a`.
+- Current source archive SHA-256: `ed6e20a1ca6768cb1a9fed723e62e3f591811f4714f238fb7d1caa6bd7a601349`.
+- Payloads: `ForgeWindow.smali`, `ForgeWindow$Close.smali`, `ForgeAssets.smali`; all exact matches in current source.
+- The user-provided screenshot confirms the panel's visible layout and contrast in-game. It does not certify unrelated Forge selection/upgrade mechanics or an independent APK build.
+- Current source baseline: [BASELINE_2026-11-22_0936.md](../Кузница/BASELINE_2026-11-22_0936.md).
