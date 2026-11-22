@@ -334,3 +334,29 @@ The bridge must re-read `items.d(slot)` and require it to equal the expected ite
 The previous recommendation to add a new generic Lootable-to-owner resolver is unnecessary for already-bound ground Loot, WorldContainer and MapContainer paths. Reuse the established owner bindings and exact Items object. Do not change ItemManager transfer/persistence internals for a display-only tooltip fix.
 
 No source Smali was changed during this audit update.
+
+
+## Follow-up: exact selected-item tooltip builder found
+
+The tooltip implementation is now identified in the current archive:
+
+- `Le/a/d/e/t.smali` is the item details panel.
+- Its public `a(I)V` receives only `itemId`.
+- It sets the item name via `Rules.d(itemId)`, description via `Rules.Item.d()`, class restrictions, and delegates the stat table to `Le/a/d/e/s.a(I)V`.
+- `Le/a/d/e/s.a(I)V` reads the base values directly from `Rules.Item`: `armorBonus`, `HPBonus`, `ManaBonus`, `traitBonus[]`, `damageBonus`, resistance values and, for weapon items, `weaponStats.minDamage/maxDamage`.
+- No Forge level or owner/slot identity is passed into either tooltip method. This directly explains why the tooltip remains at base armor even when the live character armor calculation and ItemManager status include the Forge level.
+- The active caller found in this UI is `Le/a/d/e/h.l()V`: after rebuilding inventory/container slots, it obtains selected itemId via private `v()I` and calls `this.m.a(itemId)`, where field `m` is `Le/a/d/e/t`. This is the selected-item details refresh point for the window.
+
+### Safe extension design
+
+Do not mutate `Rules.Item` or `WeaponStats`. Add an overload to the tooltip/stat display path that accepts a validated level (or validated owner + physical slot + itemId) and applies the additive presentation bonus only to the displayed Armor/Damage values currently supported by Forge.
+
+For the Lootable window, derive the physical source from the current selection:
+- `M0` is the current `Lootable`;
+- `Y0` is the selected physical slot;
+- `M0.h()` returns the backing `Items`;
+- verify `Items.d(Y0) == v()` before calling the read-only `ForgeUpgradeData.getLevel(Items, Y0, itemId)`.
+
+This uses the already-established owner binding for Ground Loot, WorldContainer and MapContainer when present. For `Loot`, binding lifecycle remains explicit; if the owner is not bound, the tooltip must show base stats and must not create an InstanceId as a side effect.
+
+The next implementation review must verify the `X0` source modes and selected slot mapping for hero backpack/equipment vs Lootable, then extend the tooltip without breaking existing non-container contexts. No Smali was changed.
