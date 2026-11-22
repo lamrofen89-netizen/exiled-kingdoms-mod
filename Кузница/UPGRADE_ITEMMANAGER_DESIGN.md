@@ -745,3 +745,25 @@ Prepared `Forge_Mainhand_Damage_ItemManager_patch_v1.zip` against Smali SHA `b07
 The candidate adds `ForgeCombatBridge.getMainhandDamageBonus(CharacterSheet)`, which resolves `CharacterSheet.inventory.slot_mainhand`, then calls `ForgeUpgradeData.getLevel(inventory, 100, itemId)`. The returned level is added to inventory-backed min/max damage paths in `CharacterSheet.b(Z)` and `CharacterSheet.c(Z)`. The hardcoded-weapon branches are unchanged. It also adds `MAINHAND_DAMAGE_APPLY` logging (only for positive levels) and fixes ForgeDebugLog to emit actual line breaks.
 
 This is **static candidate only**: no Smali assembly, APK build or in-game test. Secondary damage/procs and the Grimoire `+N` badge are not included. See [patch notes](../patches/Forge_Mainhand_Damage_ItemManager_patch_v1.md) and [patch registry](../patches/README.md).
+
+
+---
+
+## Статический аудит интеграции характеристик — 2026-11-22
+
+Актуальный отдельный отчёт: [FORGE_STAT_INTEGRATION_AUDIT_2026-11-22.md](FORGE_STAT_INTEGRATION_AUDIT_2026-11-22.md).
+
+Новая контрольная база: `smali.zip`, SHA-256 `f0ac104013881fba2e639316c7181da305d83e7e47b614a1ab45683c70b94270` (5,668,615 bytes; 4,962 ZIP entries; 4,745 Smali files; CRC passed). Она отличается от ранее зафиксированных baseline в документах репозитория. Для выводов этого аудита приоритет имеет именно этот архив.
+
+Подтверждено:
+- `CharacterInventory.u()V` подключает кузнечный уровень к Armor для canonical equipment slots 100–111.
+- `CharacterInventory.m()I` подключает уровень к off-hand damageBonus, slot 101.
+- `ForgeCombatBridge` подключает уровень main-hand к inventory-backed min/max damage, slot 100.
+- Resistance helper `Ld/a/a/a/a;->a(ILnet/fdgames/GameEntities/CharacterSheet/CharacterResistances$ResistanceType;I)I` только читает сопротивление из `Rules.Item` и прибавляет переданный accumulator. Он не имеет owner/slot/InstanceId, поэтому forge level должен вычисляться в вызывающем контексте.
+- `CharacterSheet.a0()V` запускает `inventory.u()`, затем trait recalculation и `CharacterStats.l()`.
+- `CharacterStats.l()` обновляет кэш max HP/max Mana; current-resource deficits хранятся отдельно в `missingHP/missingMana`. Поведение при изменении экипировки ещё требует трассировки.
+- Traits экипировки используют максимум по каждому индексу, не сумму.
+
+HP/Mana, resistances и traits пока не подключены к Forge level. До разработки патча необходимо проследить потребителей HPBonus/ManaBonus, поведение current HP/Mana и ограничения сопротивлений. Не менять обфусцированный resistance helper без необходимости. Новые helper-классы предпочтительнее широких изменений CharacterInventory.
+
+Статический аудит выполнен Python. Smali assembly, APK build и runtime test не выполнялись.
