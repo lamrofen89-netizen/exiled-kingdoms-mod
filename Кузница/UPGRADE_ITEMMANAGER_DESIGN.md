@@ -736,3 +736,12 @@ invoke-virtual {v0, v0}, Lcom/badlogic/gdx/scenes/scene2d/ui/Button;->setDisable
 5. Отдельно проверить persistence после выхода/загрузки. Текущий `forge_debag_1.txt` доказывает сохранение статуса при повторном выборе в одной игровой сессии, но не после save/load.
 
 APK/DEX build и runtime не заявляются в рамках этого аудита.
+
+
+## Main-hand damage candidate — 2026-11-22
+
+Prepared `Forge_Mainhand_Damage_ItemManager_patch_v1.zip` against Smali SHA `b0716aff1146a7918093e3ba24bfa2aebd9fa9fa8fdd8d6acdad4ce039fd28d7`.
+
+The candidate adds `ForgeCombatBridge.getMainhandDamageBonus(CharacterSheet)`, which resolves `CharacterSheet.inventory.slot_mainhand`, then calls `ForgeUpgradeData.getLevel(inventory, 100, itemId)`. The returned level is added to inventory-backed min/max damage paths in `CharacterSheet.b(Z)` and `CharacterSheet.c(Z)`. The hardcoded-weapon branches are unchanged. It also adds `MAINHAND_DAMAGE_APPLY` logging (only for positive levels) and fixes ForgeDebugLog to emit actual line breaks.
+
+This is **static candidate only**: no Smali assembly, APK build or in-game test. Secondary damage/procs and the Grimoire `+N` badge are not included. See [patch notes](../patches/Forge_Mainhand_Damage_ItemManager_patch_v1.md) and [patch registry](../patches/README.md).
