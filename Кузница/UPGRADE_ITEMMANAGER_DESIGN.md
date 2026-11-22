@@ -619,3 +619,43 @@ ForgeSelectionBridge.capture():
 ### Текущий статус
 
 Это согласованный scope. Код первого UI-скелета ещё не подготовлен и ZIP не выпущен. Не считать ранее существующие `+1/+2` тестовые кнопки и текстовый summary готовым UI: они остаются временным прототипом и должны быть приведены к сценарию выше. APK build/runtime не заявляются.
+---
+
+## Реализация первого UI-скелета — 2026-11-22
+
+Подготовлен локальный патч `Forge_UI_Skeleton_patch_v1.zip` на базе актуального `smali.zip` (4,955 entries). В архив включены только изменённые и новые Smali-файлы плюс README.
+
+### Изменённые файлы
+
+- `smali/e/a/d/ForgeWindow.smali` — добавлены иконка, название, описание-заглушка, нулевая стоимость, кнопка Отмена/Завершить; убрана тестовая кнопка +2; тестовое улучшение оставлено только +1.
+- `smali/e/a/d/ForgeWindow$Cancel.smali` — новый listener очистки выбора.
+- `smali/net/fdgames/mod/ForgeSelectionBridge.smali` — сохраняются owner/slot/itemId/InstanceId; upgrade разрешён только один раз на выбор и только если физический слот и InstanceId совпадают.
+- `smali/net/fdgames/UI/Windows/GrimoireGearV5.smali` — удалён ранний перехват в select(II)V; добавлен confirmForgeSelection(); itemIcon(I) открыт как public для ForgeWindow; в showCard() кнопка Equip условно заменяется на Select в Forge mode.
+- `smali/net/fdgames/UI/Windows/GrimoireGearV5$20.smali` — новый Runnable callback кнопки Выбрать.
+- `smali/net/fdgames/UI/Windows/GrimoireV5.smali` — вызов onGrimoireClosed перенесён из burst(FFI)V в finishClosing()V.
+
+### Важная коррекция прежнего аудита
+
+Повторная прямая проверка показала, что в базовом smali.zip вызов ForgeSelectionBridge.onGrimoireClosed() всё ещё находился в `GrimoireV5.burst(FFI)V`, то есть в эффекте частиц, а не в закрытии книги. Ранее записанное в документе утверждение о переносе вызова в finishClosing() было преждевременным/неверным для этого архива. Патч v1 удаляет вызов из burst и добавляет его в finishClosing() после removeNow() и afterClose callback.
+
+### Проверки, выполненные локально
+
+- проверено, что select(II)V больше не содержит вызов ForgeSelectionBridge;
+- проверено, что confirmForgeSelection() использует backpack owner и текущий selectedIndex;
+- проверено, что кнопка Select создаётся только при isSelecting(), иначе сохраняется штатный Equip callback;
+- проверено, что onGrimoireClosed отсутствует в burst() и присутствует в finishClosing();
+- выполнена статическая проверка границ v-регистров по `.locals` для изменённых методов;
+- проверены существование используемых API и сигнатур в базовом Smali: Rules.d(I), Image.setDrawable(Drawable), Button.setDisabled(Z), TextureRegionDrawable(TextureRegion), ItemStatusManager.setStatus/getInstanceIdIfExists, GrimoireV5.closeNow().
+
+### Не проверено
+
+- Smali assembler/Apktool в текущей среде отсутствует, поэтому сборка DEX не выполнялась;
+- APK не собирался;
+- запуск игры и визуальная проверка на устройстве не выполнялись;
+- бейдж +N поверх изображения ещё не реализован;
+- финальный набор характеристик и формулы намеренно отложены;
+- реальные ресурсы и репутационные требования не подключены.
+
+### Текущий пользовательский scope
+
+Первый этап — только UI-скелет. Предмет остаётся в backpack. Кузница хранит ссылку на owner/slot/itemId/InstanceId; Отмена и Завершить очищают UI selection, не перемещая предмет. Характеристики пока отображаются заглушкой, стоимость 0. После тестового +1 кнопка меняется на Завершить. Следующий шаг после сборки/проверки — исправление ошибок, затем отдельная работа над бейджем и характеристиками.
