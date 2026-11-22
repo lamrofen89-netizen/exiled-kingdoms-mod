@@ -450,3 +450,23 @@ ForgeSelectionBridge.capture():
 ### Текущая граница готовности
 
 Точная кнопка карточки подтверждена. Тип потенциального временного контейнера подтверждён. Однако взаимодействие `Items.j/c/a` с hooks ItemManager и охват временного owner в Persistence ещё не проверены. Поэтому код переноса пока не внедрён: ранняя реализация без этой проверки рискует потерять ItemRecord при очистке source slot. APK build/runtime не выполнялись.
+### Найден готовый шаблон безопасного физического transfer — 2026-11-22
+
+В текущем Smali уже есть `ContainerItemIdentityTransfer`, который решает близкую задачу переноса non-stackable предмета между двумя физическими `Items` контейнерами:
+
+- `begin(sourceItems, destinationItems, itemId, Lootable)` определяет точный source slot через `Items.f(itemId)`, проверяет существующий `ItemRecord`, резервирует destination slot через `Items.b()`, проверяет bound owner destination и запоминает обе стороны;
+- после успешной физической операции `finish(sourceItems, itemId)` сверяет source/destination itemId, очищает stale destination record и вызывает `transferSlotIfMatches(sourceOwner, sourceSlot, itemId, destinationOwner, destinationSlot)`;
+- при отказе удаляет предмет только из зарезервированного destination slot, чтобы не задеть другой экземпляр с тем же itemId;
+- `cancel()` сбрасывает незавершённое состояние.
+
+В `ItemTransferEngine` также подтверждены тонкие wrapper-методы для move/swap/transfer/clear, но сам класс не меняет физические массивы Items.
+
+Это предпочтительный образец для Forge transfer: нужно повторить его принцип резервирования физического слота, строгой проверки itemId и `transferSlotIfMatches`, но не копировать привязку к MapContainer/WorldContainer. Forge должен иметь собственный временный `Items` object с bound owner token.
+
+### Дополнительное ограничение по временной записи
+
+Метод `Items.i(itemId)` удаляет первый matching item из backpack и сам по себе не вызывает `ItemStatusManager.clearSlot`. Purge-путь `Items.i()V` очищает запись только для невалидного Rules item. Следовательно, при переносе через физические массивы нельзя полагаться на побочные эффекты `Items.i(itemId)` для перемещения ItemRecord: нужно явно использовать validated transfer, как это делает ContainerItemIdentityTransfer.
+
+Для Forge нужно отдельно определить точку, в которой физически освобождается исходный слот, и точку, в которой физически заполняется Forge slot. Не вызывать `Items.a(itemId, 1)` вслепую: для non-stackable он выберет первый свободный слот, который должен совпадать с заранее зарезервированным destination slot. Если порядок вызовов или destination object не совпадают, перенос должен завершаться отказом с откатом.
+
+Статус: обнаружен переиспользуемый архитектурный шаблон. Forge-specific transfer class пока не написан; UI hook пока не изменён; APK не собирался.
