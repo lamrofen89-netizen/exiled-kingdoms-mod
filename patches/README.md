@@ -211,3 +211,17 @@ These are the hashes of the current cumulative source, not claims that every his
 - Payloads: `ForgeWindow.smali`, `ForgeWindow$Close.smali`, `ForgeAssets.smali`; all exact matches in current source.
 - The user-provided screenshot confirms the panel's visible layout and contrast in-game. It does not certify unrelated Forge selection/upgrade mechanics or an independent APK build.
 - Current source baseline: [BASELINE_2026-11-22_0936.md](../Кузница/BASELINE_2026-11-22_0936.md).
+
+
+## Forge per-instance stat application — 2026-11-22
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `Forge_Instance_Stats_ItemManager_patch_v1.zip` | **Prepared candidate; static checks only.** Applies stored per-instance upgrade levels to the existing equipment defense sum and off-hand damage bonus. Apktool build and runtime test pending. | [Patch README](../Кузница/Forge_Instance_Stats_ItemManager_patch_v1.md) |
+
+- Patch ZIP SHA-256: `3f67cadbffdf44b14b6d0b3b0fb4ad2e3941a7920bf90009f2f4adb039a8f8b1`.
+- Preparation base: `smali.zip`, SHA-256 `ed6e20a1ca6768cb1a9fed723e62e3f591811f4714f238fb7d1caa7d601349`.
+- Replacements: `CharacterInventory.smali`, `ForgeSelectionBridge.smali`.
+- Uses existing `FORGE_UPGRADE_LEVEL` status stored in the ItemManager `ItemRecord`; no shared `Rules.Item` definition is modified.
+- The patch recalculates cached hero equipment totals after upgrading an equipped item.
+- No DEX/APK assembly or in-game validation is claimed. Do not treat this as verified-smali until the user builds and tests it.
