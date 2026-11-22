@@ -52,3 +52,14 @@
 - ZIP SHA-256: `a0e4820b006ab44662f4603d1379c104fa582322992ae0bac34ddd4eb80d941b`.
 - Патч содержит новый `ForgeStatRefreshBridge.smali` и изменённый `ForgeSelectionBridge.smali`. Проверены сигнатуры, локальные регистры, метки ветвлений и CRC архива. Smali assembly, APK build и runtime тест не выполнялись.
 - Текущий UI-контракт кузницы пока рекламирует только Armor и Damage. HP/Mana/Resistance/Traits не добавлять до явного расширения дизайна.
+
+
+## Обновление 2026-11-22 — аудит отображения Ground Loot
+
+- Повторно проверена актуальная пользовательская база: `smali.zip`, SHA-256 `123481802b6785bb90f4f85cb3bfb62dcb730df90e03dea8920a9db77ea0fa50` (4,963 ZIP entries; 4,746 Smali files; CRC passed).
+- Исправлено прежнее заключение: Ground Loot уже имеет owner type `GROUND_LOOT`. `GroundLootBridge.bindLevel()` регистрирует загруженные Loot, а `GroundLootPickupBridge` переносит ItemRecord на точный слот рюкзака героя.
+- Для чтения уровня из земли нужно использовать уже связанный `Items` из `Loot.h()` + физический слот + проверенный itemId. Не передавать сам `Lootable` в ItemManager и не создавать InstanceId из UI.
+- `Loot.h()` сам по себе не выполняет binding; для свежесозданного Loot требуется явный lifecycle bind.
+- Подробное продолжение и lifecycle caveat: [FORGE_STAT_INTEGRATION_AUDIT_2026-11-22.md](FORGE_STAT_INTEGRATION_AUDIT_2026-11-22.md).
+- ItemManager baseline и тот же ground-loot finding синхронизированы в [docs/ITEM_MANAGER.md](../docs/ITEM_MANAGER.md).
+- Smali не менялся; точка построения карточки предмета ещё не доказана. Следующий этап — найти общий обработчик item details и проверить все его источники owner/slot.
