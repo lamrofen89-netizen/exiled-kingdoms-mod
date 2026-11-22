@@ -99,3 +99,18 @@ Resistance storage:
 HP/Mana can be implemented by adding per-instance levels to the already accumulated `CharacterInventory.HPBonus` / `ManaBonus` totals during `CharacterInventory.u()`. This preserves the existing CharacterSheet formulas and deficit semantics. The write must use the real inventory owner and each canonical equipment slot; it must not alter shared `Rules.Item` definitions. After an upgrade to equipped gear, the refresh path should run `CharacterSheet.a0()` (or prove an equivalent sequence) so both inventory totals and CharacterStats caches are refreshed.
 
 This is a stronger implementation candidate than previously available, but remains static analysis only. Damage-resolution cap analysis for resistances is still open.
+
+
+## Follow-up: resistance consumer path
+
+The resistance path is now traced through the CharacterSheet API:
+
+- `CharacterInventory.a(ResistanceType)` returns `ResistanceBonus.a(ResistanceType)`.
+- `CharacterSheet.a(ResistanceType)` normally adds inventory resistance and effect resistance, plus the separate Mage Armor elemental contribution where applicable.
+- If `hardcoded_resistances` is non-null, the method uses hardcoded resistance plus effect resistance instead of inventory resistance. This branch is relevant to special/hardcoded characters and must remain unchanged by a generic equipment Forge hook.
+- The UI class `Le/a/d/e/s;` reads the CharacterResistances values for display. The 24 getter references in that class are UI reads, not combat caps.
+- `CharacterResistances` setters/getters do not clamp. The complete combat damage-resolution cap/mitigation path has not yet been identified; therefore no resistance cap is asserted.
+
+### Safe candidate point
+
+The natural extension point remains the resistance aggregation in `CharacterInventory.u()V`, where the real inventory owner, itemId and canonical equipment slot are available. Add the per-instance Forge contribution to the inventory resistance aggregate before `CharacterSheet.a(ResistanceType)` combines it with effects. Do not modify the hardcoded-resistance branch or effect-resistance storage. Before implementation, inspect the exact resistance aggregation block and confirm it is recalculated on every equipment change through the normal inventory refresh.
