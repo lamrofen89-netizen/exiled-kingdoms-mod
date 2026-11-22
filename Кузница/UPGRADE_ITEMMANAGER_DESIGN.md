@@ -659,3 +659,21 @@ ForgeSelectionBridge.capture():
 ### Текущий пользовательский scope
 
 Первый этап — только UI-скелет. Предмет остаётся в backpack. Кузница хранит ссылку на owner/slot/itemId/InstanceId; Отмена и Завершить очищают UI selection, не перемещая предмет. Характеристики пока отображаются заглушкой, стоимость 0. После тестового +1 кнопка меняется на Завершить. Следующий шаг после сборки/проверки — исправление ошибок, затем отдельная работа над бейджем и характеристиками.
+---
+
+## Исправление VerifyError в Forge UI Skeleton v1 — 2026-11-22
+
+Пользователь сообщил о краше после установки `Forge_UI_Skeleton_patch_v1.zip`. По `crash_1795327011422.txt` причина однозначна:
+
+`java.lang.VerifyError: Verifier rejected class e.a.d.ForgeWindow: void updateReputation() ... register v0 has type TextButton but expected Boolean`.
+
+В `ForgeWindow.updateReputation()` ветка `:panel_empty` содержала:
+
+```smali
+iget-object v0, p0, Le/a/d/ForgeWindow;->upgradeButton:Lcom/badlogic/gdx/scenes/scene2d/ui/TextButton;
+invoke-virtual {v0, v0}, Lcom/badlogic/gdx/scenes/scene2d/ui/Button;->setDisabled(Z)V
+```
+
+Один и тот же регистр передавался как receiver (`TextButton`) и как boolean-аргумент. Исправлено в `Forge_UI_Skeleton_patch_v1_1_VerifyErrorFix.zip`: после загрузки кнопки `const/4 v1, 0x0`, затем `invoke-virtual {v0, v1}, ...->setDisabled(Z)V`.
+
+Патч v1.1 содержит только `ForgeWindow.smali` и README. Это исправляет именно подтверждённый VerifyError. Полная сборка DEX/APK и запуск игры не выполнялись; дальнейшие ошибки возможны и должны проверяться по следующему логу.
