@@ -704,3 +704,35 @@ invoke-virtual {v0, v0}, Lcom/badlogic/gdx/scenes/scene2d/ui/Button;->setDisable
 Ни один общий `Rules.Item` не изменяется. Формат сохранения ItemManager не меняется.
 
 **Статус:** статическая проверка пройдена; Apktool-сборка и игровой тест ещё не выполнены. Это кандидат, не verified-smali. Детали и тестовая матрица: [Forge_Instance_Stats_ItemManager_patch_v1.md](Forge_Instance_Stats_ItemManager_patch_v1.md).
+
+
+## Аудит точек расчёта характеристик — 2026-11-22 (актуальный Smali SHA `b0716aff1146a7918093e3ba24bfa2aebd9fa9fa8fdd8d6acdad4ce039fd28d7`)
+
+Проверены `CharacterInventory`, `CharacterSheet`, `WeaponStats`, `ForgeUpgradeData`, `ForgeSelectionBridge`, `GrimoireGearV5$GearSlot` и `ItemStatusManager`.
+
+### Подтверждённые подключения
+
+- Броня: `CharacterInventory.u()V` добавляет `ForgeUpgradeData.getLevel(owner, canonicalSlot, itemId)` к `armorBonus` экипированных предметов. Проверены канонические коды слотов: main hand 100, off hand 101, head 102, body 103, hands 104, legs 105, feet 106 и остальные кольца/аксессуары до 111.
+- Off-hand: `CharacterInventory.m()I` добавляет уровень к полю `damageBonus` предмета в `slot_offhand` (код 101). Это не основной урон оружия.
+- `ForgeUpgradeData.getLevel()` проверяет экипируемость, пропуск InstanceId и наличие положительного InstanceId перед чтением `FORGE_UPGRADE_LEVEL`.
+
+### Не подключено
+
+- Основной min/max damage оружия. `CharacterInventory.j()WeaponStats` возвращает базовый `Rules.Item.weaponStats`; он не модифицируется уровнем.
+- `CharacterSheet.b(Z)I` получает `WeaponStats.maxDamage` и затем добавляет общий бонус `m()`, но не читает Forge level.
+- `CharacterSheet.c(Z)I` получает `WeaponStats.minDamage` и затем добавляет общий бонус `m()`, но не читает Forge level.
+- Значок `+N` не реализован в `GrimoireGearV5$GearSlot.draw()`; в draw сейчас нет чтения `FORGE_UPGRADE_LEVEL`.
+
+### Важное разграничение
+
+Предыдущий `Forge_Instance_Stats_ItemManager_patch_v1` подключает броню и off-hand `damageBonus`, но **не подключает основной min/max damage оружия**. Не считать обработчики основного урона готовыми.
+
+### Следующий безопасный этап
+
+1. Добавить чтение уровня main-hand из ItemManager в расчёт min/max damage через CharacterInventory owner и canonical slot 100, не менять общий `WeaponStats`/Rules.Item.
+2. Добавить диагностическое событие с itemId, InstanceId, canonical slot, прочитанным уровнем и фактически добавленным damage delta. Не писать лог на каждый draw/frame.
+3. В `GearSlot.draw()` добавить чтение уровня для реального owner/slot mapping и отрисовку бейджа `+N`; сначала проверить mapping backpack и worn, не путать UI index с canonical slot.
+4. Исправить `ForgeDebugLog`: сейчас пишет строку `"\\n"` (буквальный backslash+n), а не перевод строки. Исправить на реальный newline и добавить отдельные события для save/load и move/readback.
+5. Отдельно проверить persistence после выхода/загрузки. Текущий `forge_debag_1.txt` доказывает сохранение статуса при повторном выборе в одной игровой сессии, но не после save/load.
+
+APK/DEX build и runtime не заявляются в рамках этого аудита.
