@@ -238,3 +238,16 @@ These are the hashes of the current cumulative source, not claims that every his
 - Output: `Download/Log_ek/forge_debag_N.txt`.
 - The patch traces Grimoire selection, capture, InstanceId, status read/write/readback, upgrade guards and finish/clear.
 - Source audit found no Grimoire reader or icon badge renderer for `FORGE_UPGRADE_LEVEL`; see patch notes.
+
+
+## Forge main-hand damage integration — 2026-11-22
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `Forge_Mainhand_Damage_ItemManager_patch_v1.zip` | Candidate prepared against the current 2026-11-22 Smali archive; static review only. APK build/runtime test pending. | [Patch notes](Forge_Mainhand_Damage_ItemManager_patch_v1.md) |
+
+- ZIP SHA-256: `1ef8be3c75ac835bfceddda0f2e1800993ca3c424f9e9c3d72bef886f0c30348`.
+- Base Smali SHA-256: `b0716aff1146a7918093e3ba24bfa2aebd9fa9fa8fdd8d6acdad4ce039fd28d7`.
+- Adds per-instance main-hand upgrade level to the inventory-backed min/max damage calculation paths in `CharacterSheet`.
+- Adds `MAINHAND_DAMAGE_APPLY` logging and fixes the Forge debug logger newline.
+- Does not implement the Grimoire `+N` badge or secondary/proc damage.
