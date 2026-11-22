@@ -73,3 +73,29 @@ No choice is made in this audit.
 - ZIP CRC: passed.
 - Smali assembly / Apktool build: not performed.
 - APK installation / runtime testing: not performed.
+
+
+## Follow-up: HP/Mana consumers and resistance storage
+
+Further tracing in the same archive resolved the direct HP/Mana consumers:
+
+- `CharacterInventory.h()I` returns accumulated equipment `HPBonus`.
+- `CharacterInventory.l()I` returns accumulated equipment `ManaBonus`.
+- `CharacterSheet.B()I` calculates effective maximum HP. It adds `CharacterStats.f()`, inventory `HPBonus`, skill `BonusSet.HP`, and other trait/skill contributions.
+- `CharacterSheet.C()I` calculates effective maximum Mana. It adds `CharacterStats.g()`, inventory `ManaBonus`, and trait/skill contributions.
+- Current HP is exposed by `CharacterSheet.q()I` as effective max HP minus `CharacterStats.missingHP`, clamped at zero. Current Mana is `CharacterSheet.r()I`, effective max Mana minus `missingMana`, clamped at zero.
+- Equipment HP/Mana bonuses are applied at the CharacterSheet effective-max layer, not inside `CharacterStats.f()/g()`. Forge level should be added to the inventory aggregate (or a separate additive bridge consumed at the same layer), not to CharacterStats base formulas.
+- `missingHP` and `missingMana` represent deficits, not current resource values. Raising max HP/Mana while leaving the deficit unchanged raises current HP/Mana by the same amount. Lowering max stats may leave a deficit larger than the new maximum; current getters clamp the resulting current value to zero. Do not mutate missingHP/missingMana as part of the upgrade unless the design explicitly defines a healing/resource-adjustment rule.
+
+Resistance storage:
+- `CharacterResistances.a(ResistanceType, int)` directly assigns the per-type field; it does not clamp.
+- `CharacterResistances.a(int)` directly assigns the shared `all` field; it does not clamp.
+- `CharacterResistances.a(ResistanceType)` returns the selected type plus shared `all`.
+- `CharacterResistances.d()` resets all seven stored values to zero.
+- No cap is enforced in these storage methods. Any game-level cap/mitigation behavior must be searched downstream in combat/damage resolution before deciding whether Forge resistance bonuses need clamping.
+
+### Updated implementation implication
+
+HP/Mana can be implemented by adding per-instance levels to the already accumulated `CharacterInventory.HPBonus` / `ManaBonus` totals during `CharacterInventory.u()`. This preserves the existing CharacterSheet formulas and deficit semantics. The write must use the real inventory owner and each canonical equipment slot; it must not alter shared `Rules.Item` definitions. After an upgrade to equipped gear, the refresh path should run `CharacterSheet.a0()` (or prove an equivalent sequence) so both inventory totals and CharacterStats caches are refreshed.
+
+This is a stronger implementation candidate than previously available, but remains static analysis only. Damage-resolution cap analysis for resistances is still open.
