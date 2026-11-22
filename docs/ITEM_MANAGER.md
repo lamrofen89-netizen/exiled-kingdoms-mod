@@ -1,7 +1,7 @@
 # ItemManager architecture, invariants and current audit status
 
-**Last consolidated:** 2026-11-21  
-**Current supplied source baseline:** `smali.zip`, SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9` (5,645,526 bytes; 4,943 ZIP entries; 4,726 Smali files; ZIP CRC passed). The HeroEquipmentItemBridge VerifyError patch is byte-integrated. Five additional ItemManager classes changed and one resolver class was added; see the source baseline matrix.  
+**Last consolidated:** 2026-11-22  
+**Latest inspected source baseline:** `smali.zip`, SHA-256 `123481802b6785bb90f4f85cb3bfb62dcb730df90e03dea8920a9db77ea0fa50` (5,669,427 bytes; 4,963 ZIP entries; 4,746 Smali files; ZIP CRC passed). This is the current user-supplied archive inspected for the Forge display audit; earlier baseline entries below remain historical. The HeroEquipmentItemBridge VerifyError patch is byte-integrated. Five additional ItemManager classes changed and one resolver class was added; see the source baseline matrix.  
 **Latest runtime audit:** [Physical consistency and VerifyError correction](audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md)  
 **Independent persistence audit:** [Restart validation, logs 16/17](audits/ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md)
 
@@ -148,3 +148,20 @@ Latest supplied baseline: `smali.zip`, SHA-256 `d36ea6a35033669396bff99f53dec82f
 The [lightweight logging patch](../patches/ItemManager_Logging_Lightweight_patch_v1.md) disables verbose ItemManager file output by default and skips expensive formatting while disabled. It preserves operation tracking used by persistence. Only the two diagnostic classes are replaced; ItemManager identity, ownership, persistence and transfer logic are untouched. Patch is prepared, not yet build/runtime-tested.
 
 ItemManager is now the stable foundation for the planned Equipment Upgrade Module. Hybrid research is deferred. Do not modify ItemManager internals for the upgrade module unless a concrete requirement cannot be met through the existing identity/status APIs.
+
+
+## 2026-11-22 source recheck: Ground Loot owner binding
+
+The current supplied Smali archive confirms that Ground Loot already participates in the ItemManager owner model; no generic Lootable resolver should be added for this path.
+
+- `GroundLootBridge.ownerId(Loot)` builds a stable owner key from `CurrentLevel` and `Loot.uniqueID` (`GameObject.m()I`).
+- `GroundLootBridge.bindLoot(Loot)` binds the Loot's `Items` object as owner type `GROUND_LOOT`.
+- `GroundLootBridge.bindLevel(GameLevelData)` binds every loaded Loot and calls `GroundLootIdentitySeed.onLootBound()`.
+- `ItemManagerSaveBridge.afterLoad()` invokes `bindLevel()` after persistence restore and hero/companion binding.
+- `GroundLootPickupBridge` verifies the `GROUND_LOOT` owner token, captures the exact physical source slot, and transfers the record to the exact new Hero backpack slot after physical pickup.
+- `GroundLootBridge.mergeSlot()` binds both Loot objects and transfers eligible non-stackable equipment records during pile merges.
+- `Loot.h()` itself does not bind. A newly created Loot object must not be assumed registered solely because its Items object was retrieved. The explicit bind lifecycle must have run.
+
+For read-only Forge display, pass the bound `Items` object from `Loot.h()`, the selected physical slot and the itemId read from that same slot to `ForgeUpgradeData.getLevel()`. Revalidate `items.d(slot) == itemId`. If the owner is not yet bound, display level 0; do not create an owner token or InstanceId from a tooltip read.
+
+This finding is tied to SHA-256 `123481802b6785bb90f4f85cb3bfb62dcb730df90e03dea8920a9db77ea0fa50`. Static source inspection only; no Smali edits or runtime test were performed.
