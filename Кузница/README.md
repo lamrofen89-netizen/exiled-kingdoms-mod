@@ -49,6 +49,6 @@
 - Новая контрольная база: `smali.zip`, SHA-256 `f0ac104013881fba2e639316c7181da305d83e7e47b614a1ab45683c70b94270` (4,962 ZIP entries; 4,745 Smali files; CRC passed). Она заменяет предыдущие хеши как основу текущего аудита кузницы.
 - [FORGE_STAT_INTEGRATION_AUDIT_2026-11-22.md](FORGE_STAT_INTEGRATION_AUDIT_2026-11-22.md) — аудит Armor/Damage, HP/Mana, сопротивлений, traits, двухручного оружия и пересчёта характеристик.
 - [Forge_Stat_Refresh_patch_v1.md](Forge_Stat_Refresh_patch_v1.md) — кандидат патча немедленного пересчёта характеристик после улучшения надетого предмета.
-- ZIP SHA-256: `4a42b9608c1801ce21f9cd65db635ba52cfbf1f2f1fad003707128d2e83282af`.
+- ZIP SHA-256: `a0e4820b006ab44662f4603d1379c104fa582322992ae0bac34ddd4eb80d941b`.
 - Патч содержит новый `ForgeStatRefreshBridge.smali` и изменённый `ForgeSelectionBridge.smali`. Проверены сигнатуры, локальные регистры, метки ветвлений и CRC архива. Smali assembly, APK build и runtime тест не выполнялись.
 - Текущий UI-контракт кузницы пока рекламирует только Armor и Damage. HP/Mana/Resistance/Traits не добавлять до явного расширения дизайна.
