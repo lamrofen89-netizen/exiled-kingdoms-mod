@@ -63,3 +63,15 @@
 - Подробное продолжение и lifecycle caveat: [FORGE_STAT_INTEGRATION_AUDIT_2026-11-22.md](FORGE_STAT_INTEGRATION_AUDIT_2026-11-22.md).
 - ItemManager baseline и тот же ground-loot finding синхронизированы в [docs/ITEM_MANAGER.md](../docs/ITEM_MANAGER.md).
 - Smali не менялся; точка построения карточки предмета ещё не доказана. Следующий этап — найти общий обработчик item details и проверить все его источники owner/slot.
+
+
+## Обновление 2026-11-22 — найдена общая карточка предмета
+
+- Точный UI-компонент подробного описания: `Le/a/d/e/t.smali`, метод `a(I)V`.
+- Таблица параметров строится через `Le/a/d/e/s.a(I)V` и читает базовые значения напрямую из `Rules.Item` / `WeaponStats`.
+- В метод не передаются InstanceId, owner или slot; поэтому UI показывает базовые Armor/Damage даже при корректном Forge status.
+- Caller в окне инвентаря/контейнера: `Le/a/d/e/h.l()V`, поле `m: Le/a/d/e/t;`; selected item id берётся из `v()I`.
+- Для Lootable известны источник и индекс: `M0.h()` и `Y0`. Перед read-only чтением Forge level нужно сверить `Items.d(Y0)` с выбранным itemId.
+- Следующий этап: проверить все режимы `X0` и путь выбора слота в hero bag/equipment, затем добавить overload карточки, не меняя Rules.Item.
+- Детали: [FORGE_STAT_INTEGRATION_AUDIT_2026-11-22.md](FORGE_STAT_INTEGRATION_AUDIT_2026-11-22.md).
+- Текущая база анализа: SHA-256 `123481802b6785bb90f4f85cb3bfb62dcb730df90e03dea8920a9db77ea0fa50`. Smali пока не изменялся.
