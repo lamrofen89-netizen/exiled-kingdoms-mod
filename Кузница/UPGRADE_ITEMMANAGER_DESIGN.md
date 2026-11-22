@@ -387,3 +387,27 @@ ForgeSelectionBridge.capture():
 6. Лишь после этого подключить preview, тестовую цену 0, upgrade +1, бейдж и состояние кнопок.
 
 **Вывод:** текущий прототип нельзя выдавать как готовый патч. В архиве найдено преждевременное внедрение в select(II)V и отсутствие реального Forge transfer. Следующий патч должен исправлять оба дефекта, а не добавлять ещё один UI listener поверх текущей схемы.
+### Точная кнопка «Надеть» найдена — уточнение после трассировки showCard()
+
+Предыдущая проверка остановилась на неверной гипотезе о listener. Полная трассировка метода GrimoireGearV5.showCard() дала точную точку:
+
+- при selArea == BACKPACK (1) и экипируемом Rules.Item создаётся TextButton с локализованным текстом «Надеть» / Equip;
+- кнопка создаётся через private action(String text, String name, Runnable callback);
+- name кнопки: gear_equip;
+- callback: новый GrimoireGearV5$7(this);
+- GrimoireGearV5$7.run() вызывает GrimoireGearV5.equipFromPack(selectedIndex).
+
+Это и есть нужная точка подтверждения действия в карточке предмета. В отличие от select(II)V, callback выполняется только после нажатия кнопки «Надеть».
+
+### Рекомендуемый точечный hook
+
+В Forge selection mode нужно менять только ветку создания equip action в showCard():
+
+1. Если ForgeSelectionBridge.isSelecting() == false, оставить текущий текст Equip и callback GrimoireGearV5$7 без изменений.
+2. Если Forge selection mode == true, создать кнопку «Выбрать» с отдельным Runnable/helper callback.
+3. В callback считать текущие selArea/selIndex, повторно получить itemId через selectedItem(), получить физический owner и ItemManager identitySlot по тем же правилам, что уже применяются в текущем select(II)V, и только затем передать предмет в Forge.
+4. Убрать преждевременный capture/close/reopen блок из select(II)V, иначе выбор ячейки всё ещё будет обходить подтверждение кнопкой.
+
+Важно: callback GrimoireGearV5$7 является анонимным Runnable и сам по себе не выполняет перенос в ItemManager. Не переиспользовать equipFromPack() в Forge mode: он экипирует предмет, а не передаёт его кузнице.
+
+Это уточнение подтверждено чтением полного тела showCard() и GrimoireGearV5$7.run() в текущем smali.zip. Перенос ItemRecord и UI кузницы всё ещё не реализованы; APK не собирался.
