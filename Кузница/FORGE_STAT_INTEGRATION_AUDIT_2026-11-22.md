@@ -254,3 +254,36 @@ The existence of those fields in vanilla equipment does not mean the Forge desig
 - If future design explicitly expands the contract, the safe aggregation points and vanilla twohander rules are already documented above.
 
 This narrows the next code task: prioritize a safe immediate stat refresh after upgrading currently supported Armor/Damage items, then verify that the existing Armor and weapon damage hooks are actually reflected in the active character stats. No HP/Mana/resistance/trait patch should be prepared until the upgrade-stat contract is expanded deliberately.
+
+
+## Follow-up: verified live hero sheet access for post-upgrade refresh
+
+The latest source confirms these exact links:
+- `GameData.O()` returns the static GameData singleton, creating it if absent.
+- `GameData.player` is public and has type `GameEntities.Final.Player`.
+- `Player` inherits `GameEntities.Character`, which has public field `sheet: CharacterSheet`.
+- `CharacterSheet.inventory` is public and has type `CharacterInventory`.
+- `CharacterSheet.a0()V` is public.
+
+Therefore a refresh bridge can verify that the selected ItemManager owner is exactly the live hero sheet's `inventory` object before invoking `sheet.a0()`. It must not merely assume that every CharacterInventory owner is the hero. The identity comparison `sheet.inventory == selectedOwner` is the required guard.
+
+Caveat: `GameData.O()` lazily constructs a singleton if it is null. Since Forge is opened from the live game, this is expected to be initialized, but a strict no-creation refresh should use a verified non-creating accessor or add a minimal peek accessor to GameData. Do not use `O()` and claim it is a pure read.
+
+## Forge UI consistency note
+
+`ForgeParameterBridge.describe(itemId, level, isUpgraded)` currently advertises only Armor and Damage:
+- positive `armorBonus` → armor + level;
+- valid `weaponStats.minDamage/maxDamage` → both damage bounds + level;
+- otherwise positive `damageBonus` → damageBonus + level;
+- otherwise it displays `Нет параметров для улучшения`.
+
+HPBonus, ManaBonus, resistances and trait bonuses are not displayed as upgradeable. Separately, `ForgeSelectionBridge.getSummary()` still contains the placeholder text `Изменения характеристик: будут добавлены позже`. This is stale/inconsistent with the current Armor/Damage display and should be reconciled in a later UI pass, not silently treated as proof that every stat type is approved.
+
+## Current implementation priority
+
+1. Keep the approved Forge stat scope at Armor and Damage until the design explicitly expands it.
+2. Add a guarded live-hero stat refresh after successful upgrade of a worn item. Verify `sheet.inventory == selectedOwner`; do not refresh for backpack slots.
+3. Confirm that Armor and main-hand min/max damage values are read from the recalculated live sheet after refresh.
+4. Only then decide whether to expand the upgrade contract to HP/Mana/Resistance/Traits.
+
+No source Smali was changed in this follow-up.
