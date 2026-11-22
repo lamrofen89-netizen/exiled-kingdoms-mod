@@ -192,3 +192,43 @@ The selected Forge owner is stored as an Object in `ForgeSelectionBridge.selecte
 5. Call `CharacterSheet.a0()` once, then retain the existing `ForgeWindow.refreshInfo()` UI refresh.
 
 For backpack slots 0–19, skip the gameplay stat recalculation. No such refresh helper has been added yet.
+
+
+## Source correction: off-hand handling in HP/Mana and traits
+
+A re-read of the exact current `CharacterInventory.u()V` block corrects the previous follow-up note: **HPBonus and ManaBonus also skip off-hand when `twohander == true`**. Both blocks contain an explicit twohander guard. Resistance and Armor use the same guard. Thus all four audited aggregates exclude off-hand when the main-hand item is two-handed. The previous statement that HP/Mana included off-hand unconditionally was incorrect and is superseded.
+
+The private helper `CharacterInventory.a(Rules.Item)` aggregates four ItemAttributes values:
+- gossip bonus via `ItemAttributes.f()`;
+- detection bonus via `ItemAttributes.c()`;
+- devices bonus via `ItemAttributes.d()`;
+- XP bonus via `ItemAttributes.g()`.
+
+It is called for body, head, hands, legs, feet, mainhand, offhand (only when not twohander), ring, ring2, belt, cloak and necklace. It does not process the six `traitBonus[]` values.
+
+## Traits: exact index mapping and selection semantics
+
+`Rules.Item.a(int)` reads `Item.traitBonus[index]` (allocating a six-element zero array if null). The six indices map as follows from `CharacterTraits.c/d/e(I)`:
+- 0 Strength
+- 1 Endurance
+- 2 Agility
+- 3 Intellect
+- 4 Awareness
+- 5 Personality
+
+The equipment aggregation in `CharacterInventory.u()V` creates a six-element `traits` array. For each index, it compares each equipped item's `traitBonus[index]` and retains the largest positive value. It is a maximum, not a sum. The off-hand comparison is guarded by `twohander == false`.
+
+This establishes the exact vanilla trait source and slot participation. It does not determine the intended Forge rule. Adding the upgrade level to each item's trait before the max operation would make the strongest upgraded item dominate; adding it once after max would grant a flat bonus even if the item with the maximum trait value is not upgraded. These remain different balance designs and neither is assumed.
+
+## Current aggregate participation matrix
+
+| Aggregate | Equipment source | Off-hand when twohander |
+|---|---|---|
+| DefenseBonus / Armor | Rules.Item.armorBonus | Excluded |
+| HPBonus | Rules.Item.HPBonus | Excluded |
+| ManaBonus | Rules.Item.ManaBonus | Excluded |
+| ResistanceBonus | Rules.Item resistance per enum | Excluded |
+| Traits[0..5] | Rules.Item.traitBonus[index], maximum | Excluded |
+| gossip/detection/devices/XP | ItemAttributes helper values, summed | Excluded |
+
+All six rows follow the current `twohander` off-hand exclusion in `CharacterInventory.u()V`. No source Smali was changed.
