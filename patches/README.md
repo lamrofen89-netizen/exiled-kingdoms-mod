@@ -225,3 +225,16 @@ These are the hashes of the current cumulative source, not claims that every his
 - Uses existing `FORGE_UPGRADE_LEVEL` status stored in the ItemManager `ItemRecord`; no shared `Rules.Item` definition is modified.
 - The patch recalculates cached hero equipment totals after upgrading an equipped item.
 - No DEX/APK assembly or in-game validation is claimed. Do not treat this as verified-smali until the user builds and tests it.
+
+
+## Forge ItemManager diagnostics — 2026-11-22
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `Forge_Debug_Diagnostics_patch_v1.zip` | Prepared against the current 2026-11-22 Smali archive; diagnostics only. Apktool build/runtime test pending. | [Patch notes](Forge_Debug_Diagnostics_patch_v1.md) |
+
+- ZIP SHA-256: `3ac1f13df9c4e7746081693e2f1e493376577ea0e7c9c2cb7c69949da0ce675a`.
+- Base `smali.zip` SHA-256: `ed6e20a1ca6768cb1a9fed723e62e3f591811f4714f23854fb7d1caa7d601349`.
+- Output: `Download/Log_ek/forge_debag_N.txt`.
+- The patch traces Grimoire selection, capture, InstanceId, status read/write/readback, upgrade guards and finish/clear.
+- Source audit found no Grimoire reader or icon badge renderer for `FORGE_UPGRADE_LEVEL`; see patch notes.
