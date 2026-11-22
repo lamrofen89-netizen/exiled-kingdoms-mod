@@ -693,3 +693,14 @@ invoke-virtual {v0, v0}, Lcom/badlogic/gdx/scenes/scene2d/ui/Button;->setDisable
 - UTF-8 строки в Smali без двойного Unicode-экранирования.
 
 Подробности и хеши: [Forge_Panel_Reference_v1](../patches/Forge_Panel_Reference_v1.md).
+
+
+## Первое подключение характеристик к ItemManager — 2026-11-22
+
+Подготовлен кандидат `Forge_Instance_Stats_ItemManager_patch_v1.zip`.
+
+Уровень `FORGE_UPGRADE_LEVEL` читается через существующий `ForgeUpgradeData.getLevel(owner, canonicalSlot, itemId)`, то есть из ItemRecord конкретного InstanceId. В `CharacterInventory.u()` он добавляется к броне экипированных предметов; в `CharacterInventory.m()` — к существующему off-hand damageBonus. После улучшения надетого предмета кузница вызывает пересчёт `CharacterInventory.u()`.
+
+Ни один общий `Rules.Item` не изменяется. Формат сохранения ItemManager не меняется.
+
+**Статус:** статическая проверка пройдена; Apktool-сборка и игровой тест ещё не выполнены. Это кандидат, не verified-smali. Детали и тестовая матрица: [Forge_Instance_Stats_ItemManager_patch_v1.md](Forge_Instance_Stats_ItemManager_patch_v1.md).
