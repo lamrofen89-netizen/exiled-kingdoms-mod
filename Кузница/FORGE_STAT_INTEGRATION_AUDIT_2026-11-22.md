@@ -157,3 +157,20 @@ The exact current `CharacterInventory.u()V` blocks show:
 - ManaBonus: same as HPBonus; this block does not check `twohander`.
 
 Thus a shared all-stats equipment loop would not preserve vanilla behavior. A Forge HP/Mana integration must mirror the unconditional off-hand inclusion of those two vanilla aggregates, while Armor/Resistance must retain the twohander guard.
+
+
+## Follow-up: current Forge upgrade refresh path
+
+A direct inspection of the latest supplied `ForgeSelectionBridge.upgrade(I)Z` shows that after writing and reading back `FORGE_UPGRADE_LEVEL`, it sets `upgraded = true` and calls only `ForgeWindow.refreshInfo()`.
+
+It does **not** call `CharacterSheet.a0()V`, `CharacterInventory.u()V`, or another visible gameplay-stat recalculation method in this method body. Therefore the earlier assumption that the current upgrade bridge refreshes equipped defense is not supported by the latest source archive and is superseded by this finding.
+
+`CharacterSheet.a0()V` is confirmed to run:
+- `inventory.u()`
+- `traits.b()`
+- `stats.l()`
+- `skillSet.f()`
+
+A future patch must add a safe hero-sheet refresh after a successful upgrade only when the selected item is actually equipped. Backpack upgrades do not need an immediate equipment-stat recalculation. The current Forge selection flow is Hero-only, but the exact safe route from selected owner/slot to the live `CharacterSheet` must be verified before adding the hook. Do not call `a0()` blindly on a guessed sheet or owner.
+
+This also affects the already-integrated Armor/main-hand/off-hand bonuses: the calculation hooks exist, but the current upgrade transaction itself does not visibly trigger their recalculation immediately after changing the status. Runtime behavior may update on a later vanilla recalculation; that is not equivalent to an immediate refresh guarantee.
