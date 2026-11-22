@@ -360,3 +360,13 @@ Prepared [ItemManager lightweight logging patch v1](../patches/ItemManager_Loggi
 ### Historical-plan supersession
 
 Any older PROJECT_STATUS entry that lists Hybrid as the next workstream or F-016 as awaiting a full physical scan is superseded by the 2026-11-22 decisions: Log 21 closed F-016; lightweight logging patch v1 is prepared; the next feature is the Equipment Upgrade Module. Hybrid remains deferred.
+
+## Equipment Upgrade Module — selection workflow update (2026-11-22)
+
+The user tested the first Forge Grimoire-selection prototype. Confirmed behavior is limited to opening Hero Grimoire from the Forge button; selecting an item from its tooltip and returning it to the Forge panel are not yet working/confirmed.
+
+The user-defined target flow is documented in [Forge Upgrade design](../Кузница/UPGRADE_ITEMMANAGER_DESIGN.md): replace the item's normal “Equip” action with “Select” only while Forge selection mode is active; close Grimoire and show the selected physical item in the existing upper-left reputation panel; show upgrade stat deltas and test costs (zero for now); Cancel returns the item to Hero backpack; Upgrade applies +1, charges costs, and draws a yellow +1 badge; Finish returns the upgraded item to backpack.
+
+Use the latest user-supplied `smali.zip` for all implementation work. Preserve ItemManager identity: owner + slot + itemId + InstanceId. Do not use the historical `item_upg_<itemId>` storage because it merges identical item instances. The old EkFeat/EkUpgradeButton source is a historical reference from a different archive; verify all callsites and signatures against the current Smali before porting.
+
+The Forge window's existing layout remains unchanged by explicit user instruction. Next implementation task: hook the Hero Grimoire item-card action in selection mode and complete the selection → Forge panel handoff. No new patch/build/runtime success is claimed for this next stage.
