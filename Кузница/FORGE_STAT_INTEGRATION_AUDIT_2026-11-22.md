@@ -232,3 +232,25 @@ This establishes the exact vanilla trait source and slot participation. It does 
 | gossip/detection/devices/XP | ItemAttributes helper values, summed | Excluded |
 
 All six rows follow the current `twohander` off-hand exclusion in `CharacterInventory.u()V`. No source Smali was changed.
+
+
+## Follow-up: current Forge upgradeable-stat contract
+
+The latest `ForgeParameterBridge.describe(IIZ)Ljava/lang/String;` was inspected directly. Its current UI contract is narrower than the full equipment stat set:
+
+- If `Rules.Item.armorBonus > 0`, it displays `armorBonus + level`.
+- If `weaponStats` contains valid min/max damage, it displays both values plus level.
+- Otherwise, if `Rules.Item.damageBonus > 0`, it displays `damageBonus + level`.
+- If none of those conditions match, it displays `Нет параметров для улучшения`.
+
+It does not currently display or advertise upgrades to HPBonus, ManaBonus, resistances, traitBonus, gossip/detection/devices bonuses or XPBonus.
+
+### Design boundary
+
+The existence of those fields in vanilla equipment does not mean the Forge design has approved increasing them. The current visible upgrade contract is Armor and Damage only. Therefore:
+- Do not implement HP/Mana/resistance/trait Forge bonuses merely because their aggregation points are now understood.
+- Keep the current stat-audit findings as extension options, not approved gameplay behavior.
+- Before adding any new stat type, update the Forge upgrade design/UI contract and define whether each level adds +1 to that stat, whether zero-base stats are eligible, and whether an item with only that stat becomes upgradeable.
+- If future design explicitly expands the contract, the safe aggregation points and vanilla twohander rules are already documented above.
+
+This narrows the next code task: prioritize a safe immediate stat refresh after upgrading currently supported Armor/Damage items, then verify that the existing Armor and weapon damage hooks are actually reflected in the active character stats. No HP/Mana/resistance/trait patch should be prepared until the upgrade-stat contract is expanded deliberately.
