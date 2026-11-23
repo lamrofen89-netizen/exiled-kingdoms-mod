@@ -96,3 +96,21 @@
 - одинаковые itemId у разных экземпляров с разными Forge Level;
 - Loot/container заголовок и характеристики;
 - отсутствие дублирования count/cooldown overlays и регрессий drag/drop.
+
+
+## Реализация v1 — 2026-11-23
+
+Подготовлен локальный patch ZIP `Forge_Badge_UI_v1_Hero_Loot.zip`.
+
+Включено:
+- новый `ForgeBadgeResolver.smali`;
+- новый `ForgeBadgeRenderer.smali`;
+- точечный вызов в `GrimoireGearV5$GearSlot.drawForgeBadge()`;
+- read-only accessor в `GrimoireGearV5` для уже существующего backpack resolver;
+- суффикс `+N` в заголовке `Le/a/d/e/t.a(II)`.
+
+Hero resolver различает backpack, equipment и quickbar, использует реальные Player origin/source index/itemId и проверяет фактический itemId через `ForgeItemPresentation`. Loot title использует уже переданный Forge Level, таблица характеристик не меняется.
+
+**Ограничение v1:** Companion Grimoire и Companion Quickbar badges ещё не включены. Для них требуется отдельная интеграция в Table/Image overlay. Не считать весь согласованный UI scope завершённым.
+
+Python static checks пройдены для новых и изменённых методов: local register bounds, новые labels, сигнатуры вызовов и ZIP CRC. Smali assembler, Apktool/DEX build, APK build и runtime/device test не выполнялись.
