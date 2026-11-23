@@ -115,3 +115,14 @@
 - Статические Python checks: сигнатуры и owner bindings, bag/equipment route, canonical slots, v-register bounds, обычные labels, ZIP CRC.
 - Smali assembly, DEX/APK build и runtime tests не выполнялись. Статус — кандидат, не runtime-verified.
 - Подробности: [FORGE_COMPANION_CARD_PRESENTATION_V1.md](FORGE_COMPANION_CARD_PRESENTATION_V1.md).
+
+
+## Обновление 2026-11-23 — исправление пропавших действий карточки при выборе в кузнице
+
+- Найдена регрессия в `GrimoireGearV5.showCard()`: Forge Level записывался в регистр `v1`, который ниже повторно использовался как константа `1` для проверки `selArea == 1`.
+- В результате проверка фактически сравнивала область карточки с уровнем улучшения. Для уровня `0` ветка построения действий рюкзака пропускалась целиком, из-за чего исчезали обе кнопки «Выбрать» и «Выбросить».
+- Вход в режим Forge Selection исправен: `ForgeWindow$Select` вызывает `ForgeSelectionBridge.beginSelection()`, который устанавливает флаг выбора и открывает Hero Grimoire. В `GrimoireGearV5.action()` кнопки корректно добавляются в `cardActions`; проблема была в условии до их создания.
+- Подготовлен минимальный патч [Forge_Grimoire_ActionButtons_RegisterFix_v1.zip](../patches/Forge_Grimoire_ActionButtons_RegisterFix_v1.zip) — изменён только `GrimoireGearV5.smali`, константа `1` восстановлена непосредственно перед сравнением `selArea`.
+- База для патча: SHA-256 `fe1d9d5deecf36d62c85c80ea442edc94816315133479587d91d264a0a714b29`. ZIP патча SHA-256 `42c100f0ac5cc0117cd34430be1b2420358e3b6a078dbe3cbe95872b40ced201`.
+- Проверены Python static inspection, неизменность `.locals 15`, диапазон регистров и CRC архива. Smali assembly, APK build и runtime test не выполнялись. После применения требуется проверить выбор предмета с Forge Level 0.
+- Защитный InstanceGuard patch не требуется для этого дефекта и не является частью исправления.
