@@ -126,3 +126,15 @@
 - База для патча: SHA-256 `fe1d9d5deecf36d62c85c80ea442edc94816315133479587d91d264a0a714b29`. ZIP патча SHA-256 `42c100f0ac5cc0117cd34430be1b2420358e3b6a078dbe3cbe95872b40ced201`.
 - Проверены Python static inspection, неизменность `.locals 15`, диапазон регистров и CRC архива. Smali assembly, APK build и runtime test не выполнялись. После применения требуется проверить выбор предмета с Forge Level 0.
 - Защитный InstanceGuard patch не требуется для этого дефекта и не является частью исправления.
+
+
+## Обновление 2026-11-23 — Forge Badge UI: согласована архитектура
+
+- Проверена новая пользовательская база `smali.zip`: SHA-256 `0889618d2715e7fa02a12610b7cfb22760829907e02d9abd40ec761b86059fe4`; 4,966 ZIP entries; 4,749 Smali files; CRC passed.
+- Пользователь утвердил архитектуру из двух новых классов и точечных хуков: `ForgeBadgeResolver` (read-only определение уровня по фактическому owner/physical slot/itemId) и `ForgeBadgeRenderer` (единая жёлтая метка `+N`).
+- Важно: `ForgeItemPresentation.smali` уже существует и содержит проверенные bag/equipment read-only методы. Его не дублировать; новый Resolver должен переиспользовать этот API.
+- В Hero Grimoire `GearSlot` использует area 1=backpack, 2=equipment, 3=quickbar. Текущий `drawForgeBadge` и `forgeLevelAt` ограничены backpack area 1.
+- Companion quickbar хранит ссылки на физический источник: 0..19 — bag, 100..111 — equipment; `CompanionQuickbarHooks.getItemId` уже разрешает itemId по этой ссылке.
+- Для Loot/container card `Le/a/d/e/t.a(II)` уже получает Forge Level, передаёт его характеристикам, но заголовок строится через `Rules.d(itemId)` без `+N`.
+- Добавлен [FORGE_BADGE_IMPLEMENTATION_PLAN_2026-11-23.md](FORGE_BADGE_IMPLEMENTATION_PLAN_2026-11-23.md) с проверенными точками, границами и порядком реализации.
+- На этом этапе Smali ещё не изменялся и патч не выпущен. Это не следует трактовать как завершённую реализацию. Следующий шаг — создать Resolver/Renderer и подключить их поэтапно, сохранив существующие ItemManager и UI listeners.
