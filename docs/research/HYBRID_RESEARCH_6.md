@@ -898,3 +898,18 @@ Direct inspection of MobQuirks.hostilesAround(NPC, radius) shows that its name i
 - Does not call isFriendlyTo, compare factions, or inspect Mob.hostile.
 
 Therefore Bloated/Unstable death DoT can affect the Player and any other active non-companion Character in radius 80, including faction-friendly/unrelated NPCs. This is broader than “nearby hostiles” and must be preserved as the actual source behavior in the research record.
+
+
+## 24. WorldAnswer wound healing-reduction status semantics
+
+The WorldAnswer wound helper delegates to SkillRuntimeV5.healingReduction, which delegates to SkillStatusV5.healingReduction/apply.
+
+- The status is keyed as `heal:wa_wound` in a per-CharacterSheet status map.
+- Duration is six seconds from application. Reapplication preserves the later of the existing expiry and new expiry.
+- Percentage is clamped to a maximum of 95 by SkillStatusV5.apply.
+- Healing reductions are not added together. SkillStatusV5.strongest selects the maximum active healing-reduction percentage across all current statuses.
+- SkillStatusV5.adjustHealing(base) computes round(base * (1 - strongestPercent/100)), clamped to zero.
+- The wound routine calls adjustHealing(target,100) before applying the new wound. It displays the wound message only if the target was receiving the full 100 healing before this application; an already-active healing reduction suppresses the message, but does not prevent the new status from being applied.
+- Reapplying the same `wa_wound` key updates its percentage to the new wound amount and extends expiry to the later time. It does not preserve the maximum old percentage for that same key; other simultaneous keys still participate in strongest().
+
+Thus wound is a timed healing-reduction status, not a permanent attribute and not an additive stack. Multiple sources compete by strongest percentage, while the same WorldAnswer key refreshes its duration and replaces its stored percentage.
