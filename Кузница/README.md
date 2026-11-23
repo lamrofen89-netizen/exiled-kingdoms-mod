@@ -138,3 +138,14 @@
 - Для Loot/container card `Le/a/d/e/t.a(II)` уже получает Forge Level, передаёт его характеристикам, но заголовок строится через `Rules.d(itemId)` без `+N`.
 - Добавлен [FORGE_BADGE_IMPLEMENTATION_PLAN_2026-11-23.md](FORGE_BADGE_IMPLEMENTATION_PLAN_2026-11-23.md) с проверенными точками, границами и порядком реализации.
 - На этом этапе Smali ещё не изменялся и патч не выпущен. Это не следует трактовать как завершённую реализацию. Следующий шаг — создать Resolver/Renderer и подключить их поэтапно, сохранив существующие ItemManager и UI listeners.
+
+
+## Реализация 2026-11-23 — Forge Badge UI v1 (Hero + Loot)
+
+- Подготовлен локальный ZIP `Forge_Badge_UI_v1_Hero_Loot.zip`, SHA-256 `e0337cd0667cfa2d0dba7a862ec528c9980ea564380e8a7535a6fc48e744d0e3`.
+- Добавлены `ForgeBadgeResolver.smali` и `ForgeBadgeRenderer.smali`.
+- Hero Grimoire badge resolver теперь поддерживает backpack, equipment и quickbar с проверкой фактического источника и itemId.
+- Loot/container card title получает суффикс `+N` через уже переданный Forge Level.
+- Companion Grimoire/Quickbar badges остаются следующим этапом и не входят в v1.
+- Python static checks новых/изменённых методов и ZIP CRC пройдены. Smali assembly, APK build и runtime/device test не выполнялись.
+- Подробности и границы: [FORGE_BADGE_IMPLEMENTATION_PLAN_2026-11-23.md](FORGE_BADGE_IMPLEMENTATION_PLAN_2026-11-23.md).
