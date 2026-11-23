@@ -784,3 +784,71 @@ Family and quirk on-hit effects are not independent additive stacks of poison or
 - Multiple DoT applications compete for one target DoT slot; the higher nominal total wins, while a weaker new DoT is ignored.
 - Multiple shred effects stack to at most 3, each stack subtracting 2 defense, with a shared six-second refresh timer.
 - Secondary proc hits can still deal damage and enter the incoming damage path, but do not recursively trigger the post-contact onHit callbacks.
+
+
+## 22. Remaining post-contact layers: Mob affixes and WorldAnswer
+
+### 22.1. MobAbilities affix on-hit effects
+
+These run after the family-specific branch and before MobQuirks.onHit:
+
+| Mob affix value | Condition | Effect |
+|---|---|---|
+| 4 | Every eligible contact | Heal NPC by integer damage/4 |
+| 5 | 30% | Slow attacker with slow(2.0f), ICE visual |
+| 6 | Every eligible contact | Fire DoT max(1, damage/5), duration 3 |
+
+The common MobAbilities.onHit eligibility still applies: Mob record exists, resolved contact damage >0, and attacker is not dead/disabled. The target NPC must already have passed SetEffects.afterContactSets' alive check.
+
+### 22.2. WorldAnswer wound
+
+WorldAnswer.onHit calls wound before any carry boon, under its global reentrancy guard.
+
+Wound eligibility:
+- WorldAnswer OFF must be false.
+- Mob must exist and be hostile.
+- Resolved contact damage must be positive.
+- Attacker/target character must be Player or an NPC companion.
+- DamageData with setProc=true is rejected by WorldAnswer.onHit before wound is called.
+- WorldAnswer mode must be non-zero.
+
+Chance and healing-reduction amount:
+- Nemesis Mob or Champion: 40% base chance; 50% healing reduction.
+- Tier >=3: 30% base chance; 40% healing reduction.
+- Elite below tier 3: 35% chance; 35% healing reduction.
+- Otherwise, a cutter family at tier >=1 with WorldAnswer power >=8: 10% chance; 25% healing reduction.
+- Mode 2 increases the selected chance by one third (integer arithmetic).
+- On success, it calls SkillRuntimeV5.healingReduction for 6 seconds with the selected percentage and increments the WOUNDS counter. It shows the wound message if SkillStatusV5.adjustHealing reports the full requested reduction was applied.
+
+The effect is healing reduction, not direct damage or a conventional damage-over-time effect.
+
+### 22.3. WorldAnswer carried-item boon
+
+This phase runs only when Mob.carry is non-zero and the hit target is Player or companion. It first calls announce(), which displays/logs the carried item once per Mob record via carrySaid.
+
+Boon values handled by onHit:
+- Boon 1: sends a proc HIT of Mob.boonType for max(1, round(contactDamage * 0.20 * multiplier)).
+- Boon 2: heals the attacking NPC by max(1, round(contactDamage * 0.25 * multiplier)).
+- Boon 4: on a successful 20% roll (30% if boonGreat), slows the party target by 1.5f (2.25f if boonGreat). Successful activation sets boonReadyAt=now+6s.
+- boonGreat sets multiplier to 1.5 for damage/healing/slow strength.
+- Other boon values have no branch in this method.
+
+The whole WorldAnswer.onHit method has a global inHit guard and a RuntimeException/finally reset path. Its own setProc check prevents its proc damage from recursively triggering WorldAnswer effects.
+
+### 22.4. Full post-contact callback order
+
+For an eligible positive contact against a living NPC, the source order is:
+
+1. WeaponMastery.afterHit.
+2. MobAbilities.onHit:
+   - family on-hit branch;
+   - Mob affix on-hit branch;
+   - MobQuirks.onHit;
+   - WorldAnswer.onHit:
+     - wound;
+     - carried-item announcement and boon, if carry is present and target is party.
+3. Remaining SetEffects after-contact item-set effects.
+
+The post-contact wrapper excludes setProc packets, while the separate incoming damage pipeline still processes the damage itself. This explains why proc damage can hurt, trigger incoming mitigation and lethal recovery, but cannot recursively create another round of family/quirk/WorldAnswer after-contact effects.
+
+**Status:** affix and WorldAnswer post-contact behavior directly extracted from the Hybrid archive. Active equivalents and balance/runtime behavior remain unverified.
