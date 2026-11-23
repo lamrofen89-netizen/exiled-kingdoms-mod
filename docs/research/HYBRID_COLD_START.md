@@ -239,3 +239,6 @@ The project owner clarified that the current active build does **not** implement
 - Loose Bones initializes 1 charge for tier 1/2 and 2 otherwise; its recovery path is gated to tier <=3. Tier 1/2 Skeleton has a separate free baseline reassembly.
 - Normal `NPC.die()` calls `MobTactics.onDeath` after requesting DEAD and before loot/XP. The death hook order, partial `deathHandled` guard, Bloated/Unstable burst, Thief gold return, loot rolls and XP multipliers are detailed in Volume 6 §§18–19.
 - No code changed. Active compatibility and runtime behavior remain unverified.
+
+
+- Additional §18.4 finding: `receiveDamage` reuses the active skill-contact context and checks target alive per component. If a component kills and Undying/reassembly restores 1 HP, a later component in the same contact can kill again and consume another recovery charge. No packet-level recovery guard exists in `MobAbilities.afterDamage`.
