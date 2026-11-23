@@ -520,7 +520,7 @@ The following branches are from `MobAbilities.onHit` and the exact `MobAbilities
 | Family | Condition / chance | Effect |
 |---|---|---|
 | Canine | Tier >= 2; 15% | `slow(2.0f)` |
-| Spider | 25% | Toxic DoT, max(1, damage/4), duration 3 |
+| Spider | Always | Toxic DoT, max(1, damage/4), duration 3 |
 | Vermin | 25%; tier >= 1 | Toxic DoT, max(1, damage/5), duration 2 |
 | Worm | Always | Armor shred |
 | Snake | Always Toxic DoT; separately 20% | Toxic DoT max(1, damage/4), duration 3; 20% `slow(1.5f)` |
@@ -530,7 +530,7 @@ The following branches are from `MobAbilities.onHit` and the exact `MobAbilities
 | Lich | Always | Heal NPC by damage/4 |
 | Fire | 30% | Fire DoT max(1, damage/4), duration 2 |
 | Ice | 30% | `slow(2.0f)` |
-| Shock | 20% | Shock strike for max(1, damage/2) |
+| Shock | 25% | Shock strike for max(1, damage/2) |
 | Acid | Always | Armor shred |
 | Werewolf | Always | Heal NPC by damage*15/100 |
 | Vampire | Always | Heal NPC by damage*30/100 |
