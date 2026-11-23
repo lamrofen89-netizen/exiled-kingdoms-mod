@@ -934,3 +934,27 @@ Therefore:
 - Proc-generated DamageData is rejected by the after-contact wrapper, so proc component damage is not added as a separate post-contact event through this route.
 
 This per-contact versus per-component distinction is a core compatibility constraint for any future active-side mapping.
+
+
+## 26. Updated Hybrid-to-active event boundary matrix
+
+This is a research mapping only, not an approved hook plan. Active baseline: `smali(20261121-155808).zip`, SHA-256 `70024e0e8a51a588c2ea01697df5a5f81d8f67862d6f30094c0829f961f8824f`.
+
+| Hybrid behavior | Hybrid event granularity | Active candidate boundary | Critical compatibility condition |
+|---|---|---|---|
+| Incoming defense: Fading, Battle-reader, Shell, Reflector, MobQuirks mitigation, adaptation, Mana Shield | Once per Damage component, with packet context passed where available | Active `Character.a(Damage;IZI)V` before final damage/death dispatch; HIT handler for packet context | Component boundary lacks full DamageData/move identity by itself. Direct damage producers must be classified; sender 0 stays unknown. |
+| Post-contact family/affix/quirk/WorldAnswer onHit | Once per completed SkillContactResolution, using aggregate positive resolved damage; only if target remains alive; setProc packets excluded | Active central HIT handler after primary Damage list and aggregate missingHP delta, before secondary proc loop | Check target alive and DamageData.setProc. Do not run once per component. Ownerless MapEffect and ScriptedAction direct Damage do not enter the normal HIT contact path. |
+| Undying / Skeleton reassembly / Loose Bones | After each positive Damage component has already changed missingHP; may restore to 1 HP before normal NPC death | Active component resolver immediately after HP mutation and before virtual MapActor.E() terminal dispatch | Must preserve current lethal DamageType and allow multiple sequential components to see the restored alive state. Separate from NPC death callback. |
+| MobQuirks death effects: Thief return, Bloated/Unstable | Once in normal NPC.die path | Active NPC.E() after regeneration/immortal/companion recovery exits and before ordinary reward handling | Do not run on early RECOVER/DISABLED branches; respect killedByNPC/alwaysReward and respawned loot gates only where the Hybrid method does. |
+| Nemesis / Avenger / Pack Leader / TraitGrowth / WorldAnswer carry | Normal NPC death callback, before ordinary loot/XP | Same active NPC.E() death branch, but separate sub-callbacks with explicit idempotence | Hybrid callback order is significant; deathHandled only partially guards it. WorldAnswer carry obeys rewardsLoot, Nemesis does not. |
+| Ordinary loot and XP modifiers | Later normal death/reward processing | Active NPC.E() existing loot/XP branch | Keep existing reward classification, respawn behavior, event loot and on-die actions intact. |
+
+### Coverage decisions still required before implementation
+
+1. Decide whether post-contact quirks should affect only ordinary actor-to-actor HIT contacts, matching Hybrid's finishSkillContact semantics, or also direct MapEffect/ScriptedAction damage. The latter requires explicit source adapters; a shared Damage component alone is insufficient to recreate the complete contact context.
+2. Decide whether environmental/proc damage should be eligible for Undying and reassembly. Hybrid evaluates afterDamage on positive components, but its lastHitType and incoming defense path depend on how the Damage component reached MobQuirks.defense.
+3. Define per-NPC state ownership and lifecycle in active code. CharacterEffects currently has no Mob field; state must not leak across reused NPC objects or persist accidentally across reconstructed NPCs.
+4. Keep death effects and death recovery separate. Recovery must happen before NPC.E; onDeath effects must happen only after the normal death branch is confirmed.
+5. Add explicit once-only/idempotence policy for each death callback rather than relying on Hybrid's partial deathHandled guard.
+
+No active files were changed. No Smali hooks, patches, builds or runtime tests were performed.
