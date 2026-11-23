@@ -739,3 +739,48 @@ This order has several non-obvious consequences:
 - A Mob record with tracked minions has those minions dismissed before other death-side effects.
 
 **Status:** side-system methods directly extracted from the same Hybrid archive. No runtime claims are made; no code changed.
+
+
+## 21. Shared helper semantics used by on-hit and death effects
+
+The helper bodies used by §17–20 were traced to avoid treating their arguments as self-explanatory.
+
+### 21.1. Damage over time
+
+`MobAbilities.dot(target, source, type, perTick, ticks)` stores one active DoT slot in the target's `SetEffects.State`:
+- If an existing DoT has positive ticks and its remaining nominal total (`dotPerTick * dotTicks`) is greater than the proposed total (`perTick * ticks`), the new DoT is rejected.
+- Otherwise the new DoT replaces the old one. DoTs do not stack as separate independent slots.
+- Stores type, per-tick amount, tick count, and source unique ID (zero if source is null).
+- First tick is scheduled for `now+1s`; each subsequent tick is one second later.
+- Toxic DoT also extends `skillPoisonUntil` to at least `now + ticks + 1s`.
+- Fire uses FLAME visual; other types use TOXIC visual in this helper.
+
+`MobAbilities.tickVictim(target)`:
+- Runs only for a non-null target with sheet/effects that is not dead or disabled, and a positive remaining DoT tick count.
+- At/after `dotNextAt`, decrements ticks, schedules the next tick at `now+1s`, resolves source by actor ID, and applies one strike.
+- If the source ID no longer resolves to a living Character, the target itself is used as the strike source.
+- The strike creates DamageData with `setProc=true`; it therefore does not re-enter SetEffects.afterContact/onHit processing.
+- The DoT is one tick per second for the configured tick count, subject to the target remaining alive/active.
+
+### 21.2. Armor shred
+
+- `MobAbilities.shred(target)` stores stacks and expiry in the target's SetEffects.State.
+- If the previous `shredUntil` has elapsed, stacks reset to zero before adding the new stack.
+- Stack count is capped at 3; every application refreshes expiry to `now+6s`.
+- `MobAbilities.armorShred(sheet)` returns `shredStacks*2` while `now < shredUntil`, otherwise zero.
+- Active Hybrid CharacterSheet defense calculation subtracts this returned value from the armor/defense total. Maximum shred is therefore **6 defense points for 6 seconds**.
+- The first stack displays the acid message; further stacks do not repeat it until the stack sequence expires and restarts.
+
+### 21.3. Mana burn, healing and secondary strike
+
+- `burnMana(target, amount)` spends `min(currentMana, amount)`; it does nothing when current mana is zero and catches RuntimeException.
+- `heal(target, amount)` requires amount >0 and target sheet not dead, then delegates to CharacterSheet.heal. The helper itself does not add a separate cap; the sheet's heal implementation controls final HP.
+- `strike(source,target,type,amount)` requires both actors, positive amount and target not dead/disabled. It creates same-type DamageData, marks `setProc=true`, and sends HIT to target.
+- Therefore Shock/Fire secondary strikes and DoT ticks are proc packets and are intentionally excluded by the post-contact wrapper's setProc guard.
+
+### 21.4. Revised interpretation
+
+Family and quirk on-hit effects are not independent additive stacks of poison or armor shred:
+- Multiple DoT applications compete for one target DoT slot; the higher nominal total wins, while a weaker new DoT is ignored.
+- Multiple shred effects stack to at most 3, each stack subtracting 2 defense, with a shared six-second refresh timer.
+- Secondary proc hits can still deal damage and enter the incoming damage path, but do not recursively trigger the post-contact onHit callbacks.
