@@ -90,3 +90,16 @@
 - Согласованный Forge stat scope остаётся Armor и Damage. HP/Mana/Resistance/Traits не подключать без отдельного изменения дизайна.
 - Smali не менялся; assembly, APK build и runtime tests не выполнялись.
 - Следующий шаг: реализовать адаптер и закрыть пробелы Hero Armor/equipment, Companion name/Armor/Damage и Lootable title, сохранив уже работающие пути.
+
+
+## Обновление 2026-11-23 — ForgeItemPresentation v1
+
+- Подготовлен новый read-only helper `smali/net/fdgames/mod/ForgeItemPresentation.smali`.
+- `getLevelFromItems(Items, slot, itemId)` проверяет фактический itemId в физическом слоте перед чтением ForgeUpgradeData.
+- `getLevelFromInventory(CharacterInventory, canonicalSlot, itemId)` проверяет соответствующее equipment поле для canonical slots 100..111 перед чтением ForgeUpgradeData.
+- `getDisplayName(String, level)` добавляет суффикс ` +N`; `addLevel(value, level)` предоставляет простое presentation-only сложение.
+- Патч `Forge_Item_Presentation_v1.zip` содержит только новый helper и README. SHA-256 ZIP: `9286c88d59332448cabd2d9fa0fef236521b92f8b7b66b3862a05954665837ef`.
+- Python static checks: подтверждены сигнатуры Items.d(I)I и ForgeUpgradeData.getLevel(Object,int,int), все 12 полей CharacterInventory, v-register bounds, уникальность labels и ZIP CRC.
+- Это инфраструктурный этап: helper пока не подключён к UI. Ни один существующий Smali-файл не изменён.
+- Smali assembly, DEX/APK build и runtime тест не выполнялись.
+- Спецификация и точный scope: [FORGE_ITEM_PRESENTATION_V1.md](FORGE_ITEM_PRESENTATION_V1.md).
