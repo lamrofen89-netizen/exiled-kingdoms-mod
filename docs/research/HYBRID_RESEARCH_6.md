@@ -647,3 +647,12 @@ The method requires a Mob record with non-zero `quirk1`.
 - `deathHandled` protects only a portion of MobTactics.onDeath, not all pre-guard callbacks.
 
 **Status:** source-level post-contact effects, lethal recovery, death-hook ordering and reward modifiers extracted from the exact Hybrid archive. Active-side compatibility and runtime behavior remain unverified. No code was changed.
+
+
+### 18.4. Multi-component contact interaction
+
+The Hybrid `Character.receiveDamage` path reuses an existing `activeSkillContact` when one is already in progress, and at the start of each component it checks whether the target is currently alive. The resolved component is then applied by `CharacterSheet.computeDamageTaken`, followed by `CombatPassives.afterDamageComponent` and `MobAbilities.afterDamage`.
+
+Consequently, if one component kills the NPC and Undying or a reassembly restores it to 1 HP, a later component from the same multi-component skill contact can pass the alive check and kill it again. There is no packet-level one-recovery guard in `MobAbilities.afterDamage`; the actual limits are `undyingUsed`, `reassembled` and `bonesLeft`.
+
+This is a source-confirmed possibility from the component loop and recovery state, not a claim that every multi-component skill can generate enough lethal components in practice. It means one attack packet may consume more than one separate resurrection resource if its components are processed sequentially after each recovery. Also, `lastHitType` is overwritten by each component's `MobQuirks.defense` call, so the damage type of the component that actually causes each lethal transition governs Undying's Fire/Spirit exclusion.
