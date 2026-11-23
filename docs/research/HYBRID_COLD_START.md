@@ -230,3 +230,12 @@ The project owner clarified that the current active build does **not** implement
 - Archive-wide scan found six direct `CharacterEffects.mob` accesses: lazy create/reuse in `MobAbilities.ensure`, read-only accessor, and one `Character.r0()` path that copies the same Mob reference into a newly created CharacterEffects.
 - No explicit clear/cleanup write found. Existing Mob records are returned without Spawn/family/tier revalidation. The `r0()` method had no direct literal invoke callsites, so execution frequency is unknown.
 - Mob state persists while the same record remains attached; NPC destruction/reuse and save/load lifecycle remain unresolved.
+
+
+### Hybrid post-contact / lethal / death audit — Volume 6 §§17–19
+- Post-contact chain: `Character.finishSkillContact` -> `SetEffects.afterContact` -> `afterContactSets` -> `MobAbilities.onHit` -> `MobQuirks.onHit` -> `WorldAnswer.onHit`. Requires positive resolved damage, non-null attacker/sheet, living NPC target; `setProc=true` packets are rejected.
+- Family and quirk on-hit effects now have exact chance, damage scaling and duration records in Volume 6 §17. Thief state is persisted in GameVariables with current-level + NPC-unique-ID key.
+- `CombatPassives.afterDamageComponent` calls `MobAbilities.afterDamage` after `CharacterSheet.computeDamageTaken` has applied the damage. Undying (trait 36) precedes Skeleton baseline reassembly and Loose Bones; successful recovery restores exactly 1 HP and collapses the NPC for 3 seconds.
+- Loose Bones initializes 1 charge for tier 1/2 and 2 otherwise; its recovery path is gated to tier <=3. Tier 1/2 Skeleton has a separate free baseline reassembly.
+- Normal `NPC.die()` calls `MobTactics.onDeath` after requesting DEAD and before loot/XP. The death hook order, partial `deathHandled` guard, Bloated/Unstable burst, Thief gold return, loot rolls and XP multipliers are detailed in Volume 6 §§18–19.
+- No code changed. Active compatibility and runtime behavior remain unverified.
