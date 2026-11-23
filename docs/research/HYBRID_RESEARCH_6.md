@@ -624,7 +624,7 @@ The method requires a Mob record with non-zero `quirk1`.
 - Otherwise Unstable chooses damage type from family: ICE -> Cold, SHOCK -> Shock, ACID -> Toxic, all other families -> Fire.
 - Base burst damage is `max(2, maxHP/25)`.
 - If the NPC has `undead`, `ClericSkillsV5.suppressDeathHazard` reduces the amount by its returned percentage; the final result is rounded and clamped to at least 1.
-- Finds hostiles within the helper's radius parameter 80. Each receives a DoT with null attacker, selected type, computed amount and duration 3.
+- Calls a helper named hostilesAround with radius parameter 80. The helper actually selects every active Character in GameLevel.list1 within Euclidean distance 80, excluding the dying NPC and NPC companions. It does not check faction hostility or friendliness; the Player and unrelated/friendly NPCs can therefore be included. Each selected Character receives a DoT with null attacker, selected type, computed amount and duration 3.
 - Cold burst additionally applies `slow(2.0f)`; Acid burst additionally shreds armor.
 - This death burst is executed before the loot/reward code in NPC.die. It does not itself cancel the death or resurrect the NPC.
 
@@ -886,3 +886,15 @@ For NPCs entering the normal branch:
 This separates three questions that must not be conflated: whether the NPC enters normal death callbacks, whether it drops carried/ordinary loot, and whether it grants ordinary XP.
 
 **Status:** source-confirmed branch and gates from the Hybrid NPC.smali archive. No runtime behavior is claimed.
+
+
+### 19.5. Correction: hostilesAround is not faction-filtered
+
+Direct inspection of MobQuirks.hostilesAround(NPC, radius) shows that its name is misleading:
+- Iterates GameLevel.list1 and accepts Character instances other than the dying NPC.
+- Excludes dead/disabled characters.
+- Excludes NPCs for which isCompanion() is true.
+- Uses squared Euclidean distance (dx*dx + dy*dy <= radius*radius), not Manhattan distance.
+- Does not call isFriendlyTo, compare factions, or inspect Mob.hostile.
+
+Therefore Bloated/Unstable death DoT can affect the Player and any other active non-companion Character in radius 80, including faction-friendly/unrelated NPCs. This is broader than “nearby hostiles” and must be preserved as the actual source behavior in the research record.
