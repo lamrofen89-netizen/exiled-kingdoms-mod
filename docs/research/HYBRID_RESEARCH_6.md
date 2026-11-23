@@ -852,3 +852,37 @@ For an eligible positive contact against a living NPC, the source order is:
 The post-contact wrapper excludes setProc packets, while the separate incoming damage pipeline still processes the damage itself. This explains why proc damage can hurt, trigger incoming mitigation and lethal recovery, but cannot recursively create another round of family/quirk/WorldAnswer after-contact effects.
 
 **Status:** affix and WorldAnswer post-contact behavior directly extracted from the Hybrid archive. Active equivalents and balance/runtime behavior remain unverified.
+
+
+## 23. NPC.die early recovery branch and reward suppression gates
+
+The exact Hybrid NPC.die branch was re-opened to resolve the earlier shorthand about regeneration, immortal and companion recovery.
+
+### 23.1. Early recovery / disable branch
+
+Before the normal death pipeline, NPC.die computes:
+- Regeneration recovery eligibility: NPC has the regeneration attribute and receivedDamage is null or does not contain Fire damage.
+- Immortality: NPC has the immortal attribute.
+- Summoned/companion-spawn status: NPC.companionSpawn is true.
+
+If any of these conditions is true, NPC.die:
+1. Sets MapActor state to DISABLED.
+2. Requests AI state DEAD.
+3. Sends the NPC a RECOVER message with its own unique ID and 8.0f parameter.
+4. Returns immediately.
+
+This branch does not call MobTactics.onDeath, MobQuirks.onDeath, WorldAnswer.onDeath, ordinary loot or XP. A regeneration NPC hit by Fire does not qualify through the regeneration condition; it proceeds to the normal death branch unless another early condition applies. The immortal and companionSpawn conditions are independent of the incoming damage type.
+
+### 23.2. Normal death versus reward eligibility
+
+For NPCs entering the normal branch:
+- MobTactics.onDeath and its death-side effects run before the killedByNPC reward gate.
+- If killedByNPC is true and alwaysReward is false, the later normal loot/XP reward block is skipped.
+- WorldAnswer.rewardsLoot uses the same killedByNPC/alwaysReward condition and additionally rejects respawned NPCs.
+- Ordinary loot also requires not respawned, not already droppedloot and a non-empty lootTable.
+- Respawned NPCs can still reach the normal death callbacks, but ordinary loot is skipped and XP is reduced to one tenth before BloodMoon adjustment.
+- Nemesis reward code has no explicit rewardsLoot gate; it runs earlier inside MobTactics.onDeath if the NPC is the active Nemesis and a Player exists.
+
+This separates three questions that must not be conflated: whether the NPC enters normal death callbacks, whether it drops carried/ordinary loot, and whether it grants ordinary XP.
+
+**Status:** source-confirmed branch and gates from the Hybrid NPC.smali archive. No runtime behavior is claimed.
