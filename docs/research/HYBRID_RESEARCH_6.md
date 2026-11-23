@@ -913,3 +913,24 @@ The WorldAnswer wound helper delegates to SkillRuntimeV5.healingReduction, which
 - Reapplying the same `wa_wound` key updates its percentage to the new wound amount and extends expiry to the later time. It does not preserve the maximum old percentage for that same key; other simultaneous keys still participate in strongest().
 
 Thus wound is a timed healing-reduction status, not a permanent attribute and not an additive stack. Multiple sources compete by strongest percentage, while the same WorldAnswer key refreshes its duration and replaces its stored percentage.
+
+
+## 25. Post-contact damage is aggregated per SkillContactResolution
+
+The exact Hybrid `Character$SkillContactResolution.addComponent` method confirms:
+- Each resolved Damage component increments `resolvedComponents`.
+- It accumulates rawDamage, mitigationInputDamage and final `damage` using non-negative, overflow-safe addition.
+- It accumulates absorbed and guard-absorbed damage separately.
+- It ORs evaded, immune, critical and projectileDamage flags across components.
+- It tracks whether damage types are mixed.
+
+`Character.finishSkillContact` reads the accumulated `damage` field and calls `SetEffects.afterContact` once when that aggregate is positive. It then emits the summarized HIT contact event and consumes contact visuals.
+
+Therefore:
+- Family/affix/MobQuirks/WorldAnswer post-contact effects execute once per completed skill contact, not once per Damage component.
+- Their damage-derived values use the aggregate resolved contact damage across components.
+- This is distinct from incoming defense and `MobAbilities.afterDamage`, both of which run per individual Damage component.
+- A multi-component attack can therefore cause several per-component incoming-defense/recovery checks, but only one normal post-contact callback for the completed SkillContactResolution.
+- Proc-generated DamageData is rejected by the after-contact wrapper, so proc component damage is not added as a separate post-contact event through this route.
+
+This per-contact versus per-component distinction is a core compatibility constraint for any future active-side mapping.
