@@ -242,3 +242,11 @@ The project owner clarified that the current active build does **not** implement
 
 
 - Additional §18.4 finding: `receiveDamage` reuses the active skill-contact context and checks target alive per component. If a component kills and Undying/reassembly restores 1 HP, a later component in the same contact can kill again and consume another recovery charge. No packet-level recovery guard exists in `MobAbilities.afterDamage`.
+
+
+### Death side systems expanded — Volume 6 §20
+- MobQuirks.avenge dismisses tracked minions; Pack Leader (34) sends nearby faction-friendly Coward non-Champions fleeing for 4s (Manhattan <=240); Avenger (33) heals nearby faction-friendly Avenger NPCs by max(1, 8% maxHP), adds one vengeance stack up to 3, and each stack adds +12% offense (Manhattan <=260).
+- WorldAnswer death carry clears Mob.carry before checking NPC.rewardsLoot(); if reward gate fails, the carried item is not dropped. If allowed, it drops at NPC coordinates +32/+32.
+- Nemesis death clears active Nemesis state, increments slain, and if Player exists awards rank*400 + (kills+fled)*150 gold plus item ID 0x2288 when defined. It has no explicit rewardsLoot() check.
+- TraitGrowth death awards 40 points for tier>=4, 20 for Champion, 8 for Elite or tier>=3, only for hostile Mob within Manhattan distance 600 of Player.
+- Combined callback order and the partial deathHandled guard are detailed in Volume 6 §20.
