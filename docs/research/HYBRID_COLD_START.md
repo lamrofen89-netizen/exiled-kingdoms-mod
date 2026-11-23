@@ -274,3 +274,9 @@ The project owner clarified that the current active build does **not** implement
 
 
 - Correction to Volume 6 §19: helper MobQuirks.hostilesAround is not faction-filtered despite its name. It selects all active Characters within Euclidean radius 80 except the dying NPC and NPC companions; Player and friendly/unrelated NPCs can be hit by Bloated/Unstable death DoT.
+
+
+### WorldAnswer wound status details — Volume 6 §24
+- Wound applies a 6s healing-reduction status keyed heal:wa_wound. Reapplication extends expiry; same-key percentage is replaced by the latest application.
+- Active healing reductions do not add; strongest active percentage wins. Adjusted heal is round(base*(1-percent/100)), min 0; status percentages cap at 95.
+- Wound announcement is suppressed when a healing reduction was already active before this application, though the new status is still applied.
