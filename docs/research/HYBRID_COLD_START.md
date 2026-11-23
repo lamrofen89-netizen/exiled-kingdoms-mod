@@ -286,3 +286,11 @@ The project owner clarified that the current active build does **not** implement
 - SkillContactResolution.addComponent accumulates resolved damage across all Damage components; finishSkillContact calls SetEffects.afterContact once with the aggregate positive damage.
 - MobAbilities/MobQuirks/WorldAnswer onHit therefore runs once per completed skill contact, using aggregate damage. Incoming defense and MobAbilities.afterDamage remain per Damage component.
 - This distinction is relevant to multi-component attacks and any future active-side integration.
+
+
+### Updated Hybrid-to-active event matrix — Volume 6 §26
+- Incoming defense/adaptation/shield: per Damage component; active candidate Character component resolver before final HP/death dispatch, with HIT packet context handled separately.
+- Post-contact onHit: once per completed contact with aggregate positive damage, living target, proc excluded; active candidate central HIT handler after primary component aggregate and before secondary procs. Direct ownerless MapEffect/ScriptedAction routes are outside normal contact.
+- Undying/Loose Bones: after each component HP mutation but before virtual MapActor.E; distinct from NPC death callbacks.
+- Death effects/rewards: active NPC.E normal death branch after regeneration/immortal/companion recovery exits and before ordinary rewards.
+- Five implementation decisions remain open: direct-damage onHit coverage, environmental/proc eligibility for recovery, active per-NPC state lifecycle, strict separation of recovery vs death effects, and per-callback idempotence. No code changed.
