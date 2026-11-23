@@ -264,3 +264,10 @@ The project owner clarified that the current active build does **not** implement
 - WorldAnswer wound requires active mode, hostile Mob, positive damage and Player/companion target; proc packets excluded. Base chance/reduction pairs: Nemesis/Champion 40%/50%; tier>=3 30%/40%; Elite 35%/35%; eligible cutter tier>=1 with power>=8 10%/25%. Mode 2 raises chance by one third. Wound reduces healing for 6s.
 - WorldAnswer carried boon requires Mob.carry and party target: boon1 proc damage 20% contact damage (great x1.5), boon2 heals NPC 25% (great x1.5), boon4 20%/30% chance to slow 1.5f/2.25f with 6s cooldown.
 - Complete after-contact order and proc/reentrancy guards in Volume 6 §22.
+
+
+### NPC.die early recovery and reward gates — Volume 6 §23
+- Before normal death callbacks, NPC.die sends DISABLED + AI DEAD + RECOVER and returns if companionSpawn, immortal attribute, or regeneration attribute with no Fire in receivedDamage.
+- This early branch skips MobTactics.onDeath, MobQuirks/WorldAnswer death callbacks, loot and XP.
+- Normal death callbacks run before killedByNPC/alwaysReward reward suppression. WorldAnswer carry and ordinary loot also reject respawned NPCs; respawned XP is reduced to 10%.
+- Nemesis reward has no explicit rewardsLoot gate. Full conditions in Volume 6 §23.
