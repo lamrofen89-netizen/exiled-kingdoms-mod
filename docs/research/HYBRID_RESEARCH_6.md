@@ -529,7 +529,7 @@ The following branches are from `MobAbilities.onHit` and the exact `MobAbilities
 | Ghost | Always | Burn 3 mana |
 | Lich | Always | Heal NPC by damage/4 |
 | Fire | 30% | Fire DoT max(1, damage/4), duration 2 |
-| Ice | 30% | `slow(2.0f)` |
+| Ice | 25% | `slow(2.0f)` |
 | Shock | 25% | Shock strike for max(1, damage/2) |
 | Acid | Always | Armor shred |
 | Werewolf | Always | Heal NPC by damage*15/100 |
