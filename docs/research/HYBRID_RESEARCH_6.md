@@ -497,3 +497,153 @@ No other direct field write or explicit null-clear of `CharacterEffects.mob` was
 - NPC object pooling/reuse or save/load reconstruction was not proven either way by this field-reference census.
 
 **Status:** the record's attachment, lazy initialization, existing-record reuse and effects-replacement preservation are source-confirmed. Exact NPC removal/reuse and save/load lifecycle remain unresolved. This also qualifies the earlier adaptation note: adaptation persists at least as long as the same Mob record remains attached; no claim is made that it survives NPC destruction or a reconstructed NPC.
+
+
+## 17. Hybrid post-contact pipeline and exact Mob onHit effects
+
+Direct source trace: `Character.finishSkillContact` -> `SetEffects.afterContact` -> `SetEffects.afterContactSets` -> `MobAbilities.onHit` -> `MobQuirks.onHit` -> `WorldAnswer.onHit`.
+
+### 17.1. Eligibility and ordering
+
+- `finishSkillContact` only enters the after-contact block when the resolved `SkillContactResolution.damage > 0`.
+- `SetEffects.afterContactSets(attacker,target,DamageData,damage,critical)` rejects a null attacker, missing attacker sheet, non-positive damage, and any DamageData with `setProc=true`.
+- For a valid target distinct from the attacker, it first calls `WeaponMastery.afterHit` if the target is alive.
+- It then calls `MobAbilities.onHit` only when the target is an NPC and its sheet is not dead.
+- `MobAbilities.onHit` again requires a Mob record, positive damage and an attacker that is not dead/disabled. It then runs family behavior, affix behavior, `MobQuirks.onHit`, and finally `WorldAnswer.onHit`.
+- The damage amount supplied to these routines is the resolved positive contact damage, not the original raw DamageData component HP.
+- Because the wrapper rejects `setProc=true`, proc-generated hits (including reflected/secondary proc packets) do not recursively trigger this post-contact system through this path. This is separate from the incoming-defense pipeline, which has its own per-component processing.
+
+### 17.2. Family on-hit effects
+
+The following branches are from `MobAbilities.onHit` and the exact `MobAbilities$Family` enum ordinal order in this archive:
+
+| Family | Condition / chance | Effect |
+|---|---|---|
+| Canine | Tier >= 2; 15% | `slow(2.0f)` |
+| Spider | 25% | Toxic DoT, max(1, damage/4), duration 3 |
+| Vermin | 25%; tier >= 1 | Toxic DoT, max(1, damage/5), duration 2 |
+| Worm | Always | Armor shred |
+| Snake | Always Toxic DoT; separately 20% | Toxic DoT max(1, damage/4), duration 3; 20% `slow(1.5f)` |
+| Insect | Tier >= 2 | Armor shred |
+| Zombie | 35% | Toxic DoT max(1, damage/4), duration 3 |
+| Ghost | Always | Burn 3 mana |
+| Lich | Always | Heal NPC by damage/4 |
+| Fire | 30% | Fire DoT max(1, damage/4), duration 2 |
+| Ice | 30% | `slow(2.0f)` |
+| Shock | 20% | Shock strike for max(1, damage/2) |
+| Acid | Always | Armor shred |
+| Werewolf | Always | Heal NPC by damage*15/100 |
+| Vampire | Always | Heal NPC by damage*30/100 |
+| Shadow | Always | Burn 3 mana |
+
+Other family ordinals have no branch in this method. The method uses integer division for the damage-derived values. The exact helper semantics for armor shred, mana burn, DOT ticking and healing caps belong to their own methods and are not inferred from this table.
+
+### 17.3. MobQuirks.onHit effects
+
+| Trait | Condition | Effect |
+|---|---|---|
+| Rabid (10) | 35% | Toxic DoT max(1, damage/4), duration 3 |
+| Potent (14) | Every eligible contact | Toxic DoT max(2, damage/3), duration 4 |
+| Rusty Blade (19) | 40% | Armor shred |
+| Wailing (21) | 30% | `slow(1.5f)` and chilled message |
+| Overcharged (25) | 20% | Sends secondary Shock HIT for max(1, damage/3), with `setProc=true` |
+| Thief (7) | Player target, fewer than 3 thefts, 35% | Steals up to available gold; amount = min(player gold, player level*2 + 3 + random[0..5]); persists total and count; sets flee for 2.5 seconds |
+
+Thief persistence:
+- `loadStolen` merges Mob fields with `GameVariables` values using max().
+- The variable key includes pocket kind (`gold` or `n`), current level and NPC unique ID: `GL_mobthief_<kind>_<CurrentLevel>_<uniqueID>`.
+- `saveStolen` writes both values while stolen gold is positive; otherwise removes both variables.
+- This is scoped to the current level and NPC unique ID, not a globally stable Spawn ID alone.
+- On death, the stored gold is returned to the Player when available, then the Mob counter is reset and persistence is cleared.
+
+## 18. Undying and Loose Bones: exact lethal recovery sequence
+
+### 18.1. Call timing
+
+- `CharacterSheet.computeDamageTaken(...)` applies the resolved amount through `CharacterStats.damage(amount)` before returning.
+- `Character.receiveDamage` then calls `CombatPassives.afterDamageComponent(target, sourceId, Damage, resolvedDamage)`.
+- That callback ignores null Damage and non-positive resolved damage. For a positive component it calls `MobAbilities.afterDamage(target)` first, then `SetEffects.afterDamage(target)`.
+- Thus Mob recovery is evaluated after the current component has already modified missingHP and may have made the NPC dead.
+
+### 18.2. Undying (trait 36)
+
+- Requires trait ID 36, `undyingUsed=false`, and `lastHitType` not equal to Fire or Spirit.
+- `lastHitType` is assigned from the current DamageType ordinal in `MobQuirks.defense` for each incoming component.
+- On success, sets `undyingUsed=true` and increments a static diagnostic counter.
+- Fire/Spirit lethal damage does not consume the one-time use; a later eligible lethal hit can still trigger it.
+- `MobAbilities.afterDamage` tries Undying before Skeleton/Loose Bones recovery.
+- Successful recovery heals missingHP to maxHP-1, i.e. exactly 1 HP remaining; sets `collapsedUntil=now+3s`; stops movement; displays the recovery message and DEATH effect.
+- Since missingHP is brought below the dead threshold, the ordinary NPC death/reward path is avoided for that lethal component.
+
+### 18.3. Loose Bones (trait 18) and Skeleton baseline
+
+During `MobQuirks.setUp`:
+- If Loose Bones is present and tier is 1 or 2, `bonesLeft=1`.
+- Otherwise, if Loose Bones is present, `bonesLeft=2`.
+
+During `MobAbilities.afterDamage`, if Undying did not succeed:
+1. A Skeleton family NPC of tier 1 or 2 gets one separate baseline reassembly if `reassembled=false`. This does not require Loose Bones and sets `reassembled=true`.
+2. Otherwise, if tier <= 3, call `MobQuirks.reassemble`. It requires trait 18 and `bonesLeft>0`, decrements bonesLeft and returns true.
+3. If neither condition succeeds, no recovery occurs.
+4. Any successful recovery uses the same 1-HP / 3-second collapse / stop-moving / DEATH-effect sequence.
+
+Implications:
+- Tier 1–2 Skeleton with Loose Bones can have its one baseline Skeleton reassembly plus one additional Loose Bones reassembly.
+- Tier 3 with Loose Bones can reassemble up to twice.
+- Tier 1–2 non-Skeleton with Loose Bones can reassemble once.
+- The recovery method has an explicit `tier <= 3` gate. A tier-4+ Mob cannot use Loose Bones through this method, even though setup assigns `bonesLeft=2` for non-tier-1/2 values if the trait is assigned. Champion override eligibility for that combination should be checked against the actual champion table before interpreting this as a reachable gameplay bug.
+
+Undying is independent of the reassembly counters; after Undying is consumed, later deaths can still use Skeleton/Loose Bones recovery if eligible.
+
+## 19. Death hook, death hazard and reward ordering
+
+### 19.1. Normal NPC death sequence
+
+In Hybrid `NPC.die()`:
+1. Existing regeneration/immortal/companion-specific branches are evaluated first; not every lethal transition necessarily enters the normal reward/death-effects path.
+2. In the normal death branch, AI is requested to enter DEAD and the conversation tag is cleared.
+3. `MobTactics.onDeath(NPC)` is called inside a RuntimeException guard.
+4. Only after that call does the normal loot/reward processing continue.
+
+Inside `MobTactics.onDeath`:
+1. `Nemesis.onDeath`.
+2. `MobQuirks.avenge`.
+3. `TraitGrowth.onDeath`.
+4. If a Mob record exists and `deathHandled=false`, set it true and call `WorldAnswer.onDeath`.
+5. Call `MobQuirks.onDeath`.
+6. Continue tier/group logic; nearby members of the same tactical group may panic/flee if they qualify.
+
+The `deathHandled` guard is partial, not a guard around the whole method: Nemesis, Avenger and TraitGrowth calls occur before it. If `deathHandled` is already true, execution jumps out before WorldAnswer, MobQuirks.onDeath and the later group-panic pass. Whether NPC.die can legitimately be invoked more than once for one NPC instance remains a lifecycle question.
+
+### 19.2. MobQuirks.onDeath: Thief return and death burst
+
+The method requires a Mob record with non-zero `quirk1`.
+
+- Thief: loads persisted stolen gold, returns the full stored amount to the Player if Player exists, resets the Mob amount and calls `saveStolen` to clear persistence.
+- Bloated (20) takes precedence over Unstable (24) if both are present and uses Toxic damage.
+- Otherwise Unstable chooses damage type from family: ICE -> Cold, SHOCK -> Shock, ACID -> Toxic, all other families -> Fire.
+- Base burst damage is `max(2, maxHP/25)`.
+- If the NPC has `undead`, `ClericSkillsV5.suppressDeathHazard` reduces the amount by its returned percentage; the final result is rounded and clamped to at least 1.
+- Finds hostiles within the helper's radius parameter 80. Each receives a DoT with null attacker, selected type, computed amount and duration 3.
+- Cold burst additionally applies `slow(2.0f)`; Acid burst additionally shreds armor.
+- This death burst is executed before the loot/reward code in NPC.die. It does not itself cancel the death or resurrect the NPC.
+
+### 19.3. Loot and XP
+
+- Loot is rolled only when `respawned=false`, `droppedloot=false`, and `lootTable` is non-empty.
+- The NPC is marked `droppedloot=true` before rolls.
+- Event loot is rolled when `eventSpawnLocation` is present and differs from the empty string.
+- `MobAbilities.lootRolls` returns 2 for Elite or Champion; otherwise 1. Each roll iterates the configured loot-table entries and drops item/gold results at the NPC position offset.
+- `MobAbilities.xpMultiplier`: Elite returns 1.5; otherwise delegates to MobQuirks. Champion returns 1.5; a non-weakness primary quirk returns 1.15; weakness or no qualifying quirk returns 1.0.
+- Respawned NPC XP is divided by 10 after applying the Mob multiplier, then adjusted by BloodMoon before awarding Player XP.
+- The NPC death path gates player reward processing when `killedByNPC=true` unless `alwaysReward=true`. This is separate from whether MobTactics.onDeath and MobQuirks death effects execute.
+
+### 19.4. Confirmed interaction boundaries
+
+- Undying/Loose Bones recovery runs after a positive damage component has already been applied, but before the later normal NPC death/reward path.
+- MobQuirks.onDeath is not the resurrection hook; it runs only after the normal NPC death branch has been entered.
+- Death burst occurs before loot and XP and uses a null attacker for its DoT source.
+- Loot-roll count and XP multiplier are independent MobAbilities reward modifiers.
+- `deathHandled` protects only a portion of MobTactics.onDeath, not all pre-guard callbacks.
+
+**Status:** source-level post-contact effects, lethal recovery, death-hook ordering and reward modifiers extracted from the exact Hybrid archive. Active-side compatibility and runtime behavior remain unverified. No code was changed.
