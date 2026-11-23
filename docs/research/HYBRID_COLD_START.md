@@ -250,3 +250,10 @@ The project owner clarified that the current active build does **not** implement
 - Nemesis death clears active Nemesis state, increments slain, and if Player exists awards rank*400 + (kills+fled)*150 gold plus item ID 0x2288 when defined. It has no explicit rewardsLoot() check.
 - TraitGrowth death awards 40 points for tier>=4, 20 for Champion, 8 for Elite or tier>=3, only for hostile Mob within Manhattan distance 600 of Player.
 - Combined callback order and the partial deathHandled guard are detailed in Volume 6 §20.
+
+
+### Shared on-hit helper semantics — Volume 6 §21
+- DoT uses one active slot per target; a weaker proposed total (perTick*ticks) is rejected, otherwise it replaces the current DoT. Ticks occur once per second; source falls back to the victim if the original actor no longer resolves alive. Tick HIT packets use setProc=true.
+- Armor shred stacks to 3, each stack subtracts 2 defense, refreshes a shared 6s timer; maximum -6 defense.
+- Mana burn spends up to current mana; heal requires a living target; secondary strike uses setProc=true and is excluded from recursive after-contact effects.
+- Corrected family on-hit thresholds in Volume 6 §17: Spider DoT is unconditional; Ice slow is 25%; Shock proc is 25%.
