@@ -656,3 +656,86 @@ The Hybrid `Character.receiveDamage` path reuses an existing `activeSkillContact
 Consequently, if one component kills the NPC and Undying or a reassembly restores it to 1 HP, a later component from the same multi-component skill contact can pass the alive check and kill it again. There is no packet-level one-recovery guard in `MobAbilities.afterDamage`; the actual limits are `undyingUsed`, `reassembled` and `bonesLeft`.
 
 This is a source-confirmed possibility from the component loop and recovery state, not a claim that every multi-component skill can generate enough lethal components in practice. It means one attack packet may consume more than one separate resurrection resource if its components are processed sequentially after each recovery. Also, `lastHitType` is overwritten by each component's `MobQuirks.defense` call, so the damage type of the component that actually causes each lethal transition governs Undying's Fire/Spirit exclusion.
+
+## 20. Death side systems: Avenger, Pack Leader, Nemesis, WorldAnswer and TraitGrowth
+
+The preceding §19 established the outer order. This section records the exact side effects of the callbacks invoked by MobTactics.onDeath.
+
+### 20.1. MobQuirks.avenge is a multi-purpose death callback
+
+It executes before the deathHandled guard in MobTactics.onDeath and performs three independent tasks:
+
+**Minion cleanup**
+- If the dead Mob record has a non-empty minions list, every still-active minion is passed to MobQuirks.vanish, then the list is cleared.
+- This cleanup is not gated by Summoner trait ID; it applies whenever the Mob record tracks minions.
+
+**Pack Leader (trait 34)**
+- Scans active NPCs in GameLevel.list1, excluding the dying NPC.
+- Candidate must be alive, friendly to the dying NPC's factions, have a Mob record marked hostile, not be a Champion, have Coward trait (8), and not be listed by MobProfiles.neverRuns.
+- Manhattan distance must be <=240.
+- Each qualifying candidate is marked fled=true with fleeUntil=now+4s.
+- Displays the “pack broken” message once, on the first qualifying ally.
+- This scan is faction/radius based; it does not call sameTacticalGroup.
+
+**Avenger (trait 33)**
+- The scan runs only if the dying NPC has a Mob record and is hostile, or the dying NPC is summoned.
+- Searches active NPCs other than the dying NPC. Candidate must be alive, have Avenger trait (33), have fewer than 3 vengeance stacks, be within Manhattan distance <=260, and be friendly to the dying NPC's factions.
+- Each qualifying Avenger gains one vengeance stack, up to 3.
+- It heals that NPC by max(1, maxHP*8/100), shows the vengeance message and SPELL effect.
+- The offensive modifier reads vengeance and adds +0.12 per stack to the damage multiplier. Three stacks therefore contribute +0.36.
+- This scan also uses faction relation and distance, not tactical-group identity.
+
+### 20.2. WorldAnswer death carry
+
+- WorldAnswer.onDeath(NPC,Mob) returns immediately if Mob is null or Mob.carry==0.
+- Otherwise it copies the carried item ID locally and immediately clears Mob.carry.
+- It then checks NPC.rewardsLoot(). If false, it returns after clearing the field; the carried item is not dropped.
+- If true, it drops the carried item at NPC coordinates +32/+32, increments the WorldAnswer drop counter and writes a game-log entry with item name and any associated ItemPower name.
+- NPC.rewardsLoot() is true when the NPC was not killed by another NPC, or alwaysReward=true, and the NPC is not respawned.
+- Thus WorldAnswer carry obeys the normal reward/respawn gate, but the carry field is consumed even when that gate prevents the physical drop.
+
+### 20.3. Nemesis death reward
+
+When Nemesis.isNemesis(NPC) is true:
+- Reads current Nemesis rank, kill count and flee count.
+- Clears the active Nemesis fields: id, rank, adapt, kills, fled, escaped and move.
+- Increments the persistent slain counter and persists the Nemesis state.
+- If Player exists, awards gold:
+  rank * 400 + (kills + fled) * 150.
+- If item ID 0x2288 exists in Rules, attempts to add it to the Player backpack; the log labels this reward as the Nemesis trophy.
+- Displays the Nemesis slain message and writes the gold/trophy reward to the game log.
+- This method has no explicit NPC.rewardsLoot() check. It is called before WorldAnswer and ordinary NPC loot/XP processing.
+
+### 20.4. TraitGrowth death award
+
+- Requires a Player, a Mob record, and Mob.hostile=true.
+- Manhattan distance from dead NPC to Player must be <=600.
+- Award amount is selected in this order:
+  - Tier >=4: 40 points.
+  - Else Champion: 20 points.
+  - Else Elite or tier >=3: 8 points.
+  - Otherwise: 0.
+- Calls TraitGrowth.add(points,0); announces only if that call succeeds.
+- This runs before WorldAnswer, MobQuirks.onDeath and ordinary loot/XP.
+
+### 20.5. Combined normal-death callback order
+
+For a normal NPC death, the source order inside MobTactics.onDeath is:
+
+1. Nemesis.onDeath (state reset and possible gold/trophy).
+2. MobQuirks.avenge (minion dismissal, Pack Leader rout, Avenger heal/stack).
+3. TraitGrowth.onDeath (trait-growth points).
+4. Conditional CombatFx kill presentation.
+5. deathHandled check; first execution sets it true and calls WorldAnswer.onDeath.
+6. MobQuirks.onDeath (Thief return and Bloated/Unstable burst).
+7. Later tactical-group panic/flee pass.
+8. Return to NPC.die(), which then performs ordinary loot and XP/reward handling.
+
+This order has several non-obvious consequences:
+- Nemesis rewards and TraitGrowth are independent of the ordinary loot-table loop.
+- WorldAnswer carry is gated by rewardsLoot(); Nemesis reward code is not.
+- Avenger and Pack Leader effects happen before WorldAnswer and MobQuirks death effects.
+- The partial deathHandled guard can skip WorldAnswer and MobQuirks.onDeath on a repeated invocation, but it does not cover Nemesis, Avenger, TraitGrowth or the earlier CombatFx call.
+- A Mob record with tracked minions has those minions dismissed before other death-side effects.
+
+**Status:** side-system methods directly extracted from the same Hybrid archive. No runtime claims are made; no code changed.
