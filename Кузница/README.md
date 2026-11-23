@@ -103,3 +103,15 @@
 - Это инфраструктурный этап: helper пока не подключён к UI. Ни один существующий Smali-файл не изменён.
 - Smali assembly, DEX/APK build и runtime тест не выполнялись.
 - Спецификация и точный scope: [FORGE_ITEM_PRESENTATION_V1.md](FORGE_ITEM_PRESENTATION_V1.md).
+
+
+## Обновление 2026-11-23 — Companion Grimoire card integration v1
+
+- Подготовлен кандидат `Forge_Companion_Card_Presentation_v1.zip`, SHA-256 `0b92674bbcb9459b7012f2ca650cb466e35dc97d856b90269084c3002ca7ab5d`.
+- В `GrimoireCompanionGearV5.buildSelectedCard()` подключён read-only resolver: для bag используется companion Items + physical index; для equipment — CharacterInventory + canonical slot 100..111.
+- Карточка спутника теперь получает Forge Level для заголовка `+N`, min/max weapon damage, Armor и существующего положительного DamageBonus.
+- `GrimoireGearV5.bonusLinesFor` получил дополнительный параметр Forge Level. В актуальном архиве найден один call site этого метода, в Companion Grimoire; он обновлён на новый descriptor. Аналогично единственный call site `weaponLine` обновлён.
+- ItemManager records не создаются/не изменяются; Rules.Item и WeaponStats не мутируются. HP/Mana/Resistance/Traits остаются без изменений.
+- Статические Python checks: сигнатуры и owner bindings, bag/equipment route, canonical slots, v-register bounds, обычные labels, ZIP CRC.
+- Smali assembly, DEX/APK build и runtime tests не выполнялись. Статус — кандидат, не runtime-verified.
+- Подробности: [FORGE_COMPANION_CARD_PRESENTATION_V1.md](FORGE_COMPANION_CARD_PRESENTATION_V1.md).
