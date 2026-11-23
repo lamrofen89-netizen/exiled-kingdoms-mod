@@ -271,3 +271,6 @@ The project owner clarified that the current active build does **not** implement
 - This early branch skips MobTactics.onDeath, MobQuirks/WorldAnswer death callbacks, loot and XP.
 - Normal death callbacks run before killedByNPC/alwaysReward reward suppression. WorldAnswer carry and ordinary loot also reject respawned NPCs; respawned XP is reduced to 10%.
 - Nemesis reward has no explicit rewardsLoot gate. Full conditions in Volume 6 §23.
+
+
+- Correction to Volume 6 §19: helper MobQuirks.hostilesAround is not faction-filtered despite its name. It selects all active Characters within Euclidean radius 80 except the dying NPC and NPC companions; Player and friendly/unrelated NPCs can be hit by Bloated/Unstable death DoT.
