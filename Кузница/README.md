@@ -75,3 +75,18 @@
 - Следующий этап: проверить все режимы `X0` и путь выбора слота в hero bag/equipment, затем добавить overload карточки, не меняя Rules.Item.
 - Детали: [FORGE_STAT_INTEGRATION_AUDIT_2026-11-22.md](FORGE_STAT_INTEGRATION_AUDIT_2026-11-22.md).
 - Текущая база анализа: SHA-256 `123481802b6785bb90f4f85cb3bfb62dcb730df90e03dea8920a9db77ea0fa50`. Smali пока не изменялся.
+
+
+
+## Обновление 2026-11-23 — аудит отображения Forge Level в карточках
+
+- Создан отдельный [FORGE_ITEM_CARD_PRESENTATION_AUDIT_2026-11-23.md](FORGE_ITEM_CARD_PRESENTATION_AUDIT_2026-11-23.md), фиксирующий три независимых пути карточек: Hero Grimoire, Companion Grimoire и Lootable/container details.
+- Контрольная база загруженного пользователем `smali.zip`: SHA-256 `a8ebb945ee843e5f9bd3326cb942c2f11c7bc6c4b7b7dccd0f2630e7a8806b72`; 4,965 ZIP entries; 4,748 Smali files; CRC passed. Этот хеш относится к архиву, проверенному 2026-11-23, и отличается от старых baseline в истории.
+- Hero Grimoire (`GrimoireGearV5.showCard()`) уже частично отображает Forge Level: суффикс `+N` и min/max weapon damage. Общий `bonusLinesFor(..., Rules.Item)` не получает Forge Level, поэтому Armor остаётся базовым. `selectedForgeLevel()` ограничен backpack area 1 / indices 0..19 и не покрывает equipment slots.
+- Companion Grimoire (`GrimoireCompanionGearV5`) имеет отдельный renderer: `weaponLine(Rules.Item)` читает базовые min/max damage, заголовок не получает `+N`, Armor использует общий `bonusLinesFor` без Forge Level. Owner binding для Companion bag/equipment уже существует; canonical equipment mapping 0..11 → 100..111 записан в аудите.
+- Lootable/container details (`Le/a/d/e/h.l()` → `ForgeTooltipBridge` → `Le/a/d/e/t.a(II)` → `Le/a/d/e/s.a(I)`) уже передаёт Forge Level в таблицу характеристик. Armor и Damage отображаются с уровнем; заголовок `t.a(II)` всё ещё использует `Rules.d(itemId)` без суффикса `+N`.
+- `t.a(I)` вызывает overload с level 0, но прямого вызова из `h.l()` не обнаружено; считать сброс уровня доказанным дефектом нельзя.
+- Предложен единый read-only адаптер `ForgeItemPresentation` поверх существующего `ForgeUpgradeData`. Это проектное предложение, не существующий класс. Не создавать InstanceId из UI, не менять `Rules.Item` / `WeaponStats`, не дублировать хранилище уровней.
+- Согласованный Forge stat scope остаётся Armor и Damage. HP/Mana/Resistance/Traits не подключать без отдельного изменения дизайна.
+- Smali не менялся; assembly, APK build и runtime tests не выполнялись.
+- Следующий шаг: реализовать адаптер и закрыть пробелы Hero Armor/equipment, Companion name/Armor/Damage и Lootable title, сохранив уже работающие пути.
