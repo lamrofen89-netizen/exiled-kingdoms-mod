@@ -257,3 +257,10 @@ The project owner clarified that the current active build does **not** implement
 - Armor shred stacks to 3, each stack subtracts 2 defense, refreshes a shared 6s timer; maximum -6 defense.
 - Mana burn spends up to current mana; heal requires a living target; secondary strike uses setProc=true and is excluded from recursive after-contact effects.
 - Corrected family on-hit thresholds in Volume 6 §17: Spider DoT is unconditional; Ice slow is 25%; Shock proc is 25%.
+
+
+### Mob affix and WorldAnswer on-hit audit — Volume 6 §22
+- Mob affixes: value 4 heals NPC by damage/4; value 5 has 30% chance to slow target 2.0f; value 6 always applies Fire DoT max(1,damage/5) for 3 ticks.
+- WorldAnswer wound requires active mode, hostile Mob, positive damage and Player/companion target; proc packets excluded. Base chance/reduction pairs: Nemesis/Champion 40%/50%; tier>=3 30%/40%; Elite 35%/35%; eligible cutter tier>=1 with power>=8 10%/25%. Mode 2 raises chance by one third. Wound reduces healing for 6s.
+- WorldAnswer carried boon requires Mob.carry and party target: boon1 proc damage 20% contact damage (great x1.5), boon2 heals NPC 25% (great x1.5), boon4 20%/30% chance to slow 1.5f/2.25f with 6s cooldown.
+- Complete after-contact order and proc/reentrancy guards in Volume 6 §22.
