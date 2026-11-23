@@ -280,3 +280,9 @@ The project owner clarified that the current active build does **not** implement
 - Wound applies a 6s healing-reduction status keyed heal:wa_wound. Reapplication extends expiry; same-key percentage is replaced by the latest application.
 - Active healing reductions do not add; strongest active percentage wins. Adjusted heal is round(base*(1-percent/100)), min 0; status percentages cap at 95.
 - Wound announcement is suppressed when a healing reduction was already active before this application, though the new status is still applied.
+
+
+### Per-contact versus per-component semantics — Volume 6 §25
+- SkillContactResolution.addComponent accumulates resolved damage across all Damage components; finishSkillContact calls SetEffects.afterContact once with the aggregate positive damage.
+- MobAbilities/MobQuirks/WorldAnswer onHit therefore runs once per completed skill contact, using aggregate damage. Incoming defense and MobAbilities.afterDamage remain per Damage component.
+- This distinction is relevant to multi-component attacks and any future active-side integration.
