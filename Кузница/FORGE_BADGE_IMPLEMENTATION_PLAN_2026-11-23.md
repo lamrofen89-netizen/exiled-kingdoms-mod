@@ -114,3 +114,14 @@ Hero resolver различает backpack, equipment и quickbar, использ
 **Ограничение v1:** Companion Grimoire и Companion Quickbar badges ещё не включены. Для них требуется отдельная интеграция в Table/Image overlay. Не считать весь согласованный UI scope завершённым.
 
 Python static checks пройдены для новых и изменённых методов: local register bounds, новые labels, сигнатуры вызовов и ZIP CRC. Smali assembler, Apktool/DEX build, APK build и runtime/device test не выполнялись.
+
+
+## Актуализация 2026-11-24
+
+Этот документ является историческим планом реализации v1. Текущий фактический статус см. в [FORGE_BADGE_UI_STATUS_2026-11-24.md](FORGE_BADGE_UI_STATUS_2026-11-24.md).
+
+Пользователь подтвердил в игре красные `+N` на ячейках Hero Grimoire и Companion Grimoire во всех трёх зонах: backpack, equipment, quickbar. Companion Grimoire теперь использует `CompanionSlotText` с формулами текстовой отрисовки героя; старое утверждение, что Companion badges не подключены, устарело.
+
+В актуальном Smali `ForgeWindow.showSelected()` всё ещё использует жёлтый `[YELLOW]+N`. Подготовлен отдельный candidate patch для замены только цвета на красный; runtime-подтверждения пока нет.
+
+Lootable/container details card уже получает Forge Level и показывает суффикс в заголовке/характеристиках. Отдельного `+N` на иконках grid renderer `Le/a/d/e/r.draw()` пока нет. Для реализации требуется owner + physical index + itemId, а не поиск по itemId.
