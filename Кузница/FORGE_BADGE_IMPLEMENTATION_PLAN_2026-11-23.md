@@ -125,3 +125,8 @@ Python static checks пройдены для новых и изменённых 
 В актуальном Smali `ForgeWindow.showSelected()` всё ещё использует жёлтый `[YELLOW]+N`. Подготовлен отдельный candidate patch для замены только цвета на красный; runtime-подтверждения пока нет.
 
 Lootable/container details card уже получает Forge Level и показывает суффикс в заголовке/характеристиках. Отдельного `+N` на иконках grid renderer `Le/a/d/e/r.draw()` пока нет. Для реализации требуется owner + physical index + itemId, а не поиск по itemId.
+
+
+## Lootable grid badge update — 2026-11-24
+
+Статический аудит и кандидат патча для `+N` на ячейках Lootable grid добавлены в [FORGE_LOOTABLE_BADGE_ITEMMANAGER_AUDIT_2026-11-24.md](FORGE_LOOTABLE_BADGE_ITEMMANAGER_AUDIT_2026-11-24.md). Использована актуальная пользовательская Smali-база SHA-256 `ae471486af9348f15b370b38bc35374cf666322e6e726406c9ea29f215a3fc47`. Патч статически проверен, но ещё не собран и не проверен в игре. Старый статус «badge на Lootable grid отсутствует» заменён статусом «кандидат реализации подготовлен, runtime verification ожидает».
