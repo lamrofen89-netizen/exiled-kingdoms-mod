@@ -86,3 +86,20 @@ Prepared local candidate ZIP: `Forge_Window_Red_Badge_v1_patch.zip`.
 - Exact code change: `[YELLOW]+` → `[RED]+` in `showSelected()V`.
 - No register, `.locals`, method signature, source-level selection, or upgrade logic changes.
 - ZIP CRC passed. Apktool build and runtime test not performed.
+
+## Откат на резервную базу — 2026-11-24 поздний вечер
+
+Пользователь восстановил резервную копию как рабочую стабильную точку. Новый контрольный архив:
+- SHA-256: 1195a4018312efb90a7ffc88fff019944768f33914fba2dda7f57fc91eb81758;
+- 4 971 ZIP entries, 4 754 Smali files;
+- ZIP CRC passed.
+
+В этой базе отсутствуют ForgeLootableDiagnostic и ForgeLootableBadge, а в Le/a/d/e/r.smali нет Forge overlay. Экспериментальный Lootable grid +N и диагностическая ветка v1-v1.2 таким образом откатились. При этом сохранены ForgeTooltipBridge, ForgeUpgradeData и вызов ForgeTooltipBridge.getLevel(...) из Le/a/d/e/h.smali, то есть существующий путь подробной карточки Lootable остался.
+
+В backup присутствует более ранний ForgeTooltipDiagnostic.smali. Не путать его с удалённым ForgeLootableDiagnostic.smali и не удалять автоматически.
+
+Причины отката: нестабильные/чрезмерные значения +N, случаи пропажи отображаемых улучшенных параметров при перемещении, пустой/недостаточный forge debug log и ошибки диагностического патча: Apktool Invalid register v16, затем Android VerifyError в ForgeLootableDiagnostic.logSlot() ('this' arg must be initialized) и последующие краши. Это не доказывает неисправность ItemManager; откат локализован как реакция на регрессии экспериментальной Lootable grid/diagnostic ветки.
+
+Следующий порядок: (1) подтвердить запуск и базовые окна на backup без патчей; (2) проверить call sites и фактическую работу существующих ForgeDebugLog и ForgeTooltipDiagnostic; (3) локализовать потерю статуса через InstanceId + owner + physical slot + actual itemId на этапах write/transfer/read/save-load; (4) только после этого отдельно проектировать Lootable grid badge. Подробный cold-start, тестовая матрица и ограничения записаны в README_FORGE_COLD_START_2026-11-24.md.
+
+Проверены ZIP CRC и состав архива. Apktool build/runtime test для этой backup базы в рамках этой фиксации не выполнялись.
