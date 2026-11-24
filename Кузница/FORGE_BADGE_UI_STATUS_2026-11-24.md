@@ -75,3 +75,14 @@ Renderer: `Le/a/d/e/r.smali`, наследник `Image`.
 - Не расширять Forge stat contract на HP/Mana/Resistances/Traits без отдельного решения.
 - Все патчи — только изменённые/новые файлы плюс README.
 - Не заявлять APK build/runtime test без фактической проверки.
+
+
+## ForgeWindow color patch artifact
+
+Prepared local candidate ZIP: `Forge_Window_Red_Badge_v1_patch.zip`.
+
+- ZIP SHA-256: `9041e0dda3009f250f817662963cf488e23ccd80c24e7d7f486c2125f357000e`
+- Contains only `smali/e/a/d/ForgeWindow.smali` and README.
+- Exact code change: `[YELLOW]+` → `[RED]+` in `showSelected()V`.
+- No register, `.locals`, method signature, source-level selection, or upgrade logic changes.
+- ZIP CRC passed. Apktool build and runtime test not performed.
