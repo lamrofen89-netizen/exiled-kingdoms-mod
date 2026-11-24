@@ -149,3 +149,8 @@
 - Companion Grimoire/Quickbar badges остаются следующим этапом и не входят в v1.
 - Python static checks новых/изменённых методов и ZIP CRC пройдены. Smali assembly, APK build и runtime/device test не выполнялись.
 - Подробности и границы: [FORGE_BADGE_IMPLEMENTATION_PLAN_2026-11-23.md](FORGE_BADGE_IMPLEMENTATION_PLAN_2026-11-23.md).
+
+## Откат Forge на резервную базу — 2026-11-24
+
+- [README_FORGE_COLD_START_2026-11-24.md](README_FORGE_COLD_START_2026-11-24.md) — подробный старт нового диалога: контрольная сумма backup, удалённые экспериментальные компоненты, причина отката, сохранённые Forge paths, задачи по логированию и потере Forge Level, план и матрица тестов.
+- [FORGE_BADGE_UI_STATUS_2026-11-24.md](FORGE_BADGE_UI_STATUS_2026-11-24.md) дополнен фактом отката. Новый backup SHA-256: 1195a4018312efb90a7ffc88fff019944768f33914fba2dda7f57fc91eb81758.
