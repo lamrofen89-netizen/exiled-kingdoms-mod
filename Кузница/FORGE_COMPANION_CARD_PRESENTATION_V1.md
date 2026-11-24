@@ -67,3 +67,10 @@ Patch ZIP SHA-256:
 1. подключить Forge Level к Hero Armor display;
 2. расширить Hero resolver на equipment slots;
 3. добавить `+N` в заголовок Lootable/container details, сохранив существующий Forge stat path.
+
+
+## Runtime acceptance update — 2026-11-24
+
+Пользователь подтвердил в игре работу Companion Grimoire. Финальный принятый вариант использует новый `net/fdgames/UI/Windows/CompanionSlotText.smali`, повторяющий формулы `GrimoireGearV5$GearSlot.draw` героя для количества и `+N`. Пользователь также подтвердил красные `+N` в Hero Grimoire и Companion Grimoire: backpack, equipment и quickbar.
+
+Этот документ описывал статически проверенный кандидат от 23 ноября и его ограничения. Runtime status обновлён; см. [FORGE_BADGE_UI_STATUS_2026-11-24.md](FORGE_BADGE_UI_STATUS_2026-11-24.md). Не накладывать старый Companion patch поверх принятого варианта.
