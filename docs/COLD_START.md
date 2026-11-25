@@ -149,3 +149,8 @@ Changes:
 - The selected exact source slot is saved across diagnostic register reuse before physical removal.
 
 Static validation performed with Python: patch ZIP CRC passes; only two Smali files plus README are included; local-register bounds and method-local branch labels checked for both changed files; exact method/call signatures checked against the current archive. **No Smali assembler/APK build was available, and no runtime test has been performed.** Treat this as a candidate pending user build/runtime test. Test duplicate non-stackable itemIds with distinct InstanceIds/Forge levels, transfer quantity, stackables, and failed destination insertion; verify source/destination counts, Forge status, InstanceId and Quickbar bindings.
+
+
+### TEST 03 — Forge upgrades through exchange and ground-loot transfer: CLOSED (2026-11-25)
+
+User confirms candidate patch `HeroToCompanion_MassTransferFix_v1` works correctly for all planned test points. Hero↔Companion transfer in the Exchange window works correctly. Transfer in the ground-loot pickup window also works correctly. Forge status/InstanceId handling and the tested transfer behavior are accepted. TEST 03 is CLOSED. No further changes requested for this test.
