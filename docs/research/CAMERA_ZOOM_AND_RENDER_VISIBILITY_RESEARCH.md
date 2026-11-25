@@ -106,3 +106,18 @@ Direct Smali audit of `Le/a/c/a;->e()V` establishes the following more precise c
 Design conclusion: supplemental render-only actors cannot safely be injected indiscriminately at both native calls. A future design must explicitly select the matching depth phase for each supplemental actor/cell, and must avoid any `visibleToPlayer` write. The current evidence favors continued control-flow mapping rather than implementation.
 
 Research only; no code changes or runtime tests performed.
+
+
+## Tile-processing branch semantics around actor insertion points (2026-11-25)
+
+Further control-flow tracing around the two calls:
+
+- The per-coordinate tile data is obtained with `mapLayer.a(x,y)` and stored as renderer field `C`. The first actor insertion site is evaluated after the tile-coordinate setup and before the later tile-specific texture/door processing.
+- The first call is selected by the layer-name flag `objects`, plus the tile/map eligibility Boolean `v4` and the overview/exclusion Boolean `v5` being false.
+- The second call follows the tile's texture draw and door branch. Its Boolean `v8` is assembled from the current tile's saved/known tile-state array (`GameLevelData` map data) and renderer state; it is not simply a second unconditional actor call.
+- The layer flags are not mutually exclusive because they are detected by substring matching. Layer-specific margin presets are assigned in sequence (`roofs`, `scenery`, `bridge`, `objects`), so if a name contains multiple recognized substrings, the later assignment can override earlier presets. The optional platform/config flag adds further margins.
+- For `ground`, the renderer has a zoom check: when camera zoom differs from 1.0, the player-relative Manhattan tile-distance cutoff (`<12`) is bypassed. At native zoom, tiles beyond that threshold can be skipped. This confirms that zoom-out affects terrain traversal, but this optimization is separate from actor admission.
+
+These observations narrow the actor-call map but do not yet establish a universally correct supplementary actor insertion point. Layer names and map-state predicates vary by tile and map; depth correctness remains a required visual validation.
+
+Research only; no implementation or runtime tests performed.
