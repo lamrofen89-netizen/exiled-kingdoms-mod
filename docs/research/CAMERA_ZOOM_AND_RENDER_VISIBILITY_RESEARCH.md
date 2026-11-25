@@ -1,21 +1,18 @@
 
 
-## Correction: camera-margin clamp branch is not gated by GameLevel pause (2026-11-25)
+## Follow-up audit: `visibleToPlayer` is a gameplay-shared state, not a renderer-only flag (2026-11-25)
 
-A control-flow recheck corrected the previous follow-up's interpretation. The `GameLevel.l()Z` call near the later renderer section is part of the lighting/fade multiplier calculation (`g()` result), not the camera-margin clamp branch. The pause-state gate claim in the immediately preceding follow-up is **withdrawn**.
+A direct reference scan of the current archive found reads/writes outside the terrain renderer:
+- `GameLevel` resets `visibleToPlayer` while updating map sprites.
+- `SkillActions` reads it while selecting/processing actor targets (including summon-related behavior).
+- `GameMap` has another visibility read.
+- `MonsterSpawn` sets it during spawn/party-related handling.
+- The isometric renderer resets it during visibility-list rebuild and sets it true when drawing selected buckets.
 
-The fixed-margin camera clamp code is the target-selection fallback branch in the render method (label `:cond_a` in the current Smali):
-- obtains Player X/Y (Y + 64);
-- reads map-config `Le/a/c/b;->j:Z`;
-- when `j` is true, applies min/max coordinate clamps using renderer margin `k` and map pixel dimensions;
-- otherwise leaves the target coordinates unclamped by this fixed-margin block.
+This confirms the field is shared with gameplay logic. A far-render extension that merely broadens the candidate range and reuses the existing bucket path can make additional actors' `visibleToPlayer` flags true. That may change skill targeting/selection or other gameplay behavior, not just graphics.
 
-The map config loader's directly verified assignment remains:
-- presence of metadata key `outdoor` sets `j=false`;
-- absence sets `j=true`.
+### Design constraint
 
-Therefore the verified current behavior is: **the fixed-margin follow-target clamp is conditionally enabled when the `outdoor` metadata key is absent**, based on this version's code. This is likely an indoor/non-outdoor distinction, but that semantic label remains an inference until version-compatible metadata mapping is confirmed. The `GameLevel.l()` pause flag is not the gate for this clamp.
+Do **not** use the existing `visibleToPlayer` field as the sole state for renderer-only far visibility. Any future far-render path should maintain a separate render-only membership/state or carefully preserve/restore the gameplay field, and should be source-audited against the exact consumers. A category-specific hostile/NPC far list alone is not sufficient if it still passes through the existing visibility-flag-mutating bucket draw routine.
 
-Hybrid's camera clamp is separately and explicitly gated by `GameMap.outdoor`; the current and Hybrid map-boundary policies differ and should not be treated as equivalent.
-
-- **2026-11-25 correction:** Withdrawn the pause-state gate claim; re-established the clamp's actual target-selection branch and map-config `j` condition.
+- **2026-11-25 follow-up:** Verified current `visibleToPlayer` has gameplay consumers; renderer-only visibility must be separated from shared gameplay visibility state.
