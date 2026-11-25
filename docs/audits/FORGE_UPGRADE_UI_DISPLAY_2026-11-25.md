@@ -349,3 +349,12 @@ smali/e/a/d/e/h.smali, private a(I):
 4. Only after the mapping/call path is proven, design a narrow exact-slot removal preserving Forge status, InstanceId, and Quickbar bindings. No patch yet.
 
 **Status:** TEST 01 PASS; TEST 02 PASS; TEST 03 Forge display/preservation PASS for tested UI contexts and single transfer, mass Hero → Companion FAIL; reverse mass transfer NOT AVAILABLE. Patch: NONE. APK build: NOT PERFORMED.
+
+
+## Log re-analysis correction — mutation indices are not a single batch sequence
+
+A fresh Python re-parse of `item_manager_debug_1.txt` shows `opId 13` and `14` occur 156 ms apart, while `opId 15` begins about 7 seconds later after a `WINDOW_REFRESH` and a new `ITEM_RECORD action=ID_READ ... slot=16`. Do not describe `opId 13–17` as one continuous mass-transfer loop or claim Y0 changes from 2 to 19 within a single loop. They are five transfer operations across at least two temporally separated interaction segments; exact batch boundaries are not logged.
+
+The current `CharacterWindow.l()` Hero-backpack refresh maps UI indices 0..19 directly to `CharacterSheet.l().Items.e(i)` and writes the itemId into each corresponding slot widget. The callback `b(II)` is the only current-source writer of static `Y0` (aside from constructor reset); the mass handler `a(I)` does not write it. `NPCBagLootable.b(itemId)` simply calls companion `Items.a(itemId)`, and `Items.j(slot)` does not mutate CharacterWindow selection. Therefore the earlier hypothesis that destination add itself necessarily changes Y0 inside the same mass loop is unsupported and should not be repeated.
+
+The logged `REMOVE_SLOT` indices still establish that physical removal was attempted at slot 2 for op13/op14 and slot19 for op15–17, while the HeroToCompanion bridge independently reports/captures the first matching source physical slot 16 for item503/InstanceId246. The test defect remains confirmed, but why the selected UI index passed to `Items.j()` differs from the captured physical source is unresolved. The exact UI mode/selection state at each operation and the mass-transfer dialog's batch boundaries must be traced next. Do not infer Y0 values solely from mutation logs or claim that Y0 changed within a single batch.
