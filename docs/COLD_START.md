@@ -137,3 +137,15 @@ Do not treat `opId 13–17` as one continuous mass-transfer loop: op13/op14 are 
 `HeroToCompanionTransferBridge.begin(backpack,destination,itemId)` independently calls `Items.f(itemId)`, which scans slots0..19 and returns the first matching physical slot. In this case it captures Hero slot16/InstanceId246 even when selected removal slot is19. Therefore the bridge identity check and physical removal target different duplicate instances. This explains the source-still-present diagnostics and stale-record risk. This is localized by current source plus op15–17 evidence; no patch design/build/runtime validation has yet been performed.
 
 Required fix direction: for each transfer iteration, resolve an available concrete physical source slot for that itemId, use that exact slot for Identity capture and physical removal, and handle failed add/remove without duplicating items. Preserve Forge status, InstanceId, Quickbar bindings. Recheck relevant bridge APIs before designing patch.
+
+
+### Mass Hero → Companion transfer fix candidate prepared (2026-11-25)
+
+A narrow candidate patch was prepared against the exact current upload `smali.zip` (SHA-256 `2812c629d416dcd9da6caba1439b73892a6c7a791618622ec4386b9d02b53147`). Patch ZIP: `HeroToCompanion_MassTransferFix_v1.zip` (SHA-256 `f4ae881abd7d1f84052ff0dc1a4578d7b3a7f19328b3b6e5ff077fb8971f5fe0`).
+
+Changes:
+- `HeroToCompanionTransferBridge`: new exact-source-slot 4-argument `begin(items,destination,itemId,sourceSlot)`; old 3-argument method retained as compatibility wrapper; added `resolveSourceSlot(items,preferredSlot,itemId)`.
+- `e/a/d/e/h.smali`, private `a(I)`: for non-stackables, each mass-transfer iteration resolves the preferred selected physical slot if it still contains the item, otherwise the first remaining matching physical slot. The resolved slot is passed to both identity bridge setup and physical removal. Stackables remain bound to the selected slot so the loop does not spill into another stack. If no source slot is available, that iteration skips the destination add.
+- The selected exact source slot is saved across diagnostic register reuse before physical removal.
+
+Static validation performed with Python: patch ZIP CRC passes; only two Smali files plus README are included; local-register bounds and method-local branch labels checked for both changed files; exact method/call signatures checked against the current archive. **No Smali assembler/APK build was available, and no runtime test has been performed.** Treat this as a candidate pending user build/runtime test. Test duplicate non-stackable itemIds with distinct InstanceIds/Forge levels, transfer quantity, stackables, and failed destination insertion; verify source/destination counts, Forge status, InstanceId and Quickbar bindings.
