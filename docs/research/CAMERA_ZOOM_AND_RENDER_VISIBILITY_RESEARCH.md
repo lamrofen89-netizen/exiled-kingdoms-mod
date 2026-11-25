@@ -856,3 +856,34 @@ Directly verified current call site: `smali/e/a/b/b.smali`, private method `a(Tr
 A future user zoom state must be held outside the camera instance (for example, a dedicated mod-controller state) if it is intended to survive renderer/camera recreation. If the intended policy is to reset on map transitions, that controller must deliberately reset instead. Neither policy is chosen yet.
 
 - **2026-11-25 follow-up:** Verified Hybrid initialize recreates both OrthographicCamera and GameMapRenderer and current transition setup invokes renderer initialization; camera-object replacement is a confirmed lifecycle event.
+
+
+## Follow-up audit: direct OrthographicCamera zoom writes (2026-11-25)
+
+A Python scan of exact field references `OrthographicCamera.zoom` in both supplied archives enumerated writes and reads.
+
+### Current archive
+
+Outside the LibGDX camera constructors, all direct writes are in the main obfuscated renderer `Le/a/a/a;` plus two HUD callbacks:
+- renderer reset method `a()V`: zoom **1.8**;
+- render frame `a(F)V`: mode/target/clamp/easing writes;
+- HUD mode transition callback `Le/a/d/y$o;`: zoom **1.0**;
+- HUD `Le/a/d/y;->c()V`: zoom **1.0**.
+
+The field-reference scan found no additional gameplay-class camera zoom setter outside the main renderer and these HUD reset paths. Reads outside renderer include terrain parent culling, current isometric terrain draw logic and LibGDX camera/projection code.
+
+### Hybrid archive
+
+Outside camera constructors, direct writes are in:
+- `GameLevelRenderer.render(F)`: mode and scripted/normal zoom branches;
+- `GameLevelRenderer.startLevelFadeIn()`: reset **1.8**;
+- `GameHud$6.touchDown(...)`: HUD mode reset **1.0**;
+- `GameHud.returnToGame()`: zoom reset **1.0**.
+
+Other zoom reads include terrain `OrthogonalTiledMapRenderer.setView`, light/shake calculations, map renderer fog-of-war logic and the UI window positioning code. The direct field scan found no separate gameplay camera controller writing zoom outside these renderer/HUD locations.
+
+### Confidence and caveat
+
+This scan covers exact direct field writes, not indirect camera manipulation through helper methods or changes to viewport/projection. It supports the conclusion that the renderer owns camera zoom during normal operation, with explicit HUD/reset exceptions. The full branch state diagram is still open.
+
+- **2026-11-25 follow-up:** Enumerated direct zoom field writes and reads in both archives; renderer owns normal zoom, with verified HUD reset exceptions.
