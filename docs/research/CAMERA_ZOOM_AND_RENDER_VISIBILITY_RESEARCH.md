@@ -1,16 +1,29 @@
 
 
-## Follow-up audit: zoom-dependent tile traversal versus actor visibility (2026-11-25)
+## Follow-up audit: actor draw implementations and sprite scale variability (2026-11-25)
 
-In the current isometric renderer main tile traversal `Le/a/c/a;->e()V`, the per-tile processing optimization checks camera zoom:
+Current Smali class scan found MapSprite-family classes with direct Batch draw implementations:
 
-- When native camera zoom is exactly **1.0**, a tile can be skipped by a player-relative Manhattan-distance condition (sum of absolute tile-coordinate differences must be below **12**), unless other branch conditions force processing.
-- When camera zoom is **not 1.0**, this distance optimization is bypassed, so the renderer processes the expanded tile traversal region determined earlier by camera/terrain view bounds.
-- This is evidence that the tile/render traversal already has a zoom-aware expansion path; zoom does not simply rely on the native 12-tile player-neighborhood shortcut.
+- Character
+- StaticNPC
+- Loot
+- MapEffectEntity
+- MapItem
+- PlantSpawn
+- Projectile
+- Trap
 
-Important distinction:
-- This condition affects per-tile traversal/render processing.
-- The actor bucket admission method remains the separately audited fixed player-relative 288/448 world-unit filter.
-- Therefore the renderer can process more map tiles after zoom changes while still having an actor-list coverage gap. This reinforces the need for a render-only actor range rather than widening tile processing or shared visibility flags.
+Dynamic NPCs inherit the Character draw implementation, so the likely far-monster candidate path uses Character rendering, not a dedicated monster renderer.
 
-The traversal condition is directly confirmed in current Smali; the exact relationship between its expanded tile range and camera viewport corners is still not fully geometrically proven.
+Character's draw method is stateful/complex compared with StaticNPC:
+- it contains floor/level-aware shadow handling;
+- accesses renderer/global color state and changes Batch color;
+- performs additional visual state logic beyond drawing the base texture.
+
+StaticNPC's draw is simpler: lazily resolves sprite index/region and draws its region at the actor's world coordinates.
+
+Character sprite sizing is not globally fixed to 1.0: constructors accept a rules-provided `size` parameter and copy it into `drawsize`; one constructor path can multiply drawsize by 1.5. Actual visible footprint therefore varies by actor/rules and further weakens a single geometric “safe distance” assumption based only on camera viewport.
+
+For far rendering, candidate scope should remain category-filtered dynamic NPCs (possibly hostility-filtered after validating faction semantics), rather than drawing every MapSprite family outside the native range. Other categories have distinct gameplay/visual behavior and are not part of the current “distant monsters” requirement.
+
+No implementation or runtime testing has been performed.
