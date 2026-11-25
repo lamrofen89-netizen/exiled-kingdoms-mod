@@ -602,3 +602,12 @@ However, the renderer has two call sites for private `a(II)V`, each guarded by d
 
 ### Current patch readiness
 The native actor draw operation itself is reusable as a synchronous call and does not require a new sprite renderer, but Character draw has shared animation-frame and Batch-color side effects already documented. Direct MapSprite draw also does not guarantee a clean state contract. Therefore the first patch can likely be kept small, but must include a render-only candidate cache, supplemental grid, duplicate prevention, and state isolation/diagnostic guards. No implementation or runtime tests performed.
+
+
+## Supplemental candidate source audit: direct dynamic-NPC list (2026-11-25)
+
+Current archive verifies a direct getter for the dynamic NPC collection: `GameLevelData.w()Ljava/util/ArrayList;` returns the `npcs` field, typed `ArrayList<NPC>`. This avoids using combined `GameLevelData.y()` during rendering. The latter is cleanup-capable: it removes destroyed entries across multiple entity lists and invokes GroundLootBridge cleanup for destroyed loot before constructing the combined MapSprite list.
+
+The direct NPC getter itself is a simple field return, but its list is mutable game data. A render helper should not mutate it, and must filter destroyed entries (`GameObject.destroy`) and nulls. The dynamic NPC collection is a better candidate source than GameLevel.d's combined list for the requested uniform dynamic-NPC visibility extension. StaticNPCs remain separate and should not be included in the first prototype, consistent with the target being dynamic NPCs.
+
+This is a source-selection improvement, not a proof of correct render timing, bucket coordinates, depth ordering, or draw-state safety. Research only; no implementation/runtime test.
