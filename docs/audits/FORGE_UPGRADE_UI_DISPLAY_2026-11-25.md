@@ -87,7 +87,7 @@ The badge helpers use read-only presentation adapters that validate the physical
 | UI path | Forge name | Badge | Tooltip / stats | Static status | Runtime |
 |---|---|---|---|---|---|
 | CharacterWindow selected item / preview | ItemPreviewTable + ForgeItemPresentation | N/A | Tooltip receives level; armor/damage bonuses and weapon endpoints adjusted | Static PASS for bridge modes 1/2/4 | Not full matrix |
-| Hero backpack selected card | GrimoireGearV5.showCard() suffix | N/A | Forge level passed into bonus/stat lines | Static PASS | First runtime test pending |
+| Hero backpack selected card | GrimoireGearV5.showCard() suffix | N/A | Forge level passed into bonus/stat lines | Static PASS | **Runtime PASS: TEST 01** |
 | Hero equipment slots | N/A | ForgeBadgeResolver + renderer | CharacterWindow mode 2 bridge | Static PASS | Not tested |
 | Hero Quickbar | N/A | Resolver area 3, validates binding and source owner | Tooltip context not independently mapped | Static PASS for badge | Not tested |
 | Companion selected card | ForgeItemPresentation suffix | N/A | Custom companion card receives Forge level for stat presentation | Static PASS | Not tested |
@@ -292,3 +292,17 @@ Use one upgraded weapon in the Hero backpack:
 6. Confirm no crash or UI regression.
 
 Result: **NOT TESTED**. This scenario is selected as the first runtime checkpoint; do not advance to the Companion card until the user reports results.
+
+
+## Runtime Test 01 — Hero Grimoire selected item card
+
+**User-confirmed: PASS on all checklist points.**
+
+- Correct `+N` suffix on upgraded selected item: PASS.
+- Forge-adjusted minimum and maximum weapon damage: PASS.
+- Selected card values match actual equipped Character/equipment values: PASS.
+- Moving/reordering the same item in the backpack preserves its Forge status: PASS.
+- Vanilla/unupgraded item shows no suffix and unchanged base values: PASS.
+- No crash or regression observed: PASS.
+
+This closes the Hero Grimoire selected-card path. No code change was needed. Continue with the Companion Grimoire selected bag card as the next runtime scenario; do not re-test TEST 01 unless a regression is reported.
