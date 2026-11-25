@@ -353,3 +353,21 @@ This closes the platform-gate ambiguity for the current Android source: the 448 
 For Android, zoom-out reveals a terrain viewport that automatically expands its camera-derived culling rectangle and tile range (with 2-tile margin), while actor inclusion remains limited to a 288-unit axis-aligned Player range and is rebuilt on the 0.2 game-time interval. The camera and actor culling are therefore the primary coordination points. Terrain multiplier experiments are deferred unless runtime tests demonstrate an additional terrain limitation.
 
 - **2026-11-25 follow-up:** Traced the concrete Android resolver and established that the 448 actor range is not active on the current Android implementation.
+
+
+## Camera mode branch trace: overview vs HUD/free-camera control
+
+Direct source verification in `Le/a/a/a;->a(F)V` and `Le/a/d/y;`:
+
+- The overview/map zoom branch is selected when `Le/a/d/y;->p()I` returns **1**. It sets camera zoom to map configuration field `Le/a/c/b;->d:I / 12` and calls `GameLevel.b(true)`.
+- The ordinary zoom normalization branch is selected when `p() == 0`. Within that branch, the HUD/free-camera adjustment is gated by `Le/a/d/y;->M()Z`.
+- `M()` returns whether the HUD actor `j0` exists and is visible. When visible, camera focus is adjusted using a HUD-provided value and the zoom is eased toward **0.75**. This is not a global gameplay zoom setting; it is coupled to the visible HUD control state.
+- If the HUD control is not visible, the ordinary branch clamps zoom above **1.5** and eases zoom toward **1.0** (both directions, using `0.33 × delta`).
+- The frame method performs `OrthographicCamera.update()` after the branch logic.
+- The renderer's public reset/entry method `a()V` sets its instance `q=false`, stores game time, and initializes zoom to **1.8**. The instance `q` is only written false in this class in the inspected baseline; its branch is not a user-controlled zoom state in the current trace.
+
+### Mode-preservation implications
+
+A user zoom override should not directly overwrite overview mode (`p()==1`) or the visible HUD/free-camera state (`M()==true`). Those paths have their own target zoom and camera focus behavior. The likely controllable target is the normal gameplay path (`p()==0` and `M()==false`), but hook placement and state-transition persistence remain open until the rest of the state lifecycle is traced.
+
+- **2026-11-25 follow-up:** Documented overview and HUD/free-camera gating based on direct method/field verification.
