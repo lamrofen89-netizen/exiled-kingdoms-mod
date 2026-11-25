@@ -320,3 +320,21 @@ Reinspection of current renderer `e()V` around traversal-bound setup:
 This confirms the traversal is camera-bounds driven and offers per-coordinate hooks, but does not establish a direct mapping of actor `x/y`, `MapSprite.v()/w()`, or Character footprint to the exact `(v12,v9)` coordinate that should draw it. A direct formula would require fully resolving the private conversion helper, layer scaling, isometric coordinate convention, and Character draw offsets. The existing actor bucket transform remains distinct and cannot be substituted as a depth coordinate.
 
 Research only; no code changes or runtime tests performed.
+
+
+## Private coordinate conversion helper: matrix construction and inverse (2026-11-25)
+
+Current renderer `Le/a/c/a;` was rechecked directly:
+
+- Constructor initializes transform matrix `g` as identity, applies a scale whose factors are derived from square-root constants, then applies a -45-degree rotation.
+- It copies `g` into matrix `h`, then calls the Matrix4 inverse operation on `h`.
+- Private helper `a(com.badlogic.gdx.math.r)` takes the input vector's two coordinates, places them into reusable Vector3 `i` with z=0, transforms it by inverse matrix `h`, and returns the reusable Vector3.
+- The traversal-bound setup transforms all four corners of the parent renderer's culling rectangle through this helper, then reads the converted coordinate components, divides by tile/layer scale, integer-converts, and adds the previously audited padding/margins.
+
+### What this proves and what it does not
+
+The helper is an inverse of the renderer's static isometric map transform, not a direct actor-depth-to-tile mapping. It converts culling-rectangle corner coordinates into renderer/map coordinate space. The renderer's traversal bounds are therefore derived by inverse-transforming the camera rectangle and applying scale/margins.
+
+This provides a verified conversion path for camera bounds. It still does not establish a correct supplemental actor insertion formula: actor projection uses Character-specific offsets and footprint/depth helpers, while traversal bounds use the inverse matrix plus layer scale and margins. A direct actor-to-loop-coordinate mapping would need to trace those actor draw offsets and compare the exact projected actor location with the renderer's tile coordinate convention.
+
+Research only; no code changes or runtime tests performed.
