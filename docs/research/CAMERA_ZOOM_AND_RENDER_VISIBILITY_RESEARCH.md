@@ -15,9 +15,11 @@ Hybrid VR is an **Android mod** and is a relevant practical reference. It was no
 
 An earlier preliminary camera summary used a repository that the project owner has explicitly corrected as **not the correct repository**. Those earlier repository-derived claims (class mappings, viewport numbers, culling multipliers, sprite-bucket dimensions and implementation details) are **withdrawn from this document as verified evidence**. They may be re-investigated from the correct Hybrid source, but must not be relied upon until source paths and code are verified.
 
-This document starts the joint investigation in the canonical active-mod repository. Findings will be labeled:
-- **Confirmed:** directly verified in the correct source/archive or runtime test.
-- **Reference observation:** observed in Hybrid source, not yet validated against active version.
+The previous camera research file is present in the Library as `CAMERA_ZOOM_ANDROID_RESEARCH.md`, but its Hybrid-specific details are currently treated as **legacy notes requiring source verification**. The active-renderer findings below are independently recorded in this project's Hybrid research Volumes 2 and 3 and are not presented as Hybrid-source findings.
+
+Findings are labeled:
+- **Confirmed (active source audit):** directly recorded from active Smali source inspection in existing research volumes.
+- **Legacy Hybrid reference note:** previous observation, not reverified against the correct Hybrid source.
 - **Hypothesis:** plausible explanation or design direction, not proven.
 - **Open:** evidence still needed.
 
@@ -29,6 +31,62 @@ This document starts the joint investigation in the canonical active-mod reposit
 4. Adjust terrain/map rendering boundaries in a coordinated way.
 5. Investigate actor/NPC/monster visibility separately from terrain visibility.
 6. Preserve existing camera behavior, map transitions, HUD, touch controls and performance when the feature is disabled or at default zoom.
+
+## Existing active-renderer research (Volumes 2–3)
+
+### Main world renderer and camera ownership — source-audited
+
+The existing active-mod research identifies the actual world renderer as obfuscated `Le/a/a/a;`, source attribute `GameLevelRenderer.java`. The named `net/fdgames/Render/GameLevelRenderer` is a small stub and is **not** the main renderer.
+
+Source audit details recorded in Volume 2:
+- Main renderer owns an `OrthographicCamera` in field `g`.
+- Camera-follow/target state uses fields `o/p`; temporary camera translation uses `f`.
+- The render method `a(F)V` tracks the selected player/party actor and updates camera position.
+- A free-camera/HUD state branch applies a HUD-provided horizontal offset and changes zoom gradually toward **0.75** using frame delta.
+- Other HUD/desktop branches clamp or adjust zoom before the render-time `OrthographicCamera.update()`.
+- Public `a(II)V` and `b(II)V` are camera translation/drag paths with map-bound checks.
+- The render method has a single camera update in the audited baseline; constructor has a separate camera update.
+- After the camera update, a HUD-mode branch can alter `camera.position.y` using a UI-derived offset. Hook order matters.
+
+**Important limitation:** Existing notes describe zoom paths and the 0.75 free-camera target, but do not provide a complete verified table of every zoom assignment, clamp value, branch, or the exact current APK baseline hash for this dialogue. Those values must be re-extracted from the current user-provided Smali before proposing edits.
+
+### Renderer audit baseline recorded in existing research
+
+Volume 2 records active source archive SHA-256:
+`229f1af98d660275748f2a32c9493820a20ed2cdcc5f4637a581a0d8a821ecb9`.
+
+Volume 3 records a subsequent render-focused source baseline SHA-256:
+`2a3e659cc80815b40058502f5c355d1d295ac936b98fbc59d019f8ad2d4b4b95e`.
+
+These are historical audit baselines, **not confirmed to be the current archive**.
+
+### Isometric terrain renderer — active source audit
+
+Existing Volume 3 identifies active isometric tile renderer:
+- Descriptor: `Le/a/c/a;`
+- Source attribute: `ADTIsometricTiledMapRenderer.java`
+- It draws visible `MapSprite` objects through polymorphic `MapSprite.a(Batch)`.
+
+The precise terrain culling rectangle, zoom-relative bounds, padding and timing still need a focused re-audit against the current archive.
+
+### Actor drawing — active source audit
+
+- `MapSprite` declares the draw contract.
+- `Character.a(Batch)` is the common concrete actor draw path inherited by NPC and Player.
+- The active isometric renderer dispatches `MapSprite.a(Batch)` for visible sprite entries.
+- Existing research traced tint/global alpha and NPC-specific dark tint in `Character.a(Batch)`, but this is about visual composition, not actor range.
+- The active sprite-bucket/visibility mechanism has not yet been fully mapped for this camera task. No verified claim is made about bucket size or near/far range.
+
+## Legacy Hybrid reference notes — not verified against correct source
+
+These are carried forward only as leads from the previous Library camera research, not facts:
+- A 96×96 sprite bucket grid.
+- A near-actor subset with a documented range around 288 world pixels per axis, with a special configuration around 448.
+- A Hybrid VR extension that adds far sprites from the game-level sprite list while preserving the original near list.
+- Terrain draw-distance multiplier presets previously noted as 2.6 / 4 / 6 / 9.
+- A documented view-bounds expansion performed at map-render time.
+
+**All of these require reinspection in the correct Hybrid source/archive.** Do not use them to design or patch until verified.
 
 ## Separate rendering systems to audit
 
@@ -62,20 +120,20 @@ Do not assume a single draw-distance variable controls everything. Audit these i
 - Whether actor visibility and attached effects use different culling rules.
 - HUD overlays and touch targets must remain screen-space stable.
 
-## Comparison matrix (to be filled with verified evidence)
+## Comparison matrix
 
 | Subsystem | Hybrid source evidence | Active source evidence | Compatibility | Status |
 |---|---|---|---|---|
-| Camera class/owner | Pending correct-source inspection | Pending current Smali | Unknown | Open |
-| Camera zoom field | Pending | Pending | Unknown | Open |
-| Camera update/overwrite path | Pending | Pending | Unknown | Open |
-| Camera bounds/clamp | Pending | Pending | Unknown | Open |
-| Terrain culling | Pending | Pending | Unknown | Open |
-| Actor visibility/culling | Pending | Pending | Unknown | Open |
-| Spatial buckets/list | Pending | Pending | Unknown | Open |
-| Far actor rendering | Pending | Pending | Unknown | Open |
-| Attached UI/effects | Pending | Pending | Unknown | Open |
-| Map-transition behavior | Pending | Pending | Unknown | Open |
+| Camera class/owner | Correct source pending | `Le/a/a/a;`, `GameLevelRenderer` | Unknown | Active owner confirmed; Hybrid pending |
+| Camera zoom field | Correct source pending | Zoom paths exist in render method; exact fields/values pending current archive | Unknown | Partial |
+| Camera update/overwrite path | Correct source pending | Camera follow/free-camera branches and clamps documented; exact source recheck needed | Unknown | Partial |
+| Camera bounds/clamp | Correct source pending | Branch-specific clamps documented but exact values incomplete | Unknown | Partial |
+| Terrain culling | Correct source pending | `Le/a/c/a;` tile renderer; bounds details pending | Unknown | Partial |
+| Actor visibility/culling | Correct source pending | Common `Character.a(Batch)` draw; sprite-range mechanism pending | Unknown | Partial |
+| Spatial buckets/list | Correct source pending | Not mapped in camera task | Unknown | Open |
+| Far actor rendering | Correct source pending | No verified current extension | Unknown | Open |
+| Attached UI/effects | Correct source pending | Existing actor draw and renderer effects mapped separately | Unknown | Open |
+| Map-transition behavior | Correct source pending | Renderer lifecycle/transition paths need focused trace | Unknown | Open |
 | Android performance | Runtime test required | Runtime test required | Unknown | Open |
 
 ## Candidate implementation architectures (not decisions)
@@ -138,3 +196,4 @@ No current `smali.zip` was attached in this camera-research dialogue. Active sou
 ## Change log
 
 - **2026-11-25:** Created initial joint research document. Earlier claims from the incorrectly selected repository are explicitly unverified/withdrawn pending correct Hybrid source verification.
+- **2026-11-25 follow-up:** Added source-audited active renderer/camera notes from existing Hybrid research Volumes 2–3. Legacy Hybrid VR values are clearly downgraded to leads awaiting correct-source verification.
