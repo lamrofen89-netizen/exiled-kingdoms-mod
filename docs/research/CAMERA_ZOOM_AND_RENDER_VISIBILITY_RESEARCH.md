@@ -925,3 +925,26 @@ There are at least two distinct lifecycle operations:
 A future controller should treat both separately: surviving camera recreation requires external controller state, while fade-in reset policy must decide whether to reset or restore user zoom. This remains research only; no implementation authorized.
 
 - **2026-11-25 follow-up:** Inspected Hybrid `respawnMap()` and distinguished map/entity rebuild from renderer/camera recreation. Camera recreation is verified in `initializeScreen`/renderer `initialize()`, not assumed for `respawnMap()`.
+
+
+## Follow-up audit: Hybrid player-death camera lifecycle (2026-11-25)
+
+### Death is a renderer timing/fade state, not a camera recreation path
+
+Directly verified in the supplied Hybrid archive:
+
+- `Player.die()` calls `GameScreen.logDeath()`, saves/stops game state, invokes the inherited character death logic, then calls `GameLevelRenderer.markPlayerDeath()`.
+- `markPlayerDeath()` stores the current game time into renderer field `deathTime`.
+- Renderer `computeFadeFactor()` checks `fadeInStartTime` first. If no active fade-in marker exists, it uses `deathTime` to calculate the death fade.
+- During the death interval (up to two game-time units in the inspected branch), the fade factor is calculated from elapsed time. After that interval, the hardcore branch clears the death marker, saves/stops game state, clears the console and switches to the main-menu screen. The non-hardcore branch continues its renderer-side death/fade handling.
+- Renderer initialization sets both `fadeInStartTime` and `deathTime` to sentinel **-1**, and renderer initialization later resets both markers again before constructing its camera.
+
+### Camera zoom relevance
+
+The inspected death lifecycle does not itself show a camera-object recreation or direct zoom write. It is a renderer-owned fade/timing state that can temporarily alter rendering. The user zoom controller, if eventually implemented, should not mistake death/fade for ordinary gameplay camera mode; its policy should either suspend camera input/override during death handling or explicitly preserve the user setting while the renderer's death effect proceeds.
+
+### Evidence boundary
+
+This death lifecycle is verified in Hybrid. Equivalent current-obfuscated death-state mapping is still open because current class/method names and call sites require an exact trace beyond string-based searching.
+
+- **2026-11-25 follow-up:** Traced Player.die() -> GameScreen.logDeath() -> GameLevelRenderer.markPlayerDeath(), and renderer death-fade/hardcore menu behavior. Death is a fade/timing state; camera recreation/zoom writes were not established in this path.
