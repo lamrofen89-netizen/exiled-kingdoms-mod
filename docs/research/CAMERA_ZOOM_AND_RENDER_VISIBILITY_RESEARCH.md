@@ -768,3 +768,36 @@ A future zoom controller should be state-aware rather than a simple unconditiona
 No implementation or patch is authorized yet.
 
 - **2026-11-25 follow-up:** Confirmed Hybrid conversation and MobIntro camera-focus branches in the renderer; these are additional override states to account for in a future state-aware zoom controller.
+
+
+## Follow-up audit: Hybrid zoom and outdoor fog-of-war semantics (2026-11-25)
+
+### Exact branch behavior from GameMapRenderer.renderMap()
+
+The zoom-dependent branch was traced beyond the condition. In the inspected tile loop:
+
+- The renderer defines a threshold value **zoom == 1.0** and Manhattan tile-distance threshold **12**.
+- If camera zoom is exactly 1.0, the cell is eligible for the fog-of-war update only when its Manhattan distance from the player is **less than 12**.
+- If zoom is **not exactly 1.0**, the distance comparison branch is bypassed and the code proceeds to the outdoor-map check and writes the current cell into `GameMap.fogOfWar`.
+- The update is additionally guarded by surrounding map/tile-loop conditions and `GameMap.outdoor`; it is not a universal write for every map tile.
+
+### Confirmed consequence / interpretation
+
+This is not merely a visual fog rendering branch. It writes the map's fog/exploration state array. Therefore a custom zoom value other than exactly 1.0 can change which outdoor tiles are marked explored as the renderer iterates visible tiles. In the audited branch, the 12-tile Manhattan restriction is active at zoom 1.0 but bypassed for other zoom values.
+
+This may be intentional behavior for Hybrid camera system, but its intent is not established by code alone. It is a potential gameplay side effect and must be considered separately from camera projection and terrain culling. A future zoom implementation must test exploration/fog behavior at every proposed zoom value and should not assume zoom changes are cosmetic.
+
+- **2026-11-25 follow-up:** Traced the full branch and confirmed zoom != 1.0 bypasses the Manhattan-distance restriction before the outdoor fog-of-war cell write.
+
+## Follow-up audit: lifecycle transition calls in Hybrid (2026-11-25)
+
+Additional direct source references:
+
+- `GameHud$17` calls `startLevelFadeIn()` and then `GameScreen.respawnMap()` in its recovery path.
+- `InnWindow` calls `startLevelFadeIn()` and then `respawnMap()` in its relevant transition path.
+- `ScriptedAction` contains more than one path calling `startLevelFadeIn()` around `respawnMap()` and other scripted map/recovery operations.
+- `GameScreen.respawnMap()` is an explicit map rebuild/reload routine. Its full effects on renderer instance, camera object, actor list and save state still require a separate trace.
+
+The lifecycle reset callers are therefore not limited to ordinary level entry. Scripted actions and UI recovery/transition flows also invoke the fade-in reset. The current source's analogous obfuscated reset callers still need a complete caller map.
+
+- **2026-11-25 follow-up:** Confirmed additional ScriptedAction reset/respawn call sites; lifecycle map remains incomplete.
