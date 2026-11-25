@@ -60,3 +60,19 @@ Architecture implications:
 - The 96x96 grid and 32-unit cells are not a hard rendering-distance limit by themselves; the native actor admission range is the axis-distance check. However, expanding admission into existing native buckets would change shared visibility behavior and is not acceptable for the render-only design.
 
 Research only; no implementation or runtime tests performed.
+
+
+## Native admission range as a clean deduplication boundary (2026-11-25)
+
+The current renderer's actor-bucket rebuild method `a(ArrayList<MapSprite>)V` was inspected directly:
+- Android branch sets native admission range to `0x120` (288 world units); alternate Hybrid/desktop branch sets `0x1C0` (448).
+- Admission is a strict axis-aligned square: `abs(actor.x-player.x) < range AND abs(actor.y-player.y) < range`.
+- Actors admitted to this native square are added to near-list `n` and the native 96x96/32-unit buckets. Actors outside it are not added to the native buckets.
+- Bucket cell uses `(actor.x+8)/32` and `(actor.y-24)/32`, then clamps each coordinate to 0..95.
+- Native bucket rebuild resets `visibleToPlayer=false` for admitted actors.
+
+Design consequence: the native admission square itself can serve as a geometric deduplication boundary for a future supplemental candidate scan. Supplemental candidates would be dynamic NPCs in the camera-expanded traversal area but outside the native admission square. This avoids needing to inspect or alter `visibleToPlayer` for duplicate detection. It does not solve depth placement by itself: the supplemental draw must still be integrated with the tile traversal at the correct actor-depth point, and must not be called twice at both native bucket draw sites.
+
+The renderer uses the same 32-unit cell convention for actor bucket assignment and tile traversal coordinates (player/map tile coordinate conversion divides by 32). This supports a possible render-only grid keyed by map cell, but the exact supplemental draw hook/call cadence and layer semantics remain unresolved.
+
+Research only; no implementation or runtime tests performed.
