@@ -452,3 +452,29 @@ Directly verified in the supplied Hybrid archive:
 The supplied current Android baseline and supplied Hybrid source match in the main actor-visibility architecture and constants: 0.2 game-time refresh, 288 Android/mobile range, 448 desktop/platform branch, 96×96 bucket grid, 32-unit cell scale. Differences in obfuscated/platform gate implementation do not alter the verified Android/mobile numerical path.
 
 - **2026-11-25 follow-up:** Confirmed Hybrid visibility refresh interval and audited direct list/bucket references; no farther actor extension found in the inspected renderer path.
+
+
+## HUD mode transitions: explicit camera zoom resets in both archives
+
+Directly verified in both supplied archives.
+
+### Current mod (obfuscated source)
+
+- `smali/e/a/d/y$o.smali` and `smali/e/a/d/y.smali` contain HUD mode transition callbacks.
+- Both transition paths set `GameLevelRenderer` camera zoom to **1.0** before/alongside changing HUD mode and game pause state.
+- This is an explicit reset in the HUD transition callback, separate from the per-frame camera normalization.
+
+### Hybrid (deobfuscated source)
+
+- `smali/net/fdgames/UI/GameHud$6.smali` and `GameHud.smali` contain corresponding HUD mode transition paths.
+- Both set `GameLevelRenderer.orthographicCamera.zoom` to **1.0** and update pause/mode/UI state.
+
+### Implication for future zoom controller
+
+A custom normal-gameplay zoom state would be reset to 1.0 when these HUD mode transitions execute, in both implementations. A later implementation must explicitly decide whether zoom is:
+- intentionally reset on HUD mode transition; or
+- saved/restored around that transition, with a state-aware hook that does not override overview or scripted zoom.
+
+This reset is now a confirmed transition-level overwrite, not merely a suspected frame-loop conflict.
+
+- **2026-11-25 follow-up:** Verified explicit zoom-to-1.0 reset in both current and Hybrid HUD mode transition callbacks.
