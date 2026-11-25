@@ -219,3 +219,38 @@ The original CharacterWindow is also used for shop interactions. The sale action
 | Standard Hero ↔ Companion exchange via CharacterWindow | Mode 1 Hero bag and mode 4 NPCBagLootable are supported by Tooltip bridge + ItemPreviewTable | Not tested |
 | Shop sale selection via CharacterWindow | Hero bag mode 1 supported by Tooltip bridge + ItemPreviewTable; sold item status removal bridge found | Not tested |
 | Custom Grimoire Exchange section | Icon/count only; no Forge presentation or Tooltip call | Not tested; potential display gap/intentional compact design |
+
+## CharacterWindow open-context inventory
+
+A caller scan of `CharacterWindow.a(mode, Lootable)` and `a(mode, Lootable, Character)` found these current-source contexts:
+
+- `GameHud` interaction with `Shop` (`y.smali`, method `a(Shop)`).
+- Companion bag exchange via `NPCBagLootable` (`GrimoireV5$ExchangeOpener`).
+- Map containers (`MapContainer`).
+- Ground `Loot` objects.
+- Activable-owned Lootable containers.
+- ScriptedAction-created Lootable windows.
+- Vault / vault2 / vault3 / vault4 WorldContainer contexts.
+- Several dialog/input listeners route to these container openers.
+
+The selected Tooltip bridge's mode 4 reads the active `Lootable` physical slot and backing `Items`, verifies the itemId in both, and reads Forge level. This is the common static mechanism for container-side selected item display; all caller contexts above still require runtime checks by representative UI scenario.
+
+## Name builder scan (current archive)
+
+A scan of direct `Rules.d(itemId)` item-name calls in UI-related Smali found:
+- `ItemPreviewTable` (CharacterWindow preview, Forge-aware adapter).
+- `ForgeWindow.showSelected()` (base title; separate Forge +N badge/current-level line).
+- `GrimoireGearV5.showCard()` (custom Forge suffix).
+- `GrimoireCompanionGearV5.buildSelectedCard()` (custom Forge suffix).
+Other direct calls found were in non-item-display contexts (plant naming, GameLog, reward, AI potion logic).
+
+A scan for direct `Rules.Item.name` field reads in UI Smali found none. Calls to Item string getters `b()/c()/d()` are limited to the Hero and Companion item-card builders in this archive. This is a search-based result, not a proof that no hidden/inlined display builder exists.
+
+## Updated runtime test shortlist
+
+1. Hero Grimoire selected backpack card (name suffix + enhanced stats + Tooltip).
+2. Companion Grimoire selected bag card (independent card builder).
+3. Standard CharacterWindow Hero ↔ Companion exchange (mode 1 and mode 4).
+4. Shop sale selection (Hero bag item; sale-status transfer/removal behavior).
+5. Representative world/map container and Ground Loot selected-item preview (mode 4). Ground Loot transfer/suffix is already runtime-confirmed; only the display path needs a new check if necessary.
+6. Custom GrimoireExchangeV5 icon/count grid: decide whether missing Forge presentation is intentional or needs a narrow presentation addition after user runtime confirmation.
