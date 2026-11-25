@@ -948,3 +948,46 @@ The inspected death lifecycle does not itself show a camera-object recreation or
 This death lifecycle is verified in Hybrid. Equivalent current-obfuscated death-state mapping is still open because current class/method names and call sites require an exact trace beyond string-based searching.
 
 - **2026-11-25 follow-up:** Traced Player.die() -> GameScreen.logDeath() -> GameLevelRenderer.markPlayerDeath(), and renderer death-fade/hardcore menu behavior. Death is a fade/timing state; camera recreation/zoom writes were not established in this path.
+
+
+## Follow-up audit: Hybrid load-game and scripted recovery fade/reset paths (2026-11-25)
+
+### Serializer.LoadGame path
+
+Direct inspection of `Serializer` around the `LoadGame()` flow confirms:
+- Saved `GameLevelData` is loaded into the singleton.
+- If the loaded level data is flagged as invalid, the code calls `GameScreen.respawnMap()` to rebuild without the bad level-data instance.
+- Sprite caches and faction state are reset/rebuilt.
+- Explored tiles and message queue are restored as applicable.
+- Near the end of the load flow, `GameLevelRenderer.startLevelFadeIn()` is called.
+- HUD skill buttons and window state are refreshed afterward.
+
+This establishes that **load-game is a fade-reset path**, but the inspected call is not itself camera recreation. Camera replacement remains tied to renderer/screen initialization.
+
+### Scripted recovery / sleep path
+
+In `ScriptedAction`:
+- The sleep/recovery action calls `GameLevel.sleep(...)`, then `startLevelFadeIn()`, then `GameScreen.respawnMap()`, followed by area-visit cleanup.
+- Another scripted entry/relocation path obtains map entry coordinates, calls `startLevelFadeIn()`, then changes player coordinates. The inspected region does not show a camera object being recreated there.
+
+### Screen initialization: new-game and respawn branches
+
+`GameScreen.initializeScreen(Transition)` is the larger transition/new-area path:
+- Marks transition state and updates the target area.
+- Saves previous level state when applicable.
+- Clears/reloads level data and map state.
+- Constructs a new `GameLevel`.
+- Branches between load/respawn handling and new-area initialization, with `respawnMap()` used in the relevant paths.
+- Refreshes HUD/layout and calls `GameLevelRenderer.initialize()`, which recreates camera and map-renderer objects.
+
+### Lifecycle classification updated
+
+| Event | Map/game data | Fade/reset | Camera object |
+|---|---|---|---|
+| Load saved game | Loads level data; invalid data may trigger map rebuild | `startLevelFadeIn()` | Not recreated by the direct fade call |
+| Scripted sleep/recovery | Sleep + `respawnMap()` | `startLevelFadeIn()` | Recreation not shown |
+| Scripted relocation | Player coordinates changed to entry coords | `startLevelFadeIn()` | Recreation not shown |
+| New area / transition setup | Saves old area, clears/reloads data, constructs GameLevel | Renderer initialization/fade | Recreated by `GameLevelRenderer.initialize()` |
+| Death | Player death/save flow, records `deathTime` | Death fade state | No direct camera recreation/zoom write shown |
+
+- **2026-11-25 follow-up:** Traced Serializer.LoadGame fade reset, ScriptedAction sleep/recovery and relocation paths, and GameScreen area initialization branches.
