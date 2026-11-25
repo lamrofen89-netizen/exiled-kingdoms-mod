@@ -76,3 +76,18 @@ Design consequence: the native admission square itself can serve as a geometric 
 The renderer uses the same 32-unit cell convention for actor bucket assignment and tile traversal coordinates (player/map tile coordinate conversion divides by 32). This supports a possible render-only grid keyed by map cell, but the exact supplemental draw hook/call cadence and layer semantics remain unresolved.
 
 Research only; no implementation or runtime tests performed.
+
+
+## Camera-derived tile traversal rectangle and loop ordering (2026-11-25)
+
+Additional direct inspection of current renderer `Le/a/c/a;->e()V` around the traversal setup and nested loops:
+
+- The renderer transforms camera/view rectangle corner points through its map-coordinate conversion helper, then converts the resulting coordinates to tile indices using the current tile scale.
+- The derived tile bounds include a small safety expansion (approximately two tile indices on relevant edges) before clamping.
+- Bounds are clamped against current map width/height, so traversal does not intentionally iterate tile indices outside the loaded map.
+- Traversal uses nested loops: outer row index `v9` advances from the starting row bound toward the row end; inner column index `v12` advances from the starting column through the inclusive upper column bound. Each inner iteration processes tile/layer work for that coordinate.
+- Zoom-dependent behavior is explicitly checked in traversal: when camera zoom is not exactly 1.0, the native player-relative tile-distance optimization is bypassed. Terrain traversal can therefore expand with zoom while actor admission remains fixed at its native square.
+
+Implication: the tile loop offers repeated coordinate-level insertion opportunities, better than a final pass for depth ordering. However, the supplemental render-only grid must establish which of the two native bucket-draw sites corresponds to each layer/depth phase and must not draw the same supplemental cell twice. Loop order alone does not prove the correct actor insertion point.
+
+Research only; no implementation or runtime tests performed.
