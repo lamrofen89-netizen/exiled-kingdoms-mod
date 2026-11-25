@@ -254,3 +254,50 @@ The isometric renderer `Le/a/c/a;` does not contain a direct `setView` or named 
 3. Inspect the remaining camera branches (map overview, transitions and mode switching) and list every zoom write.
 4. Obtain the exact Hybrid source archive `smali_EK_Hybrid.zip` from the prior audit context. Its recorded SHA-256 is `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`, but the archive itself is not currently present in the Library/Project files, so Hybrid camera/render claims cannot yet be revalidated.
 5. Only after these source checks, propose a hook architecture: independent zoom override state; zoom limits per camera mode; coordinated terrain bounds; actor far-list extension only if proven necessary. No code patch yet.
+
+
+## Follow-up direct source trace: terrain culling and zoom branches
+
+### Terrain culling bounds are camera-derived
+
+Directly verified in the current Library Smali baseline `smali(20261125-091356).zip` (SHA-256 `2812c629d416dcd9da6caba1439b73892a6c7a791618622ec4386b9d02b53147`):
+
+- The isometric renderer `Le/a/c/a;` extends `Lcom/badlogic/gdx/s/j/k/a;`, source attribute `BatchTiledMapRenderer.java`.
+- The parent renderer method `a(OrthographicCamera)V` sets the Batch projection matrix from camera `combined`, then calculates its culling rectangle `d` from the camera viewport width/height multiplied by `camera.zoom` and the camera's orientation/up-vector components.
+- The resulting rectangle is centered on camera position and stored in the parent renderer's `d: Rectangle` field. Therefore, this terrain/tile culling bounds path is already viewport-and-zoom-derived; it is not a fixed actor-range constant.
+- The isometric renderer's map-layer draw method `e()V` reads the rectangle's `x`, `y`, `width`, and `height`, transforms its corners through the renderer's isometric coordinate conversion, and derives tile index bounds. This confirms that terrain draw bounds flow from the parent rectangle into tile-range selection.
+
+**Implication:** terrain range likely expands automatically with camera zoom through the parent culling rectangle. The exact tile-index padding and layer-specific offsets still need completion of the trace. A separate terrain multiplier may not be required for the first camera-zoom experiment, unlike actor visibility.
+
+### Camera zoom assignments found in the current renderer
+
+Direct scan of every `OrthographicCamera.zoom` read/write in `Le/a/a/a;`:
+
+1. Constructor/init path assigns **1.8** before returning.
+2. The map/overview state (`Le/a/d/y;->p()I == 1`) assigns zoom from config `Le/a/c/b;->d` divided by 12 and calls `GameLevel.b(true)`.
+3. HUD/free-camera branch eases zoom down toward **0.75** at `0.33 × frame delta`, with a guard that only applies while zoom is above the target.
+4. Ordinary camera branch clamps zoom to **1.5** if above that limit, then eases zoom toward **1.0** at `0.33 × frame delta` when below 1.0, or eases downward toward 1.0 when above 1.0. This is a per-frame overwrite/normalization path.
+
+These paths are state-dependent. A persistent user zoom cannot simply write the camera field once; it must avoid fighting the normal branch and preserve overview/free-camera behavior.
+
+### Meaning of the actor-range flag remains unresolved
+
+The 448-unit actor range is selected by `Lnet/fdgames/ek/ExiledKingdoms;->h:Z`. Direct source scan shows:
+- The field is static and initialized true in the declaration.
+- The platform/application constructor contains a conditional initialization path that can set it false; it is not visibly assigned by the actor renderer itself.
+- Its meaning is not established by the current trace. It must not be labeled as a zoom, quality, or visibility setting without tracing the constructor conditions and related settings.
+
+### Updated research conclusions
+
+- **Terrain culling:** camera-derived; zoom is included in the parent renderer's culling rectangle, then the isometric renderer converts rectangle corners into tile index ranges.
+- **Actor culling:** separate fixed axis-aligned player-distance filter (288 or 448 world units), rebuilt on a 0.2 game-time interval.
+- **Camera:** actively normalized each frame according to mode, with an initial 1.8 value, overview config path, free-camera 0.75 target, and ordinary 1.0 target / 1.5 upper clamp.
+- **First implementation architecture hypothesis (not authorization):** a state-aware zoom controller may be sufficient to expand terrain naturally, but actor visibility still needs a coordinated extension. Do not modify terrain culling unless testing or the remaining tile-bound trace reveals a separate cap/padding limit.
+
+### Remaining open trace
+- Complete the isometric rectangle-corner transform and tile-bound padding/offset calculations.
+- Identify the semantic purpose and initialization conditions of `ExiledKingdoms.h`.
+- Trace state transitions into/out of map overview and HUD/free-camera modes, including whether zoom values are restored or overwritten.
+- Verify Hybrid source/archive before compatibility comparison.
+
+- **2026-11-25 follow-up:** Added direct source evidence for parent terrain culling and all currently located camera zoom assignments in the active renderer.
