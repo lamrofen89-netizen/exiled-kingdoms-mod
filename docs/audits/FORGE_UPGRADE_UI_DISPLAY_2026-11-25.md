@@ -84,21 +84,21 @@ The badge helpers use read-only presentation adapters that validate the physical
 
 ## Current static map / confidence
 
-| UI path | Forge name | Badge | Tooltip | Static status | Runtime |
+| UI path | Forge name | Badge | Tooltip / stats | Static status | Runtime |
 |---|---|---|---|---|---|
-| CharacterWindow selected item / preview | ItemPreviewTable + ForgeItemPresentation | N/A | ItemPreview Tooltip receives level | Hook found; modes 1/2/4 supported | Not tested as a full matrix |
-| Hero backpack card | CharacterWindow mode 1 | N/A | Bridge verifies physical Items slot | Static path found | Not tested in this audit |
-| Hero equipment Tooltip | CharacterWindow mode 2 | GearSlot badge resolver | Bridge verifies equipment slot | Static path found | Not tested in this audit |
-| Hero equipment slots | N/A | ForgeBadgeResolver + renderer | Shared CharacterWindow Tooltip path | Static path found | Not tested in this audit |
-| Companion selected card | ForgeItemPresentation | N/A | Companion-specific Tooltip path requires tracing | Static path found | Not tested |
-| Companion equipment | N/A | ForgeCompanionBadge | Companion Tooltip path requires tracing | Static path found | Not tested |
-| Companion bag | N/A | ForgeCompanionBadge | Companion Tooltip path requires tracing | Static path found | Not tested |
-| Companion quickbar | N/A | ForgeCompanionBadge | Tooltip path not yet traced | Static badge path found | Not tested |
-| Hero quickbar | Not yet established | Not yet established | Not yet established | Open | Not tested |
-| Exchange/transfer | Not yet established | Not yet established | Not yet established | Open | Not tested |
-| Sale/merchant | Not yet established | Not yet established | Not yet established | Open | Not tested |
-| World/container windows | CharacterWindow mode 4 appears to cover Lootable preview; caller contexts still need tracing | Unknown for all container UI | Bridge mode 4 found | Partial | Ground Loot runtime checkpoint only |
-| Forge window | Separate Forge integration classes exist; full window path not yet mapped | Forge-specific presentation exists | Forge-specific path not fully mapped | Open | Not tested |
+| CharacterWindow selected item / preview | ItemPreviewTable + ForgeItemPresentation | N/A | Tooltip receives level; armor/damage bonuses and weapon endpoints adjusted | Static PASS for bridge modes 1/2/4 | Not full matrix |
+| Hero backpack selected card | GrimoireGearV5.showCard() suffix | N/A | Forge level passed into bonus/stat lines | Static PASS | First runtime test pending |
+| Hero equipment slots | N/A | ForgeBadgeResolver + renderer | CharacterWindow mode 2 bridge | Static PASS | Not tested |
+| Hero Quickbar | N/A | Resolver area 3, validates binding and source owner | Tooltip context not independently mapped | Static PASS for badge | Not tested |
+| Companion selected card | ForgeItemPresentation suffix | N/A | Custom companion card receives Forge level for stat presentation | Static PASS | Not tested |
+| Companion equipment | N/A | ForgeCompanionBadge | Custom companion card path | Static PASS | Not tested |
+| Companion bag | N/A | ForgeCompanionBadge | Custom companion card path | Static PASS | Not tested |
+| Companion Quickbar | N/A | ForgeCompanionBadge | Tooltip context not independently mapped | Static PASS for badge | Not tested |
+| Standard Hero↔Companion exchange | CharacterWindow ItemPreviewTable modes 1/4 | N/A | Bridge supports Hero bag and NPCBagLootable | Static PASS | Not tested |
+| Sale / merchant selection | CharacterWindow Hero bag mode 1 | N/A | ItemPreview Tooltip supported; ShopSaleItemRecordBridge found for sale removal | Static PASS | Not tested |
+| World / map containers, Activable, Loot, Vault | CharacterWindow mode 4 selected Lootable side | N/A | Bridge validates Lootable slot + backing Items | Static PASS for common path | Ground Loot transfer/name runtime checkpoint; other contexts not tested |
+| Custom GrimoireExchangeV5 section | None (icon/count only) | None | No Tooltip call found | Potential display gap / intentional compact UI | Not tested |
+| Forge window | Base name; Forge level shown separately | Separate +N badge and current-level line | ForgeParameterBridge preview | Static PASS | Not tested |
 
 ## Important caveats
 
