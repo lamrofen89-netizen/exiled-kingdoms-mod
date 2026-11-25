@@ -583,3 +583,38 @@ A separate zoom read in `GameMapRenderer.renderMap()` is not a terrain draw-rang
 Both archives use camera-derived terrain culling bounds rather than a confirmed global terrain-distance multiplier. The active renderer has a documented 2-tile padding; Hybrid's renderMap calculates transformed viewBounds and uses layer-specific padding offsets. No 2.6/4/6/9 terrain multiplier has been confirmed in the supplied Hybrid renderer.
 
 - **2026-11-25 follow-up:** Audited Hybrid inherited camera bounds, layer-specific tile padding, and a zoom-dependent fog-of-war branch; terrain multiplier claims remain unsupported.
+
+
+## Follow-up audit: current-mod collector and camera reset lifecycle (2026-11-25)
+
+### Current-mod actor/sprite collector is now mapped
+
+Directly verified in the supplied current archive (`smali.zip`, SHA-256 `2812c629d416dcd9da6caba1439b73892a6c7a791618622ec4386b9d02b53147`):
+
+- The renderer receives `GameLevel.d`, a static `ArrayList<MapSprite>`, through `Le/a/a/a;` render method `a(F)V` and calls `Le/a/c/a;->a(ArrayList)V`.
+- `GameLevel.d` is rebuilt by `GameLevel.a()V`; it is assigned from `GameLevelData.y()`.
+- `GameLevelData.y()` constructs the list from the same categories directly verified in Hybrid: mapItems, mapEffects, NPCs, loots, plants, traps, staticNPCs, projectiles, then appends Player.
+- The collector also removes destroyed entries from category collections before assembling the common list. Loot destruction invokes the mod's `GroundLootBridge` callback before removing the destroyed Loot object.
+- The current renderer then filters this complete collected list using its independent near-range check and populates list/buckets.
+
+### Collector comparison: current and Hybrid align in category coverage
+
+The current obfuscated collector has now been mapped directly and its category coverage matches the Hybrid collector audit. The source method names differ, but this particular input-list architecture is compatible at the conceptual level: both collect multiple sprite categories into a common list, then the renderer applies a separate distance filter.
+
+**Design caution remains:** extending far-range rendering should be category-aware. A broad far-render path could expose distant loot, traps, projectiles, map effects or plants, not only monsters/NPCs. Category policy must be decided before implementation.
+
+### Camera lifecycle: level entry/reset
+
+Direct scan of all camera zoom writes in the main renderer classes confirms the shared reset pattern:
+- Current mod renderer `Le/a/a/a;->a()V` initializes camera zoom to **1.8**.
+- Hybrid `GameLevelRenderer.startLevelFadeIn()V` initializes camera zoom to **1.8**.
+- Both frame render methods contain mode-specific zoom normalization/assignment, so the 1.8 initialization value is not a persistent gameplay target; the normal render path subsequently applies its own state rules.
+- HUD mode transition callbacks in both archives explicitly set zoom to **1.0** (documented in the preceding section).
+
+The complete lifecycle of all level-change, death/reload and scripted-camera transitions is not yet closed. This section confirms the renderer entry/fade-in reset and mode callback reset only; do not claim save persistence or a universal reset policy.
+
+### Current camera research design implication
+
+A future user zoom feature likely needs an independent target/state and a state-aware application point in the ordinary gameplay camera branch, with explicit policy for HUD mode transitions and level-entry resets. The collector audit also indicates a potential renderer-only far-range list can be derived from the same complete sprite input, but it must filter by intended sprite categories and avoid changing the shared gameplay visibility field.
+
+- **2026-11-25 follow-up:** Mapped current `GameLevelData.y()` sprite categories, confirmed current/Hybrid collector category parity, and verified renderer level-entry zoom resets to 1.8 in both archives.
