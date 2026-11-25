@@ -197,3 +197,60 @@ No current `smali.zip` was attached in this camera-research dialogue. Active sou
 
 - **2026-11-25:** Created initial joint research document. Earlier claims from the incorrectly selected repository are explicitly unverified/withdrawn pending correct Hybrid source verification.
 - **2026-11-25 follow-up:** Added source-audited active renderer/camera notes from existing Hybrid research Volumes 2–3. Legacy Hybrid VR values are clearly downgraded to leads awaiting correct-source verification.
+
+
+## Current Smali audit: 2026-11-25 baseline (first direct verification)
+
+Archive materialized from the project Library and inspected with Python:
+- File: `smali(20261125-091356).zip`
+- SHA-256: `2812c629d416dcd9da6caba1439b73892a6c7a791618622ec4386b9d02b53147`
+- ZIP entries: 4,971; ZIP integrity: passed.
+- This is a current Library archive, but it should still be treated as the current source baseline only if the user confirms it is the intended working archive before code changes.
+
+### Main renderer: zoom is actively managed every frame
+
+Verified in `smali/e/a/a/a.smali`, source `GameLevelRenderer.java`, descriptor `Le/a/a/a;`, method `a(F)V`:
+- Camera field `g` is `OrthographicCamera`.
+- The renderer's frame method performs camera follow and mode-dependent zoom adjustment before `camera.update()`.
+- In the HUD/free-camera branch, camera Y is offset using a HUD-provided value and a static scale, and zoom is gradually reduced toward **0.75** at `0.33 × delta` per frame, guarded by a comparison.
+- In the ordinary branch, zoom is capped at **1.5** and eased toward **1.0** at `0.33 × delta` per frame. The exact branch is selected by HUD/free-camera state.
+- Another branch sets zoom from a map/configuration integer divided by 12; this is an automap/overview path and must be traced separately before altering it.
+- The method then calls `OrthographicCamera.update()`.
+
+**Conclusion:** zoom is not a stable value that can safely be set once. A user override would need a state-aware hook that respects the existing free-camera, HUD, map overview and transition behavior. The ordinary branch's 1.0–1.5 behavior and the free-camera 0.75 target are not global settings and should not be replaced indiscriminately.
+
+### Active actor range and spatial bucket grid — directly verified
+
+Verified in `smali/e/a/c/a.smali`, source `ADTIsometricTiledMapRenderer.java`:
+- Renderer keeps a public near-visible list `n: ArrayList<MapSprite>` and a private 2D bucket array `o: ArrayList<MapSprite>[96][96]`.
+- Bucket cell size is 32 world units; coordinates are assigned using `(x + 8) / 32` and `(y - 24) / 32`, then clamped to grid indices 0..95.
+- Before rebuilding, the renderer clears the near list and every bucket.
+- It uses a game-time refresh marker `p` and static refresh interval `H = 0.2`; rebuild occurs when current GameLevel time exceeds the marker plus this interval.
+- Actor candidates are filtered by absolute X and Y distance from Player independently, not by Euclidean radius.
+- Normal range constant is **288 world units** (`0x120`). When static `ExiledKingdoms.h` is true, range is **448 world units** (`0x1c0`). The semantic name of this flag is not yet confirmed; do not assume it is a zoom setting.
+- Accepted actors are appended to `n`, assigned into a bucket, and have `MapSprite.visibleToPlayer` set false during the rebuild. Bucket draw method `a(II)V` sets the selected sprites' visibility flag true and invokes their draw method.
+- The grid/list rebuild is independent of the camera's zoom field. Camera zoom can therefore expose an area outside the actor candidate range.
+
+**Confirmed mismatch risk:** ordinary camera zoom changes the viewport, while actor inclusion is bounded by an independent fixed axis-aligned Player-distance filter (288, or 448 under the unknown flag). Thus zooming out can show terrain beyond the actor range and make NPCs/monsters pop into view near the boundary. This is a source-supported explanation for the behavior described by the user, though runtime reproduction on the current build is still required.
+
+### Terrain culling status
+
+The isometric renderer `Le/a/c/a;` does not contain a direct `setView` or named `viewBounds` field in the inspected Smali. Its superclass is a LibGDX renderer base, and the terrain/tile view-culling implementation is not yet traced. Do not assume the actor bucket range is also the terrain draw range.
+
+### Current comparison status
+
+| Subsystem | Current active source | Hybrid | Status |
+|---|---|---|---|
+| Camera owner | `Le/a/a/a;` / `GameLevelRenderer` | Correct source pending | Active confirmed |
+| Zoom management | Per-frame branches; 0.75 free-camera target, ordinary 1.0–1.5 easing/clamp, separate map overview branch | Correct source pending | Active confirmed, exact all-branch map incomplete |
+| Actor near range | 96×96 grid; 32-unit cells; 288 default / 448 under unknown flag; axis-aligned distance | Correct source pending | Active confirmed |
+| Actor refresh | Game-time marker, interval 0.2 | Correct source pending | Active confirmed |
+| Terrain culling | Superclass/map renderer path not traced | Correct source pending | Open |
+| Far actor extension | No active far extension identified in this class | Correct source pending | Open |
+
+### Next technical steps
+1. Trace the parent renderer and terrain culling/view-bound method used by the current isometric map renderer.
+2. Trace the unknown `ExiledKingdoms.h` flag and determine what setting enables the 448 range.
+3. Inspect the remaining camera branches (map overview, transitions and mode switching) and list every zoom write.
+4. Obtain the exact Hybrid source archive `smali_EK_Hybrid.zip` from the prior audit context. Its recorded SHA-256 is `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`, but the archive itself is not currently present in the Library/Project files, so Hybrid camera/render claims cannot yet be revalidated.
+5. Only after these source checks, propose a hook architecture: independent zoom override state; zoom limits per camera mode; coordinated terrain bounds; actor far-list extension only if proven necessary. No code patch yet.
