@@ -175,3 +175,18 @@ No additional independent UI name builder was identified from these direct Forge
 ## Updated candidate runtime sequence
 
 The static Hero and Companion card builders both have Forge suffix and stat-level integration. To avoid testing an already-confirmed transfer path, the first runtime scenario should be **Hero Grimoire selected backpack item card**, checking name suffix, weapon/armor improved stat lines, Tooltip consistency and vanilla item behavior. Companion card is the next comparison scenario, because its Tooltip is a separate builder.
+
+## Exchange section discovered
+
+`GrimoireV5.chapterFor()` creates `GrimoireExchangeV5` for the EXCHANGE section. The Hero Grimoire's `openExchange()` navigates into this Companion Grimoire section.
+
+Current class: `smali/net/fdgames/UI/Windows/GrimoireExchangeV5.smali`.
+
+Static observations:
+- `buildSide()` draws each non-empty slot using item icon and stack count only. It does not build an item-name label, Forge suffix, Forge badge, or Tooltip.
+- The slot listener's tap routes to `transferSlot(slot, companionSide)`; long-press on the companion side routes to `useSlot(slot)`. There is no Tooltip call in the listener.
+- No Forge-related call was found in `GrimoireExchangeV5` or its `SlotListener`.
+
+**Potential display gap (static finding, runtime not tested):** Exchange currently has icon/count-only slot presentation, so it cannot show Forge level through name, badge, or Tooltip in its grid. This may be an intentional compact transfer UI. Mark as NOT TESTED / potential gap, not a confirmed defect, until the user checks whether any other UI layer presents details for the selected exchange item.
+
+This is a distinct UI presentation path and should remain in the audit matrix.
