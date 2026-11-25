@@ -306,3 +306,46 @@ Result: **NOT TESTED**. This scenario is selected as the first runtime checkpoin
 - No crash or regression observed: PASS.
 
 This closes the Hero Grimoire selected-card path. No code change was needed. Continue with the Companion Grimoire selected bag card as the next runtime scenario; do not re-test TEST 01 unless a regression is reported.
+
+
+## Runtime Test 02 — Companion Grimoire selected item card
+
+**User-confirmed: PASS.** Companion selected-card Forge presentation is working. This closes the selected-card checkpoint; no patch was needed.
+
+## Runtime Test 03 — Grimoire exchange transfer behavior and Forge preservation
+
+**User runtime report:**
+- Forge-enhanced names/descriptions remain correct in Hero and Companion backpack/equipment UI.
+- Single-item transfer works and preserves Forge presentation/status.
+- Hero → Companion mass transfer is defective: the selected quantity is added to Companion, but Hero loses only one item (or the source item remains in the tested case).
+- Companion → Hero supports only single-item transfer; there is no quantity selector. This is an absent feature, not a failed mass-transfer test.
+- There is no separate “standard exchange gameplay window” in this context. The exchange being tested is the custom Grimoire exchange UI; CharacterWindow is a technical component/path, not a separate user-facing window.
+
+### Log evidence (item_manager_debug_1.txt)
+
+The five HERO_TO_COMPANION_STORE operations (opId 13–17) all identify the same Hero physical source slot 16, itemId 503, InstanceId 246 in HTC_SOURCE_BEFORE. Companion additions are successful and land in destination slots 14, 15, 16, 17, and 18 respectively. The post-removal snapshots show Hero slot 16 still holding item 503/InstanceId 246 after each operation. The final snapshot also exposes a stale ItemRecord at physically empty Hero slot 19 (record itemId 503, InstanceId 248), which is a separate consistency symptom requiring investigation. This log evidence confirms repeated destination adds without successful removal of the exact source in this test; it does not by itself prove the exact value or mutation point of static selection field Y0.
+
+### Current-source call path (verified against uploaded archive SHA-256 2812c629d416dcd9da6caba1439b73892a6c7a791618622ec4386b9d02b53147)
+
+smali/e/a/d/e/h.smali, private a(I):
+- Gets the selected itemId once through v().
+- For the ordinary/non-WorldContainer branch, each loop iteration obtains the destination Items, starts HeroToCompanionTransferBridge.begin(...), calls ContainerItemIdentityTransfer.begin(...), then Lootable.b(itemId).
+- If add succeeds, calls ContainerItemIdentityTransfer.finish(...); if it returns true, reads static Y0 and calls Items.j(Y0), then HeroToCompanionTransferBridge.finish(...).
+- ContainerItemIdentityTransfer.begin() explicitly accepts MapContainer, WorldContainer, and Ground Loot, and does not arm for the Companion NPCBagLootable path. Therefore for this exchange it is inactive and its finish() returns true without validating/removing anything.
+- HeroToCompanionTransferBridge.begin() searches the Hero Items for the first physical slot matching itemId and captures that slot/InstanceId. Its finish() checks whether the captured source slot is actually empty; the log shows HTC_SOURCE_STILL_PRESENT for the tested source.
+
+### Investigation status / correction to prior chat conclusions
+
+- Confirmed defect: mass Hero → Companion adds the selected quantity to Companion but does not remove the corresponding source instances in the test; source slot 16 remains present across all five operations.
+- Strong suspect: the ordinary Companion exchange branch's physical removal uses Items.j(Y0), while Y0 is a static selection field. The exact UI-to-physical slot mapping and whether/how Y0 changes during the loop are not yet proven. Do not claim a confirmed Y0=2, Y0=19, or a root cause from uncorrelated REMOVE_SLOT mutation lines; those earlier conclusions in chat were premature.
+- ShopSaleItemRecordBridge.removeSoldItem() / Items.i(itemId) belongs to the WorldContainer branch and is not the ordinary Companion exchange path demonstrated by HERO_TO_COMPANION_STORE operations. Do not conflate these branches.
+- Reverse Companion → Hero is single-item only because the custom exchange UI has no quantity-selection mechanism. No mass-transfer behavior was tested in that direction.
+
+### Next exact investigation
+
+1. Trace the custom exchange selection callback that sets X0/Y0 and determine the coordinate/index semantics for the Hero backpack side.
+2. Correlate the transfer loop with mutation-log timestamps and source/destination snapshots without assuming mutation events contain opId.
+3. Determine why Items.j(Y0) does not remove the captured Hero source slot in this test, and why a stale record appears at empty slot 19.
+4. Only after the mapping/call path is proven, design a narrow exact-slot removal preserving Forge status, InstanceId, and Quickbar bindings. No patch yet.
+
+**Status:** TEST 01 PASS; TEST 02 PASS; TEST 03 Forge display/preservation PASS for tested UI contexts and single transfer, mass Hero → Companion FAIL; reverse mass transfer NOT AVAILABLE. Patch: NONE. APK build: NOT PERFORMED.
