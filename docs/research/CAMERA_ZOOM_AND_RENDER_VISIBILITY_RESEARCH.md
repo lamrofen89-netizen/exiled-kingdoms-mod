@@ -1,39 +1,34 @@
 
 
-## Follow-up audit: actor collector composition and performance implications of a wider range (2026-11-25)
+## Follow-up audit: isometric terrain tile bounds and actor bucket draw range (2026-11-25)
 
-### Current active source: the near-visible renderer receives a combined candidate list
+### Current active source: terrain culling is not a single fixed padding value
 
-Verified current `GameLevelData.y()` builds a combined `MapSprite` list (`GameLevelData.b`) from these categories:
-- mapItems
-- mapEffects
-- NPCs
-- loots
-- plants
-- traps
-- staticNPCs
-- projectiles
-- Player appended last
+Directly inspected `Le/a/c/a;->e()V`:
+- Reads the parent renderer's camera-derived view rectangle.
+- Converts rectangle corners through the isometric coordinate conversion.
+- Calculates base tile row/column bounds.
+- Adds base **2-tile padding** to relevant bounds.
+- Applies layer-specific additional padding based on layer-name categories (`roofs`, `scenery`, `bridge`, `objects`), because art can extend beyond its nominal tile.
+- Under the separate current static platform/config flag `ExiledKingdoms.h`, additional padding is added to those layer bounds.
+- Clamps the final ranges to map dimensions before drawing.
 
-Destroyed entries are cleaned from category collections during this list-building method. The current renderer passes the combined `GameLevel.d` list to `ADTIsometricTiledMapRenderer.a(ArrayList)`, which performs the fixed player-relative visibility filter and bucket assignment.
+This means the terrain renderer already scales its selected tile window with camera zoom and then applies additional art-safety bands. It is not appropriate to blindly add a global terrain multiplier before checking whether a specific zoom level exposes a missing layer band.
 
-### Hybrid source comparison
+### Actor bucket drawing is constrained by the terrain-selected tile window
 
-Hybrid's renderer also receives a combined map-sprite candidate list and applies its fixed 288/448 axis-aligned player-relative filter before building visible buckets. The previous Hybrid method audit found no separate far list or alternate actor pass.
+The same renderer maintains a 96×96 bucket grid with 32-world-unit cells. The visible candidate list is filtered by player-relative distance first; admitted candidates are assigned to buckets by map coordinates. During terrain rendering, bucket draw calls are made for tile/range cells selected by the camera-derived tile bounds. A sprite therefore needs both:
+1. to pass the independent Player-relative candidate-range filter and be admitted into a bucket;
+2. to have its bucket fall within the renderer's current tile-range draw loop.
 
-### Cost model
+The two gates are independent. A larger terrain view does not admit actors outside the near list; a larger actor candidate range does not force buckets outside the camera-derived tile loop to draw.
 
-The collector already scans the combined candidate list once on each visibility refresh (game-time interval 0.2). A larger candidate radius does not add a second scan or alter the spatial-bucket grid dimensions, but it increases:
-- the number of accepted actors in the near list;
-- bucket insertion count;
-- number of sprites that can be drawn in camera-visible buckets;
-- visibility flag reset/write work;
-- potential draw calls, animation updates already performed by GameLevel, and downstream per-actor render work.
+### Hybrid source
 
-Because the combined list includes non-actor categories, a global radius increase would also admit loot, map objects/effects, plants, traps, static NPCs and projectiles. The source audit does not justify treating the combined list as "monsters only".
+Hybrid's `GameMapRenderer.renderMap()` similarly converts the camera-derived parent view bounds to isometric tile ranges, applies layer-dependent bands/offsets, and clamps ranges to map dimensions. Its actor visibility update is a separate 288/448 candidate filter and bucket assignment.
 
-### Candidate design direction (not approved)
+### Implication
 
-If later implementation is authorized, research suggests a **separate renderer-only candidate range or category-specific far-visible list** rather than changing gameplay visibility semantics or the entire shared list's global behavior. The category split must be verified at the source level and the runtime tests should measure draw cost on a crowded map. The existing 96×96/32-unit bucket grid may be sufficient for the map coordinate range, but its indexing/clamping and map dimensions need a separate stress check before relying on it for a wider range.
+A future zoom feature should **not** initially alter terrain padding. First validate that the camera-derived tile bounds and existing layer bands cover the zoomed viewport correctly. The likely independent bottleneck is actor admission to the visible list. If runtime tests reveal clipped tall scenery/roofs at particular zoom levels, investigate that specific layer's bounds rather than globally expanding all terrain ranges.
 
-- **2026-11-25 follow-up:** Verified combined actor candidate categories and documented that wider radius primarily increases accepted sprites/bucket/render work, while the list scan already traverses the candidate collection.
+- **2026-11-25 follow-up:** Verified current isometric terrain layer bands, base padding/clamps, and two-stage actor visibility (candidate-range admission plus camera/tile bucket draw bounds).
