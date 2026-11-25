@@ -91,3 +91,18 @@ Additional direct inspection of current renderer `Le/a/c/a;->e()V` around the tr
 Implication: the tile loop offers repeated coordinate-level insertion opportunities, better than a final pass for depth ordering. However, the supplemental render-only grid must establish which of the two native bucket-draw sites corresponds to each layer/depth phase and must not draw the same supplemental cell twice. Loop order alone does not prove the correct actor insertion point.
 
 Research only; no implementation or runtime tests performed.
+
+
+## Mapping both native actor draw sites by layer flags (2026-11-25)
+
+Direct Smali audit of `Le/a/c/a;->e()V` establishes the following more precise call-site behavior:
+
+- The renderer derives per-layer flags from the layer name: `objects`, `scenery`, `bridge`, `roofs`, and `ground`. These flags alter traversal margins and branch behavior.
+- The first native actor bucket call (`a(II)V`, around line 1607 in the current extracted file) is gated by the `objects` layer flag (`v16`), a tile/map condition (`v4`), and a separate exclusion flag (`v5`). It occurs before later tile-specific rendering work for that coordinate.
+- The second native actor bucket call (around line 2181) is not a generic second pass. It is gated by a Boolean derived from the tile's map-data/texture state (`v8`), the same map/tile condition (`v4`), and exclusion flag `v5`. It occurs after the renderer's tile texture draw and door-related processing in that coordinate's branch.
+- Both calls are inside the per-coordinate traversal. Their differing predicates and positions mean they are separate native depth opportunities, not redundant unconditional calls.
+- `objects` changes the layer's traversal-margin profile and activates the first actor insertion point. Other layer types can reach the second insertion point depending on their tile/map-data conditions. The exact visual depth relationship of all layer combinations still requires a layer-by-layer control-flow table and/or in-game visual test; the call-site predicates alone do not prove that a supplemental pass belongs at either site.
+
+Design conclusion: supplemental render-only actors cannot safely be injected indiscriminately at both native calls. A future design must explicitly select the matching depth phase for each supplemental actor/cell, and must avoid any `visibleToPlayer` write. The current evidence favors continued control-flow mapping rather than implementation.
+
+Research only; no code changes or runtime tests performed.
