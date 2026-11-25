@@ -1,26 +1,12 @@
 
 
-## Follow-up audit: map-edge visibility under zoom-out (2026-11-25)
+## Hybrid comparison: camera-boundary policy (2026-11-25)
 
-The current renderer's native camera target clamp is a **center-point clamp**, not a viewport-aware clamp:
+The inspected Hybrid renderer target-selection path also clamps the **camera center** to map pixel bounds using a configurable margin, and only applies this clamp when `GameMap.outdoor=true`.
 
-- It clamps the target center to map pixel dimensions minus the configured margin when map-config `j=true`.
-- The clamp does not subtract/add the camera's current viewport half-extents scaled by zoom.
-- Therefore the camera center can remain inside the native allowed margin while the visible viewport extends beyond map bounds when zooming out.
-- Terrain culling ranges are clamped to map tile dimensions, but this does not by itself establish that all screen-edge pixels are filled by terrain/background.
+- Hybrid margin defaults to 96 and has platform/viewport branches that raise it (128/160).
+- It does not use the camera viewport half-extents or current zoom in this target clamp.
+- Therefore the same viewport-overrun risk exists in Hybrid if zoom-out is introduced/allowed; the outdoor flag and margin are not a viewport-aware zoom boundary solution.
+- Current renderer uses its map-config boolean `j` for the clamp, with margin `k`; metadata loader behavior differs from Hybrid's explicit `outdoor` property. Do not port the Hybrid clamp policy blindly.
 
-This is a second zoom-out risk, separate from actor coverage: zoom-out may expose outside-map edges/void or incomplete edge composition, depending on the map's layers and background.
-
-### Combined zoom-out constraints
-
-Before allowing zoom below native 1.0, two systems need verification or mitigation:
-
-1. **Actor coverage:** render-visible actors are filtered by fixed player-relative candidate ranges, independent of zoom.
-2. **Map edges:** native center clamp is not viewport-aware; zoom-out expands the visible footprint past the allowed camera-center margin.
-
-Potential solutions to investigate later:
-- Calculate viewport-aware camera-center bounds from current zoom, viewport dimensions, map dimensions, and map metadata; preserve map-specific native boundary semantics.
-- Keep a conservative zoom-out minimum until far-actor rendering and edge behavior are tested.
-- Where a map is too small to satisfy viewport-aware bounds, decide whether to allow map-edge exposure, clamp zoom, or use a map-specific policy.
-
-No implementation or runtime test has been performed.
+The Hybrid comparison confirms this is a shared architectural limitation rather than evidence that Hybrid already solves zoom-out edge clipping.
