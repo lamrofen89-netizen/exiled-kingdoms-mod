@@ -124,3 +124,54 @@ The badge helpers use read-only presentation adapters that validate the physical
 - Patch: NONE
 - APK build: NOT PERFORMED
 - Runtime tests in this audit: NOT PERFORMED
+
+## Second static pass: independent Grimoire cards and ForgeWindow
+
+### Hero Grimoire selected item card
+
+File: `smali/net/fdgames/UI/Windows/GrimoireGearV5.smali`
+
+`showCard()` is a custom builder, not the CharacterWindow ItemPreviewTable. It independently:
+- obtains the selected item ID and base name via `Rules.d(itemId)`;
+- calls `selectedForgeLevel()` and appends ` +N` to the title when level > 0;
+- uses the selected Forge level to add the level delta to weapon min/max damage;
+- passes the level into `bonusLinesFor(...)` so item bonuses can be rendered with Forge-aware values.
+
+`selectedForgeLevel()` reads the selected backpack physical slot and verifies the slot contains the selected positive itemId before reading Forge status. This is static evidence of an exact-slot/ID guard. Hero card title and stat presentation therefore have an independent Forge-aware implementation.
+
+### Companion Grimoire selected item card and Tooltip
+
+File: `smali/net/fdgames/UI/Windows/GrimoireCompanionGearV5.smali`
+
+The companion Tooltip is a custom card builder (`buildSelectedCard()`), not a reuse of Hero CharacterWindow's `ItemPreviewTable`:
+- selected-slot state is validated against the companion's current physical bag/equipment slot; stale selection is cleared when the item no longer matches;
+- Forge level is resolved from the exact bag slot or canonical equipment slot using `ForgeItemPresentation`;
+- title is formatted with `ForgeItemPresentation.getDisplayName()`;
+- the Forge level is supplied to companion weapon/stat presentation helpers.
+
+This means Hero and Companion cards use similar adapters but distinct card builders. Both are static Forge-integrated paths; runtime equivalence of all stats remains untested.
+
+### Forge window
+
+File: `smali/e/a/d/ForgeWindow.smali`, `showSelected()`
+
+The selected Forge item's base title comes from `Rules.d(itemId)` and is shown without suffix in that title line. Forge level is shown separately in a dedicated yellow `+N` badge and in the “Текущее улучшение: +N” line. The same method obtains upgrade-state from `ForgeSelectionBridge`, uses `ForgeItemIconBridge`, and calls `ForgeParameterBridge.describe(itemId, level, hasUpgraded)` for the changes preview.
+
+This is not currently classified as a missing suffix: the Forge window deliberately/explicitly displays the level separately from the base name. Runtime appearance still requires checking.
+
+### Direct Forge status readers classified
+
+Current archive direct `ForgeUpgradeData.getLevel()` callers:
+
+- `CharacterInventory.m()`: equipment/stat path; not identified as a UI name builder.
+- `GrimoireGearV5.selectedForgeLevel()` and `forgeLevelAt()`: Hero Grimoire selected-card and slot-level helpers.
+- `ForgeCombatBridge`: combat calculation.
+- `ForgeTooltipDiagnostic`: diagnostic read.
+- `ForgeItemPresentation`: shared read-only UI adapters.
+- `ForgeTooltipBridge`: CharacterWindow selected-item Tooltip resolver.
+
+No additional independent UI name builder was identified from these direct Forge status calls in this pass.
+
+## Updated candidate runtime sequence
+
+The static Hero and Companion card builders both have Forge suffix and stat-level integration. To avoid testing an already-confirmed transfer path, the first runtime scenario should be **Hero Grimoire selected backpack item card**, checking name suffix, weapon/armor improved stat lines, Tooltip consistency and vanilla item behavior. Companion card is the next comparison scenario, because its Tooltip is a separate builder.
