@@ -278,3 +278,17 @@ Level 0 leaves the base armor/damage values unchanged through conditional additi
 ## Audit coverage update
 
 Hero Quickbar is now classified as **Static PASS (badge hook)**, not Partial: area code 3 is handled by ForgeBadgeResolver with source-owner and itemId validation. Tooltip/name behavior for Quickbar itself remains a separate runtime/UI-context question.
+
+## Selected first runtime scenario (pending user test)
+
+**Target:** Hero Grimoire selected backpack item card.
+
+Use one upgraded weapon in the Hero backpack:
+1. Select the weapon and verify the title shows the correct `+N`.
+2. Verify displayed minimum/maximum damage equal the base item values plus Forge level.
+3. Equip it and compare the actual Character/equipment damage values with the card's values.
+4. Move/reorder the same weapon within the Hero backpack, select it again, and confirm suffix/status remains attached to the same physical item.
+5. Select a normal unupgraded weapon and verify no suffix and unchanged base values.
+6. Confirm no crash or UI regression.
+
+Result: **NOT TESTED**. This scenario is selected as the first runtime checkpoint; do not advance to the Companion card until the user reports results.
