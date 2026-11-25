@@ -435,3 +435,20 @@ The supplied Hybrid archive is now the correct source reference. Legacy notes ab
 - Continue documenting before implementation.
 
 - **2026-11-25 comparative update:** Directly audited both newly supplied current archives; Hybrid source is no longer missing.
+
+
+## Hybrid visibility interval and actor-list audit
+
+Directly verified in the supplied Hybrid archive:
+
+- `GameMapRenderer.visibilityUpdateInterval` is initialized to **0.2f**, matching the current Android renderer's directly audited 0.2 game-time refresh interval.
+- All direct references to `GameLevel.list2` in the Hybrid archive were enumerated. The renderer receives that single list via `GameLevelRenderer.render(F)V` and calls `updateVisibleSprites(list2)`. The map renderer's visibility list is built from that input; this method does not append a farther-actor source/list.
+- `visibleSpriteBuckets` is created/cleared and populated only by the accepted sprites inside the same 288/448 distance filter in `updateVisibleSprites`.
+- The visibility bucket renderer marks selected sprites visible while drawing; no actor-range extension is implemented in the inspected `GameMapRenderer` path.
+- The current Hybrid actor-render method therefore has no confirmed far-range actor extension. The prior legacy notes about a farther actor list remain unverified and are not supported by this direct class audit.
+
+### Updated direct comparison confidence
+
+The supplied current Android baseline and supplied Hybrid source match in the main actor-visibility architecture and constants: 0.2 game-time refresh, 288 Android/mobile range, 448 desktop/platform branch, 96×96 bucket grid, 32-unit cell scale. Differences in obfuscated/platform gate implementation do not alter the verified Android/mobile numerical path.
+
+- **2026-11-25 follow-up:** Confirmed Hybrid visibility refresh interval and audited direct list/bucket references; no farther actor extension found in the inspected renderer path.
