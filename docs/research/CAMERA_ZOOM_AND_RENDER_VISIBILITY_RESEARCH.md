@@ -550,3 +550,35 @@ There is no proven single tile branch that is guaranteed to run once per tile ac
 The actor coordinate conversion now gives a candidate tile coordinate, but **matching a coordinate is not enough to establish the correct draw phase**. The actor's depth may span adjacent traversal cells due to footprint, drawsize, animation/floor/shadow effects, and alternate Character draw branches. The two native sites do not expose a universal, side-effect-free Character draw primitive.
 
 **Conclusion:** no safe insertion point is approved yet. Continue research by tracing actual map layer configurations and the native bucket method's per-cell actor ordering/visibility behavior. No code changes, patch, or runtime test were performed.
+
+
+## Native bucket admission, ordering, and cache lifecycle audit (2026-11-25)
+
+### Bucket draw method `Le/a/c/a;->a(II)V`
+- First calls the tile-effect/lighting helper for the cell (when its predicate is true), then returns early if actor bucket grid is null.
+- Retrieves the `ArrayList` for the requested cell and iterates it from index 0 upward.
+- For each non-null actor, sets `MapSprite.visibleToPlayer = true`, then calls `MapSprite.a(Batch)`.
+- No sorting by x/y/depth is performed inside the bucket. Draw order is insertion order from the source list as it was bucketed.
+- The method's visible flag write is a shared state side effect, so expanding native buckets to distant actors would also expand gameplay-visible state unless a separate render-only path or carefully verified save/restore mechanism is used.
+
+### Bucket construction method `Le/a/c/a;->a(ArrayList)`
+- Rebuild cadence is gated by GameLevel time against a stored time plus approximately 0.2 (the exact behavior is time-based, not every renderer invocation).
+- Native admission is a strict axis-aligned square around Player current `x/y`: Android range 288; alternate platform range 448. Both absolute coordinate differences must be strictly less than range.
+- Admitted actors are appended to the cached near-list in source order.
+- Bucket indices are derived from actor current coordinates: `(x+8)/32` and `(y-24)/32`, then clamped to 0..95. The same actor is appended to that cell's list, preserving source-list order.
+- On bucket rebuild, the admitted actors' shared `visibleToPlayer` values are set false before subsequent cell draws set them true for actors actually drawn.
+- The source passed to this method is `GameLevel.d`, not a freshly constructed per-render list.
+
+### Source-list/cache lifecycle
+- Renderer caller `Le/a/a/a;` passes `GameLevel.d` to the bucket builder.
+- `GameLevel.a()` rebuilds `GameLevel.d` from `GameLevelData.y()` and is called from ordinary update `GameLevel.a(F)` before actor update processing.
+- `GameLevel.d` is a cached combined MapSprite list; it is not the renderer's near-visible list. Its source `GameLevelData.y()` has cleanup-capable combined-list behavior documented in the prior audit; avoid invoking it from a render hook merely to obtain candidates.
+- Renderer bucket refresh then filters this cached list and performs the native grid placement.
+
+### What this makes promising, and what remains unsafe
+
+The native bucket mechanism is the strongest depth-preserving candidate: supplemental actors assigned to the same 32-unit bucket can be drawn during the existing tile traversal rather than in a final overlay pass. However, simply widening the admission square and feeding distant NPCs into native buckets is **not approved**: native bucket drawing writes `visibleToPlayer=true`, and bucket construction resets admitted actors' flags. This shared flag is gameplay state.
+
+A future prototype would need a render-only supplemental admission list/bucket mechanism that does not alter `visibleToPlayer`, while preserving the same native cell traversal and insertion ordering. The current method is not depth-sorted within a cell, so supplemental insertion order must be deliberately defined and tested against native actor order. Reusing the native bucket draw method for supplemental actors also repeats Character.draw side effects; whether save/restore of visibility around this synchronous call is sufficient has not been proven.
+
+Research only: no code edits, build, or runtime tests performed.
