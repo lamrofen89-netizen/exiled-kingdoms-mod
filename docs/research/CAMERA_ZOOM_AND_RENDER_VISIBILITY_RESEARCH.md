@@ -30,3 +30,12 @@ Design implication for the camera goal:
 - Candidate drawing must preserve native depth ordering. `MapSprite.v()I` and `MapSprite.w()I` provide map-derived ordering/coordinate values, but their use in a safe supplemental render pass remains to be traced against the native bucket traversal.
 
 Source: current archive `smali.zip`, inspected directly. Research only; no implementation or runtime tests performed.
+
+
+## GameLevel cached sprite list refresh cadence (2026-11-25)
+
+Current Smali confirms `GameLevel.a(F)V` calls `GameLevel.a()V` in its ordinary non-paused update path. That method clears and rebuilds `GameLevel.d` from `GameLevelData.y()`, and the list is therefore refreshed as part of the game-level update, not solely on map-load events.
+
+`GameLevel.d` is public static `ArrayList<MapSprite>`. This makes it a potential existing source for a supplemental render candidate scan without adding a separate collection or repeatedly invoking the cleanup-capable `GameLevelData.y()` getter. It still contains mixed MapSprite types, so NPC filtering and native-render deduplication are required. The list is gameplay/update infrastructure, not a render-visibility result.
+
+Research only; no code changes or runtime tests performed.
