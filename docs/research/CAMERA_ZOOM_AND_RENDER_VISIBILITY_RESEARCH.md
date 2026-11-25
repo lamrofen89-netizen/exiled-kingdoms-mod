@@ -618,3 +618,58 @@ The complete lifecycle of all level-change, death/reload and scripted-camera tra
 A future user zoom feature likely needs an independent target/state and a state-aware application point in the ordinary gameplay camera branch, with explicit policy for HUD mode transitions and level-entry resets. The collector audit also indicates a potential renderer-only far-range list can be derived from the same complete sprite input, but it must filter by intended sprite categories and avoid changing the shared gameplay visibility field.
 
 - **2026-11-25 follow-up:** Mapped current `GameLevelData.y()` sprite categories, confirmed current/Hybrid collector category parity, and verified renderer level-entry zoom resets to 1.8 in both archives.
+
+
+## Follow-up audit: shared visibility field affects combat and gameplay rules (2026-11-25)
+
+### Hybrid visibility consumers and writers enumerated
+
+Direct scan of the supplied Hybrid archive found `visibleToPlayer` references in:
+
+**Renderer / map visibility:**
+- `GameMapRenderer.drawCell()` and `updateVisibleSprites()`;
+- `GameLevelRenderer.render()`.
+
+**Gameplay readers:**
+- `WaypointWalk.step(NPC)`;
+- `CompanionBrain.hostile(NPC)`;
+- `GameMap.getHostilesAlongPath(...)`.
+
+**Gameplay writers / state logic:**
+- `GameLevel.update(F)`;
+- `MonsterSpawn.spawn()`;
+- `ItemPowers.raise(...)`;
+- `MobArts.brood(...)`;
+- `MobQuirks.summon(...)`;
+- `Nemesis.ambush()`;
+- `SkillActions.summonCreature(...)`.
+
+This enumeration confirms that the shared visibility field participates in actor update/render state and hostile/path-related checks, as well as spawn and ability logic. A zoom-range feature must not globally broaden this flag.
+
+### Current archive visibility references enumerated
+
+Direct scan of current Smali found the corresponding visibility field referenced by:
+- main renderer `Le/a/a/a;`;
+- isometric renderer `Le/a/c/a;`;
+- map/path hostile query class `Le/a/c/b;`;
+- `MonsterSpawn`;
+- `GameLevel` update;
+- `SkillActions`.
+
+The current renderer marks bucket-drawn sprites visible; the GameLevel update path resets visibility before sprite update; and the path/hostile query has a direct visibility read. The field therefore has gameplay semantics in the current archive as well.
+
+### Conservative design constraint now stronger
+
+The intended camera feature should separate:
+1. **Original gameplay visibility** — preserve all existing writes/read semantics.
+2. **Camera/render candidate visibility** — additional list or renderer-only state used to draw actors beyond the original 288-unit range.
+
+The original near-list and bucket path should remain intact as the baseline. Any extra range must avoid duplicate drawing, stale actor references, and category leakage (e.g. distant loot/projectiles being drawn unintentionally).
+
+### Next audit focus
+
+- Trace the current and Hybrid hostile/path query methods to understand whether their visibility checks are tied to render buckets or to a separate map-visibility mechanism.
+- Finish camera transition lifecycle beyond renderer entry/fade-in and HUD transitions: level changes, reload/death, scripted focus, conversation, overview.
+- Search Hybrid outside the inspected renderer for any alternative actor visibility/render list or terrain range extension; only report if source evidence is found.
+
+- **2026-11-25 follow-up:** Enumerated visibility consumers/writers in both archives; confirmed shared field has combat/path/gameplay readers and must remain untouched by renderer-only zoom range.
