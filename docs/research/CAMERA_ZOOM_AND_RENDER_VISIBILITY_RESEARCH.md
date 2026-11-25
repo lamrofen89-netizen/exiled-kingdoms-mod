@@ -673,3 +673,32 @@ The original near-list and bucket path should remain intact as the baseline. Any
 - Search Hybrid outside the inspected renderer for any alternative actor visibility/render list or terrain range extension; only report if source evidence is found.
 
 - **2026-11-25 follow-up:** Enumerated visibility consumers/writers in both archives; confirmed shared field has combat/path/gameplay readers and must remain untouched by renderer-only zoom range.
+
+
+## Follow-up audit: Hybrid has no alternative far-render list in the supplied archive (2026-11-25)
+
+### Search scope and direct result
+
+A full string/reference scan of the supplied Hybrid archive for `visibleSpriteBuckets`, `visibleSprites`, `visibilityUpdateInterval`, `farSprites`, and `renderDistance` found:
+- `visibleSpriteBuckets` references only in `GameMapRenderer.smali`;
+- no `visibleSprites` field under that exact name;
+- `visibilityUpdateInterval` only in `GameMapRenderer.smali`;
+- no `farSprites` field;
+- no `renderDistance` field under that exact name.
+
+This does not prove there is no alternative draw mechanism under different names, but it provides no evidence for the legacy far-actor-list claim. The direct renderer and list-reference audits remain consistent: Hybrid's inspected map renderer uses one collected source list and one fixed-distance acceptance path.
+
+### Zoom and fog-of-war branch: exact condition recorded, intent still open
+
+In Hybrid `GameMapRenderer.renderMap()`, the fog-of-war update branch reads `GameLevelRenderer.orthographicCamera.zoom`. The inspected conditional compares zoom against **1.0**; when zoom is exactly 1.0, it also calculates Manhattan tile distance from the player and compares against **12**. If the condition allows the tile, the outdoor map's `fogOfWar` cell is updated.
+
+**Interpretation remains open:** the exact branch condition is verified, but the surrounding render-state flags and cell-processing lifecycle need full semantic tracing before concluding whether custom zoom broadens, narrows, or otherwise changes exploration/fog updates. It is a required runtime test point for any camera override.
+
+### Updated Hybrid comparison confidence
+
+- No confirmed alternative far actor list or distance bypass in the supplied archive.
+- The known near visibility list and bucket grid are the only directly identified actor visibility structure in the inspected renderer.
+- Terrain culling follows camera-derived view bounds and layer padding; no global terrain multiplier confirmed.
+- Zoom-dependent fog-of-war processing is a separate concern from tile culling and actor culling.
+
+- **2026-11-25 follow-up:** Searched Hybrid for alternative far-render structures and recorded exact zoom/fog branch condition without over-interpreting its gameplay intent.
