@@ -254,3 +254,11 @@ A scan for direct `Rules.Item.name` field reads in UI Smali found none. Calls to
 4. Shop sale selection (Hero bag item; sale-status transfer/removal behavior).
 5. Representative world/map container and Ground Loot selected-item preview (mode 4). Ground Loot transfer/suffix is already runtime-confirmed; only the display path needs a new check if necessary.
 6. Custom GrimoireExchangeV5 icon/count grid: decide whether missing Forge presentation is intentional or needs a narrow presentation addition after user runtime confirmation.
+
+## Hero Quickbar badge path
+
+`GrimoireGearV5$GearSlot.draw()` invokes `drawForgeBadge()` for GearSlot instances. `ForgeBadgeResolver.getHeroLevel()` supports area code 3 (Quickbar), validates the quickbar slot range (0..4), checks the bound itemId, and resolves the source owner:
+- quickbar binding source 1 → Hero backpack Items slot;
+- source 2 → Hero equipment slot mapped to canonical equipment status.
+
+Therefore Hero Quickbar badge integration is statically present. Runtime display and Tooltip behavior remain untested.
