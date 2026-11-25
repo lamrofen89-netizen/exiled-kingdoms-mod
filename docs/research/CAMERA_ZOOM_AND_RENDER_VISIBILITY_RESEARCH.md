@@ -702,3 +702,37 @@ In Hybrid `GameMapRenderer.renderMap()`, the fog-of-war update branch reads `Gam
 - Zoom-dependent fog-of-war processing is a separate concern from tile culling and actor culling.
 
 - **2026-11-25 follow-up:** Searched Hybrid for alternative far-render structures and recorded exact zoom/fog branch condition without over-interpreting its gameplay intent.
+
+
+## Follow-up audit: camera lifecycle and reset callers (2026-11-25)
+
+### Current active mod: renderer initialization and explicit reset callers
+
+Directly inspected the current archive's renderer call sites and camera reset method:
+
+- GameScreen invokes renderer initialization method `Le/a/a/a;->c()V` during screen setup, then the render loop invokes `Le/a/a/a;->a(F)V` each frame.
+- The renderer's reset method `Le/a/a/a;->a()V` assigns camera zoom **1.8**.
+- A direct caller of that reset was verified in `smali/e/a/d/h1.smali` around lines 605–611. This path also marks the level unpaused and then continues its area-visited handling; the precise UI/event semantics should be traced before labeling it more narrowly.
+- Another reset caller exists in `smali/e/a/d/y$h.smali`; its callback context is a HUD/UI transition path.
+- HUD mode callback `smali/e/a/d/y$o.smali` explicitly writes zoom **1.0** before changing pause state in the relevant branch.
+- The renderer frame method then normalizes zoom again according to its active camera mode, so reset values are lifecycle entry values rather than persistent user settings.
+
+### Hybrid: fade-in reset is reused by respawn and inn/window transitions
+
+Directly verified caller paths in the supplied Hybrid archive:
+
+- `GameHud$17.smali` calls `GameLevelRenderer.startLevelFadeIn()`, then `GameScreen.respawnMap()`, followed by player recovery logic. This is a respawn/recovery path.
+- `InnWindow.smali` also calls `startLevelFadeIn()` when its relevant transition/close path is executed.
+- `startLevelFadeIn()` resets camera zoom to **1.8** and resets fade/suspended state. The normal render method subsequently applies mode-dependent camera behavior.
+- `GameScreen` initializes the renderer via `GameLevelRenderer.initialize()` and calls `render(F)` from its render loop.
+- `GameHud$6` contains the explicit HUD mode camera reset to zoom **1.0** in its mode-switch branch.
+
+### What is confirmed, and what remains open
+
+Confirmed lifecycle overwrite/reset points now include renderer/screen initialization, level fade-in, respawn/recovery, an inn-related transition path, and HUD mode switching. This is enough to establish that an eventual zoom controller cannot assume a single persistent camera instance/value and must decide whether user zoom is reset, retained, or temporarily suspended across these states.
+
+Still open: complete caller/context tracing for the current reset callers; death/reload and all map-transition paths; scripted focus/MobIntro; conversation focus; overview/map mode entry and return; pause/resume; and save/load behavior. No evidence yet supports zoom persistence in saves.
+
+**Implementation remains unauthorized and research-only.**
+
+- **2026-11-25 follow-up:** Mapped reset/fade-in callers in current and Hybrid source, including Hybrid respawn/recovery and InnWindow paths; lifecycle coverage is partial, not complete.
