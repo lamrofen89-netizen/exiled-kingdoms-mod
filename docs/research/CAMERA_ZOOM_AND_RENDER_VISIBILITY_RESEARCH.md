@@ -611,3 +611,14 @@ Current archive verifies a direct getter for the dynamic NPC collection: `GameLe
 The direct NPC getter itself is a simple field return, but its list is mutable game data. A render helper should not mutate it, and must filter destroyed entries (`GameObject.destroy`) and nulls. The dynamic NPC collection is a better candidate source than GameLevel.d's combined list for the requested uniform dynamic-NPC visibility extension. StaticNPCs remain separate and should not be included in the first prototype, consistent with the target being dynamic NPCs.
 
 This is a source-selection improvement, not a proof of correct render timing, bucket coordinates, depth ordering, or draw-state safety. Research only; no implementation/runtime test.
+
+
+## Supplemental bucket coordinate mapping: native assignment can be reused (2026-11-25)
+
+A re-check of the current archive resolves an important coordinate concern. Native actor buckets are assigned with the exact world-coordinate formulas `(x+8)/32` and `(y-24)/32`, clamped to 0..95. The native renderer's tile traversal calls the bucket draw with its current indices `(v12,v9)`. This is the proven native mapping for ordinary actors; supplemental candidates do not need a separate inverse-isometric projection merely to be assigned to cells.
+
+Therefore a supplemental render-only grid can use the same assignment formula and be queried with the same traversal indices, while retaining its own lists and avoiding the native `visibleToPlayer` writes. The previous inverse-transform coordinate derivation remains useful for understanding traversal/depth geometry, but is not needed for supplemental bucket indexing.
+
+This removes coordinate formula uncertainty for the grid assignment. Remaining major blockers are draw-site/layer phase selection (the two native call sites have different predicates and may both occur), duplicate prevention across repeated layer traversal, and Character/Batch state isolation. The map loader confirms layer tile dimensions come from TMX `tilewidth/tileheight`, but the current Smali archive contains no TMX maps to verify per-map layer ordering or special layer configurations.
+
+Research only: no implementation or runtime test.
