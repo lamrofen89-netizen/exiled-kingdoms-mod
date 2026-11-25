@@ -1,34 +1,24 @@
 
 
-## Follow-up audit: monsters are rendered through the dynamic NPC category (2026-11-25)
+## Follow-up audit: current camera clamp is gated by GameLevel pause state (2026-11-25)
 
-Direct current-Smali trace:
-- `MonsterSpawn` constructs a `net/fdgames/GameEntities/Final/NPC` instance from a `Rules.Spawn`.
-- It assigns spawn/map coordinates and ID, then calls `GameLevelData.a(NPC)` to add the spawned entity to the dynamic NPC collection.
-- `GameLevelData.y()` includes that `npcs` collection in the combined map-sprite candidate list consumed by the renderer.
-- Therefore spawned monsters use the same renderer candidate category as dynamic NPCs, rather than a separate `Monster` render-list category.
+### Verified semantic correction
 
-### Potential category-aware far rendering
+The current renderer's clamp branch is additionally gated by `GameLevel.l()Z`. Direct source trace shows:
+- `GameLevel.b(Z)V` stores the pause flag in `GameLevel.b` and updates the pause-time marker.
+- `GameLevel.l()Z` returns that flag.
+- Overview/map mode (`HUD p()==1`) sets GameLevel paused true after assigning overview zoom.
+- Numerous UI/dialog paths also toggle this pause state.
 
-A renderer-only expanded list derived from dynamic NPCs is technically a narrower candidate than widening the full combined list: it could extend visibility for spawned monsters and dynamic NPCs while not automatically extending the radius for loot, mapItems, plants, traps, staticNPCs, mapEffects and projectiles.
+Therefore the current fixed-margin camera clamp is **not confirmed as an ordinary active-gameplay camera clamp**. It runs only in a branch where GameLevel is paused and the unresolved map-config gate `Le/a/c/b;->j:Z` is true. It may be associated with overview or other paused camera contexts; exact branch semantics still require full control-flow classification.
 
-However:
-- The dynamic NPC category includes more than monsters (ordinary NPCs, companions/summons, etc.).
-- A monsters-only far list would require a verified hostility/type predicate; `NPC` class identity alone is insufficient.
-- This is a research candidate, not a recommendation to patch yet. The exact hostile predicate and gameplay visibility side effects must be audited first.
+This further separates current active renderer behavior from Hybrid:
+- Hybrid's camera clamp is explicitly gated by `GameMap.outdoor` in the camera-follow target calculation.
+- Current renderer clamp has a pause-state gate plus the unresolved map-config flag.
+- Do not port Hybrid's outdoor clamp assumption into the current renderer.
 
-### Verified current collector categories
+### Revised boundary conclusion
 
-| Category | Included in combined renderer candidates | Monster-specific? |
-|---|---|---|
-| Dynamic NPCs | Yes | Contains spawned monsters, but also other dynamic NPCs |
-| StaticNPC | Yes | Separate static category |
-| Loot | Yes | No |
-| Map items | Yes | No |
-| Map effects | Yes | No |
-| Plants | Yes | No |
-| Traps | Yes | No |
-| Projectiles | Yes | No |
-| Player | Appended | No |
+The previous "camera center clamp versus zoomed viewport" arithmetic remains valid as a **conditional clamp geometry observation**, but it should not be presented as the normal active gameplay camera's edge behavior until the exact mode/state branch is fully mapped. Normal gameplay camera boundary behavior is now an open item.
 
-- **2026-11-25 follow-up:** Traced MonsterSpawn -> NPC -> GameLevelData.npcs -> combined renderer candidate list; monsters are part of dynamic NPC rendering, not a separate collector category.
+- **2026-11-25 follow-up:** Traced GameLevel pause flag getter/setter and overview-mode pause assignment; corrected clamp scope from presumed outdoor/ordinary camera behavior to a paused-state/config-gated branch.
