@@ -801,3 +801,31 @@ Additional direct source references:
 The lifecycle reset callers are therefore not limited to ordinary level entry. Scripted actions and UI recovery/transition flows also invoke the fade-in reset. The current source's analogous obfuscated reset callers still need a complete caller map.
 
 - **2026-11-25 follow-up:** Confirmed additional ScriptedAction reset/respawn call sites; lifecycle map remains incomplete.
+
+
+## Follow-up audit: current-obfuscated renderer reset caller map (2026-11-25)
+
+### Direct callers of `Le/a/a/a;->a()V` (camera reset)
+
+Python reference scan of the exact current `smali.zip` found these direct call sites:
+
+- `smali/e/a/d/h1.smali`, method `a()V`: UI/level-related callback. Calls GameLevel pause/state logic, then renderer reset, then continues player/GameData handling.
+- `smali/e/a/d/y$h.smali`, method `result(Object)V`: callback in a UI result flow. Performs asset/system cleanup, calls renderer reset, then continues HUD/GameData-related setup.
+- `smali/net/fdgames/GameLogic/ScriptedAction.smali`, method `a()V` around source line 1300: scripted map/state transition path; reset follows game-level state change and GC, then continues map/HUD state handling.
+- `smali/net/fdgames/GameLogic/ScriptedAction.smali`, another `a()V` around source line 4019: scripted actor/location transition path; obtains coordinates, resets renderer, then continues player relocation/state updates.
+- `smali/net/fdgames/Helpers/Serializer.smali`, method `a(II)V`: serializer/map-load or restoration path; renderer reset occurs before resetting a GameLevelData flag and HUD-related continuation. Exact semantic label of this method requires a deeper method trace.
+
+### Renderer initialization and render loop callers
+
+- `smali/e/a/b/b.smali` invokes renderer `c()V` from its screen/setup path (line region around 659 in the supplied archive).
+- The same screen/render class invokes renderer `a(F)V` from its frame loop (around line 5256).
+
+### Comparison with Hybrid
+
+The current obfuscated archive contains more direct reset caller categories than the earlier partial summary captured: UI callback, UI result callback, multiple ScriptedAction paths, and Serializer restoration path. The method names are obfuscated, so the above labels are intentionally based on caller context, not inferred names.
+
+### Remaining lifecycle work
+
+This is a direct-call map, not a complete transitive lifecycle map. Still open: classify each ScriptedAction path and Serializer method precisely; determine whether reset is followed by renderer recreation; trace death/reload and save/load in both archives; and map overview/conversation/MobIntro state entry and exit.
+
+- **2026-11-25 follow-up:** Enumerated direct reset callers in current Smali by exact method descriptor; lifecycle includes UI, scripted and serializer/restoration paths.
