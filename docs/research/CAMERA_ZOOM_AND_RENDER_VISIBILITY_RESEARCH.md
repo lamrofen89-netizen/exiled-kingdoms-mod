@@ -266,3 +266,20 @@ Current archive method `GameLevelData.y()` constructs the combined MapSprite sou
 Before assembly, the method removes destroyed entries from several collections and resets/removes destroyed dynamic NPCs. Therefore, the native renderer's actor bucket insertion order is a consequence of collection grouping and collection insertion order, not visual depth sorting.
 
 For the user's requested supplemental visibility feature, this supports a candidate collection specifically from the dynamic `npcs` list, rather than the combined MapSprite list. This remains a render-only candidate-source conclusion; it does not solve draw phase/depth insertion.
+
+
+## Dynamic NPC position vs destination and render depth (2026-11-25)
+
+Current Smali was rechecked for `MapActor`, `MapObject`, `MapSprite`, and `Character`:
+
+- `MapActor.G()Coords` returns the actor's `destination` field, not its current rendered position.
+- Actor movement updates the current `MapObject.x/y` coordinates incrementally from movement speed and delta time; destination coordinates are consulted to stop/clamp movement. The current coordinates therefore represent the moving actor position, while `destination` is path/movement target state.
+- The renderer's native actor admission/bucket transform reads the actor's current `x/y`, not `G()` destination.
+- `MapSprite.v()/w()` and `Character.a(Batch)` likewise use current actor coordinates for projection/drawing. A supplemental far-NPC candidate must therefore use current `x/y`, never the destination getter, or moving NPCs could be assigned to a future depth/cell and appear displaced or prematurely visible.
+- Character footprint/size contributes to its projected draw/depth offset. This means even using current actor coordinates alone is insufficient to prove a tile-loop insertion point for every character footprint.
+
+### Design implication
+
+A render-only supplemental candidate collection should be based on current actor coordinates and actor footprint/depth values. Do not derive render position from `MapActor.G()`. Exact conversion from actor projection/depth to the renderer's `(v12,v9)` tile traversal insertion phase remains unproven; this audit does not authorize implementation.
+
+Research only; no code changes or runtime tests performed.
