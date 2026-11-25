@@ -1,27 +1,39 @@
 
 
-## Follow-up audit: Hybrid actor visibility is still a single near-list, not a far-render extension (2026-11-25)
+## Follow-up audit: actor collector composition and performance implications of a wider range (2026-11-25)
 
-Direct inspection of `smali/net/fdgames/TiledMap/GameMapRenderer.smali`, method `updateVisibleSprites(ArrayList)`:
+### Current active source: the near-visible renderer receives a combined candidate list
 
-- Visibility refresh uses game time and interval **0.2**.
-- It obtains Player X/Y.
-- The candidate range is **288 world units per axis** when `ExiledKingdoms.desktop == false`; **448 per axis** when desktop is true.
-- It clears the existing `VisibleSpriteBuckets` and actor list on refresh.
-- It scans the supplied candidate list once and admits each sprite only if `abs(dx) < range` AND `abs(dy) < range`.
-- Admitted sprites are added to the near list and bucket grid; their `visibleToPlayer` state is reset false before drawing.
-- No additional far-sprite list, separate far-render distance, or second actor pass was found in this method or the inspected renderer class. This is not proof that no other system can draw actors, but it confirms Hybrid's renderer visibility update itself has no near/far extension.
+Verified current `GameLevelData.y()` builds a combined `MapSprite` list (`GameLevelData.b`) from these categories:
+- mapItems
+- mapEffects
+- NPCs
+- loots
+- plants
+- traps
+- staticNPCs
+- projectiles
+- Player appended last
 
-### Current active archive comparison
+Destroyed entries are cleaned from category collections during this list-building method. The current renderer passes the combined `GameLevel.d` list to `ADTIsometricTiledMapRenderer.a(ArrayList)`, which performs the fixed player-relative visibility filter and bucket assignment.
 
-The current renderer's previously verified candidate range is likewise **288** in its ordinary Android branch and **448** when its separate static platform/config flag is true. The meaning of that current flag is not conclusively mapped, so only the numeric behavior is compared.
+### Hybrid source comparison
 
-### Consequence for zoom-out
+Hybrid's renderer also receives a combined map-sprite candidate list and applies its fixed 288/448 axis-aligned player-relative filter before building visible buckets. The previous Hybrid method audit found no separate far list or alternate actor pass.
 
-Hybrid does not provide a verified built-in far-actor extension to port. Its practical lesson is instead that actor visibility remains a fixed player-relative axis-aligned near list, independent of camera zoom and terrain view bounds. A coordinated zoom-out feature would therefore need a separate actor-range policy if actors are to remain visible across the expanded viewport.
+### Cost model
 
-### Safety/compatibility design boundary
+The collector already scans the combined candidate list once on each visibility refresh (game-time interval 0.2). A larger candidate radius does not add a second scan or alter the spatial-bucket grid dimensions, but it increases:
+- the number of accepted actors in the near list;
+- bucket insertion count;
+- number of sprites that can be drawn in camera-visible buckets;
+- visibility flag reset/write work;
+- potential draw calls, animation updates already performed by GameLevel, and downstream per-actor render work.
 
-Do not globally increase a gameplay visibility flag or actor range without category-aware review. The renderer's supplied list can include different categories (NPCs, monsters, loot, plants, traps, effects, projectiles, etc.). A wider collector may cause objects that are intentionally excluded at distance to be rendered, or may increase CPU cost substantially. The research should first determine whether the expanded view needs only NPC/monster actors and whether those categories can be selected safely.
+Because the combined list includes non-actor categories, a global radius increase would also admit loot, map objects/effects, plants, traps, static NPCs and projectiles. The source audit does not justify treating the combined list as "monsters only".
 
-- **2026-11-25 follow-up:** Verified Hybrid's single near-visible collector and 288/448 per-axis ranges; no far-list extension identified in the renderer visibility method.
+### Candidate design direction (not approved)
+
+If later implementation is authorized, research suggests a **separate renderer-only candidate range or category-specific far-visible list** rather than changing gameplay visibility semantics or the entire shared list's global behavior. The category split must be verified at the source level and the runtime tests should measure draw cost on a crowded map. The existing 96×96/32-unit bucket grid may be sufficient for the map coordinate range, but its indexing/clamping and map dimensions need a separate stress check before relying on it for a wider range.
+
+- **2026-11-25 follow-up:** Verified combined actor candidate categories and documented that wider radius primarily increases accepted sprites/bucket/render work, while the list scan already traverses the candidate collection.
