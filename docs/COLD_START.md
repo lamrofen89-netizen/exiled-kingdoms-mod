@@ -128,3 +128,12 @@ Initial static findings and open tasks are recorded in [Forge Upgrade UI Display
 ### Log re-analysis correction (2026-11-25)
 
 Do not treat `opId 13–17` as one continuous mass-transfer loop: op13/op14 are only 156 ms apart, but op15 starts roughly 7 seconds later after a window refresh and a fresh read of Hero slot16. Exact user batch boundaries are not logged. Current `CharacterWindow.l()` maps Hero Backpack UI indices 0..19 directly to physical `Items.e(i)`. Static `Y0` is written by callback `b(II)` (plus constructor reset), not by mass handler `a(I)`; `NPCBagLootable.b(itemId)` simply adds to Companion Items, and `Items.j(slot)` does not mutate selection. The earlier claim that adding to Companion necessarily changes Y0 within one mass loop is unsupported. The logged removal indices (2 for op13/op14; 19 for op15–17) remain evidence of removal calls at those slots, while HTC bridge independently captures source slot16/item503/InstanceId246. The root cause of the mismatch remains unresolved; next trace exact UI selection mode/callback state and batch boundaries, without assuming Y0 changes during the loop.
+
+
+### Mass-transfer defect localized (2026-11-25; static source + op15–17 log)
+
+`CharacterWindow.a(I)` repeats the same selected `Y0` slot for every requested quantity: destination add(itemId), then `Items.j(Y0)`. It does not advance to another source slot or stop if the selected source slot becomes empty. For op15–17 the log shows `REMOVE_SLOT arg1=19` each time; after op15 slot19 is empty while Hero slots16 and17 still contain item503. Later iterations add to Companion slots17/18 and call removal again on empty slot19.
+
+`HeroToCompanionTransferBridge.begin(backpack,destination,itemId)` independently calls `Items.f(itemId)`, which scans slots0..19 and returns the first matching physical slot. In this case it captures Hero slot16/InstanceId246 even when selected removal slot is19. Therefore the bridge identity check and physical removal target different duplicate instances. This explains the source-still-present diagnostics and stale-record risk. This is localized by current source plus op15–17 evidence; no patch design/build/runtime validation has yet been performed.
+
+Required fix direction: for each transfer iteration, resolve an available concrete physical source slot for that itemId, use that exact slot for Identity capture and physical removal, and handle failed add/remove without duplicating items. Preserve Forge status, InstanceId, Quickbar bindings. Recheck relevant bridge APIs before designing patch.
