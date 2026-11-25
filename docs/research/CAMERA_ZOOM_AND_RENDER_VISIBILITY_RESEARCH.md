@@ -1,58 +1,67 @@
 
 
-## Follow-up audit: Hybrid camera-state priority and active-renderer branch comparison (2026-11-25)
+## Follow-up audit: camera map-edge boundaries versus zoomed viewport (2026-11-25)
 
-### Hybrid render-loop state ordering (directly verified)
+### Current active renderer: viewport and fixed map-edge margin
 
-Source: `smali/net/fdgames/Render/GameLevelRenderer.smali`, `render(F)V`.
+Directly verified in current archive SHA-256 `2812c629d416dcd9da6caba1439b73892a6c7a791618622ec4386b9d02b53147`.
 
-The outer render preconditions must be satisfied before camera logic runs: screen/game rendering enabled, renderer not suspended, and Player present. If Conversation is open, the map renderer is forced to refresh visible sprites before its regular visibility update.
+Renderer `Le/a/a/a;`:
+- Android/non-desktop initialization selects a camera viewport of **600 × 338** world units (fields static `u/v`).
+- Camera map-edge margin field `k:F` is initialized in the renderer constructor to **96** world units.
+- The Android initialization branch sets viewport dimensions but does not replace `k`; therefore the Android branch retains the 96-unit margin.
+- Desktop branches choose different viewport sizes and margins: 128 or 160 world units depending on screen width.
+- The outdoor camera-follow clamp (in the frame method) applies the fixed margin to target/follow coordinates: min coordinate = margin, max = map pixel dimension minus margin. It does **not** calculate the clamp from the camera's current zoom or viewport half-size.
+- This clamp is gated by the map/config outdoor-camera-boundary flag. The flag's full semantics are not yet separately audited.
 
-The camera-state sequence is:
+### Hybrid renderer: same fixed-margin architecture
 
-1. **Overview/map mode (`GameHud.getMode() == 1)**: camera zoom is assigned from map width divided by 12 and the level is paused. This is a distinct mode branch, not the ordinary gameplay zoom target.
-2. **Gameplay camera branch (`getMode() == 0)**: camera target/follow logic runs.
-   - **Conversation focus has priority over MobIntro and Player-follow**, but only when Conversation is open and its conversation NPC ID is positive. The target is the conversation window's coordinates, with its Y coordinate offset by 64 world units.
-   - Otherwise, **MobIntro focus** is queried. If a positive focus ID resolves to an actor, the camera target is that actor's coordinates, with Y offset by 64.
-   - If neither scripted focus applies, the target is the Player coordinates, also with the Y offset.
-   - On outdoor maps, the target is clamped against cameraMargin and map pixel dimensions.
-3. **MobIntro camera-position adjustment**: when Conversation is not open and MobIntro has a positive focus ID, camera position is additionally interpolated toward the intro panel-derived screen coordinate. This is a separate camera-position adjustment after the target calculation.
-4. **Conversation/MobIntro/normal zoom handling** (after camera target processing):
-   - Conversation open: shifts camera X according to conversation-window width and moves zoom toward 0.75, with a 0.33×delta step, but only while zoom is above 0.75.
-   - Else if MobIntro focus is active: interpolates zoom toward 0.75 using a delta-based factor capped at 1.0; this is a separate scripted zoom path.
-   - Else normal gameplay: if the introZoom flag was set by the prior intro camera adjustment, it is cleared and zoom is reset to 1.0; then zoom is clamped down to 1.5, eased upward toward 1.0 if below it, and eased downward toward 1.0 if above it, using 0.33×delta.
-5. Camera shake is applied, then `OrthographicCamera.update()`. Other rendering follows.
+Directly verified in `GameLevelRenderer.initialize()`:
+- Android/non-desktop viewport: **533 × 300**.
+- The renderer constructor initializes `cameraMargin` to **96**.
+- The Android initialization branch sets the viewport but does not overwrite `cameraMargin`; it remains 96.
+- Desktop viewport branches use 600×338, 840×473, 820×462, or 880×495 depending on display-width branch, and cameraMargin is 128 or 160.
+- Outdoor follow target is clamped to [cameraMargin, map pixel size − cameraMargin], again using a fixed margin independent of camera.zoom or viewport half-size.
 
-**Priority conclusion (Hybrid):** overview/map mode is outside the ordinary gameplay camera branch. Within gameplay camera targeting, Conversation (valid NPC target) > MobIntro actor focus > Player-follow. For zoom, Conversation > MobIntro > normal gameplay target/clamp. The MobIntro position interpolation and zoom handling are related but distinct blocks; do not treat them as one atomic camera operation.
+### Zoom/viewport interaction
 
-### Current obfuscated renderer: branch comparison (exact source verified, semantic mapping incomplete)
+Both renderers use an OrthographicCamera with fixed viewport dimensions and the camera's zoom field. The terrain parent renderer computes its view rectangle from viewport dimensions multiplied by camera.zoom and camera orientation/up-vector, centered on the camera. Consequently, increasing camera.zoom expands the world-space area considered by the camera and terrain culling.
 
-Source: `smali/e/a/a/a.smali`, `Le/a/a/a;->a(F)V`.
+The outdoor follow clamp is **not zoom-aware**. On Android:
+- Current renderer viewport half-width/half-height at zoom 1 are 300 / 169 world units, while camera margin is 96.
+- Hybrid viewport half-width/half-height at zoom 1 are 266.5 / 150, while camera margin is 96.
+- At zoom values above 1, the view half-extents grow further, while the camera center still remains clamped using the same 96-unit margin.
 
-- Current renderer checks the HUD mode value `p()`. Mode value **1** assigns camera zoom from a map/configuration integer divided by 12 and pauses GameLevel, matching the broad overview-mode behavior seen in Hybrid.
-- The main camera-follow block is entered when the HUD mode is **not 2**. Mode **2** skips that camera-follow block, indicating a separate camera-control/state path. Its semantic identity is not yet confirmed from the exact current source.
-- The current follow target is derived through obfuscated HUD calls. A boolean state is checked; when active and a positive target ID is available, coordinates are obtained from a HUD-selected object/window. Otherwise target coordinates are derived from Player. Outdoor camera bounds use renderer field `k` and map pixel dimensions.
-- A camera-position offset is applied in a separate state using a HUD-provided value and static renderer scale. The camera zoom in this state moves toward **0.75** at **0.33 × delta**.
-- In the other camera branch, zoom is clamped to **1.5**, then eased toward **1.0** at **0.33 × delta**.
-- Current method has camera-mode branches and an overview branch, but string/method-name obfuscation prevents a confident one-to-one mapping of Hybrid's Conversation and MobIntro states yet.
+This does not by itself prove a visible black/empty border on every map edge: maps may contain border tiles/background, and terrain culling clamps/filters its own draw range. It does prove that the camera center boundary does not guarantee that the full expanded viewport remains inside map bounds. The actual edge appearance must be tested on representative outdoor maps.
 
-### State mapping table
+### Terrain culling is camera-derived, actor culling is independent
 
-| Camera state | Hybrid exact behavior | Current obfuscated evidence | Mapping confidence |
-|---|---|---|---|
-| Overview/map mode | Mode 1; zoom map width/12; pauses level | Mode 1; config/map integer divided by 12; pauses level | High, behaviorally equivalent |
-| Normal Player-follow | Mode 0; target Player, outdoor clamp | Main follow block when mode != 2; Player-derived fallback target | High for broad role |
-| Conversation focus | Valid conversation NPC/window target; Conversation zoom branch | HUD-selected target/window state appears in camera logic, but exact state identity not fully mapped | Medium/low |
-| MobIntro focus | Focus actor target + panel-position adjustment; scripted zoom branch | Obfuscated target-ID/focus and special zoom branches exist; exact equivalent unconfirmed | Low/medium |
-| HUD/free-camera special state | Not yet independently named as a separate Hybrid HUD/free-camera mode in this render branch; zoom special behavior is tied to scripted branches and mode structure | Mode 2 skips main follow; separate boolean/HUD offset path reaches 0.75 zoom | Unresolved |
-| Fade/transition | Render preconditions/suspended and lifecycle resets govern whether render camera logic executes; initialize/fade reset are separate | Setup/reset callers verified previously; exact state gating in this method still needs classification | Partial |
+Current parent `BatchTiledMapRenderer.setView(OrthographicCamera)` directly multiplies viewportWidth and viewportHeight by camera.zoom and uses camera orientation/up-vector to derive the view rectangle. The isometric renderer converts the rectangle into tile ranges and applies its own tile padding/clamps. Thus zoom-out is already reflected in terrain view bounds; no fixed 288/448 actor-distance constant is involved in this terrain calculation.
 
-### Design implications (research only)
+The near-visible actor collector remains independently limited by its player-relative axis-aligned range (previously verified: 288 default, 448 under the unknown flag). Therefore coordinated zoom needs at least two distinct concerns:
+1. **Map-edge camera boundary policy:** decide whether the camera center should be clamped by a zoom-dependent viewport half-extent, whether the map should permit off-edge viewing, or whether edge padding/background is intentional.
+2. **Actor inclusion policy:** extend actor candidates independently from terrain bounds, without globally changing gameplay `visibleToPlayer` semantics.
 
-- User zoom should be active only in the confirmed ordinary gameplay-follow state. Overview mode should retain its map zoom rule. Mode 2 and scripted focus states must be identified before deciding whether they suspend, preserve, or ignore user input.
-- Hybrid demonstrates explicit scripted focus precedence. A controller that writes zoom after the renderer's state logic could break Conversation/MobIntro camera framing. A controller that writes before it could be overwritten by the renderer's per-frame easing/clamps.
-- Camera target and zoom state need separate state-aware handling: target/focus priority is not identical to zoom priority.
-- Current source already contains an independent special 0.75 zoom state and an overview state; neither should be treated as normal gameplay zoom.
-- No implementation or patch is authorized. This remains source research.
+### Current vs Hybrid edge behavior comparison
 
-- **2026-11-25 follow-up:** Verified Hybrid camera target and zoom branch order; compared broad branch structure to current obfuscated renderer and recorded confidence limits.
+| Property | Current active | Hybrid |
+|---|---:|---:|
+| Android viewport | 600 × 338 | 533 × 300 |
+| Android camera margin | 96 | 96 |
+| Margin changes with zoom | No | No |
+| Outdoor center clamp | Fixed margin from map edge | Fixed margin from map edge |
+| Terrain culling | Camera viewport × zoom-derived | Camera viewport × zoom-derived |
+| Actor visibility | Independent player-distance candidate range | Independent near actor collector; far extension remains source-audit item |
+| Full viewport guaranteed inside map at edge | No, not by the center clamp alone | No, not by the center clamp alone |
+
+### Research conclusion (not implementation decision)
+
+A zoom-out feature is unlikely to require a separate terrain multiplier just to make terrain culling respond to camera.zoom: the current terrain culling bounds are already derived from the zoomed camera. The unresolved edge issue is camera-center clamping versus expanded viewport size, while the actor-list range is a separate independent visibility bottleneck.
+
+Potential future behavior choices (not selected):
+- Keep original edge clamp and allow the viewport to show beyond map edges.
+- Clamp camera center by zoom-dependent half-viewport dimensions, with map-size guards for small maps.
+- Add deliberate edge padding or use existing map background behavior.
+Any choice must preserve current behavior at default zoom and be runtime-tested; no implementation is authorized.
+
+- **2026-11-25 follow-up:** Verified current and Hybrid Android viewport sizes, fixed 96-unit camera margins, and that outdoor camera clamp is not zoom-aware. Terrain culling is zoom-derived; actor visibility remains independent.
