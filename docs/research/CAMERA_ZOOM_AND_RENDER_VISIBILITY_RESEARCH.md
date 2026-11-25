@@ -1,29 +1,39 @@
 
 
-## Follow-up audit: actor draw implementations and sprite scale variability (2026-11-25)
+## Follow-up audit: hostile faction predicate and render bucket branch conditions (2026-11-25)
 
-Current Smali class scan found MapSprite-family classes with direct Batch draw implementations:
+### Hostility predicate: what it actually tests
 
-- Character
-- StaticNPC
-- Loot
-- MapEffectEntity
-- MapItem
-- PlantSpawn
-- Projectile
-- Trap
+Current `GameObject.i()Z` is not a monster classifier. It calls `WorldFactions.a(worldfactions, WorldFaction.a)`, where `WorldFaction.a` is the initialized faction identifier **100**.
 
-Dynamic NPCs inherit the Character draw implementation, so the likely far-monster candidate path uses Character rendering, not a dedicated monster renderer.
+The `WorldFactions.a([ILjava/lang/Integer;)Z` implementation checks at most the first two faction IDs in the supplied array against the target faction. This supports interpreting `GameObject.i()` as a faction-based hostility/predicate against faction 100, but it does not establish “is monster”:
+- dynamic NPCs include non-monster characters and companions;
+- faction assignment is rules/map driven;
+- this predicate alone cannot safely classify every monster or exclude every non-monster without runtime and rules-level validation.
 
-Character's draw method is stateful/complex compared with StaticNPC:
-- it contains floor/level-aware shadow handling;
-- accesses renderer/global color state and changes Batch color;
-- performs additional visual state logic beyond drawing the base texture.
+Candidate far-render filtering may use this hostility predicate as one criterion, but must separately validate NPC type/category and verify intended faction semantics before treating the result as “hostile monsters only.”
 
-StaticNPC's draw is simpler: lazily resolves sprite index/region and draws its region at the actor's world coordinates.
+### Render call-site branch conditions: partial exact mapping
 
-Character sprite sizing is not globally fixed to 1.0: constructors accept a rules-provided `size` parameter and copy it into `drawsize`; one constructor path can multiply drawsize by 1.5. Actual visible footprint therefore varies by actor/rules and further weakens a single geometric “safe distance” assumption based only on camera viewport.
+Both actor bucket draw calls are in `Le/a/c/a;->e()V`, invoked with current tile bucket coordinates `(v12,v9)`.
 
-For far rendering, candidate scope should remain category-filtered dynamic NPCs (possibly hostility-filtered after validating faction semantics), rather than drawing every MapSprite family outside the native range. Other categories have distinct gameplay/visual behavior and are not part of the current “distant monsters” requirement.
+Call site A (~1607):
+- Requires branch flag `v16` true, render condition `v4` true, and `v5` false.
+- Calls actor bucket draw, then proceeds into another conditional tile/layer operation.
+- The surrounding render logic includes additional conditions for renderer field `B` and map/tile state.
 
-No implementation or runtime testing has been performed.
+Call site B (~2181):
+- Requires Boolean branch `v8` true, `v4` true, and `v5` false.
+- Appears after a tile texture Batch.draw call in this branch.
+- Then jumps to the next tile-loop path.
+
+The two sites share the `v4 && !v5` gate but have different outer flags (`v16` versus Boolean `v8`) and different surrounding render operations. This is not yet a complete semantic mapping of those obfuscated flags to layer names or a canonical pass. It remains unsafe to inject far actors directly at either site without frame/tile deduplication and a full branch/layer analysis.
+
+### Research next steps
+
+1. Map `v16`, `v4`, `v5`, and `v8` back to their initialization/loop semantics and tile/layer branch identities.
+2. Identify a once-per-frame render location after camera/tile setup but at a depth/order-compatible point.
+3. Audit NPC subclasses/category fields and spawn rules to separate monsters from friendly/neutral dynamic NPCs; validate hostile predicate 100 against actual game faction data.
+4. Establish conservative zoom-out bound from actor coverage and map-edge constraints, or prove the render-only far pass can cover the viewport.
+
+No code changes or runtime tests have been performed.
