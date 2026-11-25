@@ -301,3 +301,34 @@ The 448-unit actor range is selected by `Lnet/fdgames/ek/ExiledKingdoms;->h:Z`. 
 - Verify Hybrid source/archive before compatibility comparison.
 
 - **2026-11-25 follow-up:** Added direct source evidence for parent terrain culling and all currently located camera zoom assignments in the active renderer.
+
+
+## Follow-up trace: terrain tile padding and actor-range platform gate
+
+### Terrain tile-range padding (directly verified)
+
+Current baseline archive: `smali(20261125-091356).zip`, SHA-256 `2812c629d416dcd9da6caba1439b73892a6c7a791618622ec4386b9d02b53147`.
+
+In `Le/a/c/a;->e()V`, the renderer reads the parent culling rectangle `d` and constructs four corners using the rectangle's X/Y/width/height. Each corner is converted through the renderer's isometric-coordinate transform `a(Rectangle)` (obfuscated descriptor verified in source). The converted coordinates are divided by the tile scaling value, converted to integer tile bounds, and expanded with a **2-tile margin** on the relevant sides before the bounds are clamped against map dimensions.
+
+This means terrain bounds are not a separate fixed-world-distance cutoff in the audited path: they follow the camera-derived rectangle, then use a small fixed tile padding. No additional terrain-distance multiplier is presently evidenced in the active baseline.
+
+### Meaning of `ExiledKingdoms.h` actor-range gate (partially resolved)
+
+The field is declared `public static h:Z = true` in `net/fdgames/ek/ExiledKingdoms.smali`. Its constructor evaluates two platform-resolver boolean results (stored as static `q` and `r`), then computes `s = !q && !r`. If the initial `h` is true, `h` remains true only when `s` is true; otherwise it is set false.
+
+When `h` remains true, the constructor reads the serialized property `fullscreen` and stores whether it contains `"1"` in static field `i`. The actor renderer itself reads `h` to choose the 448-unit range instead of 288.
+
+**Interpretation boundary:** the source proves `h` is a platform-condition gate (dependent on two resolver flags), and that a fullscreen property is read in the `h=true` path. It does not yet prove the semantic names/meaning of the resolver methods or why the renderer uses the larger range. Do not label `h` as a specific desktop/VR/zoom feature until those resolver implementations and all related consumers are traced.
+
+### Updated conclusions
+
+- Terrain culling: camera-derived parent rectangle; four transformed corners; tile bounds use a 2-tile margin, then map-edge clamping.
+- Actor culling: independent player-axis range 288/448, selected by a platform gate whose constructor logic is now partially traced.
+- A terrain draw-distance multiplier is not justified by current active-source evidence; first experiment should not assume one is needed.
+
+### Next
+- Trace the two platform resolver methods feeding `q/r` and their concrete implementations.
+- Trace all camera-mode state transitions and zoom restoration/overwrite behavior.
+- Locate and verify the correct Hybrid source repository/archive.
+- **2026-11-25 follow-up:** Added tile-bound padding and platform-gate evidence.
