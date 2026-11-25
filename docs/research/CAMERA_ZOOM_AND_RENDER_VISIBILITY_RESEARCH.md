@@ -283,3 +283,24 @@ Current Smali was rechecked for `MapActor`, `MapObject`, `MapSprite`, and `Chara
 A render-only supplemental candidate collection should be based on current actor coordinates and actor footprint/depth values. Do not derive render position from `MapActor.G()`. Exact conversion from actor projection/depth to the renderer's `(v12,v9)` tile traversal insertion phase remains unproven; this audit does not authorize implementation.
 
 Research only; no code changes or runtime tests performed.
+
+
+## Layer traversal order and character footprint audit (2026-11-25)
+
+Current renderer `Le/a/c/a;->e()V` directly iterates the runtime Tiled map layer collection in its existing order. It filters for visible layers and tile-layer instances, then derives behavior from each layer name using substring checks for `objects`, `scenery`, `bridge`, `roofs`, and `ground`. The Smali renderer does not hard-code a universal order for these named layers; actual order is supplied by the loaded map's layer collection. The archive contains no TMX map files to independently verify per-map layer ordering.
+
+The renderer uses different margin profiles for recognized layer names, with later matching branches able to overwrite earlier values when a layer name contains multiple recognized substrings. The `objects` flag also activates the first native actor insertion site; other tile-state branches can reach the second insertion site. This reinforces that an NPC's correct depth phase is map-layer/tile-state dependent rather than a universal “before/after roofs” rule.
+
+### Character footprint
+
+Current `MapSprite.u()I` is abstract and is implemented by entity subclasses. The current `Character` implementation returns `0x8c` (140), while `StaticNPC` returns `0x20` (32). Character's `v()` depth helper subtracts half of that footprint from `x+y`, while other MapSprite types use their own footprint values. Dynamic NPCs use Character behavior, so their actor depth key includes a character-specific footprint adjustment. This is not a direct renderer tile-loop coordinate and must not be treated as an exact insertion formula without tracing the renderer's coordinate conversion and actor-specific draw offsets.
+
+### Research conclusion
+
+- The map layer sequence is runtime map data; there is no single fixed layer order established by the current Smali.
+- Existing native actor drawing is interleaved with tile processing and layer-specific predicates.
+- Character footprint is materially different from StaticNPC footprint and affects depth calculation.
+- The current archive lacks TMX map examples, so per-map ordering and overlap cases remain open.
+- A supplemental far-NPC pass cannot be assigned one universal layer phase from this evidence. Continue tracing coordinate/depth conversion and consider whether native actor rendering can be safely extended while isolating gameplay visibility state.
+
+Research only; no code changes or runtime tests performed.
