@@ -262,3 +262,19 @@ A scan for direct `Rules.Item.name` field reads in UI Smali found none. Calls to
 - source 2 → Hero equipment slot mapped to canonical equipment status.
 
 Therefore Hero Quickbar badge integration is statically present. Runtime display and Tooltip behavior remain untested.
+
+## CharacterWindow ItemPreview Tooltip stat integration
+
+File: `smali/e/a/d/e/s.smali` (Tooltip widget) receives Forge level through `ItemPreviewTable.setForgeLevel()`.
+
+Static Forge-dependent values found:
+- Armor bonus: when base armor bonus is positive, add Forge level.
+- Item damage bonus: when base damage bonus is positive, add Forge level.
+- Weapon damage range: add Forge level to both minimum and maximum damage.
+- Other item properties are read from the base Rules.Item fields; no additional Forge deltas were found in this pass.
+
+Level 0 leaves the base armor/damage values unchanged through conditional additions. This is static logic only; runtime values and actual character stats must still be compared in game.
+
+## Audit coverage update
+
+Hero Quickbar is now classified as **Static PASS (badge hook)**, not Partial: area code 3 is handled by ForgeBadgeResolver with source-owner and itemId validation. Tooltip/name behavior for Quickbar itself remains a separate runtime/UI-context question.
