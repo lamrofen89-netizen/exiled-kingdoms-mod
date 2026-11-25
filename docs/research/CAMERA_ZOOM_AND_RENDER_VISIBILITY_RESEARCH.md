@@ -533,3 +533,20 @@ Combining this with the inverse matrix derivation gives a **candidate** actor tr
 For normal Character projection, the simplified numerator forms are approximately `2*y - 70 + A0(drawsize)` for inner coordinate and `2*x - 70 + A0(drawsize)` for outer coordinate, subject to integer/truncation details.
 
 This matches the loop-axis ordering mathematically, but still does not establish the correct draw phase. A per-actor insertion coordinate could be computed, yet the correct relationship to tile texture/door/roof/bridge branches, actor footprint extents, and duplicate calls remains to be validated. Research only; no implementation or runtime tests performed.
+
+
+## Supplemental NPC insertion phase audit (2026-11-25)
+
+Current renderer `Le/a/c/a;->e()V` confirms two native actor-bucket draw sites inside the tile traversal, but neither is universal:
+
+- **Site 1** is gated by the layer-name `objects` flag, tile eligibility (`v4`), and overview exclusion (`v5`). It calls the renderer's native bucket draw `a(v12,v9)`. The call then has additional actor/outline-like tile-state work under the objects branch.
+- **Site 2** is reached through the texture/door/secret-door state path. Its Boolean (`v8`) can be altered by door state and fallback texture handling; it is also gated by tile eligibility and overview exclusion. It calls the same native bucket draw `a(v12,v9)` only when that state Boolean is true.
+- The tile traversal advances inner `v12` and outer `v9` in the already-established order. Both actor calls are associated with the current tile coordinates, not a separate global actor pass.
+
+### Implication for supplemental render-only NPCs
+
+There is no proven single tile branch that is guaranteed to run once per tile across all relevant map layers and simultaneously preserves native actor depth semantics. Injecting supplemental NPC drawing at Site 1 would miss layers without the `objects` substring; injecting at Site 2 would miss cells where the texture/door state branch is false. Injecting at both risks duplicate supplemental draws and state-dependent overdraw. A final pass after terrain would also break roof/bridge/foreground ordering.
+
+The actor coordinate conversion now gives a candidate tile coordinate, but **matching a coordinate is not enough to establish the correct draw phase**. The actor's depth may span adjacent traversal cells due to footprint, drawsize, animation/floor/shadow effects, and alternate Character draw branches. The two native sites do not expose a universal, side-effect-free Character draw primitive.
+
+**Conclusion:** no safe insertion point is approved yet. Continue research by tracing actual map layer configurations and the native bucket method's per-cell actor ordering/visibility behavior. No code changes, patch, or runtime test were performed.
