@@ -454,3 +454,65 @@ Character's Batch draw immediately consumes that shared `GameAssets.a` list. No 
 - Depth insertion remains the blocking architectural uncertainty. No implementation should begin until a reliable supplemental actor-to-traversal phase mapping or a native-renderer extension strategy is demonstrated.
 
 Research only; no code changes or runtime tests performed.
+
+
+## Actor projection-to-traversal coordinate formula (2026-11-25, analytical derivation)
+
+This audit resolves the renderer's inverse matrix mathematically from the current Smali matrix operations, but the final actor-to-loop insertion phase remains **candidate, not runtime-verified**.
+
+### Matrix operation verification
+
+Current renderer constructor:
+- initializes Matrix4 identity;
+- applies scale X = sqrt(2)/2 and Y = sqrt(2)/4;
+- applies rotation -45 degrees;
+- copies the resulting matrix and inverts it for the private culling-corner conversion helper.
+
+Bundled Matrix4 Smali confirms both scale and axis-rotation methods multiply the current matrix by the supplied transform. Under the LibGDX column-vector convention, the resulting forward transform is S*R(-45):
+- forward projected X = 0.5*(mapX + mapY)
+- forward projected Y = 0.25*(-mapX + mapY)
+
+Its inverse is therefore:
+- mapX = projectedX + 2*projectedY
+- mapY = projectedX - 2*projectedY
+
+The private renderer helper applies this inverse to the input vector, then the traversal setup divides the transformed components by the current layer scale and converts to integer bounds with padding/margins.
+
+### Candidate actor-to-traversal coordinate
+
+Character's normal draw anchor is:
+- projectedX = MapSprite.v() + Character.A0(drawsize)
+- projectedY = MapSprite.w()
+
+Using the verified inverse matrix, a candidate traversal coordinate before layer scale is:
+- loop-coordinate component 1 = projectedX + 2*projectedY
+- loop-coordinate component 2 = projectedX - 2*projectedY
+
+Substituting current MapSprite helpers and Character footprint:
+- MapSprite.v() = x + y - 70 (Character u=140)
+- MapSprite.w() = (y-x)/2 (integer arithmetic)
+- A0(drawsize) = 70*(1-drawsize), integer converted
+
+For the normal draw branch, this simplifies approximately to:
+- component 1 = 2*y - 70 + A0(drawsize)
+- component 2 = 2*x - 70 + A0(drawsize)
+
+Then each component is divided by the renderer's current layer scale, consistent with camera-bound traversal conversion. Integer truncation in MapSprite.w(), A0(), and loop-bound conversion means the expression is not exact for every fractional/movement coordinate.
+
+### What is now supported and what remains unproven
+
+Supported by direct Smali and matrix derivation:
+- the inverse is linear and has the above form;
+- actor normal-draw anchor can be transformed into the same map coordinate basis used for camera-bound corners;
+- the mapping is tied to Character's normal draw projection and drawsize offset;
+- current actor x/y, not destination, feed these helpers.
+
+Still unproven:
+- which coordinate component maps to outer row vs inner column in the current renderer's loop for all layer scales;
+- the correct integer rounding and insertion phase relative to tile rendering;
+- footprint/animation/shadow/floor texture extents, alternate Character branches, and overlap with roofs/bridges/scenery;
+- whether one actor should be drawn at a single traversal coordinate or multiple layer phases.
+
+This is a significant coordinate-mapping advance, but it does not yet authorize code implementation. Next research should compare this candidate mapping with native bucket cell transform, loop variable usage, and actor draw projection offsets, then formulate a small visual test matrix for future implementation.
+
+Research only; no code changes or runtime tests performed.
