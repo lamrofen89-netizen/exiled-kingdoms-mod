@@ -338,3 +338,17 @@ The helper is an inverse of the renderer's static isometric map transform, not a
 This provides a verified conversion path for camera bounds. It still does not establish a correct supplemental actor insertion formula: actor projection uses Character-specific offsets and footprint/depth helpers, while traversal bounds use the inverse matrix plus layer scale and margins. A direct actor-to-loop-coordinate mapping would need to trace those actor draw offsets and compare the exact projected actor location with the renderer's tile coordinate convention.
 
 Research only; no code changes or runtime tests performed.
+
+
+## Character draw projection offset: drawsize-dependent (2026-11-25)
+
+Current `Character.smali` was inspected at its private `A0()I` helper and normal Batch draw paths:
+
+- `A0()` starts from 140 world/projection units (`0x8c`) and computes `140 * (1 - drawsize) / 2`, integer-converted.
+- Normal Character draw paths use `MapSprite.v() + A0()` as one draw coordinate and `MapSprite.w()` as the other. Some alternate/state branches use different coordinate arrangements, including offsets for flipped/alternate drawing.
+- Dynamic `drawsize` therefore affects the actual rendered Character projection offset. It is not just a constant footprint correction.
+- Character draw also includes additional state-dependent rendering behavior (shadow/floor/color and other branches) that a supplemental call must preserve if it invokes the existing draw method.
+
+### Implication
+
+A far-NPC insertion key cannot be based only on `MapSprite.v()`, current `x/y`, or a fixed Character footprint. At minimum, the normal projected coordinate includes `A0(drawsize)`; the renderer traversal uses the inverse static isometric matrix and per-layer scale/margins. These coordinate systems are not yet reconciled into a proven insertion-phase formula. Research only; no implementation or runtime tests performed.
