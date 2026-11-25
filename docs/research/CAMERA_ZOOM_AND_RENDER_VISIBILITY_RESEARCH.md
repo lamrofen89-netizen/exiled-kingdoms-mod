@@ -378,3 +378,29 @@ A wrapper that saves the old Boolean, allows native bucket draw to set it true, 
 The only verified central MapSprite Batch draw call is inside the native bucket draw method. A supplemental renderer hook could theoretically call the existing MapSprite.a(Batch) draw method directly for candidates while not writing visibleToPlayer. This avoids the specific shared-flag mutation, but it still inherits draw-side effects and does not solve correct depth phase, duplicate suppression, or candidate lifecycle. It is a research direction, not an implementation recommendation yet.
 
 Research only; no code changes or runtime tests performed.
+
+
+## Character Batch draw method side-effect audit (2026-11-25, current archive)
+
+Inspected `Character.a(Batch)V` and its initial `MapActor.z()` call directly.
+
+### What the method does
+- Calls `MapActor.z()`, which clears and rebuilds the shared `GameAssets.a` animation-frame collection from the actor's animation-set names and the animation loader's available sets.
+- Applies a special floor/outline-like texture draw in the game-level/actor-state branch before the main animation loop.
+- Reads global alpha from `GameAssets.b`; when not 1.0, sets Batch color using the renderer's global color channels and alpha.
+- Iterates the shared `GameAssets.a` texture-region collection and draws each region using actor projection (`MapSprite.v()` + Character `A0()` and `MapSprite.w()`), actor size, and facing-dependent alternate coordinates.
+- Applies special color for `t0()` actor state and resets Batch color in conditional branches to the renderer's global color.
+
+### Direct-call risk assessment
+
+- The method does not directly read or write `visibleToPlayer` in the inspected body. This supports the narrow possibility of invoking it from a render-only path without changing that shared flag.
+- It is **not a pure draw function**: it rebuilds a shared global animation-frame collection (`GameAssets.a`) via `MapActor.z()`, changes Batch color, and can draw a special state-dependent extra texture before the normal animation frames.
+- The shared animation collection makes concurrent/reentrant draw calls unsafe in principle. The ordinary renderer appears sequential, but no runtime test was performed.
+- The Batch color is restored only through the method's existing conditional logic. A supplemental caller must not assume the method always leaves the Batch in an arbitrary caller-provided color state.
+- The draw method uses the actor's own animation-set/state and coordinates, so it is preferable to recreating the sprite drawing logic; however, calling it at an extra phase could duplicate state-dependent floor/outline effects and still render at incorrect depth.
+
+### Conclusion
+
+There is no verified clean, side-effect-free Character sprite-draw primitive to extract or reuse. The existing `Character.a(Batch)V` is a possible render-only entry point because it does not touch `visibleToPlayer`, but it must be treated as a full actor render operation with shared animation-cache and Batch-state side effects. The next research step is to trace the renderer's Batch color/state lifecycle and identify whether native draw can be split into (1) animation-frame preparation and (2) actual actor draw without introducing duplicate global-cache work; do not implement yet.
+
+Research only; no code changes or runtime tests performed.
