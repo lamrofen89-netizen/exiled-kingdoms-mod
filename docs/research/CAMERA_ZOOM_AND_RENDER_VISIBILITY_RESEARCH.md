@@ -169,3 +169,20 @@ A supplemental render-only NPC grid cannot safely reproduce native visual order 
 The exact ordering of every actor relative to roofs, bridge layers, scenery, and object tiles is still not fully established. This is a finding, not yet a complete depth algorithm.
 
 Research only; no implementation or runtime tests performed.
+
+
+## Supplemental actor depth mapping: verified coordinate helpers (2026-11-25, current archive)
+
+Rechecked against the current `smali.zip` (2026-11-25) rather than relying on the earlier summary:
+
+- `MapSprite.v()` is exactly `x + y - u()/2`.
+- `MapSprite.w()` is exactly integer `(y - x)/2`.
+- `Character.a(Batch)` consumes `v()` with the Character-specific `A0()` offset and `w()` for placement. The Character draw method also has state/color/shadow-related work, so invoking it from an additional pass is not equivalent to a pure sprite draw.
+- Renderer `e()` computes view bounds by transforming camera rectangle corners through the renderer's matrix and dividing by tile-scaled values; it then applies layer-specific tile margins and iterates tile indices. This means a simplistic actor-to-tile mapping cannot be assumed from the visible screen projection alone.
+- Native actor bucket assignment remains a separate fixed coordinate transform (`(x+8)/32`, `(y-24)/32`) and should not be reused as the supplemental actor's depth coordinate.
+
+### Research correction/precision note
+
+The prior note described tile traversal's isometric world conversion in simplified proportional terms. The current Smali shows the actual traversal bounds are obtained from camera-corner matrix transforms followed by division by the layer/tile scale, with per-layer margins. This confirms the broad diagonal relationship but does **not** yet provide a proven direct formula mapping an NPC's `v()/w()` to a precise native tile-loop insertion coordinate. That direct mapping remains open and must not be guessed.
+
+Research only; no implementation or runtime tests performed.
