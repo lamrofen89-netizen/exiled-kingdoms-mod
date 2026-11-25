@@ -332,3 +332,24 @@ When `h` remains true, the constructor reads the serialized property `fullscreen
 - Trace all camera-mode state transitions and zoom restoration/overwrite behavior.
 - Locate and verify the correct Hybrid source repository/archive.
 - **2026-11-25 follow-up:** Added tile-bound padding and platform-gate evidence.
+
+
+## Platform resolver trace completed (Android baseline)
+
+Directly verified in current Smali baseline `smali(20261125-091356).zip` (SHA-256 `2812c629d416dcd9da6caba1439b73892a6c7a791618622ec4386b9d02b53147`):
+
+- Only concrete implementation of `IPlatformResolver` in this archive is `net/fdgames/ek/android/MainActivity.smali`.
+- `ExiledKingdoms.<init>(IPlatformResolver)` assigns `q` from interface `i()Z`, and `r` from interface `a()Z`. It computes `s = !q && !r`, and if the static `h` gate was initially true, keeps `h=true` only when `s=true`; otherwise `h=false`.
+- Android `MainActivity.i()Z` returns **true**.
+- Android `MainActivity.a()Z` returns **false**.
+- Consequently `q=true`, `r=false`, `s=false`, and the constructor sets `ExiledKingdoms.h=false` on this Android implementation.
+- The actor renderer therefore selects the **288-unit per-axis range** on the audited Android baseline. The 448 branch is not active for the verified Android resolver.
+- The constructor's `fullscreen` property read is guarded by `h=true`, so that path is skipped on the verified Android resolver.
+
+This closes the platform-gate ambiguity for the current Android source: the 448 range is a non-Android/platform branch in this build. The exact semantic names of the resolver methods remain obfuscated, but their Android return values and resulting gate behavior are proven.
+
+### Updated active-camera research conclusion
+
+For Android, zoom-out reveals a terrain viewport that automatically expands its camera-derived culling rectangle and tile range (with 2-tile margin), while actor inclusion remains limited to a 288-unit axis-aligned Player range and is rebuilt on the 0.2 game-time interval. The camera and actor culling are therefore the primary coordination points. Terrain multiplier experiments are deferred unless runtime tests demonstrate an additional terrain limitation.
+
+- **2026-11-25 follow-up:** Traced the concrete Android resolver and established that the 448 actor range is not active on the current Android implementation.
