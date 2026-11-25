@@ -516,3 +516,20 @@ Still unproven:
 This is a significant coordinate-mapping advance, but it does not yet authorize code implementation. Next research should compare this candidate mapping with native bucket cell transform, loop variable usage, and actor draw projection offsets, then formulate a small visual test matrix for future implementation.
 
 Research only; no code changes or runtime tests performed.
+
+
+## Candidate coordinate components matched to renderer loop axes (2026-11-25)
+
+Additional control-flow inspection of current `e()V` resolves the traversal loop axes:
+- Outer loop variable `v9` begins at the transformed c-coordinate upper bound and decrements toward the lower bound.
+- Inner loop variable `v12` begins at the transformed b-coordinate lower bound and increments through the upper bound.
+- Tile lookup is `layer.a(v12,v9)`, so `v12` is the first map/tile coordinate (inner column) and `v9` is the second (outer row).
+- The camera bounds are formed from the inverse-transformed culling corners: b-coordinate bounds use left/top and right/bottom corners; c-coordinate bounds use bottom/left and top/right corners, with padding and layer margins.
+
+Combining this with the inverse matrix derivation gives a **candidate** actor traversal coordinate:
+- inner coordinate (`v12`) = (projectedX + 2*projectedY) / layerScale
+- outer coordinate (`v9`) = (projectedX - 2*projectedY) / layerScale
+
+For normal Character projection, the simplified numerator forms are approximately `2*y - 70 + A0(drawsize)` for inner coordinate and `2*x - 70 + A0(drawsize)` for outer coordinate, subject to integer/truncation details.
+
+This matches the loop-axis ordering mathematically, but still does not establish the correct draw phase. A per-actor insertion coordinate could be computed, yet the correct relationship to tile texture/door/roof/bridge branches, actor footprint extents, and duplicate calls remains to be validated. Research only; no implementation or runtime tests performed.
