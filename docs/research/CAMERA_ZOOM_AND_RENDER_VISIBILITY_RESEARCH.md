@@ -202,3 +202,19 @@ A further direct trace of current renderer `e()V` confirms the native actor call
 The current source trace does not yet establish a mathematically exact mapping from an NPC's depth helper values to the renderer's `(v12,v9)` loop order, including actor footprint and layer overlap. The native traversal's camera-derived bounds are known, but depth phase equivalence is still unproven.
 
 Research only; no implementation or runtime tests performed.
+
+
+## Search for reusable actor ordering/sorting (2026-11-25)
+
+A repository-wide scan of the current Smali archive for Java sorting/comparator patterns and MapSprite depth-helper call sites found no actor-list sort using MapSprite.v()/w(), and no identified global actor comparator/order pass.
+
+Verified call-site observations:
+- MapSprite.v() and MapSprite.w() are used in the renderer class e/a/a/a.smali in a section that calculates projected positions for a sprite-related UI/overlay operation, not an identified actor collection sort.
+- The other direct helper call sites are in individual entity classes (including Character and StaticNPC) for their own draw/placement logic.
+- The scan found unrelated sorting/comparator implementations (UI, asset packing, pathfinding, etc.), but no proven reusable actor-depth sorter.
+
+### Conclusion / next direction
+
+At this point there is no evidence of a pre-existing global NPC visual-sort utility that a supplemental far-NPC pass can simply reuse. Native visual ordering remains integrated into the renderer's tile/layer traversal. Continue investigating whether a render-only supplemental actor can be inserted into an existing traversal phase with minimal duplication, or whether the native actor draw path can be extended without changing shared gameplay visibility state.
+
+This is an archive-wide search finding, not proof that no ordering logic exists in every possible form. No implementation or runtime testing performed.
