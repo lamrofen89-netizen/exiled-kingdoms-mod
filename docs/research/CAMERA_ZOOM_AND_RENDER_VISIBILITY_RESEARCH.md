@@ -121,3 +121,18 @@ Further control-flow tracing around the two calls:
 These observations narrow the actor-call map but do not yet establish a universally correct supplementary actor insertion point. Layer names and map-state predicates vary by tile and map; depth correctness remains a required visual validation.
 
 Research only; no implementation or runtime tests performed.
+
+
+## Native draw-site gating booleans v4/v5/v8 (2026-11-25)
+
+Direct current-Smali trace resolves most of the gating around both native actor calls:
+
+- `v5` is initialized from HUD mode `p()==1`. It is the overview/map mode exclusion flag for these actor insertion sites. When true, both actor draw sites are suppressed by `if-nez v5`.
+- `v4` is the current tile's eligibility result. It is built from the renderer's zoom/ground-layer distance logic and tile/map-state check (`GameLevelData.m(x,y)`). In the `ground` layer at native zoom 1.0, player-relative Manhattan distance must be `<12`; at non-native zoom this distance cutoff is bypassed. The tile state check is still required for the renderer's eligible tile path.
+- `v8` at the second site is a boxed Boolean initialized false. It becomes the tile texture/draw eligibility result for the branch; for object-layer door processing it can be replaced with door state (`Door.v()`), and the fallback path uses the tile texture region. Therefore the second actor call follows the texture/door rendering branch and is conditional on the resulting Boolean being true.
+- First actor draw: `objects` layer flag (`v16`) AND `v4` AND not overview (`v5`). It occurs before object/tile-specific drawing.
+- Second actor draw: `v8` AND `v4` AND not overview (`v5`). It occurs after tile texture/door processing.
+
+This clarifies why neither insertion point is universally applicable: the first is object-layer-specific, the second is tied to tile texture/door branch state. The existing calls are native actor-bucket rendering, not evidence that a supplemental actor should be drawn at either point. Supplemental placement still requires a depth/layer rule and duplicate prevention.
+
+Research only; no implementation or runtime tests performed.
