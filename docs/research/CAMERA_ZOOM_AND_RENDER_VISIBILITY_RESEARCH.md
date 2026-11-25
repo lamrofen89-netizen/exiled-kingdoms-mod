@@ -304,3 +304,19 @@ Current `MapSprite.u()I` is abstract and is implemented by entity subclasses. Th
 - A supplemental far-NPC pass cannot be assigned one universal layer phase from this evidence. Continue tracing coordinate/depth conversion and consider whether native actor rendering can be safely extended while isolating gameplay visibility state.
 
 Research only; no code changes or runtime tests performed.
+
+
+## Camera-corner conversion and traversal coordinate audit (2026-11-25)
+
+Reinspection of current renderer `e()V` around traversal-bound setup:
+
+- The renderer constructs the four camera/view rectangle corners from its culling rectangle, transforms each corner through private helper `a(Vector2)` (map/render coordinate conversion), then divides the converted coordinates by the current layer/tile scale.
+- Integer traversal bounds are formed from those transformed corners and expanded with small fixed padding (including +2/-2 adjustments), then layer-specific margin presets are applied and bounds clamped to map width/height.
+- The traversal loops use outer coordinate `v9` and inner coordinate `v12`; each coordinate is passed to tile lookup, map-state checks, and native actor bucket draw.
+- The renderer does not compute traversal bounds from NPC depth keys. It computes a camera-derived rectangle and then traverses map coordinates. The actor draw calls are attached to eligible coordinates within this rectangle.
+
+### Implication for a supplemental NPC insertion
+
+This confirms the traversal is camera-bounds driven and offers per-coordinate hooks, but does not establish a direct mapping of actor `x/y`, `MapSprite.v()/w()`, or Character footprint to the exact `(v12,v9)` coordinate that should draw it. A direct formula would require fully resolving the private conversion helper, layer scaling, isometric coordinate convention, and Character draw offsets. The existing actor bucket transform remains distinct and cannot be substituted as a depth coordinate.
+
+Research only; no code changes or runtime tests performed.
