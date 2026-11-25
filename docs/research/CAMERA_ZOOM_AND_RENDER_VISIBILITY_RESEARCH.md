@@ -1,34 +1,21 @@
 
 
-## Follow-up audit: isometric terrain tile bounds and actor bucket draw range (2026-11-25)
+## Follow-up audit: camera drag bounds are center/tile bounds, not viewport bounds (2026-11-25)
 
-### Current active source: terrain culling is not a single fixed padding value
+Current renderer direct camera translation methods `a(II)V` and `b(II)V` construct a candidate camera position and call private `a(Vector3)Z` before applying the translation. That helper converts the candidate camera position to map coordinates and rejects positions whose converted tile coordinate is outside the map's coordinate limits. It does not inspect camera.viewportWidth/Height or camera.zoom.
 
-Directly inspected `Le/a/c/a;->e()V`:
-- Reads the parent renderer's camera-derived view rectangle.
-- Converts rectangle corners through the isometric coordinate conversion.
-- Calculates base tile row/column bounds.
-- Adds base **2-tile padding** to relevant bounds.
-- Applies layer-specific additional padding based on layer-name categories (`roofs`, `scenery`, `bridge`, `objects`), because art can extend beyond its nominal tile.
-- Under the separate current static platform/config flag `ExiledKingdoms.h`, additional padding is added to those layer bounds.
-- Clamps the final ranges to map dimensions before drawing.
+Thus there are multiple independent camera-boundary mechanisms:
+- normal follow clamp: fixed map-config margin (96 Android baseline, with unresolved semantic gate);
+- drag/pan guard: candidate camera center must map inside map tile coordinates;
+- terrain culling: camera viewport × zoom, then isometric tile-range padding and map clamping.
 
-This means the terrain renderer already scales its selected tile window with camera zoom and then applies additional art-safety bands. It is not appropriate to blindly add a global terrain multiplier before checking whether a specific zoom level exposes a missing layer band.
+None of these direct boundary checks is viewport-half-extent-aware. A future zoom controller should not assume changing zoom automatically changes either follow clamp or drag guard.
 
-### Actor bucket drawing is constrained by the terrain-selected tile window
+### Nominal viewport vs actor-range comparison (orientation caveat)
 
-The same renderer maintains a 96×96 bucket grid with 32-world-unit cells. The visible candidate list is filtered by player-relative distance first; admitted candidates are assigned to buckets by map coordinates. During terrain rendering, bucket draw calls are made for tile/range cells selected by the camera-derived tile bounds. A sprite therefore needs both:
-1. to pass the independent Player-relative candidate-range filter and be admitted into a bucket;
-2. to have its bucket fall within the renderer's current tile-range draw loop.
+Using the raw OrthographicCamera viewport dimensions as a simple nominal comparison, not a precise world-axis culling extent:
+- Current 600×338 viewport at zoom 1.0 has nominal half-width 300, slightly larger than the ordinary 288 actor candidate threshold; at 1.5 it is 450.
+- Hybrid 533×300 viewport at zoom 1.0 has nominal half-width 266.5; at 1.5 it is 399.75.
+- Because camera orientation/up-vector and isometric conversion affect the actual culling rectangle in world/map coordinates, these arithmetic values are not a direct runtime threshold prediction. They illustrate the independent scale mismatch only.
 
-The two gates are independent. A larger terrain view does not admit actors outside the near list; a larger actor candidate range does not force buckets outside the camera-derived tile loop to draw.
-
-### Hybrid source
-
-Hybrid's `GameMapRenderer.renderMap()` similarly converts the camera-derived parent view bounds to isometric tile ranges, applies layer-dependent bands/offsets, and clamps ranges to map dimensions. Its actor visibility update is a separate 288/448 candidate filter and bucket assignment.
-
-### Implication
-
-A future zoom feature should **not** initially alter terrain padding. First validate that the camera-derived tile bounds and existing layer bands cover the zoomed viewport correctly. The likely independent bottleneck is actor admission to the visible list. If runtime tests reveal clipped tall scenery/roofs at particular zoom levels, investigate that specific layer's bounds rather than globally expanding all terrain ranges.
-
-- **2026-11-25 follow-up:** Verified current isometric terrain layer bands, base padding/clamps, and two-stage actor visibility (candidate-range admission plus camera/tile bucket draw bounds).
+- **2026-11-25 follow-up:** Verified current drag/pan guard uses map tile-coordinate bounds only, without viewport or zoom-aware extents.
