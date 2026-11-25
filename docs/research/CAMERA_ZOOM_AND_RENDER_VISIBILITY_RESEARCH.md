@@ -1,49 +1,26 @@
 
 
-## Follow-up audit: camera viewport, zoom-out implications, and native target branches (2026-11-25)
+## Follow-up audit: map-edge visibility under zoom-out (2026-11-25)
 
-### Native camera target branches re-confirmed from current renderer
+The current renderer's native camera target clamp is a **center-point clamp**, not a viewport-aware clamp:
 
-The current frame method `Le/a/a/a;->a(F)V` confirms:
+- It clamps the target center to map pixel dimensions minus the configured margin when map-config `j=true`.
+- The clamp does not subtract/add the camera's current viewport half-extents scaled by zoom.
+- Therefore the camera center can remain inside the native allowed margin while the visible viewport extends beyond map bounds when zooming out.
+- Terrain culling ranges are clamped to map tile dimensions, but this does not by itself establish that all screen-edge pixels are filled by terrain/background.
 
-- ConversationWindow visible: camera target is taken from ConversationWindow coordinates; horizontal scripted offset is applied; native zoom approaches **0.75**.
-- Mode 0 and no conversation: target is Player coordinates, with Y offset **+64 world units**.
-- Player target clamp is conditional on map config `j=true`; margin field `k` is used on both axes, against map pixel dimensions.
-- After selecting/adjusting target, native follow movement is applied. When camera/player separation exceeds **320 world units**, the renderer snaps that axis to the target, then applies its normal smooth movement of **80 units × delta**.
-- Mode 1 overview: camera zoom is map width / 12 and GameLevel is paused.
-- Mode 2: main camera-follow logic is bypassed.
-- Ordinary Mode 0 zoom is native-targeted to **1.0**, with native upper clamp **1.5**. Conversation branch approaches **0.75**.
+This is a second zoom-out risk, separate from actor coverage: zoom-out may expose outside-map edges/void or incomplete edge composition, depending on the map's layers and background.
 
-These are direct current-Smali findings. They reinforce that the zoom controller must not fight the conversation/overview/Mode-2 camera state.
+### Combined zoom-out constraints
 
-### Viewport sizes
+Before allowing zoom below native 1.0, two systems need verification or mitigation:
 
-Current renderer camera construction sets these viewport values:
+1. **Actor coverage:** render-visible actors are filtered by fixed player-relative candidate ranges, independent of zoom.
+2. **Map edges:** native center clamp is not viewport-aware; zoom-out expands the visible footprint past the allowed camera-center margin.
 
-- Android branch: **600 × 338**.
-- Desktop/platform branches: several width-dependent presets (for example 780×495, 840×473, 820×462, 772×439, and 780×439; exact branch conditions are in renderer constructor). These branches also use different camera-boundary margins.
-- Camera is an OrthographicCamera. Terrain renderer receives it after camera update and derives terrain culling from camera viewport and zoom.
+Potential solutions to investigate later:
+- Calculate viewport-aware camera-center bounds from current zoom, viewport dimensions, map dimensions, and map metadata; preserve map-specific native boundary semantics.
+- Keep a conservative zoom-out minimum until far-actor rendering and edge behavior are tested.
+- Where a map is too small to satisfy viewport-aware bounds, decide whether to allow map-edge exposure, clamp zoom, or use a map-specific policy.
 
-### Zoom-out and actor-visibility risk
-
-The already-audited actor candidate filter is player-relative and independent of camera zoom, using a **288 world-unit per-axis range on mobile** and **448 on the alternate platform branch**. The Android viewport's nominal half-width is 300 world units at zoom 1.0, before considering isometric projection and actor sprite extents. Therefore even native framing is close to the actor admission boundary; the exact mismatch cannot be judged from simple screen-axis arithmetic alone.
-
-Illustrative nominal viewport calculations (not a verified projection/culling equivalence):
-
-| Zoom | Android nominal half-width | Nominal half-height | Interpretation |
-|---|---:|---:|---|
-| 1.0 | 300 | 169 | native framing |
-| 0.9 | 333 | 188 | wider view; actor range may be insufficient |
-| 0.8 | 375 | 211 | actor omissions increasingly likely |
-| 0.75 | 400 | 225 | very likely to expose actor-list coverage gaps |
-| 0.7 | 429 | 241 | actor coverage clearly becomes a limiting factor |
-
-This is only a geometric warning: the renderer is isometric, and actor admission uses world-coordinate axes, so viewport corners and sprite extents need a runtime/transform-aware audit before declaring a safe numeric zoom minimum.
-
-### Current design consequence
-
-- **Zoom-in (camera closer; zoom value > 1):** narrows visible world area and should not require widening the player-relative actor candidate range. Native zoom ceiling **1.5** is a conservative initial ceiling pending testing.
-- **Zoom-out (camera farther; zoom value < 1):** expands visible world area while actor admission remains unchanged. This is the riskier direction and should not be implemented as unrestricted zoom until render-only far-actor coverage is solved or a conservative tested minimum is established.
-- Do not widen the gameplay-shared `visibleToPlayer` flag merely to support zoom-out. Use a render-only candidate/list and bucket path if actor coverage needs to be extended.
-
-No implementation or runtime testing has been performed.
+No implementation or runtime test has been performed.
