@@ -257,3 +257,12 @@ No implementation or runtime testing performed.
 5. A supplemental far-NPC mechanism cannot safely reuse this method as-is without avoiding the visibility mutation, duplicate draws, and ordering limitations.
 
 Research only; no code changes or runtime tests performed.
+
+
+## Source-list ordering feeding native buckets (2026-11-25)
+
+Current archive method `GameLevelData.y()` constructs the combined MapSprite source list in fixed collection-group order: mapItems, mapEffects, dynamic NPCs, loots, plants, traps, staticNPCs, projectiles, then Player. Each group is copied in its own ArrayList's existing iteration order; no coordinate/depth sorting is performed in this method.
+
+Before assembly, the method removes destroyed entries from several collections and resets/removes destroyed dynamic NPCs. Therefore, the native renderer's actor bucket insertion order is a consequence of collection grouping and collection insertion order, not visual depth sorting.
+
+For the user's requested supplemental visibility feature, this supports a candidate collection specifically from the dynamic `npcs` list, rather than the combined MapSprite list. This remains a render-only candidate-source conclusion; it does not solve draw phase/depth insertion.
