@@ -887,3 +887,41 @@ Other zoom reads include terrain `OrthogonalTiledMapRenderer.setView`, light/sha
 This scan covers exact direct field writes, not indirect camera manipulation through helper methods or changes to viewport/projection. It supports the conclusion that the renderer owns camera zoom during normal operation, with explicit HUD/reset exceptions. The full branch state diagram is still open.
 
 - **2026-11-25 follow-up:** Enumerated direct zoom field writes and reads in both archives; renderer owns normal zoom, with verified HUD reset exceptions.
+
+
+## Follow-up audit: Hybrid map rebuild, reload and fade-reset lifecycle (2026-11-25)
+
+### `GameScreen.respawnMap()`: confirmed map-state rebuild, camera instance not recreated here
+
+Direct inspection of `smali/net/fdgames/Screens/GameScreen.smali`, method `respawnMap()V`, confirms this routine begins by:
+- logging the respawn/rebuild;
+- resetting `MobIntro`;
+- clearing `GameLevelData`;
+- clearing level messages;
+- resetting the last entity ID;
+- reloading map doors and containers;
+- iterating map-layer objects and rebuilding/reapplying actor/entity state through the large remainder of the routine.
+
+The inspected method is a **map/game-level rebuild path**, but the direct evidence at its start does not itself show `GameLevelRenderer.initialize()` or replacement of the `OrthographicCamera`. Camera recreation is separately verified in `GameScreen.initializeScreen(Transition)` -> `GameLevelRenderer.initialize()`. Therefore do not conflate `respawnMap()` with camera-object recreation.
+
+### Renderer lifecycle call distinctions
+
+| Path | Verified effect | Camera recreation evidence |
+|---|---|---|
+| `GameScreen.initializeScreen(Transition)` | Transition setup and level/screen initialization | Calls renderer `initialize()`; that method creates a new camera and map renderer |
+| `GameLevelRenderer.initialize()` | Disposes/reinitializes renderer resources, viewport/platform setup, camera/map renderer creation, then fade reset | **Yes** |
+| `startLevelFadeIn()` | Clears suspended state, stores game-time fade start, writes zoom **1.8** | **No**; direct method resets the existing camera field |
+| `GameScreen.respawnMap()` | Clears/rebuilds GameLevelData and map entities/objects; resets MobIntro and IDs | **Not established in this method** |
+| `GameHud$17` recovery path | Calls fade reset, then respawnMap, then recovery logic | **No direct camera recreation shown** |
+| `InnWindow` transition/recovery path | Calls fade reset and respawnMap | **No direct camera recreation shown** |
+| `ScriptedAction` paths | Several fade-reset and respawn/rebuild operations | Caller-specific camera recreation remains to classify |
+
+### Important design consequence
+
+There are at least two distinct lifecycle operations:
+1. **Camera object replacement** during renderer/screen initialization.
+2. **Zoom reset on the existing camera** through `startLevelFadeIn()`, used in respawn/recovery and scripted/UI paths.
+
+A future controller should treat both separately: surviving camera recreation requires external controller state, while fade-in reset policy must decide whether to reset or restore user zoom. This remains research only; no implementation authorized.
+
+- **2026-11-25 follow-up:** Inspected Hybrid `respawnMap()` and distinguished map/entity rebuild from renderer/camera recreation. Camera recreation is verified in `initializeScreen`/renderer `initialize()`, not assumed for `respawnMap()`.
