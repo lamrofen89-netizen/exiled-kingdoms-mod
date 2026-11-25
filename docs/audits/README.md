@@ -4,6 +4,8 @@ Current audits and historical records for the Exiled Kingdoms Android/Smali proj
 
 ## Current
 
+- [Forge Upgrade UI Display Audit — 2026-11-25](FORGE_UPGRADE_UI_DISPLAY_2026-11-25.md) — initial static map of Forge presentation bridges, CharacterWindow Tooltip modes, ItemPreviewTable and Hero/Companion badge callers; no patch or runtime tests.
+
 - [ItemManager physical consistency and HeroEquipmentItemBridge VerifyError — 2026-11-21](ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md) — one-file correction integrated byte-for-byte in current source; cumulative ItemManager patch changes owner-confirmed as previously tested.
 - [Independent ItemManager restart validation, logs 16/17 — 2026-11-21](ITEMMANAGER_RESTART_PERSISTENCE_LOG16_17.md) — save/full-stop/fresh-load succeeds; stale ItemRecords in physically empty Companion bag slots remain an open reconciliation issue.
 - [Deepfrost Cognac Ground Loot / InstanceId eligibility — 2026-11-17](ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md) — resolved and runtime-confirmed by the project owner.
