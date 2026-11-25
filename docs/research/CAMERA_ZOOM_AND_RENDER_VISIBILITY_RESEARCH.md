@@ -39,3 +39,24 @@ Current Smali confirms `GameLevel.a(F)V` calls `GameLevel.a()V` in its ordinary 
 `GameLevel.d` is public static `ArrayList<MapSprite>`. This makes it a potential existing source for a supplemental render candidate scan without adding a separate collection or repeatedly invoking the cleanup-capable `GameLevelData.y()` getter. It still contains mixed MapSprite types, so NPC filtering and native-render deduplication are required. The list is gameplay/update infrastructure, not a render-visibility result.
 
 Research only; no code changes or runtime tests performed.
+
+
+## Native actor bucket traversal and supplemental-pass placement (2026-11-25)
+
+Current renderer `Le/a/c/a;->e()V` iterates tiled-map layers and performs actor-bucket drawing from inside the tile/layer traversal, not as one final actor pass. Its private `a(II)V` method:
+1. draws per-cell lighting via `Le/a/c/c;->a(IILBatch)Z` when applicable;
+2. retrieves actor sprites from renderer bucket array `o[[x][y]]`;
+3. sets each sprite's shared `visibleToPlayer` to true;
+4. calls `MapSprite.a(Batch)`.
+
+The bucket population method `a(ArrayList<MapSprite>)V` builds a cached 96x96 grid of 32-unit cells. It selects candidates using strict axis checks against the player: Android range 288 units (desktop branch 448). For each admitted candidate it also adds to the near-list `n`, assigns bucket cell from `(x+8)/32` and `(y-24)/32` with clamping, and resets `visibleToPlayer=false`. The bucket cache is rebuilt at its existing update interval.
+
+The renderer invokes its private bucket draw at two locations in `e()V` (around current source lines 1607 and 2181). The first site is confirmed to be within the `objects` layer condition; the second has different, not-yet-fully-mapped gating conditions. Therefore a simple extra draw at the end of `e()V` would not preserve native depth ordering, and injecting at both sites risks duplicate supplemental actors.
+
+Architecture implications:
+- Native rendering is tile/layer-integrated and depth-sensitive. The native bucket mechanism is the best ordering reference, but it also mutates `visibleToPlayer`, so it cannot be reused unchanged for a render-only far pass if the requirement is to preserve gameplay visibility state.
+- A separate render-only bucket grid could mirror the native cell assignment/traversal and draw only supplemental candidates, but it must be coordinated with the native bucket traversal to avoid drawing candidates twice and must not update shared visibility flags.
+- A final pass after all layers is simpler but currently not proven depth-correct. It could make actors appear in front of roofs/bridges/objects incorrectly. Do not select this placement without a visual/depth audit.
+- The 96x96 grid and 32-unit cells are not a hard rendering-distance limit by themselves; the native actor admission range is the axis-distance check. However, expanding admission into existing native buckets would change shared visibility behavior and is not acceptable for the render-only design.
+
+Research only; no implementation or runtime tests performed.
