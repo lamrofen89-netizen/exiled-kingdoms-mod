@@ -413,3 +413,22 @@ User confirms the candidate patch works correctly across all planned points. Her
 
 
 **Status: TEST 03 CLOSED.** No further patch changes requested for this test. Candidate `HeroToCompanion_MassTransferFix_v1` accepted by user runtime testing.
+
+
+## Runtime Test 04 — Shop Sale and Forge-group quantity handling
+
+**User-confirmed: PASS. TEST 04 CLOSED (2026-11-25).**
+
+- Forge-level grouping works: upgraded items are separated by Forge level and are not mixed with other levels or unupgraded items.
+- Selected sale quantity is respected: choosing 1, 2, or 5 sells that requested quantity, provided the group has enough items.
+- If requested quantity exceeds the available matching Forge group, sale quantity is capped at that group's available count.
+- Single sale removes the selected physical item instance; group mass-sale uses the correct matching Forge-level group.
+- User confirms the v2 quantity patch works correctly in game.
+
+Patch accepted: `ShopSale_ExactSlot_ForgeGroupFix_v2_quantity_patch.zip` (SHA-256 `c6cf8b21e31eddbba497218d70498cce244f4abd7777ef0401a45dba4addb484`). The v1 candidate was found to overwrite the requested sale quantity with the full Forge-group count; v2 preserves the requested count and only clamps against available quantity.
+
+No APK build or runtime test was performed by the assistant. Runtime acceptance is the user's confirmation.
+
+### Current source baseline after TEST 04
+
+Latest user-uploaded `smali.zip`: SHA-256 `bc3404250f9d513a2dbfc4bf8e53c8da1861d107e20c22b96d07233db3179f8a`; 4,971 ZIP entries; 4,754 Smali files; ZIP CRC passed. Use this archive as the baseline for future work.
