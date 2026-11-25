@@ -112,3 +112,14 @@ Initial static findings and open tasks are recorded in [Forge Upgrade UI Display
 ### Forge UI audit runtime checkpoint (2026-11-25)
 
 **TEST 01 — Hero Grimoire selected item card: PASS, user-confirmed.** Correct Forge suffix; min/max damage adjustment; selected-card values match actual equipped stats; Forge status preserved after backpack movement/reordering; unupgraded item remains unchanged with no suffix; no crash/regression. See the dated audit for the full checklist. Next: Companion Grimoire selected bag card.
+
+
+### Forge UI audit update — runtime TEST 02/03 (2026-11-25)
+
+- TEST 02 Companion Grimoire selected-card presentation: user-confirmed PASS.
+- TEST 03: Forge names/descriptions/status remain correct in tested Hero/Companion backpack/equipment contexts; single transfer PASS. Hero → Companion mass transfer FAIL: companion receives the selected quantity while the source Hero item remains in the tested log. The log records five successful destination additions (slots 14–18) from repeated operations opId 13–17, all with Hero source slot 16 / itemId 503 / InstanceId 246 still present after removal. A stale ItemRecord is also visible at physically empty Hero slot 19 (record itemId 503, InstanceId 248).
+- Reverse Companion → Hero has no quantity selector; only single-item transfer is available. This is unavailable functionality, not a failed mass-transfer test.
+- Current source path: `smali/e/a/d/e/h.smali`, private `a(I)`. In the ordinary exchange branch it invokes `Lootable.b(itemId)`, then `ContainerItemIdentityTransfer.finish()`, then `Items.j(Y0)`, then `HeroToCompanionTransferBridge.finish()`. `ContainerItemIdentityTransfer.begin()` does not arm for Companion NPCBagLootable, so its finish returns true without acting. `HeroToCompanionTransferBridge` captures the physical source slot by itemId and logs that the captured source remains present.
+- Root cause is NOT yet proven. Do not claim exact Y0 value/mapping or infer it from uncorrelated REMOVE_SLOT mutation events. The WorldContainer-only `ShopSaleItemRecordBridge.removeSoldItem()` / `Items.i(itemId)` branch is not the tested ordinary Companion exchange path; keep branches separate.
+- Immediate next work: trace Grimoire exchange callback and X0/Y0 semantics; correlate mutation events by timestamp and snapshots, not assumed opId; localize why `Items.j(Y0)` fails to remove the captured source; investigate stale record slot 19; only then design a narrow exact-slot correction. No patch, APK build, or new runtime test performed by assistant.
+- Current inspected archive SHA-256: `2812c629d416dcd9da6caba1439b73892a6c7a791618622ec4386b9d02b53147` (same as audit source).
