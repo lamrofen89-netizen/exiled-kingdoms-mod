@@ -557,3 +557,29 @@ The current supplied archive is heavily obfuscated in the `GameLevelData` and re
 The Hybrid renderer's fixed distance cutoff is downstream of a collected list that includes multiple sprite categories, not just NPC/monster actors. Any future far-range rendering helper must decide which categories should be extended and avoid unintentionally making distant loot, projectiles, plants, traps, map effects, or static actors visible under a rule intended only for monsters/NPCs. This category decision is not made yet.
 
 - **2026-11-25 follow-up:** Enumerated Hybrid `collectSprites()` source collections and Player inclusion; current-obfuscated collector mapping remains open.
+
+
+## Follow-up audit: Hybrid terrain culling and fog-of-war interaction (2026-11-25)
+
+### Hybrid terrain bounds are camera-derived, with layer-specific tile padding
+
+Directly verified in the supplied Hybrid archive:
+
+- `GameMapRenderer.renderMap()` reads the inherited `OrthogonalTiledMapRenderer.viewBounds` rectangle.
+- It transforms the rectangle corners into isometric tile coordinates, calculates tile ranges, applies base tile padding and additional offsets depending on layer names/roles (including scenery, bridge, roofs and ground), and clamps the ranges to map dimensions.
+- The inherited `OrthogonalTiledMapRenderer.setView(OrthographicCamera)` sets the Batch projection and computes `viewBounds` from camera viewport width/height multiplied by camera zoom, orientation/up-vector components and camera position.
+- The audited `GameMapRenderer` has no direct fixed terrain-distance multiplier in this path. Terrain bounds scale from camera zoom, then use layer-dependent tile padding.
+
+This is consistent with the active renderer's previously verified camera-derived terrain rectangle, though the exact tile padding implementation differs between the two renderers.
+
+### Hybrid zoom is also referenced by a fog-of-war update branch
+
+A separate zoom read in `GameMapRenderer.renderMap()` is not a terrain draw-range multiplier. It participates in a conditional outdoor fog-of-war cell update path involving zoom value 1.0 and a player-relative tile-distance threshold. The precise gameplay intent of this branch remains to be documented, but it proves that changing camera zoom may alter more than projection and rendering bounds: it can interact with map visibility/fog processing.
+
+**Implementation caution:** do not change zoom while assuming camera/render-only behavior. The fog-of-war update branch must be tested and understood before a persistent user zoom is implemented.
+
+### Current vs Hybrid terrain conclusion
+
+Both archives use camera-derived terrain culling bounds rather than a confirmed global terrain-distance multiplier. The active renderer has a documented 2-tile padding; Hybrid's renderMap calculates transformed viewBounds and uses layer-specific padding offsets. No 2.6/4/6/9 terrain multiplier has been confirmed in the supplied Hybrid renderer.
+
+- **2026-11-25 follow-up:** Audited Hybrid inherited camera bounds, layer-specific tile padding, and a zoom-dependent fog-of-war branch; terrain multiplier claims remain unsupported.
