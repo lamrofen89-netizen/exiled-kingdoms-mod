@@ -424,3 +424,33 @@ Direct inspection of current renderer `Le/a/c/a;->e()V` and `Character.a(Batch)V
 4. The renderer's end-of-layer Batch lifecycle is not a safe substitute for per-actor state isolation. Research should next inspect the shared animation-frame preparation path and determine whether it can be split from the actor's actual draw operation without changing behavior.
 
 Research only; no code changes or runtime tests performed.
+
+
+## Batch color snapshot feasibility and animation-frame preparation split (2026-11-25)
+
+### Color snapshot API verified in bundled LibGDX Smali
+
+The current archive includes `com.badlogic.gdx.graphics.Color` with a copy constructor `Color(Color)` and mutating `set(Color)`. Batch exposes `getColor()` and `setColor(Color)`, both already referenced by Character drawing.
+
+This establishes a technically available state-isolation primitive: a caller could copy the incoming Batch color, invoke a draw operation, and restore the copy. However, this is only an API-level possibility. It does not prove that arbitrary supplemental actor calls preserve the correct layer tint/alpha or state-dependent floor/outline behavior, nor does it solve depth ordering. The renderer's own shared layer baseline Color `I` is mutable and is not a per-actor state stack.
+
+### Animation frame preparation is coupled to draw
+
+Current `MapActor.z()Array<TextureRegion>`:
+- clears the global `GameAssets.a` animation-frame collection;
+- iterates the actor's animation-set names;
+- searches the global `AnimationLoader.a` set collection by name;
+- selects the Animation for the actor's current state and facing;
+- obtains the key frame from actor frame-time `B()`;
+- appends each selected TextureRegion to the shared global collection.
+
+Character's Batch draw immediately consumes that shared `GameAssets.a` list. No per-actor immutable frame list or clean frame-preparation API was identified in this trace. Extracting frame selection into a per-actor collection would be a possible refactor, but it would require changing the existing Character/MapActor draw contract and validating ordering, animation timing, missing-set behavior, and every special draw branch. This is not a small isolated hook at the current evidence level.
+
+### Updated assessment
+
+- Batch color snapshot/restore is possible using verified LibGDX APIs, but remains untested and does not authorize a supplemental draw.
+- The animation-frame collection is global and rebuilt for each Character draw; a clean render-only split is not currently present.
+- The native Character draw method remains the least behavior-divergent sprite renderer, but it is a full stateful operation, not a pure blit.
+- Depth insertion remains the blocking architectural uncertainty. No implementation should begin until a reliable supplemental actor-to-traversal phase mapping or a native-renderer extension strategy is demonstrated.
+
+Research only; no code changes or runtime tests performed.
