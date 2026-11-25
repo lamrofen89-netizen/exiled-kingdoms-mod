@@ -231,3 +231,29 @@ At that call site, the renderer retrieves one actor from its bucket array, obtai
 There is no second established actor batch-draw pipeline to reuse for supplemental NPC rendering. The native bucket method is the only verified central draw call site, but extending it naively would still inherit native bucket admission, tile traversal timing, and visibleToPlayer side effects. A supplemental path therefore needs either a separately controlled render-only candidate collection and a proven insertion point/order, or a carefully isolated extension to the native draw flow that does not widen gameplay visibility state.
 
 No implementation or runtime testing performed.
+
+
+## Native actor bucket draw and rebuild audit (2026-11-25, current archive)
+
+### Rebuild method `a(ArrayList<MapSprite>)`
+- Rebuild is time-gated by GameLevel time and a renderer field, with cadence constant `H` (previously traced to approximately 0.2 game time).
+- The supplied sprite list is scanned. Each actor is admitted when both absolute coordinate differences from Player are strictly less than the selected range.
+- Android range is `0x120` (288); alternate platform range is `0x1c0` (448).
+- Admitted actors are copied into a near/admitted list and assigned to a 96×96 array of ArrayLists using `(x+8)/32` and `(y-24)/32`, clamped to 0..95.
+- The bucket arrays are cleared and repopulated during rebuild. Each admitted actor's `visibleToPlayer` is explicitly reset to false.
+- This rebuild method does not sort actors inside each bucket; insertion order follows the source list order.
+
+### Draw method `a(II)`
+- Before drawing the actor bucket, the method may draw a map-effect bucket using the same `(p1,p2)` coordinates.
+- It then iterates the selected actor bucket in ArrayList insertion order.
+- For each non-null actor, it writes `visibleToPlayer=true` and immediately invokes `MapSprite.a(Batch)`.
+- There is no local per-actor duplicate guard, depth sort, or visibility-state preservation in this method.
+
+### Important implications
+1. Native bucket contents preserve source-list order, not a proven depth order.
+2. The draw method itself is not render-only: it mutates the shared gameplay `visibleToPlayer` field.
+3. The bucket method has no protection against being invoked more than once for the same actor/bucket during a renderer frame; duplicate handling depends on the wider tile traversal/call-site conditions.
+4. The 96×96 bucket grid is a storage/admission structure, not a depth-sorted rendering structure.
+5. A supplemental far-NPC mechanism cannot safely reuse this method as-is without avoiding the visibility mutation, duplicate draws, and ordering limitations.
+
+Research only; no code changes or runtime tests performed.
