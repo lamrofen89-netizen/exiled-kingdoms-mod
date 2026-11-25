@@ -218,3 +218,16 @@ Verified call-site observations:
 At this point there is no evidence of a pre-existing global NPC visual-sort utility that a supplemental far-NPC pass can simply reuse. Native visual ordering remains integrated into the renderer's tile/layer traversal. Continue investigating whether a render-only supplemental actor can be inserted into an existing traversal phase with minimal duplication, or whether the native actor draw path can be extended without changing shared gameplay visibility state.
 
 This is an archive-wide search finding, not proof that no ordering logic exists in every possible form. No implementation or runtime testing performed.
+
+
+## Confirm all MapSprite batch-draw call sites (2026-11-25)
+
+A current-archive scan for calls to MapSprite.a(Batch) found a single call site: renderer class e/a/c/a.smali, inside the native bucket draw method.
+
+At that call site, the renderer retrieves one actor from its bucket array, obtains the active Batch from the tiled renderer, and invokes MapSprite.a(Batch). The surrounding native path also writes the actor's visibleToPlayer state before drawing.
+
+### Implication
+
+There is no second established actor batch-draw pipeline to reuse for supplemental NPC rendering. The native bucket method is the only verified central draw call site, but extending it naively would still inherit native bucket admission, tile traversal timing, and visibleToPlayer side effects. A supplemental path therefore needs either a separately controlled render-only candidate collection and a proven insertion point/order, or a carefully isolated extension to the native draw flow that does not widen gameplay visibility state.
+
+No implementation or runtime testing performed.
