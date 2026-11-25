@@ -370,3 +370,38 @@ Further current-source and log inspection establishes the defect mechanism for t
 - Thus physical source removal and identity bridge are targeting different duplicate instances: the transfer loop removes the selected slot19 once and repeatedly removes the now-empty slot19, while the bridge repeatedly captures the first duplicate slot16. Its source-present check is therefore expected to report slot16 still present. This also creates risk of incorrect/stale ItemStatus records for the wrong physical slot.
 
 This mechanism is directly supported by the current Smali and the op15–17 log sequence. It localizes the mass-transfer failure; it is not yet a patch design. The correction must select/advance a concrete physical source slot for each transfer iteration and pass that exact slot to identity capture/removal, with a verified rollback/failure path. Preserve Forge status, InstanceId, and Quickbar binding. Before implementation, inspect the existing transfer bridge APIs and inventory-slot selection semantics; no patch yet.
+
+
+## Candidate patch prepared — Hero → Companion mass transfer (2026-11-25)
+
+The exact source archive was rechecked before editing: `smali.zip`, SHA-256 `2812c629d416dcd9da6caba1439b73892a6c7a791618622ec4386b9d02b53147`.
+
+Patch: `HeroToCompanion_MassTransferFix_v1.zip` (SHA-256 `f4ae881abd7d1f84052ff0dc1a4578d7b3a7f19328b3b6e5ff077fb8971f5fe0`). Contains only:
+- `smali/net/fdgames/mod/HeroToCompanionTransferBridge.smali`
+- `smali/e/a/d/e/h.smali`
+- `README.md`
+
+### Candidate implementation
+- `HeroToCompanionTransferBridge.begin(items,destination,itemId,sourceSlot)` now captures an exact physical source slot. The old 3-argument method remains as a compatibility wrapper that finds the first matching slot and forwards to the overload.
+- Added `resolveSourceSlot(items,preferredSlot,itemId)`: returns the preferred slot if it still contains the item; otherwise performs a first-match scan for a remaining physical slot.
+- In `CharacterWindow.a(I)` mass Hero→Companion loop, non-stackable items resolve the exact slot on every iteration. The selected slot is preferred on the first pass; after it empties, the resolver chooses another matching slot. The exact resolved slot is used for bridge setup and physical `Items.j(slot)` removal. Stackables remain tied to the selected slot to avoid transferring from another stack. If no physical source slot is found, the iteration skips adding to the destination.
+- Exact source slot is saved across diagnostic register reuse before the removal call.
+
+This candidate addresses the localized mismatch between repeated selected-slot removal and the bridge's independent first-match source capture. It is not yet accepted or runtime-proven.
+
+### Static validation
+- ZIP CRC: PASS.
+- Patch contains exactly 2 Smali files + README.
+- Method signatures/call sites checked against current archive.
+- Python local-register-boundary and method-local branch-label checks: PASS for both changed files.
+- No Smali assembler available in the environment; APK build: NOT PERFORMED.
+- Runtime test: NOT PERFORMED.
+
+### Required user test matrix
+1. Mass-transfer duplicate non-stackable items with same itemId but distinct InstanceIds and Forge levels. Verify each physical source instance is removed once and each destination receives the matching Forge level/InstanceId.
+2. Transfer quantities smaller than and equal to duplicate count.
+3. Stackable item transfer from selected stack; confirm it does not cross into a second stack.
+4. Destination-full/failed-add behavior: source must remain and destination count must not increase.
+5. Quickbar bindings and save/load after transfer.
+
+**Status:** Root cause localized; candidate patch prepared; static checks PASS; build/runtime acceptance pending.
