@@ -150,3 +150,22 @@ The second actor insertion point was traced farther through current `e()V`:
 This reinforces that the second call is a post-tile-texture insertion phase, not a universal post-layer actor pass. Native bucket drawing is interleaved with individual tile processing and state/door branches.
 
 Research only; no implementation or runtime tests performed.
+
+
+## MapSprite depth metric and tile traversal relationship (2026-11-25)
+
+Current Smali inspection of `MapSprite` and `Character` establishes a concrete depth/projection relationship:
+
+- `MapSprite.v()` returns `x + y - (u()/2)`, where `u()` is the sprite's footprint/size-related integer. This is the actor's depth key, adjusted by half its footprint.
+- `MapSprite.w()` returns `(y - x)/2`, a second isometric coordinate used by draw positioning.
+- `Character.a(Batch)` uses these values for sprite placement: the `v()` result is adjusted by the Character-specific `A0()` vertical offset, and `w()` is used as the other draw coordinate. Thus actor rendering is based on projected actor coordinates and footprint, not just native bucket index.
+- Renderer tile traversal uses two tile indices (current loop coordinates). It derives projected world coordinates using half-tile dimensions: one projected axis is the sum of the two indices multiplied by half tile width; the other is their difference multiplied by half tile height. This matches the isometric diagonal structure represented by the MapSprite coordinate helpers.
+- Native actor buckets are assigned from actor world coordinates with their own fixed cell transform and offsets: `(x+8)/32` and `(y-24)/32`, clamped to 96×96. The bucket cell is therefore an admission/storage partition, not a direct depth key.
+
+### Design implication
+
+A supplemental render-only NPC grid cannot safely reproduce native visual order by sorting only on bucket coordinates or by drawing all supplemental NPCs after terrain. The evidence points to projected actor depth/footprint and the renderer's per-tile diagonal traversal being the relevant ordering relationship. A future solution should map each supplemental actor to a renderer traversal phase (or another proven equivalent depth phase), while preserving the native actor admission square as the deduplication boundary.
+
+The exact ordering of every actor relative to roofs, bridge layers, scenery, and object tiles is still not fully established. This is a finding, not yet a complete depth algorithm.
+
+Research only; no implementation or runtime tests performed.
