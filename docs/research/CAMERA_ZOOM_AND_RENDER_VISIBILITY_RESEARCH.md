@@ -136,3 +136,17 @@ Direct current-Smali trace resolves most of the gating around both native actor 
 This clarifies why neither insertion point is universally applicable: the first is object-layer-specific, the second is tied to tile texture/door branch state. The existing calls are native actor-bucket rendering, not evidence that a supplemental actor should be drawn at either point. Supplemental placement still requires a depth/layer rule and duplicate prevention.
 
 Research only; no implementation or runtime tests performed.
+
+
+## Follow-up: tile texture/door branch and native actor draw phase (2026-11-25)
+
+The second actor insertion point was traced farther through current `e()V`:
+
+- The tile's saved render-state byte is read from the renderer's tile-state grid. A positive state is treated as already marked; otherwise branch logic considers renderer state and overview exclusion.
+- The renderer obtains the tile's texture region from the tile-data object. If a door is present on an `objects` layer, door state can supply/replace the texture region and the Boolean branch state. Otherwise it uses the tile texture region.
+- The texture region is prepared and drawn through the Batch's vertex-array draw path. The second native actor call follows that draw and is gated by the resulting Boolean, tile eligibility `v4`, and overview exclusion `v5`.
+- Secret-door handling has its own state/color path and may affect the tile texture/color setup before the second insertion point.
+
+This reinforces that the second call is a post-tile-texture insertion phase, not a universal post-layer actor pass. Native bucket drawing is interleaved with individual tile processing and state/door branches.
+
+Research only; no implementation or runtime tests performed.
