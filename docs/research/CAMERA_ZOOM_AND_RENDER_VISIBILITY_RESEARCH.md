@@ -1,13 +1,12 @@
 
 
-## User decision: no zoom-in beyond native default (2026-11-25)
+## Correction: retain both zoom controls, but cap zoom-in at native 1.0 (2026-11-25)
 
-User-defined constraint for the planned camera zoom feature:
+Clarification of the user decision:
 
-- **Do not allow camera zoom closer/more magnified than the game's default framing.**
-- Native default zoom is **1.0** in ordinary gameplay.
-- Therefore the planned user-controlled range may only move outward from native framing: zoom values **≤ 1.0**. Values above 1.0 are forbidden by the feature.
-- The `+` button proposal is consequently removed/redefined: the two round buttons should be **− (zoom out)** and a second control is not needed for zoom-in; alternatively, if retaining two buttons for consistency, the second must not increase zoom above 1.0. Preferred UI is currently a single round **−** button unless a separate reset-to-default button is desired.
-- Camera target zoom should be clamped at **1.0** as its upper bound. Native camera mode/script branches remain untouched and user override remains suspended outside ordinary Mode 0 gameplay.
-
-This user decision reduces risk on the zoom-in side, but zoom-out actor visibility and viewport/map-edge risks remain unresolved and must be investigated before choosing the lower zoom bound. No implementation has been performed.
+- Both round **− and +** controls are required.
+- **−** moves zoom farther out (decreases the OrthographicCamera zoom value).
+- **+** moves zoom closer again (increases the value toward native framing).
+- The **+** control must never move the camera closer than native default framing: maximum user-controlled zoom is **1.0** in ordinary gameplay.
+- This is not a zoom-in-above-default feature. It is a return/adjustment toward the native 1.0 framing after zooming out.
+- The lower bound remains undecided until actor visibility and map-edge behavior are audited.
