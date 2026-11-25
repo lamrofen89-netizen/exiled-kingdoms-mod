@@ -100,3 +100,10 @@ Change only `const/4 v0, 0x1` to `const/4 v0, 0x0`. This initializes the existin
 ## 7. Repository maintenance
 
 Follow [GitHub maintenance policy](GITHUB_MAINTENANCE.md). Keep the repository private, preserve historical evidence, verify committed content after writes, and keep this handoff synchronized with the accepted source and latest user-confirmed behavior.
+
+## 8. Forge Upgrade UI display audit (2026-11-25)
+
+The current user-uploaded `smali.zip` was inspected for Forge UI presentation. Its SHA-256 is `2812c629d416dcd9da6caba1439b73892a6c7a791618622ec4386b9d02b53147`, with 4,971 ZIP entries and 4,754 Smali files; ZIP CRC passed. This differs from the baseline hash documented above (`784e859...`) by SHA and 39 bytes, although entry/file counts match. Use the uploaded archive as the current inspected source; do not claim it is byte-identical to the documented baseline.
+
+Initial static findings and open tasks are recorded in [Forge Upgrade UI Display Audit — 2026-11-25](audits/FORGE_UPGRADE_UI_DISPLAY_2026-11-25.md), indexed in `docs/audits/README.md`. Forge presentation bridges, CharacterWindow Tooltip modes 1/2/4, ItemPreviewTable suffix builder, Hero equipment badge resolver, and Companion card/bag/equipment/quickbar badge paths were found. Full caller/context map is incomplete. No patch or runtime test was performed in this audit.
+
