@@ -1,21 +1,34 @@
 
 
-## Follow-up audit: camera drag bounds are center/tile bounds, not viewport bounds (2026-11-25)
+## Follow-up audit: monsters are rendered through the dynamic NPC category (2026-11-25)
 
-Current renderer direct camera translation methods `a(II)V` and `b(II)V` construct a candidate camera position and call private `a(Vector3)Z` before applying the translation. That helper converts the candidate camera position to map coordinates and rejects positions whose converted tile coordinate is outside the map's coordinate limits. It does not inspect camera.viewportWidth/Height or camera.zoom.
+Direct current-Smali trace:
+- `MonsterSpawn` constructs a `net/fdgames/GameEntities/Final/NPC` instance from a `Rules.Spawn`.
+- It assigns spawn/map coordinates and ID, then calls `GameLevelData.a(NPC)` to add the spawned entity to the dynamic NPC collection.
+- `GameLevelData.y()` includes that `npcs` collection in the combined map-sprite candidate list consumed by the renderer.
+- Therefore spawned monsters use the same renderer candidate category as dynamic NPCs, rather than a separate `Monster` render-list category.
 
-Thus there are multiple independent camera-boundary mechanisms:
-- normal follow clamp: fixed map-config margin (96 Android baseline, with unresolved semantic gate);
-- drag/pan guard: candidate camera center must map inside map tile coordinates;
-- terrain culling: camera viewport × zoom, then isometric tile-range padding and map clamping.
+### Potential category-aware far rendering
 
-None of these direct boundary checks is viewport-half-extent-aware. A future zoom controller should not assume changing zoom automatically changes either follow clamp or drag guard.
+A renderer-only expanded list derived from dynamic NPCs is technically a narrower candidate than widening the full combined list: it could extend visibility for spawned monsters and dynamic NPCs while not automatically extending the radius for loot, mapItems, plants, traps, staticNPCs, mapEffects and projectiles.
 
-### Nominal viewport vs actor-range comparison (orientation caveat)
+However:
+- The dynamic NPC category includes more than monsters (ordinary NPCs, companions/summons, etc.).
+- A monsters-only far list would require a verified hostility/type predicate; `NPC` class identity alone is insufficient.
+- This is a research candidate, not a recommendation to patch yet. The exact hostile predicate and gameplay visibility side effects must be audited first.
 
-Using the raw OrthographicCamera viewport dimensions as a simple nominal comparison, not a precise world-axis culling extent:
-- Current 600×338 viewport at zoom 1.0 has nominal half-width 300, slightly larger than the ordinary 288 actor candidate threshold; at 1.5 it is 450.
-- Hybrid 533×300 viewport at zoom 1.0 has nominal half-width 266.5; at 1.5 it is 399.75.
-- Because camera orientation/up-vector and isometric conversion affect the actual culling rectangle in world/map coordinates, these arithmetic values are not a direct runtime threshold prediction. They illustrate the independent scale mismatch only.
+### Verified current collector categories
 
-- **2026-11-25 follow-up:** Verified current drag/pan guard uses map tile-coordinate bounds only, without viewport or zoom-aware extents.
+| Category | Included in combined renderer candidates | Monster-specific? |
+|---|---|---|
+| Dynamic NPCs | Yes | Contains spawned monsters, but also other dynamic NPCs |
+| StaticNPC | Yes | Separate static category |
+| Loot | Yes | No |
+| Map items | Yes | No |
+| Map effects | Yes | No |
+| Plants | Yes | No |
+| Traps | Yes | No |
+| Projectiles | Yes | No |
+| Player | Appended | No |
+
+- **2026-11-25 follow-up:** Traced MonsterSpawn -> NPC -> GameLevelData.npcs -> combined renderer candidate list; monsters are part of dynamic NPC rendering, not a separate collector category.
