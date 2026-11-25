@@ -352,3 +352,29 @@ Current `Character.smali` was inspected at its private `A0()I` helper and normal
 ### Implication
 
 A far-NPC insertion key cannot be based only on `MapSprite.v()`, current `x/y`, or a fixed Character footprint. At minimum, the normal projected coordinate includes `A0(drawsize)`; the renderer traversal uses the inverse static isometric matrix and per-layer scale/margins. These coordinate systems are not yet reconciled into a proven insertion-phase formula. Research only; no implementation or runtime tests performed.
+
+
+## Shared visibility flag: read sites and save/restore risk (2026-11-25)
+
+Current archive scan found additional visibleToPlayer reads outside native bucket drawing:
+
+- Camera/render controller Le/a/a/a; reads the flag from the renderer's admitted actor list for a visibility-dependent operation.
+- The same controller reads it for dynamic NPCs and static NPCs in separate paths.
+- Renderer companion class Le/a/c/b; reads it while iterating dynamic actors.
+- GameLevel.a(F)V resets the field to false for its cached sprite list during update processing before invoking each sprite's update method.
+- Spawn/summon paths in MonsterSpawn and SkillActions assign the field as part of actor initialization/state setup.
+
+### Temporary save/restore proposal assessment
+
+A wrapper that saves the old Boolean, allows native bucket draw to set it true, then restores the old value is **not established as safe**:
+
+1. Native bucket rebuild explicitly resets admitted actors to false; this is already part of renderer/update visibility lifecycle.
+2. Native bucket draw writes true immediately before calling MapSprite.a(Batch). Other code reads this shared field for visibility-dependent behavior, so restoring can erase a legitimate render result, while not restoring can leak a supplemental render result into gameplay/UI checks.
+3. The draw method has entity-specific side effects (Character shadows/floor/color/render state), so it is not merely a flag-setting sprite blit.
+4. Timing matters: render and gameplay/update paths consume this field at different points. The current archive audit has not established a frame-order contract that would make temporary mutation plus restoration harmless.
+
+### Safer narrow possibility, still unproven
+
+The only verified central MapSprite Batch draw call is inside the native bucket draw method. A supplemental renderer hook could theoretically call the existing MapSprite.a(Batch) draw method directly for candidates while not writing visibleToPlayer. This avoids the specific shared-flag mutation, but it still inherits draw-side effects and does not solve correct depth phase, duplicate suppression, or candidate lifecycle. It is a research direction, not an implementation recommendation yet.
+
+Research only; no code changes or runtime tests performed.
