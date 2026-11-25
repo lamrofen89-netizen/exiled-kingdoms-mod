@@ -528,3 +528,32 @@ The research now supports a conservative design principle: **do not globally red
 5. Keep research updates committed to this document; no patches or implementation.
 
 - **2026-11-25 follow-up:** Added upstream actor-list construction trace and identified that `visibleToPlayer` has gameplay consumers, so a renderer-only far-visibility extension must not casually alter the shared field.
+
+
+## Follow-up audit: Hybrid collected-sprite categories (2026-11-25)
+
+### Collector membership confirmed
+
+Directly inspected `GameLevelData.collectSprites()` in the supplied Hybrid archive. It rebuilds a shared sprite list from these source collections:
+
+- `mapItems`
+- `mapEffects`
+- `npcs`
+- `loots`
+- `plants`
+- `traps`
+- `staticNPCs`
+- `projectiles`
+- the Player object is appended explicitly
+
+The collector also removes/drops destroyed objects from several source collections as part of its cleanup before building the list. The renderer receives the collected list, then its actor-range filter decides which entries are included in the near-visible list/buckets.
+
+### Current archive compatibility remains unresolved at collector level
+
+The current supplied archive is heavily obfuscated in the `GameLevelData` and renderer call paths. Python searches confirmed numerous references to obfuscated `GameLevelData` ArrayList-returning methods and renderer visibility checks, but the exact method-to-collection mapping for the current renderer input has not yet been reconstructed safely. Do not assume Hybrid collector method signatures or collection names are directly portable.
+
+### Consequence for zoom research
+
+The Hybrid renderer's fixed distance cutoff is downstream of a collected list that includes multiple sprite categories, not just NPC/monster actors. Any future far-range rendering helper must decide which categories should be extended and avoid unintentionally making distant loot, projectiles, plants, traps, map effects, or static actors visible under a rule intended only for monsters/NPCs. This category decision is not made yet.
+
+- **2026-11-25 follow-up:** Enumerated Hybrid `collectSprites()` source collections and Player inclusion; current-obfuscated collector mapping remains open.
