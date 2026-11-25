@@ -582,3 +582,23 @@ The native bucket mechanism is the strongest depth-preserving candidate: supplem
 A future prototype would need a render-only supplemental admission list/bucket mechanism that does not alter `visibleToPlayer`, while preserving the same native cell traversal and insertion ordering. The current method is not depth-sorted within a cell, so supplemental insertion order must be deliberately defined and tested against native actor order. Reusing the native bucket draw method for supplemental actors also repeats Character.draw side effects; whether save/restore of visibility around this synchronous call is sufficient has not been proven.
 
 Research only: no code edits, build, or runtime tests performed.
+
+
+## Native bucket draw isolation and hook feasibility (2026-11-25)
+
+### Exact private bucket draw behavior
+Current renderer private method `Le/a/c/a;->a(II)V`:
+1. Checks the cell's lighting/effect predicate and may draw that cell's lighting/effect helper first.
+2. Returns if the native actor bucket grid `o` is null.
+3. Gets the native list at `o[p1][p2]` and iterates forward.
+4. For each non-null MapSprite, writes `visibleToPlayer=true` then invokes `MapSprite.a(Batch)`.
+
+This confirms the native bucket method combines lighting work with native actor draw and shared visibility-state writes. A supplemental method should **not** simply be added to the native list or widen its admission logic.
+
+### Hook idea: separate render-only bucket draw after native draw
+A separate supplemental grid could be queried at the existing tile traversal coordinates, and draw its candidates with `MapSprite.a(Batch)` while leaving `visibleToPlayer` untouched. This avoids modifying native bucket admission/reset and avoids a final overlay pass. The helper should not call `GameLevelData.y()` or rebuild gameplay collections in the render loop; it should use a prepared cached dynamic-NPC source.
+
+However, the renderer has two call sites for private `a(II)V`, each guarded by different layer/tile-state predicates. They are not proven mutually exclusive. Calling a supplemental draw immediately after both native calls can duplicate supplemental NPCs when both sites execute for the same traversal cell. A frame/cell dedup stamp or a single carefully selected call site would be required; choosing only Site 1 risks omission on layers without `objects`, while Site 2 is state-dependent. Layer-scale coordinate differences also remain to be proven against supplemental bucket indexing.
+
+### Current patch readiness
+The native actor draw operation itself is reusable as a synchronous call and does not require a new sprite renderer, but Character draw has shared animation-frame and Batch-color side effects already documented. Direct MapSprite draw also does not guarantee a clean state contract. Therefore the first patch can likely be kept small, but must include a render-only candidate cache, supplemental grid, duplicate prevention, and state isolation/diagnostic guards. No implementation or runtime tests performed.
