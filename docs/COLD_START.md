@@ -1,9 +1,9 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
 **Last updated:** 2026-11-25  
-**Current source baseline:** user archive `smali(20261125-041104).zip` (uploaded as `smali.zip`)  
-**Baseline SHA-256:** `784e8597418c10e933a77415e9dc0197e7f3ba25c5076d334521de9809aa7c30`  
-**Archive:** 5,681,059 bytes; 4,971 ZIP entries; 4,754 Smali files; ZIP CRC passed.
+**Current source baseline:** latest user upload `smali.zip` (2026-11-25; shop-sale TEST 04 accepted)
+**Baseline SHA-256:** `bc3404250f9d513a2dbfc4bf8e53c8da1861d107e20c22b96d07233db3179f8a`
+**Archive:** 4,971 ZIP entries; 4,754 Smali files; ZIP CRC passed.
 
 This is the first document to read when resuming work. It describes the current accepted state, not a chronological dump of every intermediate patch. Historical findings and patch details remain in their dated audit documents and ledgers.
 
@@ -154,3 +154,12 @@ Static validation performed with Python: patch ZIP CRC passes; only two Smali fi
 ### TEST 03 — Forge upgrades through exchange and ground-loot transfer: CLOSED (2026-11-25)
 
 User confirms candidate patch `HeroToCompanion_MassTransferFix_v1` works correctly for all planned test points. Hero↔Companion transfer in the Exchange window works correctly. Transfer in the ground-loot pickup window also works correctly. Forge status/InstanceId handling and the tested transfer behavior are accepted. TEST 03 is CLOSED. No further changes requested for this test.
+
+
+### Forge UI audit runtime update — TEST 04 Shop Sale: CLOSED (2026-11-25)
+
+User confirms the Shop Sale patch works correctly. Forge-level grouping is preserved, and the selected sale quantity is respected after the v2 quantity fix. TEST 04 is CLOSED.
+
+Accepted patch: `ShopSale_ExactSlot_ForgeGroupFix_v2_quantity_patch.zip`. The v1 candidate had a quantity bug that overwrote the requested quantity with the full Forge-group count; v2 corrects this by preserving the requested quantity and clamping only when it exceeds the available group count. User runtime confirmation supersedes the prior candidate status.
+
+Latest user-uploaded `smali.zip` SHA-256: `bc3404250f9d513a2dbfc4bf8e53c8da1861d107e20c22b96d07233db3179f8a`. ZIP integrity check passed; 4,971 entries and 4,754 Smali files. This archive is the new source baseline for future work.
