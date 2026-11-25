@@ -186,3 +186,19 @@ Rechecked against the current `smali.zip` (2026-11-25) rather than relying on th
 The prior note described tile traversal's isometric world conversion in simplified proportional terms. The current Smali shows the actual traversal bounds are obtained from camera-corner matrix transforms followed by division by the layer/tile scale, with per-layer margins. This confirms the broad diagonal relationship but does **not** yet provide a proven direct formula mapping an NPC's `v()/w()` to a precise native tile-loop insertion coordinate. That direct mapping remains open and must not be guessed.
 
 Research only; no implementation or runtime tests performed.
+
+
+## Renderer loop granularity and actor insertion coordinates (2026-11-25)
+
+A further direct trace of current renderer `e()V` confirms the native actor calls are inside the per-tile nested traversal, not outside it:
+
+- The renderer obtains tile data using `layer.a(v12, v9)`; `v12` advances by one in the inner loop, while the row variable `v9` is advanced by the outer traversal.
+- The same `(v12, v9)` coordinates are passed to map/tile-state predicates and to native actor bucket draw `a(II)`.
+- Tile eligibility and ground-specific checks can skip the current tile and continue the inner loop. Native actor draw is therefore attached to a concrete tile iteration and its branch conditions.
+- The native bucket itself is not keyed by tile: its actors are pre-binned in the 32-unit world-coordinate grid. Each bucket may be reached from multiple tile-loop coordinates, so repeated draw/visibility side effects are possible in the native path depending on surrounding branch/state logic. This is another reason supplemental actors need explicit duplicate handling rather than blindly mirroring both call sites.
+
+### Remaining unknown
+
+The current source trace does not yet establish a mathematically exact mapping from an NPC's depth helper values to the renderer's `(v12,v9)` loop order, including actor footprint and layer overlap. The native traversal's camera-derived bounds are known, but depth phase equivalence is still unproven.
+
+Research only; no implementation or runtime tests performed.
