@@ -478,3 +478,53 @@ A custom normal-gameplay zoom state would be reset to 1.0 when these HUD mode tr
 This reset is now a confirmed transition-level overwrite, not merely a suspected frame-loop conflict.
 
 - **2026-11-25 follow-up:** Verified explicit zoom-to-1.0 reset in both current and Hybrid HUD mode transition callbacks.
+
+
+## Follow-up audit: actor-list construction and visibility consumers (2026-11-25)
+
+### Hybrid source: renderer input list is constructed upstream
+
+Directly verified in supplied Hybrid archive:
+
+- `GameLevel.list2` is a static `ArrayList<MapSprite>`, initialized in `GameLevel` static initialization.
+- Its contents are populated by `GameLevelData.collectSprites()` in multiple lifecycle paths, including lazy refresh in `GameLevel.getSpriteById()` and a clear/rebuild path in `GameLevel` (direct source lines around 826–830 and 1338–1343 in the supplied archive).
+- The world renderer passes this single `GameLevel.list2` input to `GameMapRenderer.updateVisibleSprites(list2)`.
+- The visibility filter does not append a second, farther actor source. The buckets and near-visible list contain only the accepted input actors.
+
+**Boundary:** this confirms the renderer's source list is a complete collected sprite list, then filtered by the renderer's fixed distance test. It does not by itself prove every actor class is included in `collectSprites()`; the collector's type-by-type membership still needs a dedicated audit.
+
+### Hybrid `visibleToPlayer` is consumed outside drawing
+
+The supplied Hybrid archive has additional readers of `MapSprite.visibleToPlayer` beyond the render pipeline, including:
+- `GameLevelRenderer` visibility-dependent rendering branches;
+- `WaypointWalk` AI behavior;
+- `CompanionBrain` behavior;
+- `GameMap` visibility-related checks.
+
+There are also writes from game logic (including monster spawn, skills/rules and level initialization) as well as the renderer's rebuild/draw process.
+
+**Important implementation implication:** the `visibleToPlayer` field is not a purely cosmetic renderer flag in this source. Changing the meaning or timing of this flag globally could alter AI/companion behavior, targeting or other gameplay checks. Any future zoom-range extension must distinguish renderer-only inclusion from game-logic visibility and must preserve original semantics unless a deliberate gameplay change is authorized.
+
+### Current-mod archive: visibility readers/writers also span renderer and gameplay
+
+Direct scan of the supplied current archive found the field's references in:
+- main renderer `smali/e/a/a/a.smali`;
+- isometric renderer `smali/e/a/c/a.smali`;
+- renderer/gameplay check class `smali/e/a/c/b.smali`;
+- `MonsterSpawn`, `GameLevel`, `MapSprite`, and `SkillActions`.
+
+The current archive's obfuscated renderer also has separate list paths for regular actors, NPCs and static NPCs. It is not safe to assume that simply increasing the renderer's near-list filter is equivalent to changing all gameplay visibility. The exact current list-building and all consumer semantics remain to be traced in the next pass.
+
+### Comparison conclusion
+
+The research now supports a conservative design principle: **do not globally redefine `visibleToPlayer` as “visible at the selected zoom.”** A renderer-only far range should preferably be represented by an isolated list/bucket or helper state, while the original gameplay visibility flag and its existing readers remain unchanged. This is a design direction only, not an implementation decision.
+
+### Next focused audit
+
+1. Trace `GameLevelData.collectSprites()` type-by-type in Hybrid and the corresponding current obfuscated collector.
+2. Identify current obfuscated equivalents of the actor-list source and enumerate all list membership categories.
+3. Inspect the Hybrid `GameMapRenderer` inherited `setView` and terrain culling implementation; search other Hybrid classes for any actual terrain-range multiplier.
+4. Continue camera lifecycle audit (fade-in/reset, level changes, overview/free-camera, scripted MobIntro focus).
+5. Keep research updates committed to this document; no patches or implementation.
+
+- **2026-11-25 follow-up:** Added upstream actor-list construction trace and identified that `visibleToPlayer` has gameplay consumers, so a renderer-only far-visibility extension must not casually alter the shared field.
