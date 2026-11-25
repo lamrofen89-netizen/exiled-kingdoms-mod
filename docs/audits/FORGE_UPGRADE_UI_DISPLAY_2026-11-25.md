@@ -1,0 +1,126 @@
+# Forge Upgrade UI Display Audit — 2026-11-25
+
+## Scope and source
+
+Read-only static audit of Forge-upgrade display paths. No Smali files were modified and no patch was produced.
+
+- Source archive: user-uploaded `smali.zip`
+- SHA-256: `2812c629d416dcd9da6caba1439b73892a6c7a791618622ec4386b9d02b53147`
+- ZIP entries: 4,971
+- Smali files: 4,754
+- ZIP CRC: passed
+- Documented cold-start SHA differs: `784e8597418c10e933a77415e9dc0197e7f3ba25c5076d334521de9809aa7c30`
+- Archive size is 39 bytes smaller than the documented archive. Counts match; this archive is treated as the current inspected source, but it is not byte-identical to the documented baseline.
+
+## Confirmed runtime checkpoint (do not reopen absent regression)
+
+Hero → Ground Loot transfer was user-confirmed in game: improved title shows `+1`; Forge status survives single-item transfer and TAKE ALL. This audit does not modify that path.
+
+## Forge presentation infrastructure found
+
+| Class | Static role |
+|---|---|
+| `ForgeUpgradeData` | Read/write upgrade-level status |
+| `ForgeItemPresentation` | Read-only level adapters for Items/CharacterInventory and suffix formatting |
+| `ForgeTooltipBridge` | Read-only selected-item Tooltip level resolver |
+| `ForgeBadgeResolver` | Hero equipment badge level resolution |
+| `ForgeBadgeRenderer` | Badge presentation |
+| `ForgeCompanionBadge` | Companion bag/equipment/quickbar badges |
+| `ForgeStatRefreshBridge` / `ForgeParameterBridge` | Forge stat refresh/integration |
+| `ForgeSelectionBridge` | Forge selection integration |
+| `ForgeItemIconBridge` | Forge icon integration |
+| `ForgeTooltipDiagnostic` | Tooltip diagnostics |
+
+## Confirmed call sites in current archive
+
+### CharacterWindow item Tooltip
+
+File: `smali/e/a/d/e/h.smali`
+
+The selected item update path in `public l()V` calls:
+
+```smali
+ForgeTooltipBridge.getLevel(Character, Lootable, mode, physicalSlot, selectedItemId)
+ItemPreviewTable.a(physicalSlotOrItemId, forgeLevel)
+```
+
+The bridge supports three explicit mode values:
+
+- `1`: backpack/bag — reads Character.sheet inventory Items, verifies the exact slot itemId, then reads Forge status.
+- `2`: equipment — verifies CharacterSheet equipment slot itemId, maps sheet slot to canonical equipment slot, then reads Forge status.
+- `4`: loot/container — verifies Lootable.getItem(slot), then its Items backing slot and itemId, then reads Forge status.
+
+All branches return level 0 if null/invalid/mismatched data is encountered. Bridge comment and implementation are read-only: no InstanceId or owner binding is created during Tooltip read.
+
+### ItemPreviewTable
+
+File: `smali/e/a/d/e/t.smali`
+
+Method `a(II)V`:
+1. Passes Forge level into the preview Tooltip widget `e/a/d/e/s` via `setForgeLevel`.
+2. Builds base title through `Rules.d(itemId)`.
+3. Calls `ForgeItemPresentation.getDisplayName(baseName, level)`.
+4. Sets the resulting Label text.
+
+The suffix adapter adds ` +N` only when level > 0. Level 0 leaves the base name unchanged; null name returns an empty string.
+
+### Hero equipment badges
+
+File: `smali/net/fdgames/UI/Windows/GrimoireGearV5$GearSlot.smali`
+
+`drawForgeBadge()` calls `ForgeBadgeResolver.getHeroLevel(...)`, then the shared badge renderer. Static integration found; runtime UI verification still pending for the audit.
+
+### Companion Grimoire
+
+File: `smali/net/fdgames/UI/Windows/GrimoireCompanionGearV5.smali`
+
+Found Forge integration in:
+- `buildSelectedCard()`: obtains level from bag Items or CharacterInventory and formats selected-card name through `ForgeItemPresentation.getDisplayName()`.
+- `makeSlot()`: companion equipment badge via `ForgeCompanionBadge.addEquipmentBadge()`.
+- `buildBag()`: bag badge via `ForgeCompanionBadge.addBagBadge()`.
+- `buildQuickbar()`: quickbar badge via `ForgeCompanionBadge.addQuickbarBadge()`.
+
+The badge helpers use read-only presentation adapters that validate the physical itemId against the relevant slot before status lookup. This is static evidence only, not runtime PASS.
+
+## Current static map / confidence
+
+| UI path | Forge name | Badge | Tooltip | Static status | Runtime |
+|---|---|---|---|---|---|
+| CharacterWindow selected item / preview | ItemPreviewTable + ForgeItemPresentation | N/A | ItemPreview Tooltip receives level | Hook found; modes 1/2/4 supported | Not tested as a full matrix |
+| Hero backpack card | CharacterWindow mode 1 | N/A | Bridge verifies physical Items slot | Static path found | Not tested in this audit |
+| Hero equipment Tooltip | CharacterWindow mode 2 | GearSlot badge resolver | Bridge verifies equipment slot | Static path found | Not tested in this audit |
+| Hero equipment slots | N/A | ForgeBadgeResolver + renderer | Shared CharacterWindow Tooltip path | Static path found | Not tested in this audit |
+| Companion selected card | ForgeItemPresentation | N/A | Companion-specific Tooltip path requires tracing | Static path found | Not tested |
+| Companion equipment | N/A | ForgeCompanionBadge | Companion Tooltip path requires tracing | Static path found | Not tested |
+| Companion bag | N/A | ForgeCompanionBadge | Companion Tooltip path requires tracing | Static path found | Not tested |
+| Companion quickbar | N/A | ForgeCompanionBadge | Tooltip path not yet traced | Static badge path found | Not tested |
+| Hero quickbar | Not yet established | Not yet established | Not yet established | Open | Not tested |
+| Exchange/transfer | Not yet established | Not yet established | Not yet established | Open | Not tested |
+| Sale/merchant | Not yet established | Not yet established | Not yet established | Open | Not tested |
+| World/container windows | CharacterWindow mode 4 appears to cover Lootable preview; caller contexts still need tracing | Unknown for all container UI | Bridge mode 4 found | Partial | Ground Loot runtime checkpoint only |
+| Forge window | Separate Forge integration classes exist; full window path not yet mapped | Forge-specific presentation exists | Forge-specific path not fully mapped | Open | Not tested |
+
+## Important caveats
+
+- `Static path found` is not a runtime PASS. It means a hook/call was verified in this exact archive.
+- This table is intentionally conservative. Do not infer every mode-4 Lootable is a world container or that all exchange/sale contexts use CharacterWindow.
+- `Rules.d()` searches alone are not sufficient to identify display names; classify call sites by method and UI context.
+- ItemManager core is not changed. No patch, APK build, install or runtime test was performed.
+
+## Next static investigation
+
+1. Trace every caller/opening context of CharacterWindow and identify values assigned to modes 1/2/4 and the selected slot/item.
+2. Trace Tooltip construction inside companion Grimoire (bag, equipment, quickbar) and identify whether it reuses ItemPreviewTable/CharacterWindow or a custom builder.
+3. Find all UI callers of `ForgeItemPresentation`, `ForgeTooltipBridge`, `ForgeBadgeResolver`, `ForgeCompanionBadge`, and direct `ForgeUpgradeData.getLevel` calls, classifying each by UI context.
+4. Search for independent item-name/tooltip builders in Exchange, merchant sale, container, and Quickbar.
+5. Only after this map is complete choose the first runtime scenario. No patch until a concrete gap/regression is found.
+
+## Status
+
+- Archive integrity: PASS
+- Source hash reconciliation with COLD_START: DIFFERENT ARCHIVE (counts match; hash/size differ)
+- Static Forge presentation infrastructure: PARTIAL MAP
+- Full caller/UI map: IN PROGRESS
+- Patch: NONE
+- APK build: NOT PERFORMED
+- Runtime tests in this audit: NOT PERFORMED
