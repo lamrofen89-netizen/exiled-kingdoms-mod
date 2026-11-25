@@ -190,3 +190,32 @@ Static observations:
 **Potential display gap (static finding, runtime not tested):** Exchange currently has icon/count-only slot presentation, so it cannot show Forge level through name, badge, or Tooltip in its grid. This may be an intentional compact transfer UI. Mark as NOT TESTED / potential gap, not a confirmed defect, until the user checks whether any other UI layer presents details for the selected exchange item.
 
 This is a distinct UI presentation path and should remain in the audit matrix.
+
+## Standard CharacterWindow exchange and sale paths
+
+Two different exchange UI implementations exist and must not be conflated:
+
+### Standard exchange window (CharacterWindow)
+
+`GrimoireV5$ExchangeOpener` opens the original CharacterWindow with mode 1 and an `NPCBagLootable` for the companion backpack. The CharacterWindow's selected-source modes are:
+- mode 1: Hero backpack;
+- mode 2: equipment;
+- mode 4: current Lootable (including NPC bag / container).
+
+The selected-item update path passes the selected source mode, physical slot and selected itemId to `ForgeTooltipBridge`, then passes the resolved level to `ItemPreviewTable`. Therefore static integration is present for Hero backpack and the mode-4 companion bag side of standard exchange, subject to runtime confirmation.
+
+### Sale / shop selection path
+
+The original CharacterWindow is also used for shop interactions. The sale action in `e/a/d/e/h.smali` calls `ShopSaleItemRecordBridge.removeSoldItem()` on the Hero backpack source. The selected-item Forge Tooltip resolver supports mode 1 and validates the Hero backpack physical slot/itemId. Static display integration appears to cover the Hero-side item selection during sale; runtime not tested.
+
+### Custom Grimoire Exchange section (separate path)
+
+`GrimoireExchangeV5` remains a different, compact exchange section. Its grid shows icon and stack count only and has no Forge badge/name/Tooltip calls. The standard CharacterWindow exchange and this custom section are separate UI paths.
+
+## Updated UI-path classification
+
+| UI path | Static Forge coverage | Runtime |
+|---|---|---|
+| Standard Hero ↔ Companion exchange via CharacterWindow | Mode 1 Hero bag and mode 4 NPCBagLootable are supported by Tooltip bridge + ItemPreviewTable | Not tested |
+| Shop sale selection via CharacterWindow | Hero bag mode 1 supported by Tooltip bridge + ItemPreviewTable; sold item status removal bridge found | Not tested |
+| Custom Grimoire Exchange section | Icon/count only; no Forge presentation or Tooltip call | Not tested; potential display gap/intentional compact design |
