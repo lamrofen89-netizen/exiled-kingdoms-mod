@@ -1,33 +1,34 @@
 
 
-## Follow-up audit: existing HUD Stage is a feasible control surface (2026-11-25)
+## Follow-up audit: renderer-only far actors can preserve gameplay visibility if drawn without the shared flag (2026-11-25)
 
-### Current HUD input/render infrastructure
+### Direct current source facts
 
-Direct current-source verification:
-- HUD class: `Le/a/d/y;` (current obfuscated class).
-- It owns a Scene2D `Stage` in field `b`.
-- The constructor creates the Stage with the default constructor, then adds many existing HUD actors/tables to it.
-- Public `a()LStage;` returns the Stage.
-- GameScreen builds an `InputMultiplexer` and adds the HUD Stage before the GameScreen input handler; the multiplexer becomes the global input processor. Stage actors can therefore handle and consume touch input before GameScreen camera/game input.
-- HUD method `j()V` draws the Stage.
-- HUD method `z()V` calls Stage.act(deltaTime), so added actors receive normal Scene2D updates.
-- The HUD Stage is therefore an existing screen-space UI/input/render surface; a small additional control pair does not require a new Stage or a separate input processor.
+- The current bucket draw method `Le/a/c/a;->a(II)V` iterates sprites in the tile bucket, writes `MapSprite.visibleToPlayer = true`, then calls `MapSprite.a(Batch)`.
+- The concrete `Character.a(Batch)` draw method was inspected. It does not read `visibleToPlayer` as a precondition for drawing; the renderer invokes the draw method directly.
+- The shared `visibleToPlayer` field has gameplay consumers (previous audit), so a far-only actor should not pass through the current flag-setting bucket path unchanged.
 
-### UI hook feasibility
+### Candidate renderer-only path (not approved for implementation)
 
-A future helper could create its own Scene2D actors and attach them to the existing Stage using the public getter, avoiding broad edits to the HUD's original actor/table construction. Exact initialization timing and resize/scale integration still need to be mapped before proposing a hook.
+A source-supported design candidate is:
+1. Build a separate far-actor candidate/list from the dynamic NPC collection, optionally filtered through the existing faction hostility predicate after exact classification/testing.
+2. Exclude actors already admitted to the near-visible list to avoid duplicate draw.
+3. Assign far actors to the existing 96×96/32-unit map-coordinate buckets (or a compatible render-only bucket structure).
+4. Draw far actors through the normal map/tile bucket iteration to preserve approximate map draw ordering.
+5. Call their `MapSprite.a(Batch)` draw method without writing `visibleToPlayer=true`; keep gameplay visibility state unchanged.
+6. Rebuild at the existing or separately tuned refresh interval, while ensuring membership changes when zoom/camera range changes.
 
-### Touch/input side effects
+### Why direct "draw all far NPCs after terrain" is less attractive
 
-Because the Stage is first in the InputMultiplexer, the zoom controls should:
-- consume their button touches to prevent GameScreen camera/game input from also receiving them;
-- avoid overlapping the existing edge-pan touch zones or other HUD buttons;
-- respect HUD scaling/reposition routines and orientation/resolution changes;
-- be hidden or disabled during overview, conversation, scripted camera focus, and other states where user zoom should be suspended.
+Drawing a far actor list in a single pass after terrain would bypass the current tile/bucket ordering. Actors could appear in front of or behind scenery/near actors incorrectly. Bucket integration or another map-order-aware pass is preferable, but exact insertion/hook points must be mapped.
 
-### Research status
+### Compatibility/performance caveats
 
-The existing Stage is a confirmed UI integration point. This is not authorization to implement, and exact control placement or lifecycle hook remains open.
+- The candidate NPC list is dynamic and can contain hostile actors, neutral NPCs, companions and summons. A hostile filter needs runtime validation.
+- Near/far overlap must be identity-safe; no actor may be drawn twice.
+- The shared bucket grid is clamped to 0..95 and uses 32-unit cells; stress-test map coordinate boundaries.
+- Drawing far actors without changing `visibleToPlayer` preserves the known shared gameplay visibility state, but any other render-side actor state/tint/animation effects still require review.
 
-- **2026-11-25 follow-up:** Verified HUD Stage ownership, actor draw/act, and InputMultiplexer order; recorded a minimal Scene2D control integration path for later design.
+This is a design candidate only. No helper class, hook, or patch has been created.
+
+- **2026-11-25 follow-up:** Verified direct MapSprite draw does not require the shared visibility flag; documented a bucket-ordered render-only far-actor path that avoids mutating gameplay visibility.
