@@ -371,3 +371,67 @@ Direct source verification in `Le/a/a/a;->a(F)V` and `Le/a/d/y;`:
 A user zoom override should not directly overwrite overview mode (`p()==1`) or the visible HUD/free-camera state (`M()==true`). Those paths have their own target zoom and camera focus behavior. The likely controllable target is the normal gameplay path (`p()==0` and `M()==false`), but hook placement and state-transition persistence remain open until the rest of the state lifecycle is traced.
 
 - **2026-11-25 follow-up:** Documented overview and HUD/free-camera gating based on direct method/field verification.
+
+
+## Direct comparison using newly supplied current archives (2026-11-25)
+
+The user supplied both current archives in this conversation. They replace the previously missing Hybrid reference and the Library Smali baseline for this comparative phase.
+
+### Archive integrity / identity
+
+- Current mod: `smali.zip` — 4,971 ZIP entries; ZIP integrity check passed; SHA-256 `2812c629d416dcd9da6caba1439b73892a6c7a791618622ec4386b9d02b53147`.
+- Hybrid: `smali_EK_Hybrid.zip` — 2,205 ZIP entries; ZIP integrity check passed; SHA-256 `02c39aa96cca515cec0f013f0552f889977df87a882132f48995b624811211d1`.
+
+### Hybrid camera source directly inspected
+
+- `smali/net/fdgames/Render/GameLevelRenderer.smali`, source `GameLevelRenderer.java`.
+- Camera field: `orthographicCamera`.
+- Frame method: `render(F)V`.
+- Hybrid is deobfuscated in this area, allowing the control-flow to be read directly.
+
+Verified Hybrid camera behavior:
+
+1. HUD map/overview mode (`GameHud.getMode()==1`) sets camera zoom to `GameMap.widthInTiles / 12` and pauses GameLevel.
+2. Normal camera mode (`getMode()==0`) calculates camera focus around the player or MobIntro focus actor. Conversation mode can use the conversation NPC coordinates.
+3. Outdoor camera target is clamped using `cameraMargin=96` against map pixel width/height; this margin is a camera-position boundary value, not an actor-visibility range.
+4. MobIntro focus branch animates zoom toward a computed target using a delta-time-scaled interpolation (factor capped at 1; multiplier 4.0). This is a scripted focus zoom, not a player zoom control.
+5. Intro zoom can set zoom to 1.0 when `introZoom` is true.
+6. Normal mode clamps zoom to at most 1.5 and eases it toward 1.0 using delta-time-scaled adjustment. The source does not expose a general player-controlled zoom setting in this render method.
+7. `startLevelFadeIn()` resets camera zoom to 1.8.
+8. The camera is updated and passed to `GameMapRenderer.setView(camera)` during rendering.
+
+### Hybrid actor visibility source
+
+- `smali/net/fdgames/TiledMap/GameMapRenderer.smali`, source `GameMapRenderer.java`.
+- `updateVisibleSprites(ArrayList)` refreshes based on game time and `visibilityUpdateInterval`.
+- It uses an axis-aligned per-coordinate distance test from player; Android/mobile branch uses **288**; `ExiledKingdoms.desktop` branch uses **448**.
+- It rebuilds the visible list and spatial buckets and sets each accepted sprite's `visibleToPlayer=false` before bucket rendering marks visibility during draw.
+- Bucket cell conversion matches the current renderer's previously audited formulas: approximately 32-world-unit cells with coordinate offsets and 0..95 clamp.
+
+### Direct comparison: current Android baseline vs Hybrid
+
+| Subsystem | Current supplied Smali | Hybrid supplied Smali | Result |
+|---|---|---|---|
+| Actor range on Android | 288 per axis | 288 per axis (desktop=false path) | Same base actor cutoff |
+| Larger platform range | 448 under platform flag | 448 when desktop flag | Same numeric alternate range; flag semantics differ in naming/implementation |
+| Refresh interval | 0.2 game-time (direct current audit) | `visibilityUpdateInterval` field; exact initializer value still to be extracted in this comparison | Confirm exact Hybrid interval before asserting identical timing |
+| Actor bucket grid | 96×96, 32-unit cells | 96×96, 32-unit cells | Same architecture/scale |
+| Camera normal target | 1.0; max 1.5 | 1.0; max 1.5 | Same base normalization behavior |
+| Map/overview | config integer / 12 (current active obfuscated trace) | map width in tiles / 12 | Similar mode, but source expressions differ and require runtime/context verification |
+| Scripted camera focus | current mode branch traced; complete lifecycle pending | MobIntro focus zoom explicitly present | Hybrid has a clear scripted-focus path; do not mistake it for user zoom |
+| Outdoor camera clamp | current source branch traced, full transition audit pending | cameraMargin 96 against map pixel bounds | Hybrid margin is camera-position clamp, not render-distance multiplier |
+| Terrain culling | parent camera-derived rectangle, 2-tile margin | inherited tiled-renderer setView path; no separate zoom-distance multiplier found in inspected GameMapRenderer | No evidence that Hybrid's 96 margin is terrain render range |
+
+### Research correction / confidence boundary
+
+The supplied Hybrid archive is now the correct source reference. Legacy notes about terrain draw multipliers (2.6/4/6/9) are **not confirmed by this direct renderer comparison** and remain unverified leads. The directly inspected Hybrid `GameMapRenderer` actor method is structurally the same 288/448 distance filter and does not itself show a farther-actor extension. If another Hybrid subsystem extends actor visibility, it must be found by tracing additional actor-list producers/consumers; it is not established by this method.
+
+### Next comparative audit
+
+- Extract Hybrid `visibilityUpdateInterval` initializer and compare to current 0.2.
+- Trace any Hybrid actor-list extension, alternate render lists, or visibility bypass by searching all reads/writes of `GameLevel.list2`, `visibleSpriteBuckets`, and `visibleToPlayer`.
+- Inspect Hybrid `GameMapRenderer` inherited `setView`/culling bounds and confirm no additional terrain multiplier elsewhere.
+- Compare complete camera-mode transitions, intro zoom state, and map overview reset behavior with current obfuscated renderer.
+- Continue documenting before implementation.
+
+- **2026-11-25 comparative update:** Directly audited both newly supplied current archives; Hybrid source is no longer missing.
