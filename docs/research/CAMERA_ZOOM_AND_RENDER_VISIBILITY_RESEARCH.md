@@ -1,24 +1,14 @@
 
 
-## Bestiary faction parsing and NPC faction assignment traced in current Smali (2026-11-25)
+## Runtime hostility predicate and faction relationship dynamics (2026-11-25)
 
-Current archive inspected: `/mnt/data/smali.zip`.
+Further inspection of current Smali:
 
-### Confirmed data pipeline
+- `GameObject.i()Z` checks its `worldfactions` array against `WorldFaction.a` (player faction code, initialized as 100) through `WorldFactions.a([I,Integer)`.
+- The array predicate checks both faction slots when present, so the hostile predicate is not restricted to the first assigned faction.
+- `WorldFaction` contains a runtime `hostileFactions` set; faction relationships are data/runtime relationship state, not a fixed mapping from Bestiary label.
+- The Bestiary spawn faction string can be changed/reapplied through NPC update paths; faction relationship values also have runtime reputation/relationship adjustment paths.
 
-- `Rules.Load()` loads `data/rules/bestiary.txt` in subtask 8/12 (around Smali lines 1628–1634).
-- Bestiary parser stores column 15 (zero-based index 15 in split row, the faction text column) directly in `Spawn.faction` (`Rules.smali`, around 2061–2067).
-- It also stores sprite name, `size`, and sets `extraSize` when the sprite name contains `_large`.
-- `NPC(Spawn)` passes `Spawn.faction` through `WorldFactions.c(String)->[I` to the Character/GameObject constructor.
-- NPC refresh/update path also recalculates world faction IDs from its spawn definition and writes them to GameObject.
-- `WorldFactions.c(String)` resolves faction strings to one or two integer faction codes. It supports special substitutions `#civilian#` and `#guard#`, and comma-separated two-faction definitions.
-- The resolver searches the runtime `WorldFactions.factionList` by faction ID and returns the corresponding code. Unknown faction IDs log a caution and fall back to integer 105.
-- The legacy helper enum `GameEntities.Helpers.Factions.Faction` only has ENEMY, NEUTRAL, PLAYER, ENEMYGUARD. It is not the full Bestiary faction vocabulary and should not be used as a universal Bestiary classification.
-
-### Implication for render-only distant NPC filtering
-
-A Bestiary faction label is not a static enum/category guaranteed to map to “monster”. It is resolved against runtime world faction definitions, whose relationships may be dynamic. The existing hostile predicate is therefore meaningful only in relation to current world faction relationships and player faction; it is not a reliable permanent “monster-only” type tag.
-
-For a safe render-only far list, the likely source remains dynamic NPC candidates, but filtering should be based on validated spawn metadata/categories and/or a carefully defined runtime predicate. Avoid changing shared `visibleToPlayer` or native gameplay visibility state. Faction-based selection must account for neutral NPCs, friendly/player factions, scripted changes, two-faction assignments, and special civilian/guard tokens.
+Therefore `GameObject.i()Z` is a current hostility-to-player predicate, not a permanent monster classification. It could be useful as one filter for render-only distant candidates if the design intentionally wants currently hostile NPCs, but it would omit neutral/temporarily non-hostile monsters and include any hostile NPC type. It must not be used as the sole classifier if the goal is “all monsters at distance.”
 
 No code changes or runtime tests performed.
