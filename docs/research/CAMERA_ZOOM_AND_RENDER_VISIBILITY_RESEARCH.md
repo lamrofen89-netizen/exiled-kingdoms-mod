@@ -404,3 +404,23 @@ Inspected `Character.a(Batch)V` and its initial `MapActor.z()` call directly.
 There is no verified clean, side-effect-free Character sprite-draw primitive to extract or reuse. The existing `Character.a(Batch)V` is a possible render-only entry point because it does not touch `visibleToPlayer`, but it must be treated as a full actor render operation with shared animation-cache and Batch-state side effects. The next research step is to trace the renderer's Batch color/state lifecycle and identify whether native draw can be split into (1) animation-frame preparation and (2) actual actor draw without introducing duplicate global-cache work; do not implement yet.
 
 Research only; no code changes or runtime tests performed.
+
+
+## Renderer Batch color lifecycle and Character draw restoration audit (2026-11-25, current archive)
+
+Direct inspection of current renderer `Le/a/c/a;->e()V` and `Character.a(Batch)V` clarifies the Batch color contract:
+
+- At the beginning of each visible tile-layer render, the renderer obtains the active Batch and copies its current RGBA values into the renderer's shared Color object `I`. Static `Le/a/c/a;->f()Color` returns this captured layer-start color.
+- The renderer itself does not call Batch.setColor in `e()V`. Tile/entity tint and alpha are primarily supplied through packed vertex-color values prepared for the renderer's texture draw paths. The layer ends through the tiled-renderer superclass end method.
+- Character drawing may call Batch.setColor for a special floor/outline-like draw, global alpha (GameAssets.b != 1), or special actor state `t0()`. Its reset calls use renderer `f()`, i.e. the captured layer-start color, rather than saving and restoring whatever arbitrary Batch color the caller had immediately before this actor.
+- If the actor has neither the alpha override nor the special-color state, Character's ordinary animation loop does not set Batch color. Thus a supplemental call cannot assume it will normalize Batch color on entry or restore an arbitrary incoming color on exit.
+- The reset behavior is conditional: the method resets at the end when alpha override was active or special state `t0()` was active; otherwise it may leave the incoming Batch color untouched. The special floor draw path resets to the renderer baseline after its extra texture operation.
+
+### Integration implications
+
+1. A supplemental actor call made within an active tile layer would inherit the Batch state at that exact point. The renderer's captured color is a layer baseline, not a universal save/restore stack.
+2. Wrapping the call with a manual color save/set/restore could isolate Batch color, but this has not been validated against the special floor/outline branch, animation state, or tile tint/alpha semantics. No such wrapper is approved yet.
+3. Reusing Character's full draw method remains possible in principle, but its shared animation-frame rebuild, conditional Batch color changes, and extra state-dependent texture draw mean it is not a clean sprite-only operation.
+4. The renderer's end-of-layer Batch lifecycle is not a safe substitute for per-actor state isolation. Research should next inspect the shared animation-frame preparation path and determine whether it can be split from the actor's actual draw operation without changing behavior.
+
+Research only; no code changes or runtime tests performed.
