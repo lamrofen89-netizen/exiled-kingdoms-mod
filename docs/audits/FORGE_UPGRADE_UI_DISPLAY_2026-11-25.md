@@ -405,3 +405,11 @@ This candidate addresses the localized mismatch between repeated selected-slot r
 5. Quickbar bindings and save/load after transfer.
 
 **Status:** Root cause localized; candidate patch prepared; static checks PASS; build/runtime acceptance pending.
+
+
+## TEST 03 — Runtime acceptance and closure (2026-11-25)
+
+User confirms the candidate patch works correctly across all planned points. Hero↔Companion transfer in the Exchange window is confirmed correct. Transfer in the ground-loot pickup window is also confirmed correct. Forge upgrades and identity transfer behavior are accepted for the tested contexts.
+
+
+**Status: TEST 03 CLOSED.** No further patch changes requested for this test. Candidate `HeroToCompanion_MassTransferFix_v1` accepted by user runtime testing.
