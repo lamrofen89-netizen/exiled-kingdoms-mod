@@ -736,3 +736,35 @@ Still open: complete caller/context tracing for the current reset callers; death
 **Implementation remains unauthorized and research-only.**
 
 - **2026-11-25 follow-up:** Mapped reset/fade-in callers in current and Hybrid source, including Hybrid respawn/recovery and InnWindow paths; lifecycle coverage is partial, not complete.
+
+
+## Follow-up audit: Hybrid scripted camera focus (conversation and MobIntro) (2026-11-25)
+
+### Hybrid render loop has scripted camera states that override ordinary player-follow
+
+Direct inspection of `GameLevelRenderer.render(F)` found distinct branches for conversation focus and `MobIntro` focus. These are not merely UI overlays:
+
+- Conversation state is detected through `GameHud.isConversationOpen()` and obtains conversation-window/NPC coordinates. The camera position is adjusted using those coordinates and conversation-window geometry; the renderer also applies a conversation-specific zoom calculation.
+- `MobIntro.focusId()` is queried in the camera logic. The renderer can focus the intro actor, calculate intro-related zoom using panel width and current zoom, and maintain an `introZoom` state.
+- The intro zoom is interpolated/adjusted in the render loop, then the normal gameplay zoom clamp/target logic is applied in surrounding branches. The exact full branch ordering and every exit/reset still need a line-by-line state diagram.
+- The conversation and MobIntro states therefore represent scripted camera ownership/priority states. A user zoom override must not blindly write over them while active.
+
+### Current archive status
+
+The current obfuscated renderer frame method `Le/a/a/a;->a(F)V` was searched for equivalent explicit conversation/MobIntro string references, but obfuscation prevents a direct string-based equivalence check. The current archive's known camera branches and mode-specific zoom assignments remain confirmed; whether equivalent scripted-focus states are present under obfuscated calls is still an open mapping task.
+
+### Camera-state priority implication (research only)
+
+A future zoom controller should be state-aware rather than a simple unconditional camera-field write. At minimum, research must establish the priority and reset policy for:
+
+1. normal player-follow gameplay;
+2. HUD/free-camera mode;
+3. overview/map mode;
+4. conversation focus;
+5. MobIntro/scripted focus;
+6. fade-in/respawn/transition reset;
+7. HUD mode switch.
+
+No implementation or patch is authorized yet.
+
+- **2026-11-25 follow-up:** Confirmed Hybrid conversation and MobIntro camera-focus branches in the renderer; these are additional override states to account for in a future state-aware zoom controller.
