@@ -829,3 +829,30 @@ The current obfuscated archive contains more direct reset caller categories than
 This is a direct-call map, not a complete transitive lifecycle map. Still open: classify each ScriptedAction path and Serializer method precisely; determine whether reset is followed by renderer recreation; trace death/reload and save/load in both archives; and map overview/conversation/MobIntro state entry and exit.
 
 - **2026-11-25 follow-up:** Enumerated direct reset callers in current Smali by exact method descriptor; lifecycle includes UI, scripted and serializer/restoration paths.
+
+
+## Follow-up audit: renderer reinitialization recreates the camera object (2026-11-25)
+
+### Hybrid `GameLevelRenderer.initialize()`
+
+Direct inspection of the complete method confirms that `initialize()` is more than a reset:
+
+- It disposes/reinitializes level-render resources.
+- It chooses viewport dimensions and camera margin according to platform/display branch.
+- It frees/clears particle-effect state and loads map lights.
+- It creates a **new `OrthographicCamera` instance** and assigns it to `orthographicCamera`.
+- It creates a **new `GameMapRenderer` instance** for the current tiled map.
+- It creates/reinitializes lighting/physics render resources and then calls `startLevelFadeIn()`, which sets the new camera zoom to **1.8**.
+- `GameScreen.initializeScreen(Transition)` calls `GameLevelRenderer.initialize()` during screen/transition setup.
+
+Thus map/screen transition initialization replaces the camera object and map renderer; a zoom state stored only in the old camera field would be lost.
+
+### Current obfuscated archive: renderer setup also runs on transition
+
+Directly verified current call site: `smali/e/a/b/b.smali`, private method `a(Transition)V`, invokes renderer `Le/a/a/a;->c()V` before continuing GameLevelData/transition setup. The renderer's `c()V` is its setup/initialization entry point, and the render loop later invokes `a(F)V`.
+
+### Consequence for persistence design
+
+A future user zoom state must be held outside the camera instance (for example, a dedicated mod-controller state) if it is intended to survive renderer/camera recreation. If the intended policy is to reset on map transitions, that controller must deliberately reset instead. Neither policy is chosen yet.
+
+- **2026-11-25 follow-up:** Verified Hybrid initialize recreates both OrthographicCamera and GameMapRenderer and current transition setup invokes renderer initialization; camera-object replacement is a confirmed lifecycle event.
