@@ -38,3 +38,12 @@ Only Java compilation/unit-smoke tests were run. No DEX conversion, Apktool buil
 ## Next migration step
 
 Implement the ItemManager adapter/bridge for this core using the exact current Smali API. Keep reads non-creating, use canonical ItemManager slot codes (backpack 0..19, equipment 100..111), and verify the owner/slot/itemId triple before any mutating operation. Do not duplicate status storage or create identities from presentation paths.
+
+
+## First runtime integration candidate — 2026-11-26
+
+A concrete adapter was added at `ForgeItemManagerAdapter.java` and statically checked against the exact current Smali API. Integration candidate v1 retains the original public Smali `ForgeUpgradeData` API and delegates its four operations to the Java core. The replacement Smali payload and D8 packaging script are recorded under `java-migration/integration/ForgeUpgradeData_JavaIntegration_v1/`.
+
+**Status:** Java compile/link tests PASS. Exact ItemStatusManager signatures verified. D8 unavailable in the current environment, so classes4.dex has not been produced; no APK build, injection, installation, or game runtime test. Do not install the Smali delegate alone, because it references Java classes that must be packaged into classes4.dex first.
+
+Next: produce classes4.dex using Android SDK D8, inject without overwriting existing dex files, build/install, then perform the staged runtime checklist in the integration README. First runtime test is read-only Forge UI display; mutation/save-transfer tests follow only if that passes.
