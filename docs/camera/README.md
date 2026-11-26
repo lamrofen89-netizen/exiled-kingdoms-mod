@@ -115,3 +115,16 @@ Direct inspection of `smali/e/a/a/a.smali` (`GameLevelRenderer.a(F)V`) confirms 
 The source therefore has an explicit, correctly ordered camera-zoom hook. The next step is not to add another hook blindly: runtime-test the existing controls at different factors and confirm that the resulting camera viewport/tile traversal expands as expected. If the visible zoom does not change, trace the native camera update and viewport dimensions against the live call path before editing.
 
 Static source facts: camera `zoom` default initialization is also set to `1.8f` in the renderer's `a()V`; native follow logic in `a(F)V` remains untouched by this user-factor helper. No new build or runtime test was performed during this audit.
+
+
+## Zoom-button mapping and current runtime test target
+
+Static source audit of `CameraZoomUI.smali` and `CameraZoomButtonListener.smali`:
+
+- `-` is action 0 → `CameraZoomController.zoomOut()`.
+- `+` is action 1 → `zoomIn()`.
+- `R` is action 2 → `reset()`.
+- Buttons are 84×72 stage units, placed at x=402/498/594 with a shared y derived from Stage height minus 190; 45% actor alpha is applied while the touch area remains full.
+- Four `-` presses at the current 1.15 multiplier should reach the 1.75 clamp (1.15⁴ ≈ 1.749); this is a calculated test expectation, not a runtime observation.
+
+**Suggested next runtime check:** in the same location and HUD mode 0, capture a screenshot at reset, press `-` four times, capture again, and compare the amount of world area visible. If the view does not materially widen, record the UI response and camera state and trace the update path before patching. Then use the expanded view to locate the native/supplemental NPC boundary. This test is still pending.
