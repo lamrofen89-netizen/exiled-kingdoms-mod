@@ -90,7 +90,7 @@ The first Java API contract is intentionally storage-agnostic and has no Android
 - The current archive and Ohio reference archives were available and inspected in this conversation.
 - Save hook verified: `Serializer.smali` invokes `ItemManagerSaveBridge.beforeSave(SaveGameData)` at the save preparation call site.
 - Load hook verified: `Serializer.smali` invokes `ItemManagerSaveBridge.afterLoad(SaveGameData)` after normal game/level load and level initialization.
-- New-game reset calls for ItemStatusManager and ItemOwnerRegistry are already present in `GameData.smali`; exact lines will be recorded in the lifecycle mapping audit.
+- New-game reset calls for ItemStatusManager and ItemOwnerRegistry are already present in `GameData.smali`; exact method and call-site details are recorded in `LIFECYCLE_HOOK_AUDIT_2026-11-26.md`.
 - No DEX packaging, Apktool build, installation or runtime test is claimed.
 
 ## Research note
