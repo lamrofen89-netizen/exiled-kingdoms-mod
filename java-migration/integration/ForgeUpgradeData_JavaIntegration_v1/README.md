@@ -9,3 +9,13 @@ The Java adapter directly calls the verified current Smali ItemStatusManager API
 Static validation: current archive CRC passed; exact ItemStatusManager method signatures checked; Java core and adapter compiled against the stub; core and adapter linkage tests passed.
 
 Not performed: D8, APK build/injection, install, runtime testing. Follow the build and test instructions in the included README before installation.
+
+## Patch layout and D8 command
+
+The Smali replacement is rooted at `smali/net/fdgames/mod/ForgeUpgradeData.smali`; extract the ZIP at the Apktool project root. The D8 script is in `build/build_classes4.bat` and expects Java source/stub folders at candidate root under `java/`.
+
+On Windows, from the candidate folder, run:
+```bat
+build\build_classes4.bat "C:\\Android\\Sdk\\build-tools\\VERSION\\d8.bat"
+```
+The script writes `build\\out\\classes4.dex`. Inject that file into the rebuilt APK as `classes4.dex`, after verifying the APK does not already contain that DEX name. Do not install until the Java DEX is present alongside the Smali delegate.
