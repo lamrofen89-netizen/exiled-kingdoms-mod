@@ -642,3 +642,18 @@ Research only; no implementation or runtime tests.
 
 ### Caller trace for renderer traversal serial
 The current archive call site is in `Le/a/a/a;->a(F)V` (GameLevelRenderer update/render method), which sets the renderer Batch color, sets the camera view on `Le/a/c/a;`, and then invokes `Le/a/c/a;->e()V` once at this call site. This supports a renderer-local traversal serial incremented at entry to `e()V` as a robust dedup scope for supplemental actors, without requiring a global frame clock. The audit establishes one call from this method body, but does not establish all runtime callers or whether the method is invoked exactly once per display frame.
+
+
+## Experimental Patch 1 prepared (2026-11-26)
+
+A conservative render-only supplemental dynamic-NPC prototype has been prepared against the current archive SHA-256 `2812c629d416dcd9da6caba1439b73892a6c7a791618622ec4386b9d02b53147`.
+
+Patch scope:
+- New `net/fdgames/mod/camera/CameraSupplementalNPC.smali` helper with a separate HashMap bucket grid keyed by native bucket coordinates, dynamic NPC source `GameLevelData.w()`, destroyed/null filtering, 0.2 game-time refresh, and traversal-pass duplicate stamps.
+- Renderer `Le/a/c/a;->e()V` calls helper `beginPass()` at traversal entry and supplemental `draw(renderer,v12,v9)` only after native draw Site 1 in the `objects` branch.
+- Candidate square is 2x native per-axis range (Android 576; alternate native range 896), excluding candidates inside the native admission square. This is fixed and not coupled to camera zoom.
+- Supplemental draw does not write `visibleToPlayer`. Batch color is copied/restored around the supplemental bucket draw.
+- Enabled by default; public `enabled` field and `setEnabled(Z)` method provide a code-level switch. No UI or config persistence.
+- Diagnostic log tag `EKCameraNPC`: cache candidate/range refresh and one-time confirmation that supplemental draw is reached.
+
+This is an experimental patch package, not a tested release. Static checks found no duplicate labels, unresolved branch targets, or non-range invoke register operands above v15. Apktool/smali assembler was unavailable in this environment; APK assembly and runtime tests remain required. Known limitations include objects-layer coverage only, map-specific depth/layer behavior, Character draw side effects beyond Batch color, and fixed 2x range.
