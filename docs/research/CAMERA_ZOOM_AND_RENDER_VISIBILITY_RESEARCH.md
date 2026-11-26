@@ -638,3 +638,7 @@ A single Site 1 hook is structurally simpler and has a clear objects-layer assoc
 **Recommended first experiment:** hook supplemental draw at Site 1 only (objects branch), with render-pass dedup/state guard and diagnostic logs. This is a conservative prototype with known omissions, not a general solution. If objects layers are absent or do not cover expected maps, use diagnostics to guide a second version. Avoid Site 2 in Patch 1 until layer ordering and phase behavior are runtime observed.
 
 Research only; no implementation or runtime tests.
+
+
+### Caller trace for renderer traversal serial
+The current archive call site is in `Le/a/a/a;->a(F)V` (GameLevelRenderer update/render method), which sets the renderer Batch color, sets the camera view on `Le/a/c/a;`, and then invokes `Le/a/c/a;->e()V` once at this call site. This supports a renderer-local traversal serial incremented at entry to `e()V` as a robust dedup scope for supplemental actors, without requiring a global frame clock. The audit establishes one call from this method body, but does not establish all runtime callers or whether the method is invoked exactly once per display frame.
