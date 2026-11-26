@@ -1,0 +1,40 @@
+# Java migration checkpoint: ForgeUpgradeData
+
+**Date:** 2026-11-26  
+**Source Smali SHA-256:** `667667ee2147d11895c771d87472844435d4bf0f0ea0216c164738796c4f77ad`  
+**Archive:** 4,979 entries / 4,761 Smali files; ZIP integrity verified.
+
+## Ported component
+
+`net.fdgames.mod.ForgeUpgradeData` was ported to pure Java in package `net.fdgames.mod.forge`.
+
+The port preserves the verified Smali contract:
+
+- Status key `FORGE_UPGRADE_LEVEL`; valid levels 0..6.
+- Read-only `getLevel`: checks owner/item eligibility and an existing InstanceId; does not create an identity.
+- `setLevel`: validates owner, equipment item, InstanceId eligibility, level bounds; obtains an InstanceId and writes permanent status (`expiresAt=0`).
+- `clearLevel`: removes only the upgrade status and does not create identity.
+- `getArmorLevel`: returns 0 when the armor bonus is non-positive; otherwise delegates to read-only level lookup.
+- Values below zero read as 0; values above 6 are clamped to 6, matching the source helper.
+
+## Architecture
+
+The Java core is Android/libGDX-free and receives an `ItemManagerAccess` adapter. The adapter contract must be implemented by the DEX integration layer; this port does not yet bind directly to Smali ItemStatusManager APIs.
+
+## Tests
+
+`ForgeUpgradeDataTest` covers read-without-identity-creation, existing identity/status reads, lower/upper value behavior, write validation, eligibility rejection, clear behavior, and armor gating.
+
+The full Java smoke suite was compiled with `javac -source 8 -target 8` and run locally:
+
+- ForgeParameterCoreTest — PASS
+- ForgeUpgradeStateTest — PASS
+- ForgeUpgradeDataTest — PASS
+- ModuleRegistryTest — PASS
+- ModuleRegistryLifecycleTest — PASS
+
+Only Java compilation/unit-smoke tests were run. No DEX conversion, Apktool build, APK packaging, install or game runtime test.
+
+## Next migration step
+
+Implement the ItemManager adapter/bridge for this core using the exact current Smali API. Keep reads non-creating, use canonical ItemManager slot codes (backpack 0..19, equipment 100..111), and verify the owner/slot/itemId triple before any mutating operation. Do not duplicate status storage or create identities from presentation paths.
