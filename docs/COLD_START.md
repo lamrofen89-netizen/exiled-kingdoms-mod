@@ -220,3 +220,10 @@ Current inspected source SHA-256: `667667ee2147d11895c771d87472844435d4bf0f0ea02
 A concrete Java adapter (`ForgeItemManagerAdapter`) was added and verified against exact current `ItemStatusManager` signatures. Integration candidate v1 preserves the public Smali `ForgeUpgradeData` API and delegates all four methods to Java core. Patch ZIP: `ForgeUpgradeData_JavaIntegration_v1.zip`, SHA-256 `7e599d1d2f39c5f9bc973ebd505e41f8803b2dc1f17069de3c22db010c6358fb`.
 
 Java compile and tests passed: `ForgeUpgradeDataTest` PASS; `ForgeIntegrationCompileTest` PASS. D8 is unavailable here; classes4.dex, APK build/injection, install, and game runtime are NOT done. Do not install the Smali delegate without its Java DEX. D8 packaging instructions/script are in the candidate patch. Next: create classes4.dex, inject without replacing existing DEX, build/install, then read-only Forge UI test followed by mutation/transfer/save tests.
+
+
+### Integration candidate package correction/final verification (2026-11-26)
+
+Final patch ZIP SHA-256: `fc7f9ea1c328731b570066526f5ea613ca1e42e65323581f8e134a698afe4ef0`. ZIP CRC/read validation passed; includes the correctly rooted `smali/net/fdgames/mod/ForgeUpgradeData.smali` delegate and `build/build_classes4.bat`. The D8 script was corrected to locate the Java source/stub folders relative to the integration candidate folder. The earlier ZIP hashes are superseded.
+
+Java compile and linkage tests: PASS. D8 conversion remains unavailable in this environment. No APK build/injection/install/runtime test has occurred. Do not install the delegate without the generated classes4.dex.
