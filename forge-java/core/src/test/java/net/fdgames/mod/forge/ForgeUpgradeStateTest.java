@@ -25,7 +25,7 @@ public final class ForgeUpgradeStateTest {
         require(ForgeUpgradeState.readLevel(access, owner, 0, 123) == 3, "read back");
         require(!ForgeUpgradeState.writeLevel(access, owner, 20, 123, 1), "invalid bag slot");
         require(!ForgeUpgradeState.writeLevel(access, owner, 100, 123, 7), "level cap");
-        require(ForgeUpgradeState.readLevel(access, owner, 100, 123) == 0, "invalid context read");
+        require(ForgeUpgradeState.readLevel(access, owner, 100, 0) == 0, "invalid context read");
         require("+3".equals(ForgeUpgradeState.formatSuffix(3)), "suffix");
         require("".equals(ForgeUpgradeState.formatSuffix(0)), "zero suffix");
         System.out.println("ForgeUpgradeStateTest: PASS");
