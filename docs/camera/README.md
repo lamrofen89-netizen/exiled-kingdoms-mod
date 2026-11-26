@@ -101,3 +101,17 @@ The existing research reference is [Camera Zoom and Render Visibility Research](
 - Do not merge the camera zoom UI/controller task with the supplemental NPC visibility/render traversal task.
 - Do not change tooltip or Java migration code unless a new regression is reported.
 - Do not treat the current camera visibility helper as a confirmed working renderer hook without inspecting its current callsites and runtime evidence.
+
+
+## Camera hook-order audit — current source (2026-11-26)
+
+Direct inspection of `smali/e/a/a/a.smali` (`GameLevelRenderer.a(F)V`) confirms the current user zoom controller is already hooked into the active camera update path:
+
+1. At method entry, `restoreNativeZoom(camera)` removes the previously applied user factor before native camera calculations.
+2. The original native camera-follow/zoom logic runs.
+3. Immediately before `camera.update()`, the renderer reads the current mode from `GameHUD.p()` and calls `applyUserZoom(camera, mode)`.
+4. `CameraZoomController.applyUserZoom` is designed to apply only in mode `0`; it multiplies camera.zoom by the current user factor, then records the factor so it can be removed on the next update.
+
+The source therefore has an explicit, correctly ordered camera-zoom hook. The next step is not to add another hook blindly: runtime-test the existing controls at different factors and confirm that the resulting camera viewport/tile traversal expands as expected. If the visible zoom does not change, trace the native camera update and viewport dimensions against the live call path before editing.
+
+Static source facts: camera `zoom` default initialization is also set to `1.8f` in the renderer's `a()V`; native follow logic in `a(F)V` remains untouched by this user-factor helper. No new build or runtime test was performed during this audit.
