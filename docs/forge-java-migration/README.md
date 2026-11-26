@@ -142,3 +142,8 @@ This remains pure Java scaffolding. No Smali call sites were added and no compil
 ## First behavior port
 
 `ForgeParameterCore` is now added as the first pure Java behavior extraction from the current `ForgeParameterBridge.describe` Smali. The game-data bridge is unchanged; Java receives explicit parameter values and reproduces the existing armor/weapon/damage description strings and preview behavior. Parity smoke tests cover armor, preview, weapon range, combined armor/weapon, damage bonus, empty and invalid-stat fallback. Test: PASS. This is not yet connected to game UI and is not a runtime parity claim.
+
+
+## First Smali injection patch prepared
+
+A small behavior-preserving injection patch is prepared in the conversation artifact `ForgeJava_Migration_First_Smali_Patch.zip`. It adds `ForgeParameterCore.smali` and replaces `ForgeParameterBridge.smali` with a delegate preserving the existing public method signature and callers. The current method body is moved verbatim into the transitional core class. This is a structural extraction, not yet the platform-neutral Java core call: it deliberately retains `Rules.Item` access until the DEX/Java packaging path is available. ZIP CRC and basic Smali structure/branch-label checks pass. Apktool assembly/build and runtime test have not been performed.
