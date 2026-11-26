@@ -194,3 +194,8 @@ The newly supplied source was inspected: `smali.zip`, SHA-256 `667667ee2147d1189
 ### Camera zoom hook order (static audit, 2026-11-26)
 
 `GameLevelRenderer.a(F)V` (`smali/e/a/a/a.smali`) restores the prior user zoom factor at method entry, executes the native camera-follow/zoom logic, then reads the HUD mode and calls `CameraZoomController.applyUserZoom(camera, mode)` immediately before `camera.update()`. The helper is intended to apply only in mode 0 and multiplies the native camera zoom by the current user factor. The source contains a native camera zoom initialization of `1.8f` in `a()V`. This is static evidence; no APK build/runtime test was performed in this audit. The next test should verify that the existing zoom controls actually expand viewport/tile traversal sufficiently to observe the NPC visibility boundary, then continue the supplemental NPC render research. See [camera subsystem README](camera/README.md).
+
+
+### Camera zoom button test target
+
+Static mapping: `-` → zoomOut, `+` → zoomIn, `R` → reset. Zoom-out uses 1.15 per step and clamps at 1.75, so four `-` presses are expected to reach the clamp (calculated, not runtime-confirmed). Next runtime test: capture the same location/HUD mode 0 at reset and after four zoom-out presses, compare visible world area, then use the expanded view to observe the native/supplemental NPC visibility boundary. See the camera README.
