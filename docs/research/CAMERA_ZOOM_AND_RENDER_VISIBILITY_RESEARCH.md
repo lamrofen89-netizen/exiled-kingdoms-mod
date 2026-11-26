@@ -657,3 +657,17 @@ Patch scope:
 - Diagnostic log tag `EKCameraNPC`: cache candidate/range refresh and one-time confirmation that supplemental draw is reached.
 
 This is an experimental patch package, not a tested release. Static checks found no duplicate labels, unresolved branch targets, or non-range invoke register operands above v15. Apktool/smali assembler was unavailable in this environment; APK assembly and runtime tests remain required. Known limitations include objects-layer coverage only, map-specific depth/layer behavior, Character draw side effects beyond Batch color, and fixed 2x range.
+
+
+## Patch 1 static audit finalization (2026-11-26)
+
+The experimental package was regenerated after a static review. The supplemental bucket lists are now recycled through a pool at the 0.2-second cache refresh to reduce allocation churn. The helper has a public code-level enable switch (default enabled) and `setEnabled(Z)`; no UI/config persistence.
+
+Static validation against the current Smali archive:
+- Branch labels: unique and resolved.
+- Non-range invoke operand registers: all <= v15; invoke operand counts <= 5.
+- Hook placement/signatures: verified against current renderer source.
+- Direct game API signatures: verified for GameLevel time/player, GameLevelData dynamic NPC list, platform range flag, MapSprite draw, Color copy, Batch get/setColor.
+- Patch contains only the renderer file, new helper class, and README.
+
+**Not validated:** smali assembly, APK build, or runtime. Apktool/smali assembler is unavailable in the current environment. Treat Patch 1 as experimental and build before installation.
