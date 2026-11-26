@@ -47,3 +47,8 @@ A concrete adapter was added at `ForgeItemManagerAdapter.java` and statically ch
 **Status:** Java compile/link tests PASS. Exact ItemStatusManager signatures verified. D8 unavailable in the current environment, so classes4.dex has not been produced; no APK build, injection, installation, or game runtime test. Do not install the Smali delegate alone, because it references Java classes that must be packaged into classes4.dex first.
 
 Next: produce classes4.dex using Android SDK D8, inject without overwriting existing dex files, build/install, then perform the staged runtime checklist in the integration README. First runtime test is read-only Forge UI display; mutation/save-transfer tests follow only if that passes.
+
+
+### Final candidate package details
+
+Final patch ZIP SHA-256: `fc7f9ea1c328731b570066526f5ea613ca1e42e65323581f8e134a698afe4ef0`. ZIP contains the Smali delegate at the correct project-root path and the corrected D8 batch script. Java compile/link tests passed. D8/APK/runtime remain pending. Do not install Smali delegate alone.
