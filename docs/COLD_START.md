@@ -189,3 +189,8 @@ Latest user-uploaded source: `smali.zip`, SHA-256 `7a8cdc2665f29d152de5d28b4c492
 ## Camera subsystem checkpoint — 2026-11-26
 
 The newly supplied source was inspected: `smali.zip`, SHA-256 `667667ee2147d11895c771d87472844435d4bf0f0ea0216c164738796c4f77ad`, 4,979 entries, 4,761 Smali files, ZIP CRC/read validation passed. The Camera Zoom Settings v4 file `smali/e/a/d/k1.smali` is an exact byte-for-byte match to the v4 patch payload. v1-v3 are superseded. Tooltip behavior after Java migration is user-reported working; no new build was performed. The right-column layout runtime acceptance is not recorded in this checkpoint. The next camera task is render/NPC visibility-boundary investigation, not tooltip work. Read [camera subsystem status](camera/README.md) and [Camera Zoom and Render Visibility Research](research/CAMERA_ZOOM_AND_RENDER_VISIBILITY_RESEARCH.md) before continuing.
+
+
+### Camera zoom hook order (static audit, 2026-11-26)
+
+`GameLevelRenderer.a(F)V` (`smali/e/a/a/a.smali`) restores the prior user zoom factor at method entry, executes the native camera-follow/zoom logic, then reads the HUD mode and calls `CameraZoomController.applyUserZoom(camera, mode)` immediately before `camera.update()`. The helper is intended to apply only in mode 0 and multiplies the native camera zoom by the current user factor. The source contains a native camera zoom initialization of `1.8f` in `a()V`. This is static evidence; no APK build/runtime test was performed in this audit. The next test should verify that the existing zoom controls actually expand viewport/tile traversal sufficiently to observe the NPC visibility boundary, then continue the supplemental NPC render research. See [camera subsystem README](camera/README.md).
