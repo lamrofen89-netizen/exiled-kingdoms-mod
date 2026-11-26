@@ -55,7 +55,7 @@ public final class ForgeUpgradeStateTest {
         access.value = -1;
         require(ForgeUpgradeState.readLevel(access, owner, 0, 123) == 0, "negative stored level");
 
-        require("+1".equals(ForgeUpgradeState.formatSuffix(1)), "level one suffix");
+        require(" +1".equals(ForgeUpgradeState.formatSuffix(1)), "level one suffix");
         require(" +3".equals(ForgeUpgradeState.formatSuffix(3)), "level three suffix");
         require(" +6".equals(ForgeUpgradeState.formatSuffix(6)), "max suffix");
         require("".equals(ForgeUpgradeState.formatSuffix(0)), "zero suffix");
