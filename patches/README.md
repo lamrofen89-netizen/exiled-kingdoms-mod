@@ -264,3 +264,17 @@ These are the hashes of the current cumulative source, not claims that every his
 - [Forge Badge audit](../docs/audits/FORGE_BADGE_AUDIT_2026-11-26.md)
 - [Patch details and hashes](Forge_Badge_Patches_v1_2.md)
 - The three ZIP binaries are **not hosted in this GitHub commit**; only audit/docs and hashes are recorded. They remain available as conversation attachments.
+
+
+## Camera Zoom UI patch lineage — 2026-11-26
+
+| Patch | Status | Notes |
+|---|---|---|
+| `CameraZoom_Settings_RightColumn_patch_v1.zip` | Superseded | Initial same-row/right-align attempt. |
+| `CameraZoom_Settings_RightColumn_patch_v2.zip` | Superseded | Nested Table layout in right column; corrected scale and conditional row handling. |
+| `CameraZoom_Settings_RightColumn_patch_v3.zip` | Superseded | Label font scale/wrap and checkbox cell size corrections. |
+| `CameraZoom_Settings_RightColumn_patch_v4.zip` | **Exact source integration** | Explicit label width `E*310`; current `smali/e/a/d/k1.smali` matches v4 payload byte-for-byte. Runtime acceptance of the layout is not recorded in this checkpoint. |
+
+The patch ZIPs were supplied by the project owner in the current conversation; GitHub does not host their binaries here. See [Camera subsystem status and continuation plan](../docs/camera/README.md) for hashes, current source inventory, and the open camera/render visibility task.
+
+**Current inspected source (2026-11-26):** `smali.zip`, SHA-256 `667667ee2147d11895c771d87472844435d4bf0f0ea0216c164738796c4f77ad`; 4,979 entries; 4,761 Smali files; CRC/read validation passed. This is the latest inspected source for camera work, not a general claim that every subsystem has been re-audited.
