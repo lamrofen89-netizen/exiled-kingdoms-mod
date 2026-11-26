@@ -432,3 +432,22 @@ No APK build or runtime test was performed by the assistant. Runtime acceptance 
 ### Current source baseline after TEST 04
 
 Latest user-uploaded `smali.zip`: SHA-256 `bc3404250f9d513a2dbfc4bf8e53c8da1861d107e20c22b96d07233db3179f8a`; 4,971 ZIP entries; 4,754 Smali files; ZIP CRC passed. Use this archive as the baseline for future work.
+
+
+## Runtime checkpoint TEST 05/06 and current source update (2026-11-26)
+
+Current user-uploaded `smali.zip` SHA-256: `7a8cdc2665f29d152de5d28b4c492154415626152e90df3763ca2882dccf4883` (4,971 entries; ZIP CRC passed). This supersedes the previous archive baseline for future code work.
+
+- **TEST 05 — Loot/Vault/map containers and ground-dropped items: user-confirmed PASS, CLOSED.** Tooltip/name/status presentation is correct in the tested contexts.
+- **TEST 06 — Hero Grimoire equipped Forge-upgraded item tooltip: user-confirmed PASS, CLOSED.** The corrected v2 opcode is present in the current source. Earlier v1 runtime crash was caused by `invoke-direct` calling the public virtual `getBackpackForForge()`; v2 changed this to `invoke-virtual`.
+- **Hero weapon elemental/damage icons: user-confirmed corrected.** The Hero Grimoire tooltip now works correctly. Current static chain includes `GrimoireGearV5` → `GrimoireIconV5.damageIcon()` → icon/markup helpers. This closure is limited to the Hero Grimoire tooltip context; other UI paths are not thereby runtime-tested.
+
+### Remaining runtime checklist
+1. Hero equipment Forge badges across supported slots; upgraded vs vanilla and slot/item identity.
+2. Hero Quickbar Forge badges, including bag/equipment source bindings and stale binding validation.
+3. Companion Grimoire Forge badges: bag, equipment, Quickbar.
+4. Standard CharacterWindow visual tooltip contexts: exchange, shop/sale, NPC/lootable, vault and other mode-4 contexts as applicable. Transfer TEST 03 and sale TEST 04 behavior are already closed; this checklist is visual presentation only.
+5. ForgeWindow: base title, separate `+N` badge, current upgrade line, preview parameters.
+6. Review custom `GrimoireExchangeV5` icon/count-only UI. Determine whether lack of tooltip/name/badge is intentional compact design or a desired enhancement; currently only a potential gap.
+
+No patch or APK build was performed for TEST 05/06 in this update; closure is based on the user's runtime confirmation. Keep static and runtime evidence separate.
