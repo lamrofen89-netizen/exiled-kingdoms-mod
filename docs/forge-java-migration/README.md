@@ -1,6 +1,6 @@
 # Forge Java migration — branch `forge-java-migration`
 
-Status: migration started, source archive integration blocked pending current Smali upload.
+Status: branch and scaffold created; Java 8 source compilation and smoke test PASS. Source archive integration remains blocked pending current Smali upload.
 
 ## Goals
 
@@ -59,7 +59,23 @@ Static checks, build, device runtime are separate status gates:
 
 ## Current implementation
 
-The first Java API contract is intentionally storage-agnostic and has no Android/game imports. It is a scaffold, not yet wired into Smali. Formula/behavior ports wait for the exact current archive.
+Branch: `forge-java-migration` (created from `main`).
+
+Files added:
+- `forge-java/settings.gradle`
+- `forge-java/build.gradle`
+- `forge-java/core/build.gradle`
+- `forge-java/core/src/main/java/net/fdgames/mod/forge/ForgeUpgradeState.java`
+- `forge-java/core/src/test/java/net/fdgames/mod/forge/ForgeUpgradeStateTest.java`
+
+The first Java API contract is intentionally storage-agnostic and has no Android/game imports. It is a scaffold, not yet wired into Smali. It defines the existing status key/range, validates ItemManager identity-slot ranges, and exposes read/write adapters without creating a parallel store. Formula/behavior ports wait for the exact current archive.
+
+### Local validation
+
+- Java 8 source/target compilation: PASS (compiled with JDK 21; only source/target deprecation warnings).
+- Dependency-free smoke test: PASS (`ForgeUpgradeStateTest`).
+- Gradle scaffold added but Gradle execution is not yet verified.
+- DEX generation, Smali integration, Apktool build, APK installation and runtime: NOT PERFORMED.
 
 ## Blockers
 
