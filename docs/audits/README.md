@@ -35,3 +35,8 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 
 
 - [Forge Badge System v1.2 — 2026-11-26](FORGE_BADGE_AUDIT_2026-11-26.md) — all badge contexts user-confirmed working; central equipment literal correction and red badge standard verified in-game; test stage closed.
+
+
+## Camera subsystem
+
+- [Camera subsystem status, zoom-control patch lineage, and camera/render visibility continuation plan](../camera/README.md) — source audit dated 2026-11-26. The camera zoom Settings v4 payload is integrated in the supplied source; render visibility research remains open.
