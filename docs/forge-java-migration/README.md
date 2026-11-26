@@ -130,6 +130,8 @@ Current Smali ZIP is now attached and inspected:
 - DEX packaging and Apktool build: not performed.
 
 
+See also: [`LIFECYCLE_HOOK_AUDIT_2026-11-26.md`](LIFECYCLE_HOOK_AUDIT_2026-11-26.md) for verified new-game/save/load call sites and candidates requiring more audit.
+
 ## Runtime/facade scaffold — second pass
 
 Added a process-wide `ModRuntime` and a thin `ModHooks` facade. `ModModule` now exposes optional lifecycle callbacks: new game, before save, after load, level loaded, and frame. `ModuleRegistry` dispatches callbacks in registration order and isolates each module callback failure; a failed initialization remains `FAILED` and is excluded from later callbacks. Registration is closed after runtime initialization, and runtime initialization is idempotent.
