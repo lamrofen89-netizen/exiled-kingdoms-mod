@@ -1,6 +1,6 @@
 # Forge Java migration — branch `forge-java-migration`
 
-Status: branch and scaffold created; Java 8 source compilation and smoke test PASS. Source archive integration remains blocked pending current Smali upload.
+Status: Ohio architecture audited from the actual uploaded archives. Java module registry scaffold implemented and Java 8 compilation plus both smoke tests PASS. Current Smali baseline is attached and inspected; integration remains gated on mapping exact hook points and DEX packaging/build validation.
 
 ## Goals
 
@@ -89,3 +89,29 @@ External mod-loader research found the Windows EK Mod Patcher / Mod Loader descr
 
 ## Next
 Attach current Smali ZIP and Ohio module archives. Then complete M0, replace this scaffold only after exact loader/API signatures are verified, and port the existing Forge core behavior in M2.
+
+
+## Ohio reference adaptation — completed first research pass
+
+See `OHIO_ARCHITECTURE_AUDIT.md`. The inspected Ohio archives do **not** contain a dynamic module loader. They use separately packaged DEX namespaces, a central static `Hooks` facade, focused feature classes, lifecycle call sites and try/catch fallback isolation. We are adapting these patterns, not inventing a runtime DEX loader.
+
+Current Smali ZIP is now attached and inspected:
+- SHA-256: `c71baa0ec557d1a9ce60913a56d8e7bca4aa07b0d220e8fd230d3c34ae477dc2`
+- ZIP entries: 4,976
+- Smali: 4,758
+- CRC: PASS
+- `net/fdgames/mod/` classes: 109
+
+### Modular registry scaffold added
+- `ModModule`: focused module lifecycle contract.
+- `ModContext`: platform-neutral log/error context.
+- `ModuleRegistry`: explicit registration order, duplicate rejection, module state, failure isolation.
+- Initialization failure is logged/marked FAILED and does not stop later modules.
+- No dynamic discovery/class-loader behavior.
+- No game, Android or libGDX imports in these core classes.
+
+### Local validation
+- Java 8 source/target compile: PASS (JDK 21, compiler emits obsolete source/target warnings only).
+- `ModuleRegistryTest`: PASS (failed module does not block healthy module).
+- `ForgeUpgradeStateTest`: PASS.
+- DEX packaging and Apktool build: not performed.
