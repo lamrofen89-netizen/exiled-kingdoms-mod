@@ -211,3 +211,12 @@ Static mapping: `-` → zoomOut, `+` → zoomIn, `R` → reset. Zoom-out uses 1.
 - No DEX conversion, Apktool build, APK packaging, installation or runtime test was performed.
 - Next: implement a concrete ItemManager adapter/DEX bridge against exact APIs; validate owner binding and canonical slots (backpack 0..19, equipment 100..111); keep UI reads non-creating. Then continue remaining Forge component ports.
 - Patch ZIP: `ForgeUpgradeData_JavaPort_v1.zip`, contains only the new Java source, test, and README.
+
+
+## Java Forge integration candidate checkpoint — 2026-11-26
+
+Current inspected source SHA-256: `667667ee2147d11895c771d87472844435d4bf0f0ea0216c164738796c4f77ad` (4,979 entries; 4,761 Smali files; ZIP CRC passed).
+
+A concrete Java adapter (`ForgeItemManagerAdapter`) was added and verified against exact current `ItemStatusManager` signatures. Integration candidate v1 preserves the public Smali `ForgeUpgradeData` API and delegates all four methods to Java core. Patch ZIP: `ForgeUpgradeData_JavaIntegration_v1.zip`, SHA-256 `7e599d1d2f39c5f9bc973ebd505e41f8803b2dc1f17069de3c22db010c6358fb`.
+
+Java compile and tests passed: `ForgeUpgradeDataTest` PASS; `ForgeIntegrationCompileTest` PASS. D8 is unavailable here; classes4.dex, APK build/injection, install, and game runtime are NOT done. Do not install the Smali delegate without its Java DEX. D8 packaging instructions/script are in the candidate patch. Next: create classes4.dex, inject without replacing existing DEX, build/install, then read-only Forge UI test followed by mutation/transfer/save tests.
