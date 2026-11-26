@@ -671,3 +671,28 @@ Static validation against the current Smali archive:
 - Patch contains only the renderer file, new helper class, and README.
 
 **Not validated:** smali assembly, APK build, or runtime. Apktool/smali assembler is unavailable in the current environment. Treat Patch 1 as experimental and build before installation.
+
+
+## Patch 1 Fix 4 runtime observation and next visibility test (2026-11-26)
+
+The user reports that the current Fix 4 patch builds/launches and produces the first runtime log. The log contains:
+- `CameraSupplementalNPC: refresh candidates=1 range=576`
+- `CameraSupplementalNPC: first supplemental NPC draw reached`
+- subsequent map transitions H10 -> G10 -> H10 and return to menu, with no CameraSupplementalNPC failure recorded.
+
+This confirms the helper's candidate-refresh path and supplemental draw call were reached at runtime. It does **not** visually confirm that a distant NPC became visible or that the expanded visibility boundary is at a particular location. The log's candidate count is only 1 for the observed scene.
+
+User observation: camera does not appear farther zoomed out; movement may feel smoother, but camera zoom/follow code is not modified by Patch 1. The perceived smoothness is anecdotal and its cause is unknown; do not attribute it to the patch without measurements.
+
+### Corrected test approach
+The expanded/native visibility boundary is currently beyond the screen in the ordinary view, so it cannot be visually located. The next test should use a camera zoom-out (larger world area on screen) so the viewport can include the region where the native 288-unit admission square and supplemental outer range (576 units) diverge. Then visually inspect NPC appearance relative to the screen and compare patched/unpatched behavior or known native/supplemental zones.
+
+### Next task for new dialogue
+1. Inspect the current Fix 4 ZIP and current Smali archive before editing.
+2. Implement a camera zoom-out control/prototype using minimal hooks/new helper class, keeping existing camera follow behavior intact. Do not confuse this with changing supplemental NPC range.
+3. Verify exact camera update ordering and camera field/API signatures against the current archive. Apply zoom after native target/mode logic and before camera update/culling setup where appropriate; suspend or avoid overriding scripted/conversation/overview modes.
+4. Ensure zoom changes the actual viewport/culling bounds and evaluate map-edge behavior; the current renderer clamp is not viewport-aware.
+5. Re-run the supplemental NPC visibility experiment with a wider camera view, recording the visible boundary and where supplemental NPCs appear. Include performance, duplicates, and roof/bridge depth observations.
+6. Maintain strict register validation, including physical p-register mapping when .locals is high, and avoid high registers in Apktool M non-range invokes. Do not claim APK build/runtime validation unless performed.
+
+Patch 1 remains experimental. Runtime log confirms call reachability only; visual range/depth correctness remains unverified.
