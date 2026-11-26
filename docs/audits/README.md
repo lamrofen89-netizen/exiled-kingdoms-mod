@@ -40,3 +40,8 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 ## Camera subsystem
 
 - [Camera subsystem status, zoom-control patch lineage, and camera/render visibility continuation plan](../camera/README.md) — source audit dated 2026-11-26. The camera zoom Settings v4 payload is integrated in the supplied source; render visibility research remains open.
+
+
+## Java migration integration candidates
+
+- `java-migration/integration/ForgeUpgradeData_JavaIntegration_v1/` — first candidate that switches the existing Smali ForgeUpgradeData API to Java core through a concrete ItemStatusManager adapter. Java compile/link PASS; D8/APK/runtime pending. **Do not install Smali delegate without classes4.dex.**
