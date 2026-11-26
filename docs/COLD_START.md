@@ -163,3 +163,24 @@ User confirms the Shop Sale patch works correctly. Forge-level grouping is prese
 Accepted patch: `ShopSale_ExactSlot_ForgeGroupFix_v2_quantity_patch.zip`. The v1 candidate had a quantity bug that overwrote the requested quantity with the full Forge-group count; v2 corrects this by preserving the requested quantity and clamping only when it exceeds the available group count. User runtime confirmation supersedes the prior candidate status.
 
 Latest user-uploaded `smali.zip` SHA-256: `bc3404250f9d513a2dbfc4bf8e53c8da1861d107e20c22b96d07233db3179f8a`. ZIP integrity check passed; 4,971 entries and 4,754 Smali files. This archive is the new source baseline for future work.
+
+
+## Forge UI audit checkpoint — TEST 05/06 closed; new baseline (2026-11-26)
+
+Latest user-uploaded source: `smali.zip`, SHA-256 `7a8cdc2665f29d152de5d28b4c492154415626152e90df3763ca2882dccf4883`. ZIP integrity checked with Python: 4,971 entries; targeted files present. This supersedes the prior 2026-11-25 baseline for future work.
+
+- **TEST 05 — Loot/Vault/map containers and ground-dropped items: PASS, CLOSED.** User runtime confirmation: Forge-upgraded names/status and tooltip display are correct in tested contexts.
+- **TEST 06 — Hero Grimoire equipped Forge-upgraded item tooltip: PASS, CLOSED.** User confirms all changes are applied and the Hero Grimoire tooltip works correctly, including equipped item context.
+- The v1 candidate previously crashed due to an incorrect invoke opcode for `getBackpackForForge()`; v2 corrected `invoke-direct` to `invoke-virtual`. The current uploaded source contains the corrected call. Do not reopen unless a new regression appears.
+- Broken elemental/damage icons in the Hero Grimoire weapon tooltip were corrected in the current source; user confirms the tooltip now works correctly. Static inspection shows `GrimoireGearV5` calls `GrimoireIconV5.damageIcon()` and icon/markup helpers. Do not assume every other tooltip UI path has runtime verification.
+
+### Remaining Forge UI audit tasks (next dialogue)
+1. Test Hero equipment Forge badges (armor, weapon, ring/other supported slots), including correct item/slot identity and no badge on vanilla items.
+2. Test Hero Quickbar Forge badges, including bindings to backpack/equipment and stale/mismatched binding handling.
+3. Test Companion Grimoire Forge badges: bag, equipment, Quickbar; verify Forge level and item identity.
+4. Test standard CharacterWindow tooltip contexts not yet runtime-closed: Hero↔Companion exchange, shop selection/sale display, NPC/lootable containers, vault and other mode-4 contexts as applicable. Completed TEST 03 transfer preservation and TEST 04 sale behavior stay closed; only visual tooltip/icon contexts remain to be checked.
+5. Test ForgeWindow presentation (base name, +N badge, current upgrade line, parameter preview).
+6. Decide whether custom `GrimoireExchangeV5` compact icon/count-only slots intentionally omit tooltip/name/badge or whether a display enhancement is desired. Treat as a potential gap, not a confirmed defect.
+7. Keep a test matrix with static evidence vs runtime PASS clearly separated; patch only if a concrete defect is reproduced.
+
+**Current status:** TEST 01 Hero selected card PASS; TEST 02 Companion selected card PASS; TEST 03 transfer preservation PASS/CLOSED; TEST 04 Shop Sale grouping/quantity PASS/CLOSED; TEST 05 containers/ground items PASS/CLOSED; TEST 06 Hero equipped tooltip + elemental icons PASS/CLOSED. No APK build or runtime testing by assistant.
