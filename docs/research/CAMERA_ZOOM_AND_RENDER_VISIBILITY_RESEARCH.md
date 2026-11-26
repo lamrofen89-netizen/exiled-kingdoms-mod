@@ -622,3 +622,19 @@ Therefore a supplemental render-only grid can use the same assignment formula an
 This removes coordinate formula uncertainty for the grid assignment. Remaining major blockers are draw-site/layer phase selection (the two native call sites have different predicates and may both occur), duplicate prevention across repeated layer traversal, and Character/Batch state isolation. The map loader confirms layer tile dimensions come from TMX `tilewidth/tileheight`, but the current Smali archive contains no TMX maps to verify per-map layer ordering or special layer configurations.
 
 Research only: no implementation or runtime test.
+
+
+## Duplicate suppression feasibility across native draw sites (2026-11-26)
+
+### Verified control-flow relationship
+In current `Le/a/c/a;->e()V`, Site 1 occurs in the `objects`-flag branch with `v16 && v4 && !v5`. It invokes native `a(v12,v9)`, then continues with additional objects-layer draw work. Site 2 is a later independent texture/door/secret-door Boolean branch (`Boolean(v8) && v4 && !v5`) and also invokes native `a(v12,v9)`. The control flow does not establish mutual exclusion between the two conditions. A tile/layer traversal cell can therefore plausibly reach both native calls; this is not runtime-proven but must be treated as possible.
+
+### Dedup strategy candidate
+Because both sites are inside the renderer's single `e()V` traversal invocation, a renderer-local traversal serial incremented once at method entry could act as a render-pass stamp. Supplemental actors could store a last-drawn serial (or the helper could keep an identity-based per-pass set) to suppress duplicate draws when both sites are reached. This would avoid depending on an external/global frame counter. The exact lifetime of `e()V` (one invocation per rendered frame versus additional calls) must still be confirmed by tracing the caller and runtime behavior; if it is not one invocation per frame, the stamp should be scoped to a traversal invocation, which is still the relevant duplicate domain for these two sites.
+
+### Phase decision for first prototype
+A single Site 1 hook is structurally simpler and has a clear objects-layer association but is not guaranteed to cover every layer configuration. A hook after both native calls with pass-stamp dedup is more coverage-oriented, but supplemental NPCs will draw at the first eligible call site encountered for the tile, making the resulting phase depend on layer order and tile state. With no TMX maps in the current archive, map-specific layer ordering remains unknown.
+
+**Recommended first experiment:** hook supplemental draw at Site 1 only (objects branch), with render-pass dedup/state guard and diagnostic logs. This is a conservative prototype with known omissions, not a general solution. If objects layers are absent or do not cover expected maps, use diagnostics to guide a second version. Avoid Site 2 in Patch 1 until layer ordering and phase behavior are runtime observed.
+
+Research only; no implementation or runtime tests.
