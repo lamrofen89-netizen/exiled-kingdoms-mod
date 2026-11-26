@@ -2,6 +2,10 @@
 
 Current audits and historical records for the Exiled Kingdoms Android/Smali project.
 
+## Forge roadmap
+
+- [Forge expansion roadmap — 2026-11-26](FORGE_ROADMAP_2026-11-26.md) — planned expansion sequence; elemental damage/resistance integration is next, with the remaining features explicitly not yet specified.
+
 ## Current
 
 - [Forge Upgrade UI Display Audit — 2026-11-25](FORGE_UPGRADE_UI_DISPLAY_2026-11-25.md) — Forge UI audit; runtime TEST 01 Hero card PASS, TEST 02 Companion card PASS, TEST 03 transfer preservation PASS/CLOSED, TEST 04 Shop Sale grouping + selected quantity PASS/CLOSED, TEST 05 containers/ground items PASS/CLOSED, TEST 06 Hero equipped tooltip + elemental icons PASS/CLOSED. Remaining runtime checklist: Hero/Companion badges, Quickbar, CharacterWindow tooltip contexts, ForgeWindow, custom Exchange display.
