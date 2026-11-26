@@ -184,3 +184,8 @@ Latest user-uploaded source: `smali.zip`, SHA-256 `7a8cdc2665f29d152de5d28b4c492
 7. Keep a test matrix with static evidence vs runtime PASS clearly separated; patch only if a concrete defect is reproduced.
 
 **Current status:** TEST 01 Hero selected card PASS; TEST 02 Companion selected card PASS; TEST 03 transfer preservation PASS/CLOSED; TEST 04 Shop Sale grouping/quantity PASS/CLOSED; TEST 05 containers/ground items PASS/CLOSED; TEST 06 Hero equipped tooltip + elemental icons PASS/CLOSED. No APK build or runtime testing by assistant.
+
+
+## Camera subsystem checkpoint — 2026-11-26
+
+The newly supplied source was inspected: `smali.zip`, SHA-256 `667667ee2147d11895c771d87472844435d4bf0f0ea0216c164738796c4f77ad`, 4,979 entries, 4,761 Smali files, ZIP CRC/read validation passed. The Camera Zoom Settings v4 file `smali/e/a/d/k1.smali` is an exact byte-for-byte match to the v4 patch payload. v1-v3 are superseded. Tooltip behavior after Java migration is user-reported working; no new build was performed. The right-column layout runtime acceptance is not recorded in this checkpoint. The next camera task is render/NPC visibility-boundary investigation, not tooltip work. Read [camera subsystem status](camera/README.md) and [Camera Zoom and Render Visibility Research](research/CAMERA_ZOOM_AND_RENDER_VISIBILITY_RESEARCH.md) before continuing.
