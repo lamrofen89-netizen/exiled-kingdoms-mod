@@ -1,6 +1,6 @@
 # Forge Java migration — branch `forge-java-migration`
 
-Status: Ohio architecture audited from the actual uploaded archives. Java module registry scaffold implemented and Java 8 compilation plus both smoke tests PASS. Current Smali baseline is attached and inspected; integration remains gated on mapping exact hook points and DEX packaging/build validation.
+Status: Ohio architecture audited from the actual uploaded archives. Java module runtime/facade/lifecycle scaffold implemented and Java 8 compilation plus lifecycle smoke test PASS. Current Smali baseline is attached and inspected. Exact save/load call sites are verified; game-side integration remains gated on DEX packaging/build validation.
 
 ## Goals
 
@@ -66,29 +66,42 @@ Files added:
 - `forge-java/build.gradle`
 - `forge-java/core/build.gradle`
 - `forge-java/core/src/main/java/net/fdgames/mod/forge/ForgeUpgradeState.java`
-- `forge-java/core/src/test/java/net/fdgames/mod/forge/ForgeUpgradeStateTest.java`
+- `forge-java/core/src/main/java/net/fdgames/mod/forge/ModModule.java`
+- `forge-java/core/src/main/java/net/fdgames/mod/forge/ModContext.java`
+- `forge-java/core/src/main/java/net/fdgames/mod/forge/ModuleRegistry.java`
+- `forge-java/core/src/main/java/net/fdgames/mod/forge/ModRuntime.java`
+- `forge-java/core/src/main/java/net/fdgames/mod/forge/ModHooks.java`
+- tests for `ForgeUpgradeState`, registry initialization and lifecycle dispatch
 
 The first Java API contract is intentionally storage-agnostic and has no Android/game imports. It is a scaffold, not yet wired into Smali. It defines the existing status key/range, validates ItemManager identity-slot ranges, and exposes read/write adapters without creating a parallel store. Formula/behavior ports wait for the exact current archive.
 
 ### Local validation
 
 - Java 8 source/target compilation: PASS (compiled with JDK 21; only source/target deprecation warnings).
-- Dependency-free smoke test: PASS (`ForgeUpgradeStateTest`).
+- Dependency-free smoke tests: PASS (`ForgeUpgradeStateTest`, `ModuleRegistryTest`, `ModuleRegistryLifecycleTest`).
 - Gradle scaffold added but Gradle execution is not yet verified.
 - DEX generation, Smali integration, Apktool build, APK installation and runtime: NOT PERFORMED.
 
-## Blockers
+## Current verified Smali baseline
 
-- The latest Ohio module-loading archives mentioned in the previous conversation are not available in this conversation's file runtime. Re-upload them so their loader pattern can be inspected instead of guessed.
-- The current Smali archive is also not attached here. The most recent Forge cold-start baseline documented on GitHub is SHA `1195a4018312efb90a7ffc88fff019944768f33914fba2dda7f57fc91eb81758`, but this historical SHA must not be treated as the current working archive without the actual ZIP.
-- No APK build or runtime test is claimed.
+- SHA-256: `c71baa0ec557d1a9ce60913a56d8e7bca4aa07b0d220e8fd230d3c34ae477dc2`
+- ZIP entries: 4,976; Smali files: 4,758; CRC: PASS
+- `net/fdgames/mod/` classes: 109
+- The current archive and Ohio reference archives were available and inspected in this conversation.
+- Save hook verified: `Serializer.smali` invokes `ItemManagerSaveBridge.beforeSave(SaveGameData)` at the save preparation call site.
+- Load hook verified: `Serializer.smali` invokes `ItemManagerSaveBridge.afterLoad(SaveGameData)` after normal game/level load and level initialization.
+- New-game reset calls for ItemStatusManager and ItemOwnerRegistry are already present in `GameData.smali`; exact lines will be recorded in the lifecycle mapping audit.
+- No DEX packaging, Apktool build, installation or runtime test is claimed.
 
 ## Research note
 
 External mod-loader research found the Windows EK Mod Patcher / Mod Loader described on Nexus as selecting multiple mods and launching a patched game JAR, but this is not evidence for the Android Ohio module/DEX mechanism. That mechanism must be inspected from the supplied archives.
 
 ## Next
-Attach current Smali ZIP and Ohio module archives. Then complete M0, replace this scaffold only after exact loader/API signatures are verified, and port the existing Forge core behavior in M2.
+1. Finish lifecycle call-site mapping from the exact Smali archive (startup/new game/save/load/level/render).
+2. Verify Android DEX packaging and class visibility for an additional Java namespace; do not assume `classes2.dex`/`classes3.dex` insertion is sufficient.
+3. Create the first thin bridge only after the packaging/build path is reproducible.
+4. Port Forge behavior incrementally, with parity tests and no feature/balance changes.
 
 
 ## Ohio reference adaptation — completed first research pass
@@ -115,3 +128,10 @@ Current Smali ZIP is now attached and inspected:
 - `ModuleRegistryTest`: PASS (failed module does not block healthy module).
 - `ForgeUpgradeStateTest`: PASS.
 - DEX packaging and Apktool build: not performed.
+
+
+## Runtime/facade scaffold — second pass
+
+Added a process-wide `ModRuntime` and a thin `ModHooks` facade. `ModModule` now exposes optional lifecycle callbacks: new game, before save, after load, level loaded, and frame. `ModuleRegistry` dispatches callbacks in registration order and isolates each module callback failure; a failed initialization remains `FAILED` and is excluded from later callbacks. Registration is closed after runtime initialization, and runtime initialization is idempotent.
+
+This remains pure Java scaffolding. No Smali call sites were added and no compiled DEX was inserted. Lifecycle dispatch test: PASS.
