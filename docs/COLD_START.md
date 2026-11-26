@@ -199,3 +199,15 @@ The newly supplied source was inspected: `smali.zip`, SHA-256 `667667ee2147d1189
 ### Camera zoom button test target
 
 Static mapping: `-` → zoomOut, `+` → zoomIn, `R` → reset. Zoom-out uses 1.15 per step and clamps at 1.75, so four `-` presses are expected to reach the clamp (calculated, not runtime-confirmed). Next runtime test: capture the same location/HUD mode 0 at reset and after four zoom-out presses, compare visible world area, then use the expanded view to observe the native/supplemental NPC visibility boundary. See the camera README.
+
+
+## Java migration checkpoint — ForgeUpgradeData port (2026-11-26)
+
+- Ported the verified Smali `ForgeUpgradeData` behavior into pure Java `java-migration/src/net/fdgames/mod/forge/ForgeUpgradeData.java`.
+- Added smoke test `java-migration/test/net/fdgames/mod/forge/ForgeUpgradeDataTest.java`.
+- Contract preserved: status key `FORGE_UPGRADE_LEVEL`, valid levels 0..6; read-only lookup requires existing InstanceId and does not create one; write validates equipment and InstanceId eligibility then creates identity and stores permanent status; clear removes only status; armor gating prevents armor bonus for non-armor-stat items.
+- Source baseline for port audit: current supplied `smali.zip` SHA-256 `667667ee2147d11895c771d87472844435d4bf0f0ea0216c164738796c4f77ad` (4,979 entries; 4,761 Smali files; CRC passed).
+- Local javac source/target 8 compilation and smoke tests passed: ForgeParameterCoreTest, ForgeUpgradeStateTest, ForgeUpgradeDataTest, ModuleRegistryTest, ModuleRegistryLifecycleTest.
+- No DEX conversion, Apktool build, APK packaging, installation or runtime test was performed.
+- Next: implement a concrete ItemManager adapter/DEX bridge against exact APIs; validate owner binding and canonical slots (backpack 0..19, equipment 100..111); keep UI reads non-creating. Then continue remaining Forge component ports.
+- Patch ZIP: `ForgeUpgradeData_JavaPort_v1.zip`, contains only the new Java source, test, and README.
