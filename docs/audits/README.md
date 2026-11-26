@@ -28,3 +28,6 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 
 
 - [ItemManager Log 21 final physical consistency — 2026-11-22](ITEMMANAGER_LOG21_FINAL_PHYSICAL_CONSISTENCY_2026-11-22.md): compact closure record for F-016 after save/restore and all-owner physical inventory checks.
+
+
+- [Forge Badge System v1.2 — 2026-11-26](FORGE_BADGE_AUDIT_2026-11-26.md) — all badge contexts user-confirmed working; central equipment literal correction and red badge standard verified in-game; test stage closed.

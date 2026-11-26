@@ -251,3 +251,16 @@ These are the hashes of the current cumulative source, not claims that every his
 - Adds per-instance main-hand upgrade level to the inventory-backed min/max damage calculation paths in `CharacterSheet`.
 - Adds `MAINHAND_DAMAGE_APPLY` logging and fixes the Forge debug logger newline.
 - Does not implement the Grimoire `+N` badge or secondary/proc damage.
+
+
+## Forge Badge System v1.2 — 2026-11-26
+
+| Artifact | Status | Notes |
+|---|---|---|
+| `Forge_Badge_Central_Equipment_Fix_v1.zip` | Historical initial patch | Central equipment badges. SHA-256 `9777c4cba532ce2a77854f645f13cfdd2993b98a38192814ef742e2c7b0b3b80`. |
+| `Forge_Badge_Central_Equipment_Fix_v1_1_literal_fix.zip` | Corrected patch, user-tested in final cumulative result | Fixes `const/4` literal range for indices 8–11. SHA-256 `7254a4d0b4c769becfadf4d525f002a6634be9a2177212ba883529747dd9929`. |
+| `Forge_Badge_Red_Overlay_v1_2_patch.zip` | **Runtime-confirmed by user** | New badges red (`Color.RED`). SHA-256 `0c5291542fe39a7981f2c4f6b244f8b6b3c278f736e11764ababc831f717a737`. |
+
+- [Forge Badge audit](../docs/audits/FORGE_BADGE_AUDIT_2026-11-26.md)
+- [Patch details and hashes](Forge_Badge_Patches_v1_2.md)
+- The three ZIP binaries are **not hosted in this GitHub commit**; only audit/docs and hashes are recorded. They remain available as conversation attachments.

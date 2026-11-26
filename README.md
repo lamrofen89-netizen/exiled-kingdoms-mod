@@ -52,3 +52,8 @@ Current baseline confirmation (2026-11-21): the latest `smali.zip` SHA-256 is `c
 
 
 Next ItemManager task: F-005 RestoreNull/Unknown-Version cleanup. The previous multi-save test is documented; a one-file patch candidate is prepared and awaits build/runtime acceptance. See [patch notes](patches/ItemManager_RestoreNull_Unknown_ClearRecords_patch_v1.md).
+
+
+## Forge Badge System checkpoint — 2026-11-26
+
+**Forge Badge System v1.2 is closed and user-confirmed working.** All tested windows work, all newly introduced badges are red, and the central equipment literal-range build error is corrected. See [Forge Badge audit](docs/audits/FORGE_BADGE_AUDIT_2026-11-26.md), [patch notes](patches/Forge_Badge_Patches_v1_2.md), and [patch index](patches/README.md).
