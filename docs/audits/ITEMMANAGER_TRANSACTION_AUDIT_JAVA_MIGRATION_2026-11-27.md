@@ -191,3 +191,53 @@ For the audited routes, preserve operation-specific policy:
 - Unequip and GrimoireExchangeV5: legacy trusted transfer, still require migration contract.
 
 Next audit priority: inspect validated cross-owner swap failure semantics and exact physical hooks for Hero Unequip/legacy Exchange; then finalize the operation-by-operation Transaction Contract. The Java port must implement policy as explicit per-operation behavior, not one generic rollback.
+
+
+## Follow-up static pass — validated swap, Unequip and legacy Exchange (2026-11-27)
+
+### Validated cross-owner swap semantics
+
+Method `ItemStatusManager.swapSlotsAcrossOwnersValidated` is synchronized and resolves canonical Owners. It reads source/destination records, compares source record itemId to the expected item now in target equipment (`p2`) and destination record itemId to the displaced item now in backpack (`p5`). It then removes both old slot bindings unconditionally and re-inserts only records whose itemId matches the expected post-mutation physical identity.
+
+- Matching records are moved/swapped by reference; no InstanceId or record clone is created.
+- A mismatched source/destination record is logged and omitted from the new binding, effectively clearing stale/mismatched identity rather than attaching it to a different physical item.
+- No physical resolver call is made inside this method. The caller supplies expected IDs derived from the snapshot and current inventory after the game mutation. This is a trust boundary: correctness depends on caller's snapshot/current-slot derivation.
+- No physical rollback exists or is needed for this identity-only operation; game equipment mutation already happened. On mismatch, physical items remain equipped/backpack and the unmatched identity/status record is discarded from these slots. This is conservative against identity misattachment but can lose status if a record was stale or expected item IDs are incorrectly captured.
+- Static review found no direct method-level bug; the contract is snapshot/current physical IDs → conditional identity swap → discard mismatched bindings.
+
+### Hero Equip hook ordering
+
+`CharacterInventory.a(I)Z` captures a 12-slot snapshot before mutation, performs equipment-field mutation and backpack slot mutation, calls `u()`, then invokes `HeroEquipmentItemBridge.onEquip`. Bridge detects the changed field by comparing snapshot against current values, gets the displaced item from snapshot and the newly equipped item from current slot, and calls validated cross-owner swap. Reconcile reads occur after commit. This ordering is statically coherent.
+
+### Hero Unequip hook ordering
+
+`CharacterInventory.a(IZ)Z` snapshots equipment, checks Hero backpack capacity and selected slot, physically adds the unequipped item to Hero backpack, clears corresponding equipment field, calls `u()`, then invokes `onUnequip`. The bridge identifies the removed slot from snapshot, logs current destination item, and calls legacy `transferSlot`.
+
+- Physical destination slot is the p1 argument chosen by the game method, not inferred in the bridge.
+- In the inspected game method, p1 is checked against empty-slot allocation and destination add is performed before identity transfer; source equipment field is cleared before bridge invocation.
+- Legacy `transferSlot` moves source record if one exists, without validating source record itemId or physical destination and without rejecting an occupied destination record; caller is trusted to supply the exact slot.
+- No static failure rollback or mismatch recovery exists. If record transfer does not happen, physical unequipped item remains in backpack and identity/status may remain on equipment slot or be overwritten/stranded depending on record state. This is migration debt, not runtime-confirmed failure.
+
+### Legacy GrimoireExchangeV5 exact slot behavior
+
+- `Items.b()` returns the first empty physical slot (0..19). `Items.a(itemId, units)` for non-stackable items calls `b()` and inserts into the first empty slot; its helper `i()` only initializes stackUnits and does not compact slots. Thus pre-captured free destination slot is statically expected to remain the exact slot for non-stackable insertion.
+- Stackable items merge into an existing stack when available; exchange clears source record for stackables and does not transfer a per-instance record.
+- Non-stackable path calls legacy `transferSlot` from selected source slot to the pre-captured destination slot, then source physical slot is removed.
+- `transferSlot` does not verify source itemId, physical destination itemId or destination-record occupancy; exact slot allocation is caller-trusted. It removes destination record and source record then puts the source record in destination.
+- The pre-captured slot contract is supported by current Items implementation. No destination-slot drift evidence found. Legacy record mismatch/occupied-record overwrite remains a static risk, not confirmed runtime bug.
+
+## Transaction Contract draft — finalized boundaries
+
+For Java migration, the transaction API should expose separate operations/policies rather than a generic transfer:
+
+1. **Validated move**: exact source Owner/slot/itemId and destination Owner/slot/itemId; destination record may be cleared only when physical evidence proves stale; transfer same record reference.
+2. **Validated swap**: exact post-mutation physical IDs; move only matching records; clear mismatch bindings and report outcome (currently void, so future API should return a structured result if callers need recovery).
+3. **Physical rollback policy**: caller-specific exact-slot rollback, not Core responsibility.
+4. **Preserve-source policy**: keep source record on commit failure for diagnostic/recovery.
+5. **Clear-empty-source policy**: clear source only when physical source confirms empty and operation-specific policy explicitly requests it.
+6. **Legacy trusted transfer**: keep separate, but migrate Unequip and Exchange toward validated exact-slot transfer with expected itemId and physical confirmation.
+7. **Stackable policy**: never create per-instance record; clear/remove source identity when physical merge/removal occurs, and avoid guessing merged destination.
+
+Recommended Java result enum/contract (design only; not implemented): `MOVED`, `SOURCE_MISSING`, `SOURCE_ITEM_MISMATCH`, `DEST_RECORD_CONFLICT`, `DEST_PHYSICAL_MISMATCH`, `OWNER_UNRESOLVED`, `NO_RECORD`, `SWAP_PARTIAL`. Exact names can change after implementation design.
+
+No patch/build/runtime test was performed in this pass.
