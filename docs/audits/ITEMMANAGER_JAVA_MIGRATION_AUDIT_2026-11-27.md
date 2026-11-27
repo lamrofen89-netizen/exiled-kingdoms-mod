@@ -135,3 +135,13 @@ The first prototype review found a subtle current-source rule and corrected it b
 ### Transfer semantics test update
 
 The J1 test now also verifies the current simple `transferSlot` behavior when the destination already contains a record: the caller is responsible for physical destination emptiness, and the state operation replaces/displaces the destination record while moving the source record unchanged. The test still passes 30 checks. Complex validated transfer remains excluded from the prototype.
+
+## IM-J1 validated-transfer progress — 2026-11-27
+
+The prototype now includes `transferSlotIfMatches`, modeled from the current Smali implementation. The adapter must pass stable/resolved owner tokens and the physical destination itemId. Verified behavior in tests:
+- Reject null owner, missing source map/record, or source itemId mismatch.
+- Reject a destination record whose itemId matches the expected transferred item (occupied).
+- A destination record with a different itemId is treated as stale only when the adapter confirms the physical destination now contains the expected itemId; otherwise reject without mutation.
+- On success, move the exact source record, preserving InstanceId and statuses; source is removed.
+
+Local compilation: PASS. Smoke tests: **44 checks PASS**. This is still a prototype. Owner resolution and physical item lookup remain adapter responsibilities; validated cross-owner swap, persistence and production Smali façade are not yet implemented.
