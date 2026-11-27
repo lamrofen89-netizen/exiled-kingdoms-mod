@@ -837,6 +837,6 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 
 - Exact source caller scan: `getOwner` 2 calls; `resolveOwner` 26; `findBoundObject` 1.
 - Two-phase cleanup creates observable intermediate states for R-only readers. Public read APIs must also route M-first: proposed Manager `getRegistryOwner`, `resolveRegistryOwner`, `findRegistryBoundObject` facades. Registry public read descriptors remain but become unsynchronized forwarding wrappers; internals remain R-only.
-- Model: `ItemManager_BundleA_ReadFacade_Model_2026-11-27.zip`, SHA-256 `5aa897cacb0defe1df5059b34a73f1d3c41142f366a1795b3a5ab91641529328`; ZIP PASS; `PASS checks=13`. Model-only.
+- Model: `ItemManager_BundleA_ReadFacade_Model_2026-11-27.zip`, SHA-256 `0f4b8e66c2e6b0a933e8aa467e82b9b9709d0c3f92596702aa14f340d962ea13`; ZIP PASS; `PASS checks=14`. Model-only.
 - Dormant caveat: ForgeTooltipDiagnostic has zero direct callsites but is synchronized and will create a potential F→M edge if activated; redesign its broad monitor before adding a caller. Trace is planned non-synchronized before M reads.
 - Audit: [Public Read Facade Audit](audits/ITEMMANAGER_BUNDLE_A_PUBLIC_READ_FACADE_AUDIT_2026-11-27.md). No production changes/build/runtime tests.
