@@ -75,3 +75,8 @@ A possible progression idea was raised: **+1 Forge talent for each item upgrade*
 ## Research checkpoint — 2026-11-27
 
 Audit-first review has started on branch `forge-java-migration`. Existing `FORGE_STAT_INTEGRATION_AUDIT_2026-11-22.md` findings are being used as targeted verification leads; they are not assumed compatible with the latest Smali. The dated checkpoint `FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md` records findings, open questions, and the Java-first implementation direction. **No new elemental/resistance gameplay formula or upgrade contract is approved yet.** The next action is targeted verification against the latest user-provided archive before implementation.
+
+
+## Current-source research note — 2026-11-27
+
+Targeted Python inspection of the latest source baseline confirmed that current Forge main-hand level is added to inventory-backed min/max weapon damage, and the primary damage packet retains the weapon's DamageType. Therefore existing Forge Damage already increases elemental primary damage for elemental weapons; it is not a separate elemental-upgrade system. Secondary damage is a separate WeaponStats component and is not shown receiving the current Forge main-hand increment. See `FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md` for the verification matrix. No balance/design decision is made.
