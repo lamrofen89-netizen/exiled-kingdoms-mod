@@ -427,3 +427,7 @@ Prototype `transferSlotIfMatches` added, with adapter-supplied physical destinat
 ### IM-J1 update — validated swaps
 
 Added prototype `swapSlotsAcrossOwnersValidated` with exact current-source behavior: independently validate source/destination record itemIds against post-mutation physical itemIds, remove old bindings, move matching records, clear mismatches. Same-owner swaps tested. Java compile and **51 checks PASS**. Still not production-integrated.
+
+### IM-J1 next checkpoint: DTO/facade compatibility
+
+The current-source census confirms direct field access to ItemRecord.itemId/instanceId/statuses and ItemStatus.value/expiresAt from persistence, diagnostics, physical audits and LostInventoryIdentityBridge. These fields/descriptors must remain compatible. Current persistence is version 1 with stable ownerType/ownerId, per-slot records and nextInstanceId; capture physical validation and restore filtering/recomputed counter are documented in the dated audit. Next work is a DTO/facade contract, not production integration yet.
