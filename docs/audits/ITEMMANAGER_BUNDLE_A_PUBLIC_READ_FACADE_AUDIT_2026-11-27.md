@@ -39,3 +39,12 @@ SHA-256: `0f4b8e66c2e6b0a933e8aa467e82b9b9709d0c3f92596702aa14f340d962ea13`
 
 ## Implementation gate
 No production Smali changed. Read facades must be added before cleanup implementation; source-wide callsite scan and lock review must be rerun after patch.
+
+
+## Caller monitor-context scan
+
+- `getOwner`: 2/2 callers are synchronized public APIs (Registry.bindItems, Persistence.restore); both will become non-synchronized wrappers routing to M.
+- `resolveOwner`: 26 callers; 12 are synchronized Manager methods (already hold M/reentrant), 14 have no explicit monitor. No explicit `monitor-enter` found in any direct caller.
+- Of synchronized non-Manager callers: Seed `seed` (S) and Trace `logSlot` (T) will become non-synchronized wrappers; ForgeTooltipDiagnostic (F) is dormant with zero callsites and must be redesigned before activation.
+- `findBoundObject`: 1 caller PhysicalResolver, non-synchronized, no explicit monitor.
+- This monitor scan confirms no explicit caller monitor blocks the M-first wrapper conversion. It does not prove runtime thread ownership.
