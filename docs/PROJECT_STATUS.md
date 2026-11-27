@@ -900,3 +900,11 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 
 - Added deterministic model archive `ItemManager_CleanupSemantics_Model_2026-11-27.zip`; SHA-256 `fba3d015e77ef33ba2d9ad3a02fd430180d0c55868def1b7c266587bb06d98ee`; ZIP integrity PASS; 43 checks PASS.
 - Model covers `clearOwner` binding preservation, shared/last `unbindItems`, `clearOwnerType` owner-map versus binding-only tokens, and delayed exact-token cleanup. Abstract model only; no production changes/build/runtime tests.
+
+
+## TraceDiagnostic concurrency audit — 2026-11-27
+
+- Source audit: Trace global activeOperationId/type/depth is synchronized but not thread-owned; concurrent operations could be grouped as nested. Actual concurrent caller behavior not proven.
+- `logSlot` holds T while resolving Registry, reading canonical state and writing log; source T→R and long T-held I/O. `snapshotItems` loops 20 slots and calls it. Debug file writer is unsynchronized.
+- Candidate: Manager detached slot snapshot; separate non-nested T accessor; state-only begin/end helpers returning strings; emit after locks; preserve global grouping semantics in Bundle A pending separate decision. No production changes/build/runtime tests.
+- Audit: `audits/ITEMMANAGER_TRACE_DIAGNOSTIC_CONCURRENCY_2026-11-27.md`.
