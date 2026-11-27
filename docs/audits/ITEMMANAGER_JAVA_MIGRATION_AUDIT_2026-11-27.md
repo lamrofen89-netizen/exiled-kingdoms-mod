@@ -145,3 +145,13 @@ The prototype now includes `transferSlotIfMatches`, modeled from the current Sma
 - On success, move the exact source record, preserving InstanceId and statuses; source is removed.
 
 Local compilation: PASS. Smoke tests: **44 checks PASS**. This is still a prototype. Owner resolution and physical item lookup remain adapter responsibilities; validated cross-owner swap, persistence and production Smali façade are not yet implemented.
+
+## IM-J1 validated swap progress — 2026-11-27
+
+The Java prototype now also models `swapSlotsAcrossOwnersValidated` from current Smali:
+- Resolve-owner work is deliberately outside the pure core; callers pass stable owner tokens.
+- The physical itemIds observed after the game mutation determine whether each record is valid for the exchange.
+- Both old slot records are removed first. Each matching record is moved independently; mismatched/stale records are cleared.
+- Same-owner exchange is supported by the core map semantics.
+
+Local compile: PASS. Smoke suite: **51 checks PASS**. Tests cover both-record exchange, one-sided match/stale clearing, and same-owner exchange. This remains isolated prototype code.
