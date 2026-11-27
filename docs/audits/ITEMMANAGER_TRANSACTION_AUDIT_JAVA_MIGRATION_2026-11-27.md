@@ -439,3 +439,44 @@ Verify Java helper descriptor/API against actual ItemStatusManager fields and ex
 
 ### Exact transfer API callsite scope
 Static search of the latest source archive found **11 invocation sites** of `ItemStatusManager.transferSlotIfMatches` across 9 bridge/diagnostic files (GroundLootBridge, GroundLootPickupBridge, DropIdentityDiagnostic, CompanionBagTransferBridge, HeroToCompanionTransferBridge, ContainerItemIdentityTransfer, ContainerToHeroTransferBridge, TakeAllIdentityTransfer, LostInventoryIdentityBridge; LostInventory has multiple callsites). This supports a central facade migration rather than changing each caller, but the facade must preserve diagnostics and supply physical destination evidence to IMJ8.
+
+
+## IMJ8 exact Smali API verification — 2026-11-27 follow-up
+
+### Exact archive revalidation
+- Correct archive is `EK ENB 3.0_src(5).zip` (also byte-identical `(4)`), SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`, 5,004 entries, ZIP test PASS, roots `smali/` and `smali_classes2/`.
+- Materialized un-suffixed `EK ENB 3.0_src.zip` is NOT this control archive: hash `61e23223bccf8ad7e82493d6fdf3856c92e7e623cbbb69cdb8d5e17e57c3e15e`, 5,000 entries. Do not use it. This naming trap is explicitly documented.
+
+### Exact ItemStatusManager API
+- `owners`: package-private static final `Ljava/util/WeakHashMap;`.
+- `nextInstanceId`: package-private static `J`.
+- `transferSlotIfMatches`: `(Ljava/lang/Object;IILjava/lang/Object;I)Z`, currently `public static synchronized`.
+- Monitor for that method: `ItemStatusManager.class`.
+- `ItemRecord`: `itemId:I` and `instanceId:J` are public final; `statuses:Ljava/util/HashMap;` is public final; constructor descriptor `(IJ)V`. The move must preserve the original Record object reference.
+- OwnerToken has public final `ownerType:String`, `ownerId:String`, constructor `(Ljava/lang/String;Ljava/lang/String;)V`. Registry canonicalizes token instances by `ownerType:ownerId`; no equals/hashCode overrides were found in the class. Never construct a replacement token in Java.
+- Owner resolution exact API: `ItemOwnerRegistry.resolveOwner(Ljava/lang/Object;)Ljava/lang/Object;` (static synchronized). Canonical OwnerToken acquisition uses `getOwner(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;`.
+- Physical resolver exact API: `ItemManagerPhysicalResolver.getPhysicalItemId(Ljava/lang/Object;I)I`. `-1` is unavailable/unresolved, never empty.
+
+### Newly confirmed mismatch: Destination-map allocation before commit
+Current Smali reads destination map and immediately inserts a new empty HashMap into canonical `owners` if absent, before checking destination slot and before final commit. Failed transfers can therefore allocate an empty owner map. IMJ8's stated invariant (map created only on successful commit) is stricter than current behavior and should be retained as an intentional improvement, not described as current production behavior.
+
+Recommended commit sequence: resolve/validate Source; read Destination map without allocating; validate Destination record; obtain physical evidence if a conflicting stale record needs it; revalidate state at commit; only then create destination map if absent and move the exact original Record reference. Failure must not mutate source or allocate destination owner map. Exception/rollback semantics must be explicitly designed.
+
+### Newly confirmed lock-order inversion
+- Validated transfer currently holds `ItemStatusManager.class` monitor, then calls synchronized `ItemOwnerRegistry.resolveOwner` (Manager → Registry).
+- Registry methods `clearOwner`, `unbindItems`, and `clearOwnerType` hold `ItemOwnerRegistry.class` monitor and call synchronized `ItemStatusManager.clearOwner` (Registry → Manager).
+- This is a potential static deadlock cycle. Runtime reproduction is not available and game-thread usage may reduce exposure, but IMJ7 model concurrency tests do not cover this real class lock graph.
+- Physical Resolver may call `ItemOwnerRegistry.findBoundObject` for fallback owner types while transfer holds Manager monitor, another Manager → Registry path.
+- A facade must not casually preserve the current nested lock pattern. A consistent lock-order strategy and review of existing cross-class synchronized paths are required before integration. Merely resolving owners before the Manager lock reduces one path but introduces owner-registry invalidation races; lock-order correction is a broader design issue, not solved here.
+
+### Central facade contract (design only)
+- Preserve the existing public descriptor and 11 caller sites initially.
+- Facade/Core must use canonical OwnerToken instances, canonical `owners` WeakHashMap, and original `ItemRecord` references only.
+- Physical resolver is adapter/evidence boundary; do not treat `-1` as empty.
+- No new records, InstanceIds, owner maps on failed commit, second registry, or copied state.
+- Preserve diagnostic begin/end and success/failure log boundaries, or explicitly replace them with equivalent instrumentation.
+- Caller-specific physical rollback and source preservation/clear policy remain outside the Core.
+- Exact IMJ8 Java source/API compatibility is still NOT verified: prototype ZIP raw bytes were unavailable through Library materialization in this environment. Do not claim exact Java signature or implementation review until source is reattached.
+- D8 conversion, Smali descriptor inspection, APK integration and runtime tests remain unperformed.
+
+Static findings added: empty destination map allocation on failure path (confirmed code behavior); lock inversion potential (confirmed lock graph, runtime risk unconfirmed). No patch/build/runtime test.
