@@ -71,3 +71,8 @@ GroundLoot owner key is `CurrentLevel:Loot.uniqueID`. `GameObject.uniqueID` is a
 Model ZIP `ItemManager_GroundLoot_Lifecycle_Model_2026-11-27.zip`; **13 tests PASS**; SHA-256 `2f9b756159efd6d50fca190068243348e9459f033c2974428542033c15a63adc`.
 
 Open question: exact serializer persistence/restoration of inherited GameObject.uniqueID and GameLevelData.lastID across level save/load is not yet established. Do not assume GroundLoot owner key stability across load until the Json field behavior and load construction order are verified. The current model tests key formula and lifecycle, not save/load ID reconstruction.
+
+
+## Serializer eligibility narrowed
+
+The custom Json cacheFields implementation walks the class hierarchy to Object and uses getDeclaredFields for each class. It excludes transient, static, and synthetic fields, then attempts setAccessible(true). GameObject.uniqueID is protected and not marked transient/static in source, so it is eligible for inherited-field serialization. GameLevelData.lastID is public and likewise eligible. This narrows the prior question: the fields are eligible, but exact saved JSON omission behavior under the serializer's prototype/default-value mode and reconstruction order has not been verified against an actual save. Therefore GroundLoot key stability across save/load is likely supported by field serialization, but remains not empirically confirmed.
