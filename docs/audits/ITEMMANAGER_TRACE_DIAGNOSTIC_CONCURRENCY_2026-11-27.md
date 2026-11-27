@@ -1,0 +1,29 @@
+# ItemManager TraceDiagnostic concurrency audit — 2026-11-27
+
+## Source baseline
+`EK ENB 3.0_src(5).zip`, SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`.
+
+## Exact source observations
+- `ItemManagerTraceDiagnostic.beginOperation(String)` and `endOperation(String)` are `static synchronized` on monitor T and mutate static global state: `activeOperationId`, `activeOperationType`, `activeDepth`, `nextOperationId`.
+- Root operation begins only when activeOperationId is not positive; nested begin increments global depth and retains the root ID/type.
+- Nested end decrements depth; root end resets active ID/type/depth.
+- No thread identity/owner field is tracked. Synchronization protects field mutation but does not establish logical per-thread nesting. If concurrent threads call begin/end, a second thread can be classified as nested inside the first thread's root operation. This is a source-supported diagnostic limitation; actual concurrent caller behavior is not established.
+- `logSlot` is `static synchronized` and holds T while it resolves Registry owner (R), reads physical Items, reads canonical ItemStatusManager owners/records, and calls `ItemStatusDebugLog.logText` (file I/O). It creates T→R and holds T during potentially slow I/O.
+- `snapshotItems(stage, Items)` is not synchronized and loops 20 slots, invoking `logSlot` for each.
+- `ItemStatusDebugLog.logText/logBoundary` are not synchronized. Private `write` appends to a session file through FileOutputStream/Writer, catches errors, but concurrent calls may race/interleave. No source-supported lock edge to Manager/Registry exists inside write.
+
+## Candidate Bundle A change
+1. Public `logSlot` becomes non-synchronized.
+2. ItemStatusManager provides a synchronized detached slot-diagnostic snapshot (M→R if token resolution needed): owner type/id, owner/token identity, physical itemId/units, canonical record itemId/InstanceId and copied statuses. No file output under M.
+3. Trace reads active operation ID through a short synchronized T accessor, releasing T before obtaining M. Do not nest T and M.
+4. Compose output from detached fields and write after M/R/T release.
+5. `beginOperation/endOperation` should become state-only synchronized helpers that return a detached log string. Public wrappers emit returned text after T release. This reduces monitor hold time while preserving current global nesting semantics.
+6. A separate follow-up decision is needed for operation grouping: preserve global state for compatibility in Bundle A, or introduce ThreadLocal/per-thread operation contexts in a behavior-changing diagnostic revision. Do not silently switch semantics.
+7. File writer may be serialized with a dedicated log lock L; L must never be held while calling Manager/Registry. This prevents interleaving without adding canonical lock edges.
+
+## Caller scope
+- `logSlot`: 86 source references.
+- `snapshotItems`: existing wrapper loops 20 slots; this remains useful after `logSlot` refactor.
+
+## Validation status
+Source audit only. No production Smali changes, build, DEX/APK, or game runtime tests.
