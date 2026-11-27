@@ -319,3 +319,12 @@ Current archive field census: direct public-field references exist for ItemRecor
 Latest source archive inspected: `classes.dex` has 4761 Smali files; `classes2.dex` has 18. The MoveSlot adapter is currently integrated as Smali in classes2. Java build kit v2 adds a test batch and makes the D8 batch run the 7 standalone checks before DEX output. Java compile/test PASS; D8 unavailable here, so no classes3.dex/APK integration has occurred. ZIP SHA-256: `c3c3e56a6fff9a8443c990cf8adb6a0d43175010caa43a87ec135ea3dc6191b3`.
 
 Next: run the Java test/build kit on Windows with the Android SDK D8; confirm the actual APK's DEX inventory before injecting anything. Do not replace the working Smali adapter yet.
+
+
+## Java → Smali pipeline checkpoint (2026-11-27)
+
+The current migration workflow is clarified for Smali-based APK integration: **Java source → class files → temporary DEX (D8) → Smali (baksmali) → patch integration**. DEX is not the final artifact and does not need to be retained. A direct Java-to-Smali converter is effectively a wrapper around this conversion chain; the project should use a reproducible multi-file pipeline rather than one-file pseudo-converters.
+
+Prepared clean source/build kit: `ItemManager_IMJA3_MoveSlot_JavaSource_SmaliPipeline.zip`, SHA-256 `2537a137a07d93e062e708472d66ebd6cb994ff41df08c2326d54ae3d43eb8b1`. It contains Windows and Termux scripts plus README. Java compile/test: **7 checks PASS**; Bash syntax validation PASS; ZIP integrity PASS. D8 and baksmali are not available in the current environment, so the conversion itself remains unverified. No Smali output, APK build/injection, installation or runtime test performed.
+
+Immediate next step: obtain/locate a verified D8 and baksmali toolchain on the user's Windows PC or Termux, run the pipeline, inspect generated Smali against the current game baseline, and only then prepare the minimal integration patch. Do not replace the currently working Smali MoveSlot implementation before user build/runtime confirmation.
