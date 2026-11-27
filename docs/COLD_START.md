@@ -1,9 +1,9 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-25  
-**Current source baseline:** latest user upload `smali.zip` (2026-11-25; shop-sale TEST 04 accepted)
-**Baseline SHA-256:** `bc3404250f9d513a2dbfc4bf8e53c8da1861d107e20c22b96d07233db3179f8a`
-**Archive:** 4,971 ZIP entries; 4,754 Smali files; ZIP CRC passed.
+**Last updated:** 2026-11-27  
+**Current source baseline:** user archive `EK ENB 3.0_src(1).zip` (2026-11-27; latest ItemManager Java migration analysis)
+**Baseline SHA-256:** `7d75ea397fcf3d5a05855361f559d3ee398b056e29569e02b29fb531455bb4ab`
+**Archive:** 5,001 ZIP entries; 4,778 Smali files; ZIP CRC passed.
 
 This is the first document to read when resuming work. It describes the current accepted state, not a chronological dump of every intermediate patch. Historical findings and patch details remain in their dated audit documents and ledgers.
 
@@ -281,3 +281,11 @@ Current archive field census: direct public-field references exist for ItemRecor
 
 
 **Next IM-J1/J2 boundary task:** define Java-compatible DTO/facade strategy without duplicate state. Keep Smali API stable; verify exact class descriptors, field types/modifiers and direct consumer compatibility before replacing DTO files. Persistence capture/restore is not ported yet.
+## 7. ItemManager Java migration checkpoint (2026-11-27)
+
+- IM-J1 StateCore prototype is **not a game patch**. Its Java source and standalone tests are research assets; do not insert them into `smali_classes2`.
+- Compatibility census completed against the current archive: `ItemStatusManager` API signatures, nested `ItemRecord`/`ItemStatus` descriptors, constructors/fields, and external field/method reference counts.
+- Decision: preserve the Smali `ItemStatusManager` façade and DTO descriptors initially. Java must operate on the existing state/record references through a compatibility adapter; do not duplicate the owner map or InstanceId counter.
+- Audit: [ItemManager Java DTO/Facade Compatibility Boundary](audits/ITEMMANAGER_JAVA_DTO_COMPATIBILITY_BOUNDARY_2026-11-27.md).
+- Java integration, DEX/Smali assembly, APK build, installation and runtime test are **not done**.
+- Immediate task: design and test the compatibility adapter boundary; only then migrate a low-risk method behind the existing façade.
