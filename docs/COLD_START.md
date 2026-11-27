@@ -1,9 +1,9 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-25  
-**Current source baseline:** latest user upload `smali.zip` (2026-11-25; shop-sale TEST 04 accepted)
-**Baseline SHA-256:** `bc3404250f9d513a2dbfc4bf8e53c8da1861d107e20c22b96d07233db3179f8a`
-**Archive:** 4,971 ZIP entries; 4,754 Smali files; ZIP CRC passed.
+**Last updated:** 2026-11-27  
+**Current audit source:** `EK ENB 3.0_src(5).zip` (2026-11-27; ItemManager Java migration research)
+**Source SHA-256:** `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`
+**Archive:** 5,004 ZIP entries; 4,781 Smali files; ZIP CRC passed. This is the exact source inspected for the latest transfer/lock/lifecycle audits; it should not be described as byte-identical to the prior `smali.zip` baseline.
 
 This is the first document to read when resuming work. It describes the current accepted state, not a chronological dump of every intermediate patch. Historical findings and patch details remain in their dated audit documents and ledgers.
 
@@ -462,3 +462,14 @@ Model ZIP `ItemManager_GroundLoot_Lifecycle_Model_2026-11-27.zip`; **13 tests PA
 
 
 GroundLoot serializer follow-up: custom Json field cache walks inherited classes, uses declared fields, and excludes transient/static/synthetic; GameObject.uniqueID is protected but eligible, and GameLevelData.lastID public/eligible. Prototype/default-value omission and reconstruction order are still not checked against an actual save. GroundLoot save/load owner-key stability is therefore source-supported but not empirically confirmed.
+
+
+## 21. ItemManager transfer primitive/caller audit — 2026-11-27
+
+- Exact primitive policies mapped: strict `transferSlotIfMatches`, legacy unconditional `transferSlot`, validated cross-owner swap, overwrite-style `moveSlot`, and reference `swapSlots`.
+- Caller contracts statically checked for Hero Grimoire empty-slot move/three-step swap, Companion bag swap, Hero Equip validated swap, Companion equipment/quickbar swaps, Hero Unequip, and GrimoireExchangeV5.
+- Potential migration debt: direct legacy `transferSlot` does not validate source itemId and overwrites destination record. Both inspected production callers use first-free physical destination, but stale destination records can be silently overwritten. This is static risk, not reproduced runtime bug.
+- Companion equipment/quickbar occupied-slot swaps use unvalidated record swaps; stale/mismatched records may follow the wrong physical item. Not reproduced.
+- Python model: **12 tests PASS**. ZIP `ItemManager_TransferPolicy_Model_2026-11-27.zip`, SHA `5009a84c019232ee2226fe45540ff8f2879fefeed72bbb5063084a4eb186b2cf`.
+- Details: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production changes, DEX/APK/runtime tests.
+- Next: route-by-route matrix of strict transfer bridges, then direct swap caller reconciliation policy.
