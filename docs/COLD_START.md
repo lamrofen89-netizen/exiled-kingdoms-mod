@@ -683,7 +683,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Refreshed cold-start package — 2026-11-27
 
 - Archive rebuilt to include lifecycle lock/concurrency model and updated README_START.
-- ZIP SHA-256: `a615df3588a29673caf27aa06379d0eab150a3dd84267a29c4e83641957464e6`.
+- ZIP SHA-256: `fee3806a864b20af5b9dd0a8ad433812ff55872fc548a94ba5a2d9ff39b53dcc`.
 - ZIP integrity PASS.
 
 
@@ -694,3 +694,9 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Newly important Ground Loot exception: `GameLevelData.D()` constructs a fresh merge destination Loot and merges source loots through `GroundLootBridge.mergeSlot` before destination is inserted into current `loots`. A current-list guard would reject it. `GameObject` constructor allocates uniqueID before insertion. Proposed explicit constructor-scoped fresh-destination binding exception; ordinary binding remains current-list validated. Cleanup/unbind must not require list membership.
 - Owner membership model: `ItemManager_OwnerMembershipGuard_Model_2026-11-27.zip`, SHA `b7a8022a64b507f9f3cc41fb6a25dd76fd0965c40607db63146f41164acb8797`, integrity PASS, **32 deterministic checks PASS**.
 - No production edits/build/runtime tests. Next: decide bridge API shape, then draft patch plan with exact callsite hooks and regressions.
+
+
+## Cold-start package refreshed with owner-membership model — 2026-11-27
+
+- Added `ItemManager_OwnerMembershipGuard_Model_2026-11-27.zip` (32 checks) and refreshed lifecycle concurrency model archive.
+- ZIP SHA-256: `fee3806a864b20af5b9dd0a8ad433812ff55872fc548a94ba5a2d9ff39b53dcc`; integrity PASS.
