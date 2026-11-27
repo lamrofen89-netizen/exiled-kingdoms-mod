@@ -696,3 +696,9 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - New Game reset calls M→R→S separately; deterministic interleaving model shows a record can be created between M and R reset and survive after Registry binding clear. Source-supported potential race; runtime exposure unverified.
 - Python lifecycle model: **12 PASS**, ZIP SHA `8cd83b5af32aafdd373923e2bf182634e1e95f1141cc1d1c244e386682cefad`, integrity PASS.
 - Details: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production edits/DEX/APK/runtime tests.
+
+
+## ItemManager same-process load caller confirmation — 2026-11-27
+
+- Multiple in-game Load UI caller branches invoke Serializer load without a preceding ItemManager reset. Same-process legacy-save-after-modded-save scenario is source-supported/reachable through UI. Stale record reuse remains conditional and not runtime-reproduced.
+- Details in [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes/runtime tests.
