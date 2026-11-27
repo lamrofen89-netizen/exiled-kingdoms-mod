@@ -373,4 +373,4 @@ The exact source review found more than the Registry cleanup inversion:
 
 Candidate global contract: canonical state under M (`ItemStatusManager.class`); any dual-lock operation uses M→R; cleanup detaches under R then releases R before clearing under M; persistence/migration use M; diagnostics snapshot under locks without nested R→M. **Not implemented.**
 
-Model ZIP now reflects bind M→R and cleanup R-detach→M-clear; compilation PASS, 22 checks PASS. Current ZIP SHA-256: `d4554fe856970ecd85752fe2b40de56eb227b2825c59a06a50060af99b2c5b42`. See lock/API audit.
+Model ZIP now reflects bind M→R and cleanup R-detach→M-clear; compilation PASS, 22 checks PASS. Current ZIP SHA-256: `d5d857e5b78f7011c196b787da0b6d02175a9ba212e011c2aca4f9c8f74d840d`. See lock/API audit.
