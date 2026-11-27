@@ -67,3 +67,7 @@ New isolated Java prototype: `src/net/fdgames/mod/itemmanager/ItemManagerStateCo
 ### IM-J1 validated transfer update
 
 Added `transferSlotIfMatches` with the physical destination itemId supplied by the adapter. 44 smoke checks PASS. It rejects mismatched/missing source records and occupied destination records; stale destination replacement requires physical confirmation. It moves the source record unchanged. This method is not integrated into game code.
+
+### IM-J1 validated swap update
+
+Added `swapSlotsAcrossOwnersValidated` mirroring current Smali: physical itemIds validate each record independently; stale mismatches clear; matching records move; same-owner exchanges are supported. **51 smoke checks PASS**. Owner resolution and physical item lookup remain adapters.
