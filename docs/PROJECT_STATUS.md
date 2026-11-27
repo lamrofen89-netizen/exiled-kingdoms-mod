@@ -801,7 +801,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Refreshed cold-start archive — 2026-11-27
 
 - Added LifecycleConcurrency model and updated start instructions.
-- ZIP SHA-256 `fee3806a864b20af5b9dd0a8ad433812ff55872fc548a94ba5a2d9ff39b53dcc`; integrity PASS.
+- ZIP SHA-256 `99a03f25ee75d49bbef19e1b383b27d6fb08781d74c04a6774f4e744a16847d3`; integrity PASS.
 
 
 
@@ -816,7 +816,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Cold-start package refreshed — 2026-11-27
 
 - Includes owner membership guard model (32 checks) and refreshed lifecycle concurrency model.
-- ZIP SHA-256 `fee3806a864b20af5b9dd0a8ad433812ff55872fc548a94ba5a2d9ff39b53dcc`, integrity PASS.
+- ZIP SHA-256 `99a03f25ee75d49bbef19e1b383b27d6fb08781d74c04a6774f4e744a16847d3`, integrity PASS.
 
 
 
@@ -824,3 +824,9 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 
 - [Lifecycle Bridge Implementation Plan](audits/ITEMMANAGER_LIFECYCLE_BRIDGE_IMPLEMENTATION_PLAN_2026-11-27.md) created: stages M-first lock contract, two-phase Registry cleanup, migration/persistence/seed synchronization, clean Load/New Game coordinator, owner-specific membership validation, exact caller groups and regressions.
 - No production edits/build/runtime tests. Next: hook-by-hook patch checklist with exact source methods and minimal read-only helpers.
+
+
+## Cold-start archive refreshed with offline docs — 2026-11-27
+
+- Added offline lifecycle bridge plan and owner membership caller matrix.
+- ZIP SHA-256 `99a03f25ee75d49bbef19e1b383b27d6fb08781d74c04a6774f4e744a16847d3`, integrity PASS.
