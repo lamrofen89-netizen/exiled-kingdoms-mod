@@ -941,3 +941,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Model archive `ItemManager_BundleA_ReadFacade_Model_2026-11-27.zip`, SHA-256 `0f4b8e66c2e6b0a933e8aa467e82b9b9709d0c3f92596702aa14f340d962ea13`; ZIP PASS; 13 checks PASS. Model-only.
 - Dormant ForgeTooltipDiagnostic: zero callsites but synchronized F→M potential if public reads become M-first; review before activation. TraceDiagnostic planned non-synchronized before M.
 - Cold start refreshed. Bundle A remains design-only and all-or-nothing; no production Smali, build, install or runtime test.
+
+## Public Registry read facade semantics correction — 2026-11-27
+
+- `getOwner(String,String)` is lookup-or-create, not a pure read. M-first facade must preserve stable OwnerToken creation/reuse. The read facade model includes this identity assertion; current result `PASS checks=14`.
