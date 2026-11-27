@@ -27,3 +27,11 @@
 
 ## Validation status
 Source audit only. No production Smali changes, build, DEX/APK, or game runtime tests.
+
+
+## Additional synchronous diagnostic I/O scope — 2026-11-27
+
+- `ItemManagerVerifyDiagnostic.probe` is called from `ItemOwnerRegistry.bindItems` while R is held. It performs first-use reflection over declared methods and logs via file writer; move probe to public facade before M/R entry.
+- Source scan found `ItemStatusManager` has 12 synchronized methods that emit `logBoundary/logText`; Registry has 4 synchronized logging methods; ContainerIdentitySeed 1 synchronized logging method; Persistence capture/restore 2 synchronized logging methods; Trace begin/end/logSlot 4 logging methods.
+- Bundle A lock-safety priority: eliminate reverse lock edges and live canonical diagnostic traversal while locked. Boundary marker file I/O under M may remain temporarily if removing it requires invasive wrappers; it has no source-supported lock acquisition edge back to Registry/Manager, but it can increase critical-section latency. Track as diagnostic-I/O performance follow-up rather than falsely claiming all file I/O is outside locks.
+- `ItemManagerVerifyDiagnostic.probe` is a better early move because it is one-time reflection and currently occurs inside R.
