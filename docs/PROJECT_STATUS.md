@@ -526,3 +526,8 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 - Shared Owner binding, last-unbind, stale unbind after rebind, simultaneous last-unbind race, clearOwnerType, and concurrency stress passed in the model.
 - Detailed audit: [two-phase cleanup model](audits/ITEMMANAGER_TWO_PHASE_CLEANUP_MODEL_2026-11-27.md). ZIP: `ItemOwnerRegistry_TwoPhaseCleanup_Model_2026-11-27.zip`, SHA-256 `46d3e01f235ee3e3d1a1329f21724e06ac188d16e8b96359dafe063dd2467547`.
 - Model-only validation; no production Smali changes, DEX conversion, APK build/install/runtime test.
+
+
+## ItemManager synchronization contract research — 2026-11-27
+
+New exact-source finding: shared `ItemStatusManager.owners` is also accessed directly by `ItemOwnerMigration` (its own class monitor), `ItemManagerPersistence` (Persistence class monitor), and diagnostic readers (unsynchronized). The transaction adapters remain safe only through their current synchronized callers. Candidate global lock contract is M→R with cleanup's Registry detach phase separated from Manager cleanup. No production change yet. Model ZIP updated to M→R bind and R-detach→M-clear cleanup: 22 checks PASS, SHA `d4554fe856970ecd85752fe2b40de56eb227b2825c59a06a50060af99b2c5b42`.
