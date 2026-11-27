@@ -143,3 +143,24 @@ The repository's `Кузница/UPGRADE_ITEMMANAGER_DESIGN.md` contains an olde
 ## Historical formula caution
 
 The old `UPGRADE_ITEMMANAGER_DESIGN.md` record includes +1..+6 elemental increments `0, 0, +1, +2, +2, +3`. This is explicitly legacy itemId-based design. It is not part of the current per-InstanceId contract and is not approved balance for the new system.
+
+
+## Weapon/item parser and display pass — 2026-11-27
+
+Current source confirms the data model/parser fields, but the actual `rules/items.txt` data archive is not present in the mounted source set; therefore individual weapon rows and prevalence of elemental/secondary damage are not yet audited.
+
+### Parser fields verified
+- `WeaponStats`: minDamage/maxDamage (parser columns 2/3), primary `damageType` (column 14), optional secondary damage (column 15), secondary type (column 16), proc effect/chance/level (columns 17–19). The parser sets the secondary-damage flag based on whether the secondary-damage field is non-empty.
+- `Rules.Item`: typed `damageBonus` + `damageBonusType` + `hasDamageBonus`; resistance values are stored in `ResistanceBonus`; item parser handles `procEffect` as a separate item property.
+- Thus three separate notions must not be conflated: primary WeaponStats typed damage, WeaponStats secondary typed damage, and Item.damageBonus typed damage (used by off-hand path).
+
+### Display findings
+- Current `ForgeParameterBridge.describe(IIZ)` delegates to `ForgeParameterCore.describe(IIZ)`. The core previews Armor + Forge level or WeaponStats min/max + Forge level, and fallback Item.damageBonus + level. It does not show separate elemental/resistance upgrade choices.
+- Current `GrimoireGearV5.bonuses(Item)` shows typed `Item.damageBonus` using its `damageBonusType`, all six trait values, armor/HP/Mana, and six resistance values. The `damageTag(DamageType)` helper labels non-Normal typed bonuses. This is existing-stat display only.
+- Forge selection UI has no current preview contract for elemental/resistance upgrades; current Forge Parameter Core is Smali, not Java.
+
+### Data limitation
+The source ZIP contains Smali classes, not the active rules/items table. Exact item rows, elemental weapon counts, secondary damage combinations, proc definitions and localized UI labels require the corresponding user-provided rules/data archive. Do not infer those from parser capability alone.
+
+### Next checkpoint
+Map current Forge Java module interfaces and storage semantics, then produce a Java-first design proposal for typed elemental/resistance upgrades with minimal Smali seams. Keep legacy elemental formula from old `EkFeat` reference explicitly non-authoritative.
