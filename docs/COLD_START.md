@@ -236,3 +236,7 @@ Start from `docs/audits/FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md` 
 
 ### Forge elemental/resistance source verification (2026-11-27)
 The latest mounted source was verified by targeted Python inspection; source SHA `7d75ea397fcf3d5a05855361f559d3ee398b056e29569e02b29fb531455bb4ab`, ZIP CRC/read integrity PASS. The current resistance and weapon-damage path findings are recorded in `docs/audits/FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md`. Key design caution: general Forge +N already raises the primary typed damage of elemental weapons, while secondary damage is separate. No formulas/unlocks/costs/UI contract are approved yet; next audit targets item/weapon rules parsing and display paths.
+
+
+### Forge research update — current typed damage/UI data (2026-11-27)
+Targeted source review verified WeaponStats primary/secondary typed damage and proc parser fields; Rules.Item typed damageBonus/resistance; GrimoireGearV5 typed-bonus/resistance presentation; and ForgeParameterCore's limited Armor/Damage preview. The rules/items table is unavailable in the mounted files, so individual weapon data rows remain unverified. No implementation or gameplay design is approved.
