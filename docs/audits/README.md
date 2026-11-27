@@ -49,3 +49,6 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [Forge elemental damage/resistance Java research checkpoint — 2026-11-27](FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md) — audit-first research started from existing GitHub audits; current-source verification pending.
 
 - [Forge elemental/resistance research — rules data audit update](FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md) — `rules.zip` audited; counts of primary elemental, secondary typed damage, item typed damageBonus, and resistance-bearing rows recorded.
+
+
+- [Forge elemental/resistance research — legacy balance-data exclusion rule (2026-11-27)](FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md) — exclude legacy dialog-Forge "+1/+2/+3" equipment from new-system balance samples; data rows remain untouched.
