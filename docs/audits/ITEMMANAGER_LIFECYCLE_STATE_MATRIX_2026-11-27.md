@@ -232,3 +232,10 @@ Prefer owner-specific live-membership validation at bridge boundaries, rather th
 - Lost Inventory: bind only current GameData lost fields or captured recovery objects within the recovery transaction.
 
 This requires caller-context review before implementation so valid creation/load/transfer hooks are not rejected. No production changes or runtime tests.
+
+
+### Ground Loot stale-bind collision model
+
+ZIP: `ItemManager_GroundLootStaleBind_Model_2026-11-27.zip`; SHA-256 `01962de980725f94058926d71ec40627cc20a8cfdad48d0d8e6d8667d54bf2ac`; ZIP integrity PASS; **8 checks PASS**.
+
+The model shows the owner-key collision after level reset/ID reuse if a retained old Loot object is bound after a new Loot with the same current-level key. Both physical objects then share the same token; generic bound-object lookup can choose either physical item. A current-list membership guard rejects the stale object and leaves only the current Loot binding. Model only; no stale post-reset binding callsite or runtime collision is proven.
