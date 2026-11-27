@@ -775,3 +775,10 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - New audit `audits/ITEMMANAGER_BUNDLE_A_FACADE_MONITOR_MECHANICS_2026-11-27.md` documents practical Manager facade strategy, exact public descriptors and caller counts: Registry bindItems 26, migration 1, persistence capture/restore 1 each, seed 3, trace logSlot 86.
 - Candidate Manager synchronized facade establishes M→R without hand-written monitor-enter/exit. Registry internals bind/detach only; migration under M after R release. Persistence and Seed use M wrappers. Trace snapshot under M then output after all locks.
 - No production Smali changes/build/runtime tests. Bundle A still atomic.
+
+
+## 54. Cleanup API semantics correction — 2026-11-27
+
+- Exact source/caller re-read corrected Bundle A cleanup plan. `clearOwner` removes owner map + canonical records but preserves `Items→OwnerToken` bindings; LostInventory onLoseBegin retains old Items references after calling it.
+- `unbindItems` removes only requested binding; canonical records and owner map are removed only if no other binding to exact Token remains. `clearOwnerType` clears owner-map tokens of the type and removes all matching-type bindings, including binding tokens absent from owners map.
+- New audit `audits/ITEMMANAGER_CLEANUP_SOURCE_SEMANTICS_CORRECTION_2026-11-27.md`. Do not unify cleanup APIs into one identical detach behavior. Source-derived correction; no production patch/build/runtime test.
