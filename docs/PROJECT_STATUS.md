@@ -888,3 +888,9 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Candidate design: preserve public Registry descriptors and route bind/cleanup through synchronized ItemStatusManager facade (M), then Registry internal methods (R). Migration and Seed become M-only internals. Persistence public wrappers delegate to M, with detached capture/deep status copy and clean restore baseline. Trace `logSlot` becomes non-synchronized snapshot-then-output.
 - Caller counts source-confirmed: bindItems 26, migrate 1, Persistence capture/restore 1 each, Seed 3, Trace logSlot 86.
 - New audit `audits/ITEMMANAGER_BUNDLE_A_FACADE_MONITOR_MECHANICS_2026-11-27.md`. Design only; no production changes/build/runtime tests. Bundle A remains atomic.
+
+
+## Cleanup API source semantics correction — 2026-11-27
+
+- Exact source re-read corrected the generic cleanup design. `clearOwner` removes owner key/canonical records but **preserves Items bindings**; LostInventory onLoseBegin retains old Items refs after calling it. `unbindItems` removes one binding and clears only when last exact token binding is gone. `clearOwnerType` clears owners-map tokens and removes all matching-type bindings, including unmatched binding tokens.
+- New audit `audits/ITEMMANAGER_CLEANUP_SOURCE_SEMANTICS_CORRECTION_2026-11-27.md`. Bundle A must preserve API-specific behavior; no generic identical detach routine.
