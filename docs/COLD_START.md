@@ -652,3 +652,12 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Combines candidate M-first reset, clean load/New Game baseline, generation/token freshness, owner-specific live membership validation, Map/World/Companion seed semantics, Ground Loot reset/ID reuse, stackable skip and shared-owner cleanup.
 - Model assumes bridges supply current-membership evidence; WorldContainer requires a read-only helper. Does not model Java monitor/Android scheduling, WeakHashMap, DEX/Smali or runtime.
 - Details in [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes.
+
+
+## 43. Java-to-DEX integration readiness — 2026-11-27
+
+- Current source already has Java-backed helpers under `smali_classes2`: ForgeUpgradeState/ItemStatusAccess/ForgeItemStatusAdapter and ItemManager Move/Clear/Swap adapters; root Smali calls them. Cross-dex integration precedent is source-confirmed.
+- Verified IMJ8 v2 ZIP `ItemManager_TransactionCore_IMJ8_Prototype_v2_SwapSafety_verified.zip`, SHA `b9088ba31dec1b8bbffc1706ac96e48d174177ad35c469a054748ff5655079fa`; compile/lint PASS with compile-only stub; **307 checks PASS**, including 250 deterministic swap scenarios. Stub must not enter APK.
+- Container has JDK21 but no D8/DX/Smali/Baksmali/Apktool. Java-to-DEX/disassembly cannot be performed here. Exact user toolchain used for existing Forge port is not documented/recovered.
+- Production integration remains deferred until lifecycle M-first contract, clean Load reset, owner membership guards, cleanup/seed races and swap semantics are accepted.
+- Details: [Java-to-DEX readiness audit](audits/ITEMMANAGER_JAVA_TO_DEX_READINESS_2026-11-27.md). No production changes/build/runtime tests.
