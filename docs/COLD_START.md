@@ -498,3 +498,10 @@ GroundLoot serializer follow-up: custom Json field cache walks inherited classes
 - Most cleanup is exact-slot and physically conditioned or lifecycle-discard cleanup. Hero backpack/equipment removal hooks clear before the vanilla mutation but statically mirror its first-match/backpack-first field order; no rollback is present if original removal fails.
 - `ItemTransferEngine.clearSlot` has no discovered production callsite.
 - Details: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production changes/runtime tests.
+
+
+## 25. Ground Drop strict identity transfer audit — 2026-11-27
+
+- Drop identity route traced statically: source capture → Loot creation/owner bind → identity transfer into new Loot → fallback seed → original source removal → finish diagnostic.
+- If strict transfer fails, the new Ground Loot item is not rolled back; source physical item is removed afterward. Source Record remains stale until reconciliation/cleanup, and fallback seed may create/reconcile destination identity. Failure outcome is not runtime-reproduced.
+- Add Ground Drop to route-specific failure policy review. Details: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production edits/runtime tests.
