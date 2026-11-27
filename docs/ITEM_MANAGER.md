@@ -174,3 +174,16 @@ Current static transaction matrix, lifecycle audit and Java migration boundaries
 Key findings: validated transfers preserve the existing ItemRecord and source record on failure; TAKE ALL and Container transfer lifecycle appear to reset correctly; exact destination capture in TAKE ALL still needs duplicate-itemId/call-order verification; Drop diagnostic not-found/unavailable branches may leave static active state until a later terminal reset. These are research risks, not confirmed runtime bugs.
 
 Next: finish the physical mutation/identity ordering and operation-specific failure policies for remaining bridges, then finalize the Transaction Contract before implementing Java Transfer/Core.
+
+
+## ItemManager transaction follow-up — 2026-11-27
+
+Static follow-up completed on Companion Bag→Hero, Hero→Companion STORE, Ground Loot Pickup, Lost Inventory recovery, Hero Equip/Unequip and legacy GrimoireExchangeV5 using the same source SHA `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`.
+- Companion Bag→Hero validates exact source and existing InstanceId; after source removal, identity-transfer failure clears source record (potential identity/status-loss risk if destination physical item exists). Static only.
+- Hero→Companion resolves exact source slot for non-stackables; adds destination first, captures exact slot, validates Container transfer, removes exact source slot, then commits identity. Failure policies preserve source or cancel before removal. Static path consistent with accepted mass-transfer fix.
+- Ground Loot Pickup: source removal precedes validated transfer; source record preserved on transfer failure, cleared only when source empty and destination unavailable/mismatched.
+- Lost Inventory tracked recovery uses exact destination validation and rollback; overflow uses exact Loot object rollback on failed transfer. No defect found in static flow.
+- Hero Equip uses snapshot-based exact slot and validated cross-owner swap after physical mutation. Hero Unequip remains legacy `transferSlot` after physical unequip; migration debt, not confirmed defect.
+- GrimoireExchangeV5 remains legacy transfer path with remembered free slot; migration debt, no reproduced failure.
+- Updated full findings and operation-specific failure policies in [transaction audit](audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md).
+- No source patch, APK assembly or runtime test in this pass. Next: inspect validated swap failure semantics and exact physical hooks for Unequip/legacy Exchange; finalize Transaction Contract before Java Transfer/Core implementation.
