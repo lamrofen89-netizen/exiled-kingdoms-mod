@@ -702,3 +702,13 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 
 - Multiple in-game Load UI caller branches invoke Serializer load without a preceding ItemManager reset. Same-process legacy-save-after-modded-save scenario is source-supported/reachable through UI. Stale record reuse remains conditional and not runtime-reproduced.
 - Details in [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes/runtime tests.
+
+
+## ItemManager Ground Loot/location reset follow-up — 2026-11-27
+
+- `GroundLootBridge.resetAll()` calls `clearOwnerType("GROUND_LOOT")`, which clears canonical records/token entries and all weak bindings for that owner type. Other owner types remain.
+- `GameLevelData.C()` clears Ground Loot identity and resets location `lastID=1`; called from level initialization and map respawn. `GameLevelData.k()` clears Ground Loot before entity lists and is used by New Game and cleanup/reset paths. `k()` does not reset level ID or global InstanceId counter.
+- Reused Ground Loot owner keys after cleanup create a fresh token/empty record set. The lifecycle cleanup is source-consistent; no production defect identified here.
+- New Game M/R/S resets remain separate and non-atomic. Do not add combined reset under a naive lock while R→M inversion remains.
+- Source-derived model: **13 PASS**, ZIP SHA `cd5fe147128314ce335c5ab3014472385a703534abcdd142071efa5396be90f0`, integrity PASS. No production changes, DEX/APK build or runtime tests.
+- Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md).
