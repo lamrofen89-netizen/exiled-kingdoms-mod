@@ -291,3 +291,25 @@ The exact enum may be refined; the critical requirement is that callers can dist
 7. Remove legacy transfer only after callsite inventory and runtime acceptance.
 
 No code has been written from this design yet.
+
+
+## IMJ4 Java Transfer Core prototype — strict validated move (2026-11-27)
+
+Isolated prototype created: `ItemManager_TransferCore_IMJ4_Prototype.zip` (SHA-256 `f840445751b6b08da24e87dbd07c86008757b7449b077cfa722c8dec9616de70`). It contains StateCore prototype v3 as dependency, new `ItemManagerTransferCore`, `TransferResult`, and regression tests. Not integrated into production Smali.
+
+### Strict move contract
+- Requires canonical owner tokens (caller/adapter responsibility).
+- Rejects null owners, invalid item IDs/slots, same owner+slot.
+- Requires source record and exact source record itemId match.
+- Requires physical destination itemId exactly equal expected itemId; 0/unknown is not commit evidence.
+- A matching destination record blocks overwrite.
+- A mismatched destination record is cleared only after exact physical destination proof.
+- Source record remains untouched on every failure.
+- On success, source record is moved unchanged, preserving InstanceId and statuses.
+- Core performs identity commit only; physical add/remove/rollback, stackables, owner resolution and hooks remain caller responsibilities.
+
+### Tests
+JDK 21 compilation with `javac -Xlint:all` succeeded. `ItemManagerTransferCoreTest`: 19 checks PASS. Existing StateCore regression test: 51 checks PASS. No DEX conversion, Smali integration, APK build or runtime testing.
+
+### Next
+Review API edge cases and operation-specific failure policies, then prototype validated swap result reporting without changing the existing state representation. Only after static acceptance should an integration candidate be prepared.
