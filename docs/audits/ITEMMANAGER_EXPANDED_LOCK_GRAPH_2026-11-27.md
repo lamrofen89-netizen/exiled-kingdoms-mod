@@ -107,3 +107,32 @@ These methods do not establish atomicity with ItemStatusManager transactions. Th
 - Then implement narrow helper hooks, verify Smali register budgets and Apktool M assembly.
 
 No production Smali was changed. No DEX conversion, APK build, installation, or runtime deadlock test was performed.
+
+
+## Broader synchronized-class scan and diagnostic redesign candidate
+
+The scan found synchronized classes in the mod package: ItemStatusManager, ItemOwnerRegistry, ItemManagerPersistence, ItemOwnerMigration, ItemManagerVerifyDiagnostic, ContainerIdentitySeed, ItemManagerTraceDiagnostic, ForgeDebugLog, ForgeTooltipDiagnostic, plus ModRuntime/ModuleRegistry. The current source graph confirms the cycle above; no additional reverse edge involving ContainerIdentitySeed or VerifyDiagnostic was found in the scanned ItemManager paths.
+
+### Candidate Trace split
+
+Current `logSlot` is synchronized as one method, so it holds T while calling Registry resolveOwner and reading owners. Proposed split:
+
+1. Public `logSlot` becomes a non-synchronized wrapper.
+2. It obtains canonical Owner and a record snapshot under the canonical M→R discipline, without holding T.
+3. It gathers physical slot details outside shared-map locks.
+4. It calls a small synchronized Trace append helper that only formats/appends trace state and performs no Owner resolution, Manager-map access, or Registry calls.
+5. File/log I/O remains outside M/R locks where possible.
+
+This removes T→R and the unsynchronized T→owners read. Transaction callers still hold M when invoking the wrapper; therefore the wrapper must be designed to avoid reacquiring M incorrectly (Java monitors are reentrant, but snapshot code must retain M→R order), and expensive physical/log work must not occur while M is held. A future implementation may instead capture diagnostic data at callsite under M and call an unlocked emitter after the transaction lock is released; this is cleaner but requires changing callsites/transaction boundaries.
+
+### Candidate synchronization order
+
+- Canonical state: M.
+- Registry maps: R, entered only after M for operations touching both.
+- Cleanup: R-only detach phase, then M-only state cleanup after R release.
+- Trace state: T only for short trace-state updates; never T→M/R.
+- Persistence: M, then R only when needed; P must not be the state lock.
+- Migration: no independent monitor for shared-map mutations; execute under M, then R as required.
+- Verify diagnostic and other non-state diagnostic locks are not held while acquiring M/R.
+
+This remains a design proposal, not a patch. Reentrancy and callsite-held M must be explicitly accounted for before implementation.
