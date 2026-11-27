@@ -122,7 +122,7 @@ Exact-source methods/callers re-opened in `EK ENB 3.0_src(5).zip`:
 
 ### Reset invariants verified in the source-derived model
 
-Model archive: `ItemManager_LifecycleReset_Model_2026-11-27.zip`, SHA-256 `cd5fe147128314ce335c5ab3014472385a703534abcdd142071efa5396be90f0`. ZIP integrity PASS; Python model **13 checks PASS**.
+Model archive: `ItemManager_LifecycleReset_Model_2026-11-27.zip`, SHA-256 `108a087e53a6f671d65cecc9a3eaa8025bc949958403aaa578212d58713717cc`. ZIP integrity PASS; Python model **13 checks PASS**.
 
 - Ground Loot reset removes its canonical records/tokens and live object bindings while preserving Hero records.
 - Rebinding the same Ground Loot owner key after reset creates a fresh token with no old record.
