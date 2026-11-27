@@ -781,3 +781,8 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Environment: JDK21 present; D8/DX/Smali/Baksmali/Apktool unavailable. Conversion/disassembly unavailable here; existing Forge toolchain commands not recovered.
 - Production integration deferred pending lifecycle reset/lock contract, membership validation, cleanup/seed races and production swap semantics.
 - Details: [Java-to-DEX readiness audit](audits/ITEMMANAGER_JAVA_TO_DEX_READINESS_2026-11-27.md). No production changes or APK/runtime testing.
+
+
+## Cold-start handoff archive — 2026-11-27
+
+- `ItemManager_ColdStart_2026-11-27.zip`, SHA-256 `2073ee73e93ff9105c2febbb9c9908ec9fa57f28ff8f1fee045d36a7d4472bba`, integrity PASS, 5.6 MB. Includes README_START, exact source baseline, verified IMJ8 v2 prototype and research model archives. Research handoff only, not a patch.
