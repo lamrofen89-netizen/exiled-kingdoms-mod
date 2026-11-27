@@ -344,3 +344,8 @@ User preference established: assistant performs Java compile/tests, Smali checks
 **Patch layout:** use existing project DEX roots. For this baseline, place new mod classes in smali_classes2/ unless verified constraints require otherwise; keep hooks/targeted changes in the appropriate existing Smali tree. Do not introduce a new DEX root without a verified need. ZIPs should include only changed/new files plus a brief README, not the whole project.
 
 **Release status labels:** assistant checks = Java compile/tests and static validation, explicitly listed; user checks = Apktool M build and in-game test. Never imply the latter are done before user reports results.
+
+
+## Trait tooltip localization bugfix — candidate (2026-11-27)
+
+User reported raw trait key displayed in item tooltip (example `+1 trait_endurance`) while confirming IM-JA3 MoveSlot works. Current uploaded baseline `EK ENB 3.0_src.zip` was inspected. `GrimoireGearV5.smali` has 3 item-trait tooltip rendering call sites that take `CharacterTraits.c(I)` raw key and append it without localization. `GameString.a(String)` exists in baseline and performs lookup. Type B patch `TraitDescriptionFix_v1_TypeB.zip`, SHA-256 `e1f9490585fa336bf357183104bfd3c802776a12f9c346a009b9eaa99392704b`, changes only `GrimoireGearV5.smali`, inserting `GameString.a(String)` at all 3 call sites, reusing existing registers. ZIP integrity verified. APK build/install/runtime not performed; user-side validation pending.
