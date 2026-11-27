@@ -728,3 +728,10 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Refined candidate contract: M canonical first; Registry operations M→R; seed M-first and S only for short cache bookkeeping; no S→M/R; Trace/Persistence/Migration do not retain separate monitors around canonical-state access.
 - Graph model **12 PASS**, ZIP SHA `82e758692d0f205d45f7ddf428d911746851ff7c9d4a35c3d31346bfc5732d46`, integrity PASS. Graph-only, no runtime proof or production edits.
 - Details in [lock/API audit](audits/ITEMMANAGER_LOCK_API_AUDIT_2026-11-27.md) and [lifecycle matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md).
+
+
+## ItemManager Main Menu transition reset gap — 2026-11-27
+
+- MainMenuScreen show calls GameLevelData.E() and GameData.N() to clear static game/level references; neither resets ItemManager, Registry, Ground Loot owner type or seed cache. MainMenuScreen contains no direct ItemManager reset calls.
+- Canonical OwnerToken/ItemRecord state survives the menu transition until valid restore or New Game. Weak physical bindings may GC but canonical records remain. Loading legacy/null/unknown ItemManagerData from the same-process menu can therefore preserve prior records/counter, reinforcing the conditional stale-load finding.
+- Source-supported static path only; no runtime stale record reuse reproduced. Details in [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes.
