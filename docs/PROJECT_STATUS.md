@@ -830,3 +830,11 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 
 - Added offline lifecycle bridge plan and owner membership caller matrix.
 - ZIP SHA-256 `99a03f25ee75d49bbef19e1b383b27d6fb08781d74c04a6774f4e744a16847d3`, integrity PASS.
+
+
+
+## ItemManager exact lifecycle patch hook checklist — 2026-11-27
+
+- [Lifecycle Patch Hook Checklist](audits/ITEMMANAGER_LIFECYCLE_PATCH_HOOK_CHECKLIST_2026-11-27.md) now maps exact source methods for New Game, Load, Save, Registry, Migration, Seed, Trace, Hero/Companion/Container/GroundLoot/LostInventory binding.
+- New Game reset is split M/R/S; later GameLevelData.k() clears GroundLoot. Load installs GameData/Level then afterLoad restore and binds current owners. Candidate clean reset should be inside restore before version branch, not an unrelated pre-load reset.
+- No production changes/build/runtime tests. Next: patch sequence design.
