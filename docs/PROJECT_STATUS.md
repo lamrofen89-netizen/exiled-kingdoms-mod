@@ -417,3 +417,5 @@ Current sequence is **ItemManager Java migration → Forge Java migration → El
 ## Java migration active checkpoint — 2026-11-27
 
 Sequence: ItemManager Java migration → Forge Java migration → elemental/resistance implementation. The ItemManager current-source audit is complete. IM-J1 isolated prototype `ItemManagerStateCore.java` and smoke test are in the repository; `javac -source 8 -target 8` and 25 checks PASS. No production Smali integration, D8/classes4.dex, APK build or runtime test. See [ItemManager Java migration audit](audits/ITEMMANAGER_JAVA_MIGRATION_AUDIT_2026-11-27.md).
+
+**IM-J1 update:** 30 Java smoke checks PASS. Exact semantics verified in the prototype include non-positive itemId no-clear and positive identity-ineligible slot clear on read. No production integration/build/runtime testing.
