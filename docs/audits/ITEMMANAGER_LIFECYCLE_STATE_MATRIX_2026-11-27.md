@@ -201,3 +201,34 @@ Model archive: `ItemManager_LoadResetPolicy_Model_2026-11-27.zip`, SHA-256 `22a9
 The model explicitly does **not** claim that reset invalidates every retained old physical object. If an old object survives and is later passed to direct `ItemOwnerRegistry.bindItems`, it can be rebound to a newly created canonical token for the same stable owner key and thereby access restored records. The current API has no object-generation marker. A reset boundary alone clears old weak bindings but does not reject later stale-object rebinding. This needs either a generation-aware object/owner binding, a verified main-thread/lifecycle confinement contract that makes old callbacks impossible, or another explicit stale-object guard. No runtime scenario reproduced.
 
 No production edits, DEX/APK build or runtime tests.
+
+
+## Owner-specific stale-object binding coverage — 2026-11-27
+
+A cross-owner binding review was performed after the load-reset candidate. Stable owner IDs alone do not prove a physical object belongs to the current lifecycle. Exact source summary:
+
+| Owner | Stable key | Binding entry points | Current-object membership guard |
+|---|---|---|---|
+| HERO | `HERO:PLAYER` | HeroItemManagerBridge.sync/syncCurrentHero | No explicit comparison to current global GameData; sync uses supplied GameData fields. |
+| COMPANION | `COMPANION:spawn_id` | bindNpc/bindParty; Party add; NPCBagLootable; Grimoire bag | bindParty iterates supplied roster; bindNpc itself does not verify roster membership. |
+| MAP_CONTAINER | `MAP_CONTAINER:CurrentLevel:x:y` | MapContainer.h getter | Owner mismatch guard exists; no explicit current-level container membership test in bridge. |
+| WORLD_CONTAINER | `WORLD_CONTAINER:id` | WorldContainer.h getter | Owner mismatch guard exists; no explicit live world-container membership test in bridge. |
+| GROUND_LOOT | `GROUND_LOOT:CurrentLevel:uniqueID` | creation, bindLevel, transfer/merge | No explicit current-level loot-list membership test in bindLoot/ownerId. |
+| LOST_BACKPACK / LOST_EQUIPMENT | fixed PLAYER owner IDs | recovery bridges | ensureBoundItems skips canonical objects and binds RAW; current GameData fields are used by normal recovery path, but generic bind has no lifecycle generation guard. |
+
+### Ground Loot collision concern
+
+`GroundLootBridge.ownerId(Loot)` uses the **current** GameData.CurrentLevel plus the Loot object's serialized uniqueID. `GameLevelData.C()` resets the level-local lastID to 1 and clears Ground Loot owner state. A retained old Loot object passed to `bindLoot` after reset is not membership-checked; it could therefore be assigned the current level + a reused ID and share a token with a new physical Loot object. Ground Loot physical resolution uses the generic Registry bound-object lookup, not a special current-list resolver. This is a conditional static risk; no stale callback/runtime collision was reproduced.
+
+Normal inspected callers bind after adding new Loot to the current level list, bindLevel iterates the current list, and merge/transfer paths operate on current destinations. No current normal caller was shown passing an old object after level reset.
+
+### Candidate guard direction
+
+Prefer owner-specific live-membership validation at bridge boundaries, rather than generic ItemOwnerRegistry accepting any object/key pair:
+- Hero sync: validate supplied GameData is the active loaded/new-game instance when appropriate.
+- Companion: bind only the live NPC in the current Party roster, except an explicitly validated just-added companion.
+- Map/world container: validate against current container collection/WorldContainer registry where possible; preserve stable key mismatch guard.
+- Ground Loot: require object identity membership in current GameLevelData.loots for normal bind paths, with explicit creation/load/transfer call contracts.
+- Lost Inventory: bind only current GameData lost fields or captured recovery objects within the recovery transaction.
+
+This requires caller-context review before implementation so valid creation/load/transfer hooks are not rejected. No production changes or runtime tests.
