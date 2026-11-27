@@ -10,8 +10,9 @@ public final class ItemManagerStateCore {
     private long nextInstanceId = 1L;
 
     public synchronized ItemRecord getRecord(Object owner, int slot, int itemId, boolean eligible, boolean create) {
-        if (owner == null || itemId <= 0 || !eligible) {
-            if (owner != null && create) clearSlot(owner, slot);
+        if (owner == null || itemId <= 0) return null;
+        if (!eligible) {
+            clearSlot(owner, slot);
             return null;
         }
         Map<Integer, ItemRecord> slots = owners.get(owner);
