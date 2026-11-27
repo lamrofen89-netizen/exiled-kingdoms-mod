@@ -585,3 +585,12 @@ A non-synchronized Trace wrapper does not itself release M when invoked from cur
 ## Direct bind rebind review
 
 A bound physical object rebound to a different owner key is not migrated from its previous OwnerToken by current bindItems; migration only probes the physical object as legacy key. Potential orphan old-token state, not observed in current callers. Model now 24 tests PASS, SHA `c9c51416f3e112e448aa481f4b8fa1e614feb43b840b4efcac7ec0b067b1aea5`.
+
+
+## Physical reconciliation audit checkpoint — 2026-11-27
+
+- Capture filter and seed mismatch semantics source-audited; seed replaces itemId-mismatched records without merging statuses; matching Record references preserved.
+- Physical audit statuses enumerated; diagnostic is read-only.
+- Caller lifecycle partially reviewed: hero reset path, companion bag/equipment, ground loot, map/world containers, operation-specific hero transfers.
+- Python model: 29 tests PASS, ZIP SHA 14b4deba2d1d409f2d6153b08680cd596f1b65da041578bee9948e484d8b2361.
+- Detailed audit ITEMMANAGER_PHYSICAL_RECONCILIATION_2026-11-27.md. No production edits or runtime test.
