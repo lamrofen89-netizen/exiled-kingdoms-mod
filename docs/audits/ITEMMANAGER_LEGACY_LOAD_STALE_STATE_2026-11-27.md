@@ -62,3 +62,11 @@ On every post-load, establish a clean ItemManager state before restoring the sav
 This should be coordinated with registry token/binding lifecycle. Resetting only `ItemStatusManager.owners` is insufficient if old live object bindings can still resolve stale OwnerTokens; post-load bridges should bind the newly loaded objects and stale weak bindings should be detached or safely invalidated as part of the same lifecycle boundary.
 
 No production Smali edits, DEX conversion, APK build/install or runtime tests.
+
+
+## Save snapshot timing follow-up
+
+- Serializer save constructs `SaveGameData`, assigns current GameData/LevelData/queue/version, then calls `ItemManagerSaveBridge.beforeSave` before `Json.prettyPrint(saveData)`.
+- `beforeSave` synchronizes Hero, binds current Party companions, captures ItemManager Data, and stores it in the public `SaveGameData.itemManagerData` field.
+- Capture holds its own Persistence monitor, but stores each RecordData.statuses as the live ItemRecord.statuses HashMap reference rather than deep-copying it. In the inspected Serializer path, prettyPrint follows capture synchronously and no intervening ItemManager mutation call was found. Concurrent mutation from another thread remains unverified; this is not presently a demonstrated save-snapshot defect.
+- After load, `restore` runs before Party/Hero binding and current Ground Loot level binding. The sequencing is deliberate so stable owner records are restored before live objects are rebound.
