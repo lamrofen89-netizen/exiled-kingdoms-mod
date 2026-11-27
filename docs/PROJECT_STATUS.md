@@ -681,3 +681,10 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Potential cross-save contamination if a legacy save loads in the same process after ItemManager state was populated: matching owner/slot/itemId can reuse prior InstanceId/status; previous owner records can survive. Static source-supported, runtime not reproduced.
 - Model: **10 PASS**, ZIP SHA `2a6e6a8cb6cae5025bb46ec9bf2ea5f9f661894c539bb857fd6af4c8560ae8f3`, integrity PASS.
 - Details: [Legacy Load Stale State Audit](audits/ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md). No production changes/DEX/APK/runtime testing.
+
+
+## ItemManager Save Snapshot Lifecycle — 2026-11-27
+
+- Save bridge captures Hero/Party canonical owners and assigns Data to public SaveGameData.itemManagerData before synchronous Json.prettyPrint. Load bridge restores data before Party/Hero/Ground Loot rebinding.
+- RecordData.statuses is a live HashMap reference at capture, but Serializer prettyPrint immediately follows in inspected path; no intervening ItemManager mutation found. Concurrent mutation remains unverified.
+- Detailed sequencing added to [Legacy Load Stale State Audit](audits/ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md). No production changes.
