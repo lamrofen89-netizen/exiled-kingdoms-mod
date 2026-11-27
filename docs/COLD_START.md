@@ -505,3 +505,10 @@ GroundLoot serializer follow-up: custom Json field cache walks inherited classes
 - Drop identity route traced statically: source capture → Loot creation/owner bind → identity transfer into new Loot → fallback seed → original source removal → finish diagnostic.
 - If strict transfer fails, the new Ground Loot item is not rolled back; source physical item is removed afterward. Source Record remains stale until reconciliation/cleanup, and fallback seed may create/reconcile destination identity. Failure outcome is not runtime-reproduced.
 - Add Ground Drop to route-specific failure policy review. Details: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production edits/runtime tests.
+
+
+## 26. Java Core structured-result contract review — 2026-11-27
+
+- Verified IMJ8 v2 prototype recompiled/reran: **307 checks PASS**, JDK21 `javac -Xlint:all`; ZIP CRC PASS. Structured Move/Swap results and strict partial-swap no-commit policy confirmed.
+- Migration mapping reviewed: Core commit result must remain separate from bridge physical rollback/reconciliation policy. Existing production validated-swap mismatch semantics differ from IMJ8 strict partial-preservation; empty-slot stale cleanup and mismatch policy must be explicitly decided before integration.
+- Proposed adapter boundary documented in [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No DEX/Smali/APK/runtime integration.
