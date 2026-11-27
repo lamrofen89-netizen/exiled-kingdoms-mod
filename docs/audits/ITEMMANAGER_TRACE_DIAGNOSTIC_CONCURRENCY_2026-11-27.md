@@ -35,3 +35,11 @@ Source audit only. No production Smali changes, build, DEX/APK, or game runtime 
 - Source scan found `ItemStatusManager` has 12 synchronized methods that emit `logBoundary/logText`; Registry has 4 synchronized logging methods; ContainerIdentitySeed 1 synchronized logging method; Persistence capture/restore 2 synchronized logging methods; Trace begin/end/logSlot 4 logging methods.
 - Bundle A lock-safety priority: eliminate reverse lock edges and live canonical diagnostic traversal while locked. Boundary marker file I/O under M may remain temporarily if removing it requires invasive wrappers; it has no source-supported lock acquisition edge back to Registry/Manager, but it can increase critical-section latency. Track as diagnostic-I/O performance follow-up rather than falsely claiming all file I/O is outside locks.
 - `ItemManagerVerifyDiagnostic.probe` is a better early move because it is one-time reflection and currently occurs inside R.
+
+
+## Bundle A detached Trace snapshot API follow-up
+
+- Exact output field schema and proposed detached snapshot recorded in `ITEMMANAGER_BUNDLE_A_TRACE_SNAPSHOT_API_2026-11-27.md`.
+- Proposed `logSlot` flow: M→R canonical snapshot, release; short T operation-state snapshot, release; physical read/format/write outside locks. `logSlot` becomes non-synchronized.
+- Snapshot contains scalar/string fields only, never OwnerToken/Items/ItemRecord/status map refs. Physical bag fields remain diagnostic samples, not canonical transaction data.
+- Remaining caveat: when caller already holds M, logging may occur while caller's M remains held; diagnostic cannot release caller lock. It removes T→M/R inversion and T-held I/O.
