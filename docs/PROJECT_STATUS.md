@@ -544,3 +544,8 @@ New confirmed monitor edges: M→T (synchronized transaction logging), T→R (Tr
 - No additional cycle involving ContainerIdentitySeed or ItemManagerVerifyDiagnostic was identified in this pass.
 - Candidate Trace split documented: canonical snapshot under M→R, physical data outside locks, short synchronized append helper with no Owner resolution/map reads. No production patch.
 - Detailed audit: `ITEMMANAGER_EXPANDED_LOCK_GRAPH_2026-11-27.md`.
+
+
+## ItemManager lock graph model — 2026-11-27
+
+Python static graph test: **12 checks PASS**. Current source graph cyclic; candidate M-first/no R→M/no T→R graph acyclic. ZIP `ItemManager_LockGraph_Model_2026-11-27.zip`, SHA `a236c5be9c5af12a47bd25e22a7e84ae6d4acfe2fbfd9d898448e8d7dc361dbb`. Static graph only; no runtime deadlock test.
