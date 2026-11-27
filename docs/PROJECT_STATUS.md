@@ -490,3 +490,11 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 - JDK21 local compile is available; D8, dx, Apktool, smali, baksmali are not installed in this environment. DEX conversion is not yet validated.
 - Official D8 standalone conversion route documented: Android SDK Build Tools 28.0.1+ (https://developer.android.com/tools/d8). Java2Dex is a possible on-device candidate but untested (https://github.com/ModderTools/Java2Dex).
 - Latest Smali scan: 11 `transferSlotIfMatches` invocation sites across 9 files; central facade is the narrow migration target. Must preserve trace/debug diagnostics and add exact physical destination proof.
+
+
+## ItemManager IMJ8 exact API follow-up (2026-11-27)
+- Control archive confirmed via exact hash; use `EK ENB 3.0_src(5).zip` (or byte-identical (4)); un-suffixed archive is a different 5,000-entry source and is excluded.
+- Exact fields/descriptors and canonical OwnerToken behavior verified from Smali. Existing transfer descriptor remains `(Ljava/lang/Object;IILjava/lang/Object;I)Z`.
+- Current production transfer allocates absent destination owner map before final commit; IMJ8 design should not allocate maps on failed transaction.
+- Potential real lock-order inversion confirmed statically: ItemStatusManager → ItemOwnerRegistry during transfer vs ItemOwnerRegistry → ItemStatusManager during owner clear/unbind. Runtime reproduction pending; do not assume Java model concurrency tests cover it.
+- IMJ8 prototype source could not be materialized from Library in this session; exact Java API review is still pending. No DEX, integration patch, APK or runtime test.
