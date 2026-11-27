@@ -903,3 +903,10 @@ Checkpoint ZIP SHA-256: `00c8db808f3beeffcb3e4d9d3ba7ef0be06b135480f28ca54a74edc
 Added M-gated OwnerMigrationDiagnostic, bringing the local patch checkpoint to nine changed Smali files. Static checker v3: 92 targeted methods, 0 errors. Facade acceptance 32 PASS; cleanup model 13 PASS; migration/persistence interleaving 24 PASS; internal helper caller matrix 18 entries / 0 mismatches. Public diagnostic callsite scan: LifecycleDiagnostic 8, Trace logSlot 86, OwnerMigrationDiagnostic 4 occurrences, all M-first. ZIP integrity PASS.
 
 Checkpoint ZIP SHA-256: `2a5f8772067f6d1da53da68589add537782040978b3ec08db704c8e3a93e822c`. Still not installable/final Bundle A. No Smali assembly, APK build, installation, or runtime tests.
+
+
+## Bundle A candidate patch ready — 2026-11-27
+
+The nine-file candidate patch is prepared for the user's Apktool build. ZIP SHA-256: `2a5f8772067f6d1da53da68589add537782040978b3ec08db704c8e3a93e822c`. Static checker v3: 92 methods / 0 errors; candidate acceptance 31 PASS; cleanup model 13 PASS; migration/persistence model 24 PASS; internal helper caller matrix 18 / 0 mismatches; ZIP integrity PASS. Diagnostic file I/O/physical reads under M/T are accepted as a latency limitation for this candidate, not a reverse lock edge.
+
+No Smali assembly, Apktool build, installation, or runtime test has been performed. Next is the user's build, then focused smoke tests; fix concrete build/runtime failures rather than reopening broad audits.
