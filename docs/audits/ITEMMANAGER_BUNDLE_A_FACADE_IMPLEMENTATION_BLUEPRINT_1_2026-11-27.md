@@ -159,3 +159,24 @@ Candidate:
 
 ## Validation boundary
 Blueprint derived from current source. No production Smali changes, no DEX/APK build, installation, or game runtime tests.
+
+
+## 10. Public Registry read facade correction
+
+The first blueprint version covered public mutation facades. Exact source review found that two-phase cleanup exposes intermediate map/binding states to direct R-only readers unless the read APIs also serialize on M.
+
+Public read APIs that must be M-first wrappers:
+- `getOwner(String,String)`: 2 direct source callsites, currently bindItems and Persistence.restore; both move under M.
+- `resolveOwner(Object)`: 26 direct source callsites; includes Manager synchronized methods, bridges, DebugLog, Seed, TraceDiagnostic, and dormant ForgeTooltipDiagnostic.
+- `findBoundObject(Object,int)`: 1 direct source callsite, ItemManagerPhysicalResolver.
+
+Proposed Manager read facades (static synchronized M):
+- `getRegistryOwner(String,String)Object`
+- `resolveRegistryOwner(Object)Object`
+- `findRegistryBoundObject(Object,int)Object`
+
+Public Registry read wrappers must be non-synchronized and forward to M facade. Internal methods are R-only and called while M is held. This prevents readers from observing canonical-clear/key-remove or binding-detach/canonical-clear intermediate states during two-phase cleanup.
+
+Model: `ItemManager_BundleA_ReadFacade_Model_2026-11-27.zip`, SHA-256 `5aa897cacb0defe1df5059b34a73f1d3c41142f366a1795b3a5ab91641529328`; ZIP PASS; `PASS checks=13`. Model only.
+
+Caller caveat: `ForgeTooltipDiagnostic.logSelection` is synchronized and has zero direct callsites in the current baseline. Because it will call M-first public read APIs if ever activated, it is a dormant F→M potential edge; before adding a caller, remove its broad F monitor or redesign its diagnostic state update. TraceDiagnostic is already planned to become non-synchronized before calling M.
