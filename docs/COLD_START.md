@@ -566,3 +566,20 @@ GroundLoot serializer follow-up: custom Json field cache walks inherited classes
 - Serializer load has multiple UI callers: main Load menu callback, confirmation dialog callback, and Save/Load UI direct branches. Inspected caller branches do not reset ItemStatusManager/Registry before load.
 - Same-process loading a legacy/null ItemManagerData save after modded ItemManager state is populated is therefore source-supported by UI flow. Conditional stale record reuse remains static/unreproduced.
 - Caller note added to [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes/runtime tests.
+
+
+## 34. Ground Loot and location reset lifecycle follow-up — 2026-11-27
+
+Exact source re-opened in `EK ENB 3.0_src(5).zip` (SHA `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`):
+
+- `GroundLootBridge.resetAll()` delegates to `ItemOwnerRegistry.clearOwnerType("GROUND_LOOT")`. That method clears matching canonical ItemStatusManager owner records, Registry token entries and all weak object bindings of the type; other owner types remain intact.
+- `GameLevelData.C()` resets Ground Loot identity then sets level-local `lastID=1`. Callers: GameLevel initialization and map respawn.
+- `GameLevelData.k()` resets Ground Loot before clearing level entity/container lists. It is called by New Game and level reset/cleanup paths. It does not reset `lastID` or global `nextInstanceId`.
+- New Game performs M→R→S resets separately, then later invokes `k()`; the latter Ground Loot cleanup is redundant after the full Registry reset but preserves level lifecycle behavior.
+- Ground Loot ID reuse after reset is protected by owner-type cleanup: rebinding the reused key creates a new token with no previous record.
+
+Model archive: `ItemManager_LifecycleReset_Model_2026-11-27.zip`, SHA `cd5fe147128314ce335c5ab3014472385a703534abcdd142071efa5396be90f0`; ZIP integrity PASS; **13 checks PASS**. Model only, no Android runtime reproduction.
+
+Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production patch, DEX conversion, APK build or runtime test.
+
+**Next:** continue auditing object lifecycle boundaries (NPC/companion replacement and container recreation), then finalize a lifecycle reset contract for Java Core. Do not implement a combined reset until the R→M lock inversion is resolved.
