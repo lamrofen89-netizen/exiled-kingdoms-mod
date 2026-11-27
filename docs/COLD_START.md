@@ -374,3 +374,14 @@ The exact source review found more than the Registry cleanup inversion:
 Candidate global contract: canonical state under M (`ItemStatusManager.class`); any dual-lock operation uses M→R; cleanup detaches under R then releases R before clearing under M; persistence/migration use M; diagnostics snapshot under locks without nested R→M. **Not implemented.**
 
 Model ZIP now reflects bind M→R and cleanup R-detach→M-clear; compilation PASS, 22 checks PASS. Current ZIP SHA-256: `d5d857e5b78f7011c196b787da0b6d02175a9ba212e011c2aca4f9c8f74d840d`. See lock/API audit.
+
+
+## 12. Shared-map lifecycle/callsite review — 2026-11-27
+
+- `ItemManagerSaveBridge.beforeSave`: binds Hero/Companion then Persistence.capture. `afterLoad`: Persistence.restore, then party binding, Hero sync, Ground Loot binding.
+- Serializer load method `a(II)V` is not synchronized; its actual thread context is not established.
+- New Game sequentially calls ItemStatusManager reset then Registry reset, without nesting their monitors.
+- Ground Loot reset uses Registry `clearOwnerType`; loot destruction uses `unbindItems`.
+- Candidate bind contract: wrapper acquires M (`ItemStatusManager.class`) first, performs migration under M, then enters a Registry helper under R and binds; never R→M.
+- Persistence capture/restore should protect shared state with M, and restore may then enter R (M→R). Diagnostics should snapshot manager and registry state separately, under their own locks, with no simultaneous R→M nesting.
+- No production change. Thread context, weak map races, reset/restore interleavings and exact Smali/register implementation remain unverified.
