@@ -469,3 +469,11 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 - Additional invariants: repeated same-owner swap reversible; statuses follow records; Move/Swap do not allocate InstanceIds; missing source does not create Owner map.
 - Research only: no DEX/Smali/APK/runtime integration.
 - Audit updated: `docs/audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md`.
+
+
+## IMJ7 — latest Java prototype checkpoint (2026-11-27)
+- IMJ7 archive SHA-256: `4ac126c02458309a0525bacc973a47122b5c248b8973220d4624e7a32c2f66f9`.
+- Added 50 concurrency race regressions for one source identity/two destination Owners; exactly one commit each race. No-match Swap absent-owner and InstanceId-counter check.
+- TransferCore 102 PASS, StateCore 51 PASS, total 153; javac JDK21 lint PASS; ZIP integrity PASS.
+- Prototype only; not DEX/Smali integrated and not APK/runtime tested.
+- Next: determine supported Android Java/API/DEX toolchain from actual game/build workflow and validate conversion before integration.
