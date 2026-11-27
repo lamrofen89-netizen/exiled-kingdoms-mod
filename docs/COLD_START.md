@@ -668,3 +668,13 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Local handoff archive: `ItemManager_ColdStart_2026-11-27.zip`, SHA-256 `2073ee73e93ff9105c2febbb9c9908ec9fa57f28ff8f1fee045d36a7d4472bba`; ZIP integrity PASS; 5.6 MB.
 - Contains README_START, exact current source archive, verified IMJ8 v2 prototype, and the lifecycle/lock/legacy-load/owner-binding/physical-reconciliation/transfer policy model archives needed to resume without relying on this dialogue.
 - It is a research handoff archive, not a production patch. No APK or proprietary game assets beyond the user-supplied Smali source archive.
+
+
+
+## 45. Lifecycle lock contract + concurrency model — 2026-11-27
+
+- Exact-source lock/API contract audit created: [Lifecycle Lock Contract](audits/ITEMMANAGER_LIFECYCLE_LOCK_CONTRACT_2026-11-27.md). It maps M/R/T/Mi/P/S monitors, source-supported cycles, proposed M-first order, cleanup detachment, seed/cache synchronization, persistence, reset and owner-membership requirements.
+- New model ZIP: `ItemManager_LifecycleConcurrency_Model_2026-11-27.zip`; SHA-256 `9d12b109b0fe99ed4973cc0407202f703ce52f9e6c0643ad3b75fdcb84d8e1ed`; ZIP integrity PASS.
+- Java compile/lint PASS. **28 deterministic assertions PASS**; 6-worker stress ran 3,000 operations plus invariant PASS. Delayed cleanup race confirmed old-token cleanup does not erase new same-key token. Repeated five runs PASS.
+- Model only. No production code, DEX/APK build or runtime testing.
+- Next: map exact production caller families to the candidate coordinator/owner-validation contract; identify hooks that can enforce membership without rejecting valid creation/load/transfer paths; then prepare implementation files only after this matrix is complete.
