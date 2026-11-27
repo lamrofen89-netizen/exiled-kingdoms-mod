@@ -197,7 +197,6 @@ Latest user-uploaded source: `smali.zip`, SHA-256 `7a8cdc2665f29d152de5d28b4c492
 - Patch ZIP SHA-256: `b5a64a180734ba806cb41f9c477e4cbd138a2a0547863b7be5b20f7f9fb1050b`.
 - Runtime confirmation is user-reported. Maintainer static inspection and archive validation are recorded separately; no independent Apktool assembly is claimed.
 - See [ForgeUpgradeData Java Port v3 audit](audits/FORGE_UPGRADE_DATA_JAVA_PORT_V3_2026-11-27.md).
-
 ## ItemManager transaction audit / Java migration preparation — 2026-11-27
 
 - Latest current-dialogue source: `EK ENB 3.0_src.zip`, SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`; ZIP CRC passed, 5,004 entries, roots `smali/` and `smali_classes2/`. This is the archive used for the current static transaction research.
@@ -397,7 +396,6 @@ New detailed audit: [expanded lock graph](audits/ITEMMANAGER_EXPANDED_LOCK_GRAPH
 
 ## 14. Trace lock redesign candidate and broader monitor scan
 A scan of synchronized classes in the mod package found ItemStatusManager, ItemOwnerRegistry, Persistence, Migration, VerifyDiagnostic, ContainerIdentitySeed, ItemManagerTraceDiagnostic, ForgeDebugLog, ForgeTooltipDiagnostic, ModRuntime and ModuleRegistry. In the ItemManager graph, no reverse cycle involving ContainerIdentitySeed/VerifyDiagnostic was identified in this pass.
-
 Candidate Trace refactor: make public logSlot a non-synchronized snapshot wrapper using canonical M→R discipline, gather physical slot data outside locks, then call a short synchronized Trace append helper that never resolves Owners or reads canonical maps. Avoid file/log I/O under M/R. This is design only; transaction callers may already hold M, so exact callsite boundaries and reentrancy need careful implementation.
 
 Detailed report: [expanded lock graph](audits/ITEMMANAGER_EXPANDED_LOCK_GRAPH_2026-11-27.md). Production Smali remains unchanged.
@@ -598,7 +596,6 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Newly re-opened exact `ContainerIdentitySeed.seed`: static synchronized on S and holds S while calling Registry resolveOwner (R), then Manager getInstanceId (M). R and M are sequential, but S spans both. `clearSeeded` also uses S.- Therefore combined reset M→R→S would create S→M/M→S inversion if seed remains unchanged. Candidate contract refined: canonical M first; Registry M→R; seed M→R/state seeding then brief S cache bookkeeping; never S→M/R. Trace, Persistence and Migration must not hold independent monitors over canonical-state operations.
 - Lock graph model: `ItemManager_LifecycleLockContract_Model_2026-11-27.zip`, SHA `82e758692d0f205d45f7ddf428d911746851ff7c9d4a35c3d31346bfc5732d46`; integrity PASS, **12 checks PASS**. Graph-only model, not runtime proof.
 - Details: [Exact lock/API audit](audits/ITEMMANAGER_LOCK_API_AUDIT_2026-11-27.md) and [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes.
-
 **Next:** model the combined M/R/S reset and seed-once behavior together with two-phase Registry cleanup before proposing code.
 
 
@@ -798,7 +795,6 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 
 - Exact descriptor scan: zero direct current-baseline callsites for `ForgeTooltipDiagnostic.logSelection`. Method internally has F→R/M access but is dormant; not an active source-supported lock edge. Low-priority diagnostic review.
 
-
 ## 58. Direct canonical reader caller verification — 2026-11-27
 
 - Source-wide scan: 19 methods reference canonical owners; 6 reference nextInstanceId. External readers are Persistence, Migration, LifecycleDiagnostic, MigrationDiagnostic, TraceDiagnostic, and classes2 Move/Swap adapters.
@@ -822,3 +818,10 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Deterministic model ZIP: `ItemManager_BundleA_Facade_Model_2026-11-27.zip`, SHA `4c1c70e33cdff41ba5adaffb1dd4feba6566b5d6ca5e1447f1d85c191e7f0ff5`; ZIP PASS; `PASS checks=21`. Model only.
 - Audit: [Facade Caller Review](audits/ITEMMANAGER_BUNDLE_A_FACADE_CALLER_REVIEW_V2_2026-11-27.md). Proposed order refined: Manager M facade first; Registry internal methods R-only and return detached data; Migration/Seed canonical work under M; Persistence canonical capture/restore under M; Trace/diagnostics snapshot then output.
 - No production Smali changes, DEX/APK build, or runtime test.
+
+## ItemManager Bundle A register budget and diagnostic scope — 2026-11-27
+
+- Source-derived inventory of existing locals/method sizes and proposed facade register budgets: [Register Budget Review](audits/ITEMMANAGER_BUNDLE_A_REGISTER_BUDGET_REVIEW_2026-11-27.md). Budgets are planning estimates, not assembled code.
+- Bind path scope refined: current bind runs Verify probe, owner resolution, Migration diagnostics and binding insertion under R; candidate M facade enters, R binds, R releases, M-only migration then detached diagnostics after M release.
+- Register rules: invoke >5 words requires `/range` or smaller descriptor; high literals not `const/4`; preserve p-register values; wide pairs counted; Python verify descriptors/labels/branches/registers.
+- Design only. No production changes, Smali assembly, DEX/APK build or runtime tests.
