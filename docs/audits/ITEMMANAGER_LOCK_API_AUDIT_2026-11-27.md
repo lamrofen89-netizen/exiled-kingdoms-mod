@@ -3,7 +3,7 @@
 ## Source archive
 
 - User upload: `EK ENB 3.0_src(5).zip`
-- SHA-256: `94fb95d679b70da9dac767630e240e2d658cdd213f91947da9c612ff5b9380e9`
+- SHA-256: `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`
 - ZIP CRC: passed
 - Entries: 5,004
 - Smali files: 4,781
