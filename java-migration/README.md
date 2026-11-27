@@ -57,3 +57,7 @@ Final patch ZIP SHA-256: `fc7f9ea1c328731b570066526f5ea613ca1e42e65323581f8e134a
 ## Migration sequencing update — 2026-11-27
 
 The Java migration is now the active infrastructure work. **ItemManager first**, then remaining Forge Java components, then the elemental damage/resistance feature. The existing ForgeUpgradeData Java port and integration candidate are accepted as prior work, but D8/classes4.dex and APK/runtime integration remain pending as documented above. ItemManager source audit: [dated audit](../docs/audits/ITEMMANAGER_JAVA_MIGRATION_AUDIT_2026-11-27.md).
+
+## IM-J1 ItemManager state-core prototype
+
+New isolated Java prototype: `src/net/fdgames/mod/itemmanager/ItemManagerStateCore.java`, test `test/net/fdgames/mod/itemmanager/ItemManagerStateCoreTest.java`. Compilation and 25 smoke checks passed. It is not integrated, DEX-converted or APK/runtime-tested. Read the [dated source audit](../docs/audits/ITEMMANAGER_JAVA_MIGRATION_AUDIT_2026-11-27.md) before extending it.
