@@ -712,3 +712,11 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - New Game M/R/S resets remain separate and non-atomic. Do not add combined reset under a naive lock while R→M inversion remains.
 - Source-derived model: **13 PASS**, ZIP SHA `cd5fe147128314ce335c5ab3014472385a703534abcdd142071efa5396be90f0`, integrity PASS. No production changes, DEX/APK build or runtime tests.
 - Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md).
+
+
+## ItemManager Companion owner lifecycle review — 2026-11-27
+
+- Companion canonical owner key is stable `spawn_id`. Party adds only new IDs and binds the appended NPC; save/load `bindParty` binds existing roster objects. No direct Party companion removal operation found in inspected source.
+- Bag is lazy-created by `NPC.bag()`. NPCBagLootable constructor binds+seeds the real bag; Companion Grimoire buildBag binds before physical audit/traversal; Quickbar use binds the live companion before using bag/equipment. UI slot assignment relies on its Grimoire path having bound the bag.
+- Old live objects may remain weak-bound to the same owner token when a replacement NPC shares spawn_id; physical companion resolver searches the live Party roster. No actual rebind/replacement scenario reproduced.
+- Details: [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). Static review only; no production changes/build/runtime tests.
