@@ -197,8 +197,7 @@ Latest user-uploaded source: `smali.zip`, SHA-256 `7a8cdc2665f29d152de5d28b4c492
 - Patch ZIP SHA-256: `b5a64a180734ba806cb41f9c477e4cbd138a2a0547863b7be5b20f7f9fb1050b`.
 - Runtime confirmation is user-reported. Maintainer static inspection and archive validation are recorded separately; no independent Apktool assembly is claimed.
 - See [ForgeUpgradeData Java Port v3 audit](audits/FORGE_UPGRADE_DATA_JAVA_PORT_V3_2026-11-27.md).
-## ItemManager transaction audit / Java migration preparation — 2026-11-27- Latest current-dialogue source: `EK ENB 3.0_src.zip`, SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`; ZIP CRC passed, 5,004 entries, roots `smali/` and `smali_classes2/`. This is the archive used for the current static transaction research.- MoveSlot, ClearSlot and SwapSlot quiet behavior are user-confirmed runtime checkpoints carried forward; not independently reproduced in this pass.- Validated transfer contract statically reviewed: same ItemRecord reference, source validation, destination occupancy/physical stale validation, no InstanceId regeneration, source preservation on failure.- TAKE ALL lifecycle appears to reset state on begin/item/end and terminal failures. Potential exact-destination risk remains because destination capture uses an itemId scan; verify duplicates and call order.
-- Container transfer lifecycle is statically sound in the inspected paths: begin/reset, exact destination capture, physical validation, transfer, exact-slot rollback, cancel/reset.
+## ItemManager transaction audit / Java migration preparation — 2026-11-27- Latest current-dialogue source: `EK ENB 3.0_src.zip`, SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`; ZIP CRC passed, 5,004 entries, roots `smali/` and `smali_classes2/`. This is the archive used for the current static transaction research.- MoveSlot, ClearSlot and SwapSlot quiet behavior are user-confirmed runtime checkpoints carried forward; not independently reproduced in this pass.- Validated transfer contract statically reviewed: same ItemRecord reference, source validation, destination occupancy/physical stale validation, no InstanceId regeneration, source preservation on failure.- TAKE ALL lifecycle appears to reset state on begin/item/end and terminal failures. Potential exact-destination risk remains because destination capture uses an itemId scan; verify duplicates and call order.- Container transfer lifecycle is statically sound in the inspected paths: begin/reset, exact destination capture, physical validation, transfer, exact-slot rollback, cancel/reset.
 - Drop diagnostic not-found/unavailable branches may leave active state until finish or next begin/reset; static risk only. Verify hook order before any patch.
 - Transaction matrix and Java boundary are documented in [the audit](${auditLink}).
 - Prototype validation carried forward: StateCore 51 checks, SharedStateAdapter 11, validated transfer 44, validated swap 51; these are prototypes/static checks, not a completed Java-to-DEX integration. MoveSlot behavior was runtime-tested, but its accepted helper integration was Smali-injected; do not label full Java migration.
@@ -399,7 +398,6 @@ Python static graph test ZIP: `ItemManager_LockGraph_Model_2026-11-27.zip`; **12
 ## Trace lock correction
 A non-synchronized Trace wrapper does not itself release M when invoked from current synchronized ItemStatusManager callers. Narrow deadlock fix: canonical snapshot under M→R, then no T→R or live-map reads; logging/file I/O may still occur while caller M is held. Moving I/O outside M requires splitting transaction mutation and post-lock diagnostics, a broader change. Do not conflate cycle removal with lock-duration/performance improvement.
 
-
 ## Lifecycle reset and container seeding review
 
 - New Game sequence is currently M reset → separate R reset → S seed-registry clear; caller is not synchronized, so the sequence is not atomic across the monitor domains. A concurrent bind/transaction interleaving is a potential race (not reproduced).
@@ -597,8 +595,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 
 - Proposed policy: before any ItemManagerData version/null branch, clear canonical records/counter, Registry OwnerToken cache/object bindings and ContainerSeed cache. Valid current-version snapshot then rebuilds state/counter; null/legacy and unknown leave clean baseline rather than prior static data.- Main Menu transition does not reset ItemManager; Load UI is same-process, so legacy/null contamination is reachable by source-supported UI flow.
 - Candidate policy model: `ItemManager_LoadResetPolicy_Model_2026-11-27.zip`, SHA `22a902d723284c83da94f9df566091857cf7d75bae880713b01c08e16681846d`; ZIP PASS, **17 checks PASS**.
-- Residual: retained old physical object can be passed to direct bind after reset and rebind to the same stable owner key/current token; generation rejection is not present. Reset-only policy is not a complete stale-object guard. Static model only; no runtime reproduction or production change.
-- Details: [Legacy Load audit](audits/ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md) and [Lifecycle Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md).
+- Residual: retained old physical object can be passed to direct bind after reset and rebind to the same stable owner key/current token; generation rejection is not present. Reset-only policy is not a complete stale-object guard. Static model only; no runtime reproduction or production change.- Details: [Legacy Load audit](audits/ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md) and [Lifecycle Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md).
 
 
 ## 39. Owner-specific stale-object binding coverage — 2026-11-27
@@ -798,7 +795,6 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Deterministic model ZIP: `ItemManager_BundleA_Facade_Model_2026-11-27.zip`, SHA `4c1c70e33cdff41ba5adaffb1dd4feba6566b5d6ca5e1447f1d85c191e7f0ff5`; ZIP PASS; `PASS checks=21`. Model only.
 - Audit: [Facade Caller Review](audits/ITEMMANAGER_BUNDLE_A_FACADE_CALLER_REVIEW_V2_2026-11-27.md). Proposed order refined: Manager M facade first; Registry internal methods R-only and return detached data; Migration/Seed canonical work under M; Persistence canonical capture/restore under M; Trace/diagnostics snapshot then output.
 - No production Smali changes, DEX/APK build, or runtime test.
-
 ## ItemManager Bundle A register budget and diagnostic scope — 2026-11-27
 
 - Source-derived inventory of existing locals/method sizes and proposed facade register budgets: [Register Budget Review](audits/ITEMMANAGER_BUNDLE_A_REGISTER_BUDGET_REVIEW_2026-11-27.md). Budgets are planning estimates, not assembled code.
@@ -847,3 +843,11 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Proposed Manager detached snapshot under M→R; no live token/Items/ItemRecord/status refs. Short T-only operation-state snapshot, physical read/format/output after locks. `logSlot` non-synchronized.
 - Remaining caveat: caller may already hold M across diagnostic output; this does not remove caller's lock. Global Trace operation grouping remains not thread-owned.
 - Audit: [Trace Snapshot API](audits/ITEMMANAGER_BUNDLE_A_TRACE_SNAPSHOT_API_2026-11-27.md). No production changes/build/runtime tests.
+
+## Public Registry read caller monitor-context scan — 2026-11-27
+
+- `getOwner`: 2/2 direct callers are synchronized wrappers (bindItems and Persistence.restore); both become non-synchronized wrappers routing to M.
+- `resolveOwner`: 26 direct callers; 12 synchronized ItemStatusManager M callers (reentrant), 14 with no explicit monitor. No `monitor-enter` in direct callers.
+- Seed `seed` (S) and Trace `logSlot` (T) synchronized callers will become non-synchronized wrappers; ForgeTooltipDiagnostic (F) is dormant, zero callsites, and must be redesigned before activation.
+- `findBoundObject`: 1 caller, PhysicalResolver, no monitor.
+- Source scan confirms caller monitor conversion is feasible; runtime thread ownership remains unknown.
