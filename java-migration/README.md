@@ -71,3 +71,12 @@ Added `transferSlotIfMatches` with the physical destination itemId supplied by t
 ### IM-J1 validated swap update
 
 Added `swapSlotsAcrossOwnersValidated` mirroring current Smali: physical itemIds validate each record independently; stale mismatches clear; matching records move; same-owner exchanges are supported. **51 smoke checks PASS**. Owner resolution and physical item lookup remain adapters.
+
+## IM-JA3 MoveSlot integration candidate — 2026-11-27
+
+Prepared a candidate delegate for the existing synchronized Smali `ItemStatusManager.moveSlot(Object,int,int)` operation. It retains the Smali facade's owner resolution and diagnostics and moves the exact existing record reference through the shared `owners` map. It does not introduce a parallel state store.
+
+- Candidate ZIP SHA-256: `8e496c0dc64c4b90268d42104b6f589ca408bb1ca3edaf8c764c3867f18673e4`
+- Standalone compile/test: **9 checks PASS**; static source checks PASS; ZIP CRC PASS.
+- D8 unavailable here; classes4.dex, APK integration/build, install and runtime testing are not done.
+- This is the first operation-specific integration candidate, not a production patch. See the archive README for build steps and limitations.
