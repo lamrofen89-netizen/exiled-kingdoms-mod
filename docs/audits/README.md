@@ -52,3 +52,8 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 
 
 - [Forge elemental/resistance research — legacy balance-data exclusion rule (2026-11-27)](FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md) — exclude legacy dialog-Forge "+1/+2/+3" equipment from new-system balance samples; data rows remain untouched.
+
+
+## Java migration
+
+- [ItemManager Java Migration Audit — 2026-11-27](ITEMMANAGER_JAVA_MIGRATION_AUDIT_2026-11-27.md) — current-source architecture, public API footprint, migration phases and invariants. Static audit complete; Java implementation not started.
