@@ -360,3 +360,17 @@ Current user-uploaded source: `EK ENB 3.0_src(5).zip`.
 - Detailed audit: [two-phase cleanup model](audits/ITEMMANAGER_TWO_PHASE_CLEANUP_MODEL_2026-11-27.md).
 - Verified source hash: `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`. A wrong hash appended in the earlier checkpoint has been corrected.
 - Next: strengthen race tests and inspect exact lifecycle/reset ordering before implementing Registry changes in Smali. No production edits/build/runtime tests.
+
+
+## 11. Shared ItemManager map-lock audit — additional finding
+
+The exact source review found more than the Registry cleanup inversion:
+
+- `ItemOwnerMigration.migrate` is synchronized on its own class and directly mutates `ItemStatusManager.owners`; called while Registry monitor is held by `bindItems`.
+- `ItemManagerPersistence.capture/restore` uses its own class monitor while directly reading/clearing/rebuilding the shared owners map and nextInstanceId.
+- Lifecycle/migration diagnostic methods read shared maps/records without a common lock.
+- Move/Swap adapters are direct map mutators but their production callsites are within synchronized ItemStatusManager methods.
+
+Candidate global contract: canonical state under M (`ItemStatusManager.class`); any dual-lock operation uses M→R; cleanup detaches under R then releases R before clearing under M; persistence/migration use M; diagnostics snapshot under locks without nested R→M. **Not implemented.**
+
+Model ZIP now reflects bind M→R and cleanup R-detach→M-clear; compilation PASS, 22 checks PASS. Current ZIP SHA-256: `d4554fe856970ecd85752fe2b40de56eb227b2825c59a06a50060af99b2c5b42`. See lock/API audit.
