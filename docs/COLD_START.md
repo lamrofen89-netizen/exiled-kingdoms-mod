@@ -248,3 +248,8 @@ The research audit records provisional Java Core / ItemStatus adapter / thin Sma
 
 ### Forge elemental/resistance research: rules data now audited
 The user-provided `rules.zip` was analyzed with Python. Counts: 114 elemental primary WeaponStats rows, 700 secondary damage rows (one blank type), 15 typed Item.damageBonus rows, and 219 resistance-bearing item rows. See the dated audit for details. This is descriptive research, not an upgrade design approval.
+
+
+## Forge balance filter clarification (2026-11-27)
+
+For the new Forge system's balance analysis, exclude legacy dialog-Forge upgraded equipment from `items.txt` (commonly named `+1/+2/+3` and similar). The user says these legacy items will no longer be used. Keep data rows untouched; this is a filtering rule for analysis. Do not classify every plus-named item as legacy without checking.
