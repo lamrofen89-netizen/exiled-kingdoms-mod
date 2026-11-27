@@ -840,3 +840,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Model: `ItemManager_BundleA_ReadFacade_Model_2026-11-27.zip`, SHA-256 `0f4b8e66c2e6b0a933e8aa467e82b9b9709d0c3f92596702aa14f340d962ea13`; ZIP PASS; `PASS checks=14`. Model-only.
 - Dormant caveat: ForgeTooltipDiagnostic has zero direct callsites but is synchronized and will create a potential F→M edge if activated; redesign its broad monitor before adding a caller. Trace is planned non-synchronized before M reads.
 - Audit: [Public Read Facade Audit](audits/ITEMMANAGER_BUNDLE_A_PUBLIC_READ_FACADE_AUDIT_2026-11-27.md). No production changes/build/runtime tests.
+
+## Public Registry read facade semantics correction — 2026-11-27
+
+- `getOwner(String,String)` is lookup-or-create, not a pure read. M-first facade must preserve stable OwnerToken creation/reuse. The read facade model includes this identity assertion; current result `PASS checks=14`.
