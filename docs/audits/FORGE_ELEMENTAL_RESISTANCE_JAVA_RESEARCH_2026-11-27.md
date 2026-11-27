@@ -285,3 +285,14 @@ These counts are per item row, not unique item instances or equip-eligible items
 - Data interpretation: mapped type codes to current enum labels; blank type treated as default/Normal according to current data path.
 - Runtime weapon damage and resistance behavior: not tested by this data audit.
 - Build/runtime: not performed.
+
+
+## Balance filter rule — legacy dialog Forge items excluded (2026-11-27)
+
+User clarified that many rows in `rules/items.txt` whose names contain Forge-style `+1`, `+2`, `+3` (and similar upgrade suffixes) are legacy equipment created/used by the old dialog-based Forge system. Those legacy items will no longer be used and **must be excluded from all future balance samples and comparisons** for the new Forge system.
+
+- Exclude legacy dialog-Forge upgraded weapons, armor, and equipment from baseline balance calculations, progression comparisons, and upgrade-stat distributions.
+- Do not delete or rewrite those rows in the game data as part of this analytical rule.
+- Keep ordinary base items, original uniques, and naturally occurring item bonuses/resistances in the sample.
+- Treat this as an analytics/balancing filter only; no implementation or item-removal decision is implied.
+- During future rules audits, identify/filter legacy rows explicitly before calculating distributions. Do not assume every item name containing a plus sign is legacy without checking the naming/data context.
