@@ -452,3 +452,10 @@ Capture physical decision matrix confirmed: stackable skip; active transaction b
 Caller audit: Hero Player.y0 binds backpack and current CharacterInventory, clears the resolved inventory owner map, replaces CharacterInventory and resets state; this looks like a reset path but exact intent/call contexts remain to be reviewed. Companion bag and equipment are bound/seeding/audited through their lifecycle/UI bridges. Ground loot binds by stable owner id and unbinds on destruction. Map/world containers derive stable IDs and reject owner mismatch via bindIfNeeded, then seed. Hero transfer/reward/sale/lost-inventory paths bind operation-specific owners.
 
 Model ZIP ItemManager_PhysicalReconciliation_Model_2026-11-27.zip; 29 tests PASS; SHA-256 14b4deba2d1d409f2d6153b08680cd596f1b65da041578bee9948e484d8b2361. Audit: [Physical Reconciliation](audits/ITEMMANAGER_PHYSICAL_RECONCILIATION_2026-11-27.md). No production changes or APK/runtime tests.
+
+
+## 20. GroundLoot owner lifecycle audit — 2026-11-27
+
+GroundLoot owner key: `CurrentLevel:Loot.uniqueID`. GameObject uniqueID is assigned by GameLevel.d(), which increments GameLevelData.lastID. GroundLoot binds on creation and level bind/load; level bind runs fallback identity seed. Destroy cleanup unbinds; level reset clears GROUND_LOOT owners. Merge binds both endpoints, transfers eligible identity, and marks source destroyed on complete merge; unbind is deferred to cleanup.
+
+Model ZIP `ItemManager_GroundLoot_Lifecycle_Model_2026-11-27.zip`; **13 tests PASS**; SHA-256 `2f9b756159efd6d50fca190068243348e9459f033c2974428542033c15a63adc`. Save/load stability of inherited uniqueID and lastID is still unverified; do not assume owner-key stability across reconstruction. Detailed audit updated.
