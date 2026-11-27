@@ -399,3 +399,7 @@ The Forge window's existing layout remains unchanged by explicit user instructio
 
 ### Java-first architecture proposal checkpoint — 2026-11-27
 Research now includes a technical, no-formula Java-first architecture proposal: pure Java Core owns typed rules/calculation; ItemStatusManager-backed adapter stores per-instance state; Smali is only the game owner/type/slot bridge. Candidate resistance seam is inventory equipment aggregation; typed primary damage must be modified only after its type is known, and secondary damage is separate. No gameplay decisions approved. Rules/items data table unavailable in this context.
+
+
+### Rules data audit completed — 2026-11-27
+User-provided `rules.zip` SHA-256 `c6993218612736d8b76da1e93648c8e07bc383496fd968b97c0c4c8c34eb793a`. Python table analysis: 1,217 WeaponStats rows; 114 typed elemental primary rows; 700 rows with secondary damage (one missing type); 15 item typed damageBonus rows; 219 resistance-bearing item rows. Data coverage only; no formulas/eligibility decisions approved. Full results are in the dated Forge research audit.
