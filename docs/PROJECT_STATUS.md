@@ -932,3 +932,12 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Added proposed API route map: preserve external Registry/Seed/Persistence/Trace descriptors, route canonical mutations through static synchronized ItemStatusManager facade (M), then Registry internal methods (R). Exact provisional descriptors and internal methods documented.
 - Cleanup source semantics preserved; New Game atomicity remains Bundle B. No production changes/build/runtime tests.
 - Audit: `audits/ITEMMANAGER_BUNDLE_A_FACADE_API_MAP_2026-11-27.md`.
+
+
+## Bundle A facade implementation blueprint + public-read correction — 2026-11-27
+
+- Blueprint #1 added: exact facade sequences for bind, cleanup, Registry internal/public split, Migration, Seed, Persistence, Trace, diagnostics, register/build gates.
+- Critical correction: public Registry reads (`getOwner`, `resolveOwner`, `findBoundObject`) must also be M-first wrappers, not R-only. Exact callers: 2 / 26 / 1. Two-phase cleanup would otherwise expose transitional states to readers. Manager read facade descriptors proposed.
+- Model archive `ItemManager_BundleA_ReadFacade_Model_2026-11-27.zip`, SHA-256 `5aa897cacb0defe1df5059b34a73f1d3c41142f366a1795b3a5ab91641529328`; ZIP PASS; 13 checks PASS. Model-only.
+- Dormant ForgeTooltipDiagnostic: zero callsites but synchronized F→M potential if public reads become M-first; review before activation. TraceDiagnostic planned non-synchronized before M.
+- Cold start refreshed. Bundle A remains design-only and all-or-nothing; no production Smali, build, install or runtime test.
