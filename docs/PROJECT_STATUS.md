@@ -802,3 +802,12 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 
 - Added LifecycleConcurrency model and updated start instructions.
 - ZIP SHA-256 `a615df3588a29673caf27aa06379d0eab150a3dd84267a29c4e83641957464e6`; integrity PASS.
+
+
+
+## ItemManager owner membership caller matrix — 2026-11-27
+
+- Audit created: [Owner Membership Caller Matrix](audits/ITEMMANAGER_OWNER_MEMBERSHIP_CALLER_MATRIX_2026-11-27.md), exact direct binding callers and current validation coverage for Hero/Companion/MapContainer/WorldContainer/GroundLoot/Lost Inventory.
+- GroundLoot merge-construction exception: GameLevelData.D creates fresh destination Loot and constructor merges source list before destination insertion. GameObject assigns uniqueID in constructor. Current-list validation needs an explicit constructor-scoped destination exception; ordinary bind stays list-validated, cleanup does not require membership.
+- Model **32 PASS**, ZIP SHA `b7a8022a64b507f9f3cc41fb6a25dd76fd0965c40607db63146f41164acb8797`, integrity PASS. Research only.
+- No production patch, DEX/APK build or runtime tests. Next: validated bridge API decision and patch callsite plan.
