@@ -786,3 +786,13 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Cold-start handoff archive — 2026-11-27
 
 - `ItemManager_ColdStart_2026-11-27.zip`, SHA-256 `2073ee73e93ff9105c2febbb9c9908ec9fa57f28ff8f1fee045d36a7d4472bba`, integrity PASS, 5.6 MB. Includes README_START, exact source baseline, verified IMJ8 v2 prototype and research model archives. Research handoff only, not a patch.
+
+
+
+## ItemManager lifecycle lock contract + concurrency model — 2026-11-27
+
+- Exact-source audit: [Lifecycle Lock Contract](audits/ITEMMANAGER_LIFECYCLE_LOCK_CONTRACT_2026-11-27.md), mapping M/R/T/Mi/P/S and candidate M-first lifecycle contract.
+- Model ZIP SHA `9d12b109b0fe99ed4973cc0407202f703ce52f9e6c0643ad3b75fdcb84d8e1ed`, integrity PASS. Java compile/lint PASS; **28 deterministic assertions + 3,000 stress operations + final invariant PASS**. Five repeat runs PASS.
+- Delayed cleanup race validated in model: detached old token cleanup does not clear a fresh token with same owner key.
+- Research model only; no production patch, DEX/APK build or runtime tests.
+- Next: caller-family mapping against lifecycle coordinator/membership guard APIs before implementation.
