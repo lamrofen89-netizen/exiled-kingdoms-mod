@@ -673,3 +673,11 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Map/world container binding uses mismatch guard. Hero, Companion, Ground Loot, Lost Inventory and purge binding caller families reviewed. Identity schemes are stable in inspected paths; Ground Loot lifecycle unbinds, Lost Inventory avoids canonical rebind.
 - Python model: **12 PASS**, ZIP SHA `ec9103df5bf0d2dfb661de7a945f6b95274d5c8c21e80392d341f5e0e0ee6c8a`. Static semantics only.
 - Detailed audit: [Owner Binding and Rebind Audit](audits/ITEMMANAGER_OWNER_BINDING_REBIND_2026-11-27.md). No production edits/DEX/APK/runtime testing.
+
+
+## ItemManager legacy-load stale static state — 2026-11-27
+
+- Exact Serializer/SaveBridge order confirms post-load restore then bind/sync. `restore(null)` and unknown version exit before clearing canonical ItemStatusManager owners or resetting counter; valid v1 clears/reconstructs.
+- Potential cross-save contamination if a legacy save loads in the same process after ItemManager state was populated: matching owner/slot/itemId can reuse prior InstanceId/status; previous owner records can survive. Static source-supported, runtime not reproduced.
+- Model: **10 PASS**, ZIP SHA `2a6e6a8cb6cae5025bb46ec9bf2ea5f9f661894c539bb857fd6af4c8560ae8f3`, integrity PASS.
+- Details: [Legacy Load Stale State Audit](audits/ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md). No production changes/DEX/APK/runtime testing.
