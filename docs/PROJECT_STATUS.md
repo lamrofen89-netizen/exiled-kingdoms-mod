@@ -1015,3 +1015,10 @@ Checkpoint ZIP SHA-256: `19b83f22553ca8d0b12ec4cd6ed8f3e5b006eac453b9702f2d6eb1c
 Correction: `clearOwner` now uses lookup-only Registry helper, preserving source semantics and preventing token creation for a missing owner. Static checker v3: 88 targeted methods, 0 errors (register bounds, p-registers, literal ranges, wide pairs, invoke word counts, labels/branches, duplicate methods). Facade acceptance 32 PASS; cleanup model 13 PASS; migration/persistence interleaving suite 24 PASS; internal helper caller matrix 17 entries / 0 mismatches; ZIP integrity PASS.
 
 Checkpoint ZIP SHA-256: `00c8db808f3beeffcb3e4d9d3ba7ef0be06b135480f28ca54a74edc699d53e8c`. Still not installable/final Bundle A. No Smali assembly, APK build, installation, or runtime test.
+
+
+## Bundle A implementation checkpoint revision 4 — 2026-11-27
+
+Added M-gated OwnerMigrationDiagnostic, bringing the local patch checkpoint to nine changed Smali files. Static checker v3: 92 targeted methods, 0 errors. Facade acceptance 32 PASS; cleanup model 13 PASS; migration/persistence interleaving 24 PASS; internal helper caller matrix 18 entries / 0 mismatches. Public diagnostic callsite scan: LifecycleDiagnostic 8, Trace logSlot 86, OwnerMigrationDiagnostic 4 occurrences, all M-first. ZIP integrity PASS.
+
+Checkpoint ZIP SHA-256: `2a5f8772067f6d1da53da68589add537782040978b3ec08db704c8e3a93e822c`. Still not installable/final Bundle A. No Smali assembly, APK build, installation, or runtime tests.
