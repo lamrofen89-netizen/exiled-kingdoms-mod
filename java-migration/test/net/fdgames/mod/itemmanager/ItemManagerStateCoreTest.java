@@ -41,9 +41,12 @@ public final class ItemManagerStateCoreTest {
         c.swapSlots(a, 5, 3);
         check(c.getInstanceIdIfExists(a, 3, 100, true) == moved, "swap A");
         check(c.getInstanceIdIfExists(a, 5, 100, true) == id2, "swap B");
+        long displaced = c.getInstanceId(b, 8, 777, true);
         c.transferSlot(a, 3, b, 8);
         check(c.getInstanceIdIfExists(a, 3, 100, true) == 0, "transfer source cleared");
         check(c.getInstanceIdIfExists(b, 8, 100, true) == moved, "transfer ID preserved");
+        check(c.getInstanceIdIfExists(b, 8, 777, true) == 0, "destination record displaced");
+        check(displaced != moved, "destination had a distinct old identity");
         c.clearSlot(b, 8); check(c.getRecordAtSlot(b, 8) == null, "clear slot");
         c.clearOwner(a); check(c.getRecordAtSlot(a, 5) == null, "clear owner");
         c.resetForNewGame(); check(c.getInstanceId(b, 0, 999, true) == 1, "reset ID sequence");
