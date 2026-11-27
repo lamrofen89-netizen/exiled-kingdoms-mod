@@ -89,3 +89,8 @@ The dated elemental/resistance research audit now contains a no-formula Java-fir
 
 ## Rules data audit completed — 2026-11-27
 User-provided `rules.zip` was audited with Python and its SHA-256 recorded in the dated Forge research checkpoint. Current table counts: 114 elemental-primary WeaponStats rows; 700 secondary-damage rows (one has missing type); 15 Item typed damageBonus rows; 219 resistance-bearing item rows. This establishes data coverage only and does not approve upgrade formulas or eligibility. Detailed counts/examples and caveats are in `FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md`.
+
+
+## Balance data filter — legacy dialog Forge equipment (2026-11-27)
+
+The user clarified that many `items.txt` entries with Forge-style `+1/+2/+3` (or similar) names are legacy dialog-Forge equipment and will not be used by the new system. Exclude those legacy rows from all future balance samples/comparisons. Do not delete or modify game data automatically. Retain base items, original uniques, and natural stats. Identify/filter the legacy set explicitly during future data analysis; a plus sign alone is not sufficient proof of legacy status.
