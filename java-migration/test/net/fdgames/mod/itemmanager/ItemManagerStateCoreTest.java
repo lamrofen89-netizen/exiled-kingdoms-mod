@@ -48,6 +48,54 @@ public final class ItemManagerStateCoreTest {
         check(c.getInstanceIdIfExists(b, 8, 777, true) == 0, "destination record displaced");
         check(displaced != moved, "destination had a distinct old identity");
         c.clearSlot(b, 8); check(c.getRecordAtSlot(b, 8) == null, "clear slot");
+
+        // Validated transfer: source identity must match expected itemId.
+        Object ownerC = new Object(), ownerD = new Object();
+        long vId = c.getInstanceId(ownerC, 1, 500, true);
+        c.setStatus(ownerC, 1, 500, true, "KEEP", 9, 0);
+        check(!c.transferSlotIfMatches(ownerC, 1, 501, ownerD, 2, 0), "validated transfer rejects source itemId mismatch");
+        check(c.getInstanceIdIfExists(ownerC, 1, 500, true) == vId, "source identity remains after mismatch");
+        check(!c.transferSlotIfMatches(ownerC, 9, 500, ownerD, 2, 0), "validated transfer rejects missing source record");
+        check(c.transferSlotIfMatches(ownerC, 1, 500, ownerD, 2, 0), "validated transfer into empty destination succeeds");
+        check(c.getInstanceIdIfExists(ownerC, 1, 500, true) == 0L, "validated transfer clears source");
+        check(c.getInstanceIdIfExists(ownerD, 2, 500, true) == vId, "validated transfer preserves InstanceId");
+        check(c.hasStatus(ownerD, 2, 500, true, "KEEP"), "validated transfer preserves status");
+
+        long source2 = c.getInstanceId(ownerC, 3, 600, true);
+        long occupied = c.getInstanceId(ownerD, 4, 600, true);
+        check(!c.transferSlotIfMatches(ownerC, 3, 600, ownerD, 4, 600), "matching destination record is occupied");
+        check(c.getInstanceIdIfExists(ownerC, 3, 600, true) == source2, "occupied failure preserves source");
+        check(c.getInstanceIdIfExists(ownerD, 4, 600, true) == occupied, "occupied failure preserves destination");
+
+        long source3 = c.getInstanceId(ownerC, 5, 700, true);
+        long stale = c.getInstanceId(ownerD, 6, 701, true);
+        check(!c.transferSlotIfMatches(ownerC, 5, 700, ownerD, 6, 702), "stale destination rejected if physical ID differs");
+        check(c.getInstanceIdIfExists(ownerD, 6, 701, true) == stale, "failed stale validation preserves destination record");
+        check(c.transferSlotIfMatches(ownerC, 5, 700, ownerD, 6, 700), "stale destination replaced when physical ID confirms source item");
+        check(c.getInstanceIdIfExists(ownerD, 6, 700, true) == source3, "stale replacement preserves source identity");
+
+        // Validated cross-owner swap: matching records move; stale mismatches clear.
+        Object ownerE = new Object(), ownerF = new Object();
+        long eId = c.getInstanceId(ownerE, 10, 800, true);
+        long fId = c.getInstanceId(ownerF, 20, 900, true);
+        c.swapSlotsAcrossOwnersValidated(ownerE, 10, 800, ownerF, 20, 900);
+        check(c.getInstanceIdIfExists(ownerE, 10, 900, true) == fId, "validated swap moves destination record to source");
+        check(c.getInstanceIdIfExists(ownerF, 20, 800, true) == eId, "validated swap moves source record to destination");
+
+        long staleE = c.getInstanceId(ownerE, 11, 801, true);
+        long goodF = c.getInstanceId(ownerF, 21, 901, true);
+        c.swapSlotsAcrossOwnersValidated(ownerE, 11, 999, ownerF, 21, 901);
+        check(c.getInstanceIdIfExists(ownerE, 11, 901, true) == goodF, "validated swap moves matching destination record to source");
+        check(c.getRecordAtSlot(ownerF, 21) == null, "validated swap clears mismatched source record");
+        check(c.getInstanceIdIfExists(ownerF, 21, 801, true) == 0L, "cleared stale source cannot be read");
+
+        // Same owner is supported by the original Smali map logic.
+        long sameA = c.getInstanceId(ownerE, 30, 1000, true);
+        long sameB = c.getInstanceId(ownerE, 31, 1001, true);
+        c.swapSlotsAcrossOwnersValidated(ownerE, 30, 1000, ownerE, 31, 1001);
+        check(c.getInstanceIdIfExists(ownerE, 30, 1001, true) == sameB, "validated same-owner swap B to A");
+        check(c.getInstanceIdIfExists(ownerE, 31, 1000, true) == sameA, "validated same-owner swap A to B");
+
         c.clearOwner(a); check(c.getRecordAtSlot(a, 5) == null, "clear owner");
         c.resetForNewGame(); check(c.getInstanceId(b, 0, 999, true) == 1, "reset ID sequence");
         System.out.println("ItemManagerStateCoreTest PASS checks=" + checks);
