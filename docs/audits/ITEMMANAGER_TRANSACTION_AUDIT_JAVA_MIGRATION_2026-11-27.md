@@ -313,3 +313,13 @@ JDK 21 compilation with `javac -Xlint:all` succeeded. `ItemManagerTransferCoreTe
 
 ### Next
 Review API edge cases and operation-specific failure policies, then prototype validated swap result reporting without changing the existing state representation. Only after static acceptance should an integration candidate be prepared.
+
+
+### IMJ4 follow-up edge-case review
+
+- Expanded transfer tests from 19 to 25.
+- Same-owner move between different slots passes and preserves InstanceId; source clears.
+- Same-owner stale destination record is cleared only when physical destination exactly confirms expected item; source record moves unchanged.
+- JDK 21 compile and both suites: TransferCore 25 PASS; StateCore 51 PASS.
+- Updated archive SHA-256: `b833f8291368a3c32c492f4e5f0db1d901b6487667eae6ab06cb66b1e6af5007`.
+- Still isolated research prototype; no integration, DEX, APK, or runtime testing.
