@@ -735,3 +735,12 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - MainMenuScreen show calls GameLevelData.E() and GameData.N() to clear static game/level references; neither resets ItemManager, Registry, Ground Loot owner type or seed cache. MainMenuScreen contains no direct ItemManager reset calls.
 - Canonical OwnerToken/ItemRecord state survives the menu transition until valid restore or New Game. Weak physical bindings may GC but canonical records remain. Loading legacy/null/unknown ItemManagerData from the same-process menu can therefore preserve prior records/counter, reinforcing the conditional stale-load finding.
 - Source-supported static path only; no runtime stale record reuse reproduced. Details in [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes.
+
+
+## ItemManager candidate clean-load reset policy — 2026-11-27
+
+- Candidate: establish a clean ItemManager lifecycle state before every restore branch. Clear canonical owners/counter, Registry tokens/weak bindings and seed cache; valid snapshot rebuilds saved records/counter, null/legacy/unknown leaves baseline.
+- Main Menu clears GameData/level references but not ItemManager. Load UI is same-process, so stale legacy state is source-supported reachable.
+- Candidate model **17 PASS**, ZIP SHA `22a902d723284c83da94f9df566091857cf7d75bae880713b01c08e16681846d`, integrity PASS. Model only.
+- Residual: a retained old physical object can be rebound after reset to the same stable owner key and newly restored token; current API lacks generation guard. No runtime reproduction. No production changes/build/tests.
+- Details: [Legacy Load audit](audits/ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27) and [Lifecycle Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27).
