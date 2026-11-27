@@ -20,11 +20,11 @@ Research-only standalone Java model:
 
 ZIP: `ItemOwnerRegistry_TwoPhaseCleanup_Model_2026-11-27.zip`
 
-SHA-256: `46d3e01f235ee3e3d1a1329f21724e06ac188d16e8b96359dafe063dd2467547`
+SHA-256: `bbec3961522ca4e8ff018d8f70ca5ae7850d8c65029bee9c0ef1e608adde74a0`
 
 Compilation: `javac -Xlint:all` PASS.
 
-Test result: **16 checks PASS**.
+Test result: **22 checks PASS**.
 
 Covered:
 1. Canonical token reuse for multiple physical objects bound to the same logical owner.
