@@ -913,3 +913,9 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## ForgeTooltipDiagnostic callsite verification — 2026-11-27
 
 - Exact scan found zero direct current-baseline callsites for `ForgeTooltipDiagnostic.logSelection`. Internal method has F→R/M reads, but it is dormant in the source call graph; potential, not active runtime lock edge. Low priority unless caller is added.
+
+
+## Direct canonical reader caller verification — 2026-11-27
+
+- Source scan: 19 methods reference ItemStatusManager.owners, 6 reference nextInstanceId. External direct readers: Persistence, Migration, LifecycleDiagnostic, MigrationDiagnostic, TraceDiagnostic, classes2 Move/Swap adapters.
+- Private getRecord has 9 callers, all static synchronized Manager methods. Move/Swap adapters each have exactly one caller from synchronized Manager transaction methods, so they already run under M; no separate lock injection planned.
