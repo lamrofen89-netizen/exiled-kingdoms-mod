@@ -873,3 +873,10 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 
 - Added offline canonical diagnostic reader audit.
 - ZIP SHA-256 `02649d3ee0010cb3a9d31d3bc13a24adb8bc746d09d8c6ade76e28cdf0d2e7bf`, integrity PASS.
+
+
+## Bundle A exact lock patch design — 2026-11-27
+
+- Added `audits/ITEMMANAGER_BUNDLE_A_EXACT_LOCK_PATCH_DESIGN_2026-11-27.md` with exact file-by-file plan for Registry M→R entry, two-phase cleanup, Migration, Seed, Persistence detached capture/clean restore, Trace snapshotting and diagnostic readers.
+- Explicit gate: Bundle A remains all-or-nothing. No production Smali edits, DEX/APK build, or runtime tests performed. Toolchain remains unavailable here.
+- GitHub audit committed: `0bd3b1c33f1beecae8914d8916cdecd161db5d03`; audit index update: `5ff307f5ce613491966b625e25ca2e8e915651c8`.
