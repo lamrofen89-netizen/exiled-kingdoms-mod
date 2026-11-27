@@ -152,3 +152,20 @@ This is a static graph assertion only; it does not simulate Java/Android monitor
 The proposed non-synchronized Trace wrapper can remove T→R and the unsynchronized shared-map read, but current callers in synchronized ItemStatusManager methods hold M for the entire method. Therefore simply making logSlot non-synchronized does **not** release M during trace formatting or ItemStatusDebugLog file writes. The narrow safe first step is: snapshot canonical owner/record using M→R, then use T only for trace-state formatting without resolving Owner or touching shared maps. File I/O may still happen while caller M is held, preserving existing behavior but retaining a latency/performance concern.
 
 To move file I/O outside M, transaction methods must be split into a locked mutation phase and post-lock diagnostic emission (or equivalent wrapper/core structure). This is broader and should be considered separately from deadlock prevention. Do not claim the narrow Trace change removes all I/O from the Manager lock.
+
+
+## Lifecycle interleaving: New Game reset is not atomic across M and R
+
+Exact GameData New Game method calls, in order:
+
+1. `ItemStatusManager.resetForNewGame()` (synchronized M; clears owners and resets nextInstanceId).
+2. `ItemOwnerRegistry.resetForNewGame()` (synchronized R; clears canonical owner and physical binding maps).
+3. `ContainerIdentitySeed.clearSeeded()` (synchronized S).
+
+The caller itself is not synchronized. The calls are sequential but not one atomic M+R reset. A concurrent bind/transaction can interleave between status reset and Registry reset. This is a potential lifecycle race, not confirmed runtime exposure.
+
+Candidate: replace the sequence with one reset hook that acquires M then R and clears canonical ItemManager state and Registry maps as one operation; clear seed state afterward or include it with a carefully defined order. Do not simply make Registry reset acquire M while keeping the existing call sequence without analyzing the gap and repeated clearing.
+
+## ContainerIdentitySeed order
+
+Synchronized `ContainerIdentitySeed.seed` currently calls Registry `resolveOwner` and later Manager `getInstanceId`, sequentially while S is held, but does not hold R across M. It therefore creates S→R and S→M edges, not a nested R→M edge. Under the proposed discipline, it should acquire M first and then R for owner verification/seeding if atomic validation is required; otherwise snapshot/verify and seed phases need a race policy. The container physical slot loop and diagnostic output should not unnecessarily hold R.
