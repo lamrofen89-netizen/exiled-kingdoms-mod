@@ -29,9 +29,11 @@ The swap no longer performs implicit stale-record cleanup. Cleanup/reconciliatio
 ## V2 validation
 
 - `javac -Xlint:all`: PASS
-- `ItemManagerTransactionCoreTest`: **57 checks PASS**
+- `ItemManagerTransactionCoreTest`: **307 checks PASS**
+- Includes 250 deterministic randomized swap scenarios (seed `20261127`) covering full-match, source-only match, destination-only match and no-match. Partial/no-match asserts both original Record references remain bound.
 - ZIP integrity: PASS
 - ZIP includes only Java source, test source, and README.
+- ZIP SHA-256: `98d9702af6bfe5547da5771252a589e9be7498050d5e881124a81e6e6ad63c9e`
 
 ## Boundaries
 
