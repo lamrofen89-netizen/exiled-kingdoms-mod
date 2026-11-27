@@ -385,3 +385,12 @@ Model ZIP now reflects bind M→R and cleanup R-detach→M-clear; compilation PA
 - Candidate bind contract: wrapper acquires M (`ItemStatusManager.class`) first, performs migration under M, then enters a Registry helper under R and binds; never R→M.
 - Persistence capture/restore should protect shared state with M, and restore may then enter R (M→R). Diagnostics should snapshot manager and registry state separately, under their own locks, with no simultaneous R→M nesting.
 - No production change. Thread context, weak map races, reset/restore interleavings and exact Smali/register implementation remain unverified.
+
+
+## 13. Expanded ItemManager lock graph — Trace monitor cycle
+
+Exact-source review found a three-lock cycle: M (ItemStatusManager)→T (ItemManagerTraceDiagnostic) from synchronized moveSlot/transferSlotIfMatches logging; T→R (ItemOwnerRegistry) because synchronized logSlot calls resolveOwner; R→M from synchronized Registry cleanup calling ItemStatusManager.clearOwner. This is a confirmed monitor graph cycle, but runtime deadlock has not been reproduced. Direct M↔R inversion also remains.
+
+Additional state-lock domains: ItemOwnerMigration writes owners under its own class monitor; ItemManagerPersistence capture/restore reads/writes owners and nextInstanceId under Persistence monitor P; Trace logSlot reads owners under T. These do not protect canonical shared state with M.
+
+New detailed audit: [expanded lock graph](audits/ITEMMANAGER_EXPANDED_LOCK_GRAPH_2026-11-27.md). Next: audit R→T callsites, complete M/R/T/P lock graph, test model with T/P, then propose implementation. No production Smali changes, DEX/APK/runtime testing.
