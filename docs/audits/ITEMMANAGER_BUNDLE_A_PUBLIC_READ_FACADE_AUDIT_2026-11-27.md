@@ -8,6 +8,8 @@ Exact scan against `EK ENB 3.0_src(5).zip`, SHA-256 `94fb95d679b70da9dac39913279
 - `resolveOwner(Object)`: 26 direct callers — ItemStatusManager canonical methods, bridges, debug logging, seed, TraceDiagnostic, ForgeTooltipDiagnostic.
 - `findBoundObject(Object,int)`: 1 direct caller — ItemManagerPhysicalResolver.getPhysicalItemId.
 
+**Correction:** `getOwner` is not a pure read; it is lookup-or-create for `OwnerToken`. M-first serialization must preserve stable token creation/reuse. The model now includes this identity check.
+
 ## Why public read facades are necessary
 The first M-first cleanup design releases Registry R while canonical clear runs under M, then reacquires R to remove owner keys. Existing public R-only reads could observe transitional states:
 - clearOwner: owner key/binding still present while canonical records are already cleared.
