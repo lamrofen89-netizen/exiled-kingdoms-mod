@@ -661,3 +661,10 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Container has JDK21 but no D8/DX/Smali/Baksmali/Apktool. Java-to-DEX/disassembly cannot be performed here. Exact user toolchain used for existing Forge port is not documented/recovered.
 - Production integration remains deferred until lifecycle M-first contract, clean Load reset, owner membership guards, cleanup/seed races and swap semantics are accepted.
 - Details: [Java-to-DEX readiness audit](audits/ITEMMANAGER_JAVA_TO_DEX_READINESS_2026-11-27.md). No production changes/build/runtime tests.
+
+
+## 44. Cold-start package generated — 2026-11-27
+
+- Local handoff archive: `ItemManager_ColdStart_2026-11-27.zip`, SHA-256 `2073ee73e93ff9105c2febbb9c9908ec9fa57f28ff8f1fee045d36a7d4472bba`; ZIP integrity PASS; 5.6 MB.
+- Contains README_START, exact current source archive, verified IMJ8 v2 prototype, and the lifecycle/lock/legacy-load/owner-binding/physical-reconciliation/transfer policy model archives needed to resume without relying on this dialogue.
+- It is a research handoff archive, not a production patch. No APK or proprietary game assets beyond the user-supplied Smali source archive.
