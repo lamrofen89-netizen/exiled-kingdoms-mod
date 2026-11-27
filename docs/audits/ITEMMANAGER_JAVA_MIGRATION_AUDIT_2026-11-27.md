@@ -126,7 +126,7 @@ Start Phase IM-J1 by defining the Java state model and adapter contract, then cr
 
 ## IM-J1 state-core prototype update — 2026-11-27
 
-A first isolated Java prototype was created in `java-migration/src/net/fdgames/mod/itemmanager/ItemManagerStateCore.java` with smoke tests in the corresponding test folder. It models weak owner keys, explicit identity eligibility, read/create mismatch behavior, status CRUD/expiry, clear, move, swap, transfer and reset. The tests passed **25 checks** with `javac -source 8 -target 8`. This remains a prototype and is not connected to the production Smali ItemStatusManager. Persistence, owner resolution, physical validation, cross-owner validated transfer, complete snapshot compatibility and public facade integration are not implemented.
+A first isolated Java prototype was created in `java-migration/src/net/fdgames/mod/itemmanager/ItemManagerStateCore.java` with smoke tests in the corresponding test folder. It models weak owner keys, explicit identity eligibility, read/create mismatch behavior, status CRUD/expiry, clear, move, swap, transfer and reset. The tests passed **30 checks** with `javac -source 8 -target 8`. This remains a prototype and is not connected to the production Smali ItemStatusManager. Persistence, owner resolution, physical validation, cross-owner validated transfer, complete snapshot compatibility and public facade integration are not implemented.
 
 ### Semantic correction and expanded test coverage
 
