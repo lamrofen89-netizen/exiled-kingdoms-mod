@@ -509,7 +509,7 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 
 ## ItemManager Java migration continuation — 2026-11-27
 
-- Exact source upload `EK ENB 3.0_src(5).zip`: SHA-256 `94fb95d679b70da9dac767630e240e2d658cdd213f91947da9c612ff5b9380e9`; ZIP CRC passed; 5,004 entries; 4,781 Smali files.
+- Exact source upload `EK ENB 3.0_src(5).zip`: SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`; ZIP CRC passed; 5,004 entries; 4,781 Smali files.
 - Exact ItemStatusManager/ItemOwnerRegistry API and existing classes2 adapters audited.
 - Confirmed structural lock inversion: synchronized ItemStatusManager paths resolve Owner through synchronized Registry (M→R), while Registry cleanup paths call synchronized ItemStatusManager.clearOwner (R→M). Runtime deadlock not reproduced; threading context/exposure remains unknown.
 - Existing Move/Clear/Swap adapters rely on ItemStatusManager callers holding the class monitor; they are not standalone lock boundaries.
