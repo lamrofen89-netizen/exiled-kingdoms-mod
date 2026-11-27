@@ -14,3 +14,11 @@ The Java source kit was updated:
 - SHA-256: `c3c3e56a6fff9a8443c990cf8adb6a0d43175010caa43a87ec135ea3dc6191b3`.
 
 The Java adapter remains a migration candidate, not a production Java DEX. The working Smali implementation is the user's current installed baseline. The intended next milestone is a reproducible Java-to-DEX build on the user's Windows PC, then exact APK DEX-slot verification before integration.
+
+
+## Java → Smali pipeline update (2026-11-27)
+
+The migration direction is clarified: Java remains the primary module source, while generated Smali is the integration artifact for the current Apktool M workflow. DEX is only a temporary conversion format in this pipeline, not a required deliverable.
+
+Prepared clean kit: `ItemManager_IMJA3_MoveSlot_JavaSource_SmaliPipeline.zip` (SHA-256 `2537a137a07d93e062e708472d66ebd6cb994ff41df08c2326d54ae3d43eb8b1`). It includes Windows and Termux Java→class→temporary DEX→baksmali scripts, README, Java source and tests; generated build outputs excluded. Java test harness: **7 checks PASS**. Shell syntax checked. D8/baksmali end-to-end conversion is not validated because those tools are not installed in this environment. No generated Smali, APK build, injection, install or runtime test has occurred.
+
