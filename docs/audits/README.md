@@ -46,3 +46,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Owner Binding and Rebind Audit — 2026-11-27](ITEMMANAGER_OWNER_BINDING_REBIND_2026-11-27.md) — caller identity schemes, Registry rebind hazard and lifecycle cleanup; 12 Python model tests PASS, no production changes.
 
 - [ItemManager Legacy Save Load — Stale Static State Audit — 2026-11-27](ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md) — exact Serializer/restore lifecycle and potential cross-save contamination on null/unknown ItemManagerData; 10 Python model tests PASS, no production changes.
+
+- [ItemManager Lifecycle State Matrix — 2026-11-27](ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md) — Save/Load/New Game state domains, legacy/unknown restore, stale old-object bindings, New Game reset interleaving; 12 Python model tests PASS, no production changes.
