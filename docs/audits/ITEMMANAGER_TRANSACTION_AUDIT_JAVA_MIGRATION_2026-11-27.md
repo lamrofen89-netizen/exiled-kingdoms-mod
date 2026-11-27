@@ -323,3 +323,30 @@ Review API edge cases and operation-specific failure policies, then prototype va
 - JDK 21 compile and both suites: TransferCore 25 PASS; StateCore 51 PASS.
 - Updated archive SHA-256: `b833f8291368a3c32c492f4e5f0db1d901b6487667eae6ab06cb66b1e6af5007`.
 - Still isolated research prototype; no integration, DEX, APK, or runtime testing.
+
+
+## IMJ5 Java Transfer Core — structured validated swap prototype (2026-11-27)
+
+Created archive `ItemManager_TransferCore_IMJ5_Prototype.zip`, SHA-256 `e099a6fbfa37d9e95e45dba854c62960a631713251b0f3aa7ef7814c224175c4`. This extends IMJ4 strict move with structured `swapValidated`.
+
+### Swap API
+- `BOTH_RECORDS_MOVED`: both identity records matched and moved.
+- `SOURCE_RECORD_MOVED`: source record matched; destination record mismatch/absent.
+- `DESTINATION_RECORD_MOVED`: destination record matched; source record mismatch/absent.
+- `NO_RECORDS_MATCHED`: no identity records matched expected IDs; existing mismatches cleared as in current validated swap semantics.
+- `INVALID_ARGUMENT`: null owner, invalid slot/expected ID, or same-owner same-slot.
+
+The underlying state method is synchronized and performs record removal/move atomically across identity maps. Same-owner and cross-owner swaps tested. Matching ItemRecord objects move unchanged, so InstanceId and status map follow identity. Mismatched records are cleared, matching current Smali behavior; no physical mutation or rollback is included.
+
+### Test results
+- TransferCore test: 42 PASS.
+- StateCore regression test: 51 PASS.
+- Total: 93 PASS.
+- JDK 21 `javac -Xlint:all`: PASS.
+- ZIP integrity: PASS, 33 entries.
+- SHA-256 above.
+
+No DEX conversion, Smali integration, APK build, or runtime testing. Prototype is research-only.
+
+### Next audit focus
+Review swap policy against actual Hero Equip callsite argument derivation and ensure the API parameter names/documentation clearly encode expected record IDs versus post-mutation physical slot IDs. Then edge-case fuzz/static test null/empty records, same Owner, mismatched IDs and preservation invariants before integration planning.
