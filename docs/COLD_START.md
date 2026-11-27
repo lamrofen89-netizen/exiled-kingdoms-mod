@@ -636,3 +636,11 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Model ZIP: `ItemManager_GroundLootStaleBind_Model_2026-11-27.zip`, SHA `01962de980725f94058926d71ec40627cc20a8cfdad48d0d8e6d8667d54bf2ac`; ZIP PASS; **8 checks PASS**.
 - Simulates Ground Loot owner key `CurrentLevel:uniqueID`, `GameLevelData.C()` owner cleanup + lastID reset, then new Loot and conditional stale old Loot binding. Both physical objects can share token; generic Registry bound-object resolution can be ambiguous. Current-list membership guard rejects stale object in model.
 - No source callsite passing old Loot after reset was demonstrated. Conditional static risk, not runtime reproduced. Details in [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md).
+
+
+## 41. Live-membership validator API availability — 2026-11-27
+
+- Exact existing read-only APIs: `GameData.O()` current global GameData; `Party.b(String)` NPC by spawn_id; `GameLevelData.r()` current MapContainer list; `GameLevelData.t()` current Loot list. These can validate object identity without creating state.
+- `GameData.d(String)` WorldContainer is lookup-or-create and creates/inserts on miss. It is not a safe validator. The backing `worldContainers` list is private; a read-only helper is needed for stale-object validation.
+- Lost Inventory current fields are `GameData.lostBackpack` and `lostEquipment`; recovery bridges capture old objects, so guard must allow explicitly captured recovery transaction objects.
+- Detailed API matrix appended to [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes/runtime tests.
