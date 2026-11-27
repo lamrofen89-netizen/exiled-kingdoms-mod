@@ -882,3 +882,10 @@ Static checker v2: 85 targeted methods, 0 errors (registers, p-register bounds, 
 Checkpoint ZIP SHA-256: `28f9a84fdb3b5a77c68a670f3045666e3ffa6833a8e801e0f8e2afceb2a17160`. **Not installable and not a final Bundle A patch.** No Smali assembly, Apktool build, installation, or runtime tests have occurred.
 
 Next: finish remaining Bundle A diagnostics/concurrency review and caller scan, then produce one final patch ZIP containing only changed Smali files. Do not revert to broad exploratory audits unless a concrete implementation blocker is found.
+
+
+## Bundle A implementation checkpoint revision 2 — 2026-11-27
+
+Checkpoint now contains eight changed Smali files, including removal of the dormant ForgeTooltipDiagnostic synchronized monitor. Static checker v2: 87 targeted methods, 0 errors. Facade acceptance 32 PASS; cleanup model 12 PASS; migration/persistence interleaving suite 24 tests PASS after updating the capture-status alias expectation to detached-copy behavior; internal helper caller matrix 16 entries / 0 mismatches; ZIP integrity PASS.
+
+Checkpoint ZIP SHA-256: `19b83f22553ca8d0b12ec4cd6ed8f3e5b006eac453b9702f2d6eb1c95ed610c2`. This remains local implementation checkpoint, not installable/final Bundle A. No Smali assembly, APK build, install, or runtime test.
