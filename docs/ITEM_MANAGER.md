@@ -165,3 +165,12 @@ The current supplied Smali archive confirms that Ground Loot already participate
 For read-only Forge display, pass the bound `Items` object from `Loot.h()`, the selected physical slot and the itemId read from that same slot to `ForgeUpgradeData.getLevel()`. Revalidate `items.d(slot) == itemId`. If the owner is not yet bound, display level 0; do not create an owner token or InstanceId from a tooltip read.
 
 This finding is tied to SHA-256 `123481802b6785bb90f4f85cb3bfb62dcb730df90e03dea8920a9db77ea0fa50`. Static source inspection only; no Smali edits or runtime test were performed.
+
+
+## ItemManager transaction contract / Java migration preparation — 2026-11-27
+
+Current static transaction matrix, lifecycle audit and Java migration boundaries are documented in [the 2026-11-27 transaction audit](../audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md). This pass did not modify Smali or claim APK/runtime validation.
+
+Key findings: validated transfers preserve the existing ItemRecord and source record on failure; TAKE ALL and Container transfer lifecycle appear to reset correctly; exact destination capture in TAKE ALL still needs duplicate-itemId/call-order verification; Drop diagnostic not-found/unavailable branches may leave static active state until a later terminal reset. These are research risks, not confirmed runtime bugs.
+
+Next: finish the physical mutation/identity ordering and operation-specific failure policies for remaining bridges, then finalize the Transaction Contract before implementing Java Transfer/Core.
