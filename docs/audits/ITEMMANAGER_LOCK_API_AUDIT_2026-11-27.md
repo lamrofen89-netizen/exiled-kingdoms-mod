@@ -182,3 +182,17 @@ The two-phase cleanup model was updated so bind follows the candidate global ord
 - Diagnostics should take safe snapshots under the corresponding locks, sequentially, without holding R while acquiring M.
 
 This remains a design proposal. A complete lock graph/callsite review and deterministic race tests are required before patching.
+
+
+## Callsite/lifecycle review — shared map accesses
+
+- `ItemManagerSaveBridge.beforeSave` binds Hero/Companion owners and then calls Persistence capture. `afterLoad` restores Persistence data first, then binds party, syncs Hero, and binds current level Ground Loot.
+- Serializer load/save hooks are in `Helpers/Serializer.smali`; the load method `Serializer.a(II)V` is not declared synchronized. Its scheduling/thread context is not established here.
+- New Game path `GameData.a(PlayerCreation,int)` calls `ItemStatusManager.resetForNewGame()` then `ItemOwnerRegistry.resetForNewGame()`, sequentially; neither call holds the other class monitor across the call. This is not itself a nested M/R lock inversion, but concurrency with restore/cleanup remains untested.
+- Ground Loot reset `GroundLootBridge.resetAll` calls Registry `clearOwnerType("GROUND_LOOT")`. Loot destruction uses `unbindItems`. Both are direct cleanup paths to convert to detach-under-R, clear-under-M.
+
+### Migration/bind candidate
+
+To preserve bind atomicity while standardizing the map lock, the candidate is **M→R**: the non-synchronized public `bindItems` wrapper acquires ItemStatusManager.class first; under that lock it performs legacy-record migration and enters a small synchronized Registry helper to canonicalize the token and bind the physical object. It must not begin by holding R and then acquire M. This is a design only; exact method signatures, register budgets and weak-map behavior need a separate implementation review.
+
+Persistence capture/restore should protect canonical state with M rather than its own class monitor. Restore must enter M then Registry getOwner (M→R). Diagnostics should snapshot the manager state under M and Registry maps under R separately, avoiding simultaneous locks. No changes made.
