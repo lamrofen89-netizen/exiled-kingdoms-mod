@@ -919,3 +919,9 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 
 - Source scan: 19 methods reference ItemStatusManager.owners, 6 reference nextInstanceId. External direct readers: Persistence, Migration, LifecycleDiagnostic, MigrationDiagnostic, TraceDiagnostic, classes2 Move/Swap adapters.
 - Private getRecord has 9 callers, all static synchronized Manager methods. Move/Swap adapters each have exactly one caller from synchronized Manager transaction methods, so they already run under M; no separate lock injection planned.
+
+
+## Diagnostic I/O lock scope — 2026-11-27
+
+- VerifyDiagnostic.probe currently runs from Registry.bindItems while R held; performs reflection + file log. Candidate move outside R/M.
+- Source scan: ItemStatusManager 12 synchronized methods log; Registry 4 synchronized logging methods; Seed 1; Persistence 2; Trace 4. Bundle A should prioritize lock inversions and live canonical diagnostic traversal. Small boundary marker I/O under M may remain as a temporary latency risk, not a lock-order risk; track separately.
