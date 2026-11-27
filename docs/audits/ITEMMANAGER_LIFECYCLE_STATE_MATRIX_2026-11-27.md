@@ -158,3 +158,20 @@ Static source review of Companion creation, bag lazy initialization, binding and
 No live companion owner-ID rebind or bag replacement path was demonstrated. Stable `spawn_id` is the canonical companion owner key. Retaining records when active companion changes is consistent with the roster-based owner design. Existing weak bindings for old NPC/bag objects can coexist with new objects sharing the same spawn_id; this is a stale-object consideration, but the physical resolver's companion lookup searches the live Party roster rather than relying on arbitrary WeakHashMap iteration.
 
 No production changes, DEX/APK build or runtime tests.
+
+
+## Lifecycle lock-contract refinement — 2026-11-27
+
+The candidate combined reset order M→R→S is **not safe with the current ContainerIdentitySeed implementation**: its static synchronized `seed` holds S while calling Registry resolveOwner (R) and Manager getInstanceId (M). The R and M calls are sequential, but S remains held across both; a reset holding M and waiting for S could deadlock with seed holding S and waiting for M.
+
+Refined candidate:
+
+- M is the canonical state/lifecycle gate.
+- Registry state changes that touch canonical records use M→R. Registry cleanup must not call M while holding R.
+- Seed operations acquire M first, perform owner resolution/record seeding, then acquire S briefly for cache bookkeeping. No S→M/R.
+- New Game/reset can use M→R→S only after seed has been changed to obey the same hierarchy.
+- Trace, Persistence and Migration stop using independent monitors for canonical-state access; diagnostics snapshot instead of nested reads.
+
+Graph model: `ItemManager_LifecycleLockContract_Model_2026-11-27.zip`, SHA `82e758692d0f205d45f7ddf428d911746851ff7c9d4a35c3d31346bfc5732d46`; ZIP PASS; 12 checks PASS. Graph-only, not runtime proof.
+
+No implementation. Exact seed-once cache behavior and races must be modeled with the two-phase cleanup model before any reset patch.
