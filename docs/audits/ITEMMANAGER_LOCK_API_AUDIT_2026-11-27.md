@@ -1,0 +1,123 @@
+# ItemManager Java migration: exact Smali lock/API audit — 2026-11-27
+
+## Source archive
+
+- User upload: `EK ENB 3.0_src(5).zip`
+- SHA-256: `94fb95d679b70da9dac767630e240e2d658cdd213f91947da9c612ff5b9380e9`
+- ZIP CRC: passed
+- Entries: 5,004
+- Smali files: 4,781
+- Roots: `smali/`, `smali_classes2/`
+- This archive matches the source hash already documented in the Java migration audit; the filename is a later upload name.
+
+## Exact production API and state
+
+Verified in the archive:
+
+- `ItemStatusManager.owners`: existing `WeakHashMap` keyed by canonical Owner objects.
+- `ItemStatusManager$ItemRecord`: existing nested Record descriptor.
+- `ItemOwnerRegistry.owners`: canonical OwnerToken map.
+- `ItemOwnerRegistry.itemsOwners`: weak physical-object-to-Owner binding map.
+- `OwnerToken` descriptor: `Lnet/fdgames/mod/ItemOwnerRegistry$OwnerToken;`
+- Existing adapters in `smali_classes2`: `ItemManagerMoveSlotAdapter`, `ItemManagerClearSlotAdapter`, `ItemManagerSwapSlotAdapter`.
+
+The Java Core must continue to operate on the existing `ItemStatusManager.owners` and existing `ItemRecord` references. No second registry, Record type, counter, or copied state is acceptable.
+
+## Confirmed synchronized method contracts
+
+`ItemStatusManager` uses static synchronized methods (class monitor), including:
+
+- `getInstanceIdIfExists(Ljava/lang/Object;II)J`
+- `getRecordIfExists(Ljava/lang/Object;II)Lnet/fdgames/mod/ItemStatusManager$ItemRecord;`
+- `getRecordAtSlot(Ljava/lang/Object;I)Lnet/fdgames/mod/ItemStatusManager$ItemRecord;`
+- `getInstanceId(Ljava/lang/Object;II)J`
+- `setStatus(Ljava/lang/Object;IILjava/lang/String;JJ)V`
+- `clearSlot(Ljava/lang/Object;I)V`
+- `clearOwner(Ljava/lang/Object;)V`
+- `swapSlots(Ljava/lang/Object;II)V`
+- `moveSlot(Ljava/lang/Object;II)V`
+- cross-owner swap/transfer and validated transfer methods.
+
+`ItemOwnerRegistry` also uses static synchronized methods, including:
+
+- `getOwner(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;`
+- `bindItems(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;`
+- `resolveOwner(Ljava/lang/Object;)Ljava/lang/Object;`
+- `findBoundObject(Ljava/lang/Object;I)Ljava/lang/Object;`
+- `clearOwner(Ljava/lang/String;Ljava/lang/String;)V`
+- `unbindItems(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;)V`
+- `clearOwnerType(Ljava/lang/String;)V`
+
+## Finding: structural lock-order inversion
+
+### Order A — ItemStatusManager → ItemOwnerRegistry
+
+Multiple `ItemStatusManager` methods are synchronized and call synchronized `ItemOwnerRegistry.resolveOwner`. Exact examples:
+
+- `clearSlot`: manager monitor is held, then `resolveOwner` is called.
+- `clearOwner`: manager monitor is held, then `resolveOwner` is called.
+- `moveSlot`, `swapSlots`, `transferSlot`, `swapSlotsAcrossOwners`, `swapSlotsAcrossOwnersValidated`, and `transferSlotIfMatches`: resolve canonical Owners through Registry while the manager class monitor is held.
+
+This creates the lock order **M → R** (`ItemStatusManager.class` → `ItemOwnerRegistry.class`).
+
+### Order B — ItemOwnerRegistry → ItemStatusManager
+
+Registry methods are synchronized and call synchronized ItemStatusManager methods:
+
+- `clearOwner(ownerType, ownerId)` calls `ItemStatusManager.clearOwner(token)`.
+- `unbindItems` calls `ItemStatusManager.clearOwner(token)` when the last physical binding for the token is removed.
+- `clearOwnerType` calls `ItemStatusManager.clearOwner(token)` while iterating canonical Owners.
+
+This creates **R → M** (`ItemOwnerRegistry.class` → `ItemStatusManager.class`).
+
+### Assessment
+
+This is a **confirmed structural lock-order inversion**, not a confirmed runtime deadlock. If two threads concurrently enter opposite paths, the classic deadlock is possible. The inspected bridge callsites include GroundLoot reset/destruction and LostInventory identity cleanup. Whether these calls are all confined to the main game thread is not established by this archive pass.
+
+Do not dismiss this merely because current gameplay is usually main-threaded; verify thread/call context or eliminate the inversion before integrating a Java transaction layer that adds more synchronized work.
+
+## Safe remediation options to investigate (not implemented)
+
+1. **Split Registry cleanup into two phases.** Under Registry monitor, identify/copy canonical OwnerTokens and mutate Registry maps; release the monitor; then call ItemStatusManager cleanup. Must preserve binding-count and map-removal semantics, and handle races between phases.
+2. **Define one global lock order.** Requires changing all relevant paths so no method enters Registry while holding ItemStatusManager monitor and no Registry path calls ItemStatusManager while holding Registry monitor. This is broader and more invasive.
+3. **Use a shared explicit lock.** Potentially cleaner, but requires a carefully designed migration of both maps and all callsites. Do not introduce an additional lock without proving it covers all access and does not leave existing synchronized methods as a competing lock regime.
+
+Option 1 is likely the narrowest candidate, but it needs race analysis and tests before Smali changes.
+
+## Transaction adapters
+
+The existing adapters mutate the live owner map directly and are called from synchronized ItemStatusManager transaction methods:
+
+- `ItemManagerMoveSlotAdapter.moveSlotRecord` removes source key and inserts the same reference at destination.
+- `ItemManagerSwapSlotAdapter.swapSlotRecords` exchanges references, including empty-slot cases.
+- `ItemManagerClearSlotAdapter.removeSlotRecord` removes the exact key.
+
+They are not standalone synchronization boundaries. Their correctness currently relies on callers holding the ItemStatusManager monitor.
+
+## Java prototype validation correction
+
+The original v2 swap-safety ZIP did not include its compile-only `ItemStatusManager` stub despite README instructions. This was caught during independent reproduction.
+
+- Compiling v2 with the stub from the baseline prototype: PASS.
+- Running `ItemManagerTransactionCoreTest`: **307 checks PASS**.
+- Corrected verified ZIP now includes the compile-only stub and README accurately reports 307 checks.
+- Corrected ZIP SHA-256: `b9088ba31dec1b8bbffc1706ac96e48d174177ad35c469a054748ff5655079fa`.
+
+The stub must not be included in APK/DEX output.
+
+## Integration status
+
+- Exact Smali API: verified statically.
+- Lock inversion: confirmed structurally; runtime deadlock not reproduced.
+- Java v2 test suite: 307 PASS, reproduced independently.
+- DEX conversion: not verified.
+- APK build/install/runtime: not performed.
+- No production Smali files modified.
+
+## Next
+
+1. Inspect threading context for `GroundLootBridge.resetAll`, `onLootDestroyed`, LostInventory clear/unbind and Player cleanup.
+2. Design and test a two-phase Registry cleanup that removes R→M nesting while preserving canonical token and weak-binding semantics.
+3. Add deterministic concurrency tests for owner cleanup versus resolve/transaction paths.
+4. Re-run exact production descriptors/register constraints after the design is settled.
+5. Only then prepare a narrow Smali patch and test with the user's Apktool M toolchain.
