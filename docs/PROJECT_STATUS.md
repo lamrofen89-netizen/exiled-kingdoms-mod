@@ -484,3 +484,9 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 - Corrected integration architecture: preserve production ItemStatusManager.owners, ItemRecord descriptor, ItemOwnerRegistry and InstanceId counter. Java helper operates directly on canonical maps/record references and synchronizes on ItemStatusManager.class.
 - 55 PASS (25 functional + 30 concurrency); JDK21 lint and ZIP PASS.
 - No DEX, Smali, APK or runtime integration.
+
+
+## Java-to-DEX / migration scope
+- JDK21 local compile is available; D8, dx, Apktool, smali, baksmali are not installed in this environment. DEX conversion is not yet validated.
+- Official D8 standalone conversion route documented: Android SDK Build Tools 28.0.1+ (https://developer.android.com/tools/d8). Java2Dex is a possible on-device candidate but untested (https://github.com/ModderTools/Java2Dex).
+- Latest Smali scan: 11 `transferSlotIfMatches` invocation sites across 9 files; central facade is the narrow migration target. Must preserve trace/debug diagnostics and add exact physical destination proof.
