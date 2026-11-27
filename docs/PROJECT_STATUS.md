@@ -858,3 +858,12 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 
 - Added offline Bundle A–D implementation sequence.
 - ZIP SHA-256 `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`, integrity PASS.
+
+
+
+## ItemManager canonical diagnostic reader audit — 2026-11-27
+
+- [Canonical Diagnostic Readers](audits/ITEMMANAGER_CANONICAL_DIAGNOSTIC_READERS_2026-11-27.md) enumerates direct map/counter readers.
+- `ItemManagerLifecycleDiagnostic.dump` is unsynchronized and traverses Registry + Manager canonical maps/statuses and physical Items. Callers: Main Menu, LoadGame, Persistence restore. Mixed snapshot/concurrent iteration risk is source-supported.
+- `ItemOwnerMigrationDiagnostic.dump` uses Mi but not canonical M; `ItemManagerTraceDiagnostic.logSlot` holds T while resolving Registry R; Move/Swap adapters are called under synchronized Manager methods.
+- Candidate diagnostics deep-copy under M and Registry under M→R, then physical evidence/logging after release. Static only; no production changes/tests.
