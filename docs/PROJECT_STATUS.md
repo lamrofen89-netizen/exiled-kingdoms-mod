@@ -844,3 +844,11 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 
 - Added offline Lifecycle Lock Contract and Patch Hook Checklist docs.
 - ZIP SHA-256 `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`, integrity PASS.
+
+
+
+## ItemManager atomic implementation bundle sequence — 2026-11-27
+
+- [Implementation Bundle Sequence](audits/ITEMMANAGER_IMPLEMENTATION_BUNDLE_SEQUENCE_2026-11-27.md) defines A (lock-safe canonical foundation, all-or-nothing), B (clean lifecycle boundary), C (owner membership validation), D (IMJ8 transaction Core after A–C and Swap agreement).
+- Bundle A includes Registry/Migration/Seed/Persistence/Trace and canonical diagnostics; partial migration is not safe. Bundle D toolchain-blocked here.
+- No production changes/build/runtime tests.
