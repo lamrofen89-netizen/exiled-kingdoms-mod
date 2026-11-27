@@ -205,3 +205,83 @@ This is a technical proposal derived from the verified seams; it does not approv
 4. What are eligibility, progression, costs, and UI selection rules?
 
 Once those decisions are made, implementation should begin with Java Core unit tests, then the narrow Smali adapter/hook, static checks, build, and user runtime tests.
+
+
+## Rules archive audit — 2026-11-27
+
+### Archive identity
+- User upload: `rules.zip` (31 ZIP entries; includes rules/items.txt and rules/weapons.txt plus localized skill files).
+- SHA-256: `c6993218612736d8b76da1e93648c8e07bc383496fd968b97c0c4c8c34eb793a`.
+- Python ZIP read/integrity inspection performed.
+- Tables analyzed: `rules/items.txt` (1,809 rows), `rules/weapons.txt` (1,217 rows). Item→WeaponStats references: 1,179 matched; no non-empty weaponstats reference was missing.
+- This is the user-supplied data archive; archive-to-game-build compatibility is not independently versioned here.
+
+### Weapon primary typed damage
+Primary `damage_type` codes mapped using the current DamageType enum: `f=Fire`, `c=Cold`, `s=Shock`, `d=Death`, `t=Toxic`, `p=Spirit`. Blank primary type is treated as Normal/default by the weapon data path.
+
+| Primary type | WeaponStats rows |
+|---|---:|
+| Fire | 37 |
+| Shock | 26 |
+| Cold | 23 |
+| Death | 18 |
+| Toxic | 5 |
+| Spirit | 5 |
+| **All typed elemental primary** | **114** |
+| Blank/default primary type | 1,103 |
+| **Total** | **1,217** |
+
+Examples verified from table: Fire — Wand of Scorching A1, Imperial Battlemage Wand A1, Rod of Incineration A2, Staff of Scorching; Cold — Crystallized Wand, First Winter A4, Staff of the Seas; Shock — Tesla Emitter A2, Tesla Rod A2, Relampago; Death — Staff of Dead Kings A5, Tolassian Staff, Ghost Touch; Toxic — Mamba, Coral Snake, Poison Spit, Acid Blast; Spirit — Spirit weapon series, Paladin Longsword, Vindicator. Examples are data labels, not a completeness list.
+
+### Weapon secondary typed damage
+Rows with non-empty `secondary damage`: **700** of 1,217 WeaponStats rows. Secondary type counts:
+
+| Secondary type | Rows |
+|---|---:|
+| Shock | 161 |
+| Cold | 137 |
+| Fire | 130 |
+| Death | 107 |
+| Toxic | 105 |
+| Spirit | 59 |
+| Type missing | 1 |
+| **Total** | **700** |
+
+One anomalous row found: `axe_sword` / `Axe and Sword` has secondary damage 6 but blank secondary type. Do not infer its type; this should be checked against the current parser/game behavior if this weapon is relevant to a feature.
+
+Examples: Scimitar of Flames (secondary Fire 2), Dancing Flame (Fire 7), Icy Wand (Cold 2), Frog Wand (Cold 3), Wand of Storms (Shock 4), Tolassian Wand (Death 3), Acidspitter A1 (Toxic 5), Golden Branch (Spirit 4). Secondary typed damage is common in the data and is a separate component from primary damage.
+
+### Item typed damageBonus
+15 item rows have non-empty `damage_bonus`:
+- 7 with blank type (Normal/default): Dirk, Main Gauche, Hatchet, Toecutter, Bluesteel Dirk, Dirk of the Gambler, Dirk of Betrayal.
+- 8 typed elemental: Shock (Lightning Dirk, Ghostfinger), Fire (Flaming Hatchet, Flaming Dirk, Tarand's Hatchet, Trollboy), Death (Cursed Fang, Main Gauche of Shadows).
+- No Cold/Toxic/Spirit typed item damageBonus entries in this table.
+
+This is the distinct Item-level typed bonus used by off-hand/item damage paths, not WeaponStats primary or secondary typed damage.
+
+### Resistance-bearing item data
+219 item rows have a non-empty resistance vector. Non-zero row counts by element (vectors may contain more than one element, so counts overlap):
+
+| Resistance | Rows with nonzero value |
+|---|---:|
+| Fire | 75 |
+| Spirit | 74 |
+| Shock | 61 |
+| Cold | 57 |
+| Toxic | 39 |
+| Death | 38 |
+
+These counts are per item row, not unique item instances or equip-eligible items. Item eligibility must be checked against item type, attributes and actual equipment logic before designing resistance Forge upgrades.
+
+### Research consequences
+1. Typed primary damage exists in 114 WeaponStats rows; the existing Forge main-hand +N affects these primary typed amounts because damage type is retained through packet creation.
+2. Secondary typed damage is present in 700 rows and is a separate component. It may be a larger potential design surface than primary typed damage, but its application path must be verified and balancing must account for the high prevalence.
+3. Item-level typed `damageBonus` is only present on 15 rows and is predominantly off-hand equipment. Do not conflate it with primary/secondary WeaponStats damage.
+4. Resistance values are widespread across 219 item rows. Upgrade eligibility cannot be inferred from “has resistance”; many rows may be non-equipment, quest, or special items.
+5. These data counts are descriptive. They do not approve any new upgrade formula, level unlock, cost, selection rule, or Forge Level coupling.
+
+### Verification boundary
+- Rules table parsing/counts: Python performed; archive SHA recorded.
+- Data interpretation: mapped type codes to current enum labels; blank type treated as default/Normal according to current data path.
+- Runtime weapon damage and resistance behavior: not tested by this data audit.
+- Build/runtime: not performed.
