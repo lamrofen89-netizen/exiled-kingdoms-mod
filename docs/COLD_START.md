@@ -807,3 +807,9 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 
 - Source-wide scan: 19 methods reference canonical owners; 6 reference nextInstanceId. External readers are Persistence, Migration, LifecycleDiagnostic, MigrationDiagnostic, TraceDiagnostic, and classes2 Move/Swap adapters.
 - `getRecord` has 9 callers, all synchronized ItemStatusManager methods. Move/Swap adapters each have one callsite from synchronized Manager transaction methods; already under M. No extra adapter lock injection planned.
+
+
+## 59. Diagnostic I/O lock scope — 2026-11-27
+
+- VerifyDiagnostic.probe runs under Registry R in bindItems; one-time reflection + file logging. Candidate move outside M/R.
+- Source scan: ItemStatusManager 12 synchronized methods log, Registry 4, Seed 1, Persistence 2, Trace 4. Bundle A focuses lock inversion/live canonical traversal; boundary marker I/O under M may remain as temporary latency risk, not lock-order edge.
