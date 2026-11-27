@@ -956,3 +956,8 @@ A direct field-reference scan of combined baseline+v9 overlay found: Manager own
 Audit: `ITEMMANAGER_BUNDLE_A_CANONICAL_FIELD_ACCESS_COVERAGE_V9_2026-11-28.md`.
 
 Remaining debt is explicit: Persistence physical sampling/logging and Lifecycle/OwnerMigrationDiagnostic live traversal/output still happen under M. These are interim gate-coherent routes, not detached snapshots. No build/runtime validation.
+
+
+## Persistence two-phase capture model — 2026-11-28
+
+A Python model compared old capture filtering with proposed Phase A detached-copy + Phase B physical validation. 500 random generated cases passed: identical include/skip decisions, output records and owner preservation, assuming physical resolver results remain stable between phases. This is model-only; no Smali split is implemented yet. Audit: `ITEMMANAGER_BUNDLE_A_PERSISTENCE_TWO_PHASE_CAPTURE_MODEL_2026-11-28.md`. Next: implement transient Work/Candidate DTOs in Smali and validate statically; keep live ItemRecord/ItemStatus/maps out of detached state.
