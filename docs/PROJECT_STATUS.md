@@ -908,3 +908,8 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - `logSlot` holds T while resolving Registry, reading canonical state and writing log; source T→R and long T-held I/O. `snapshotItems` loops 20 slots and calls it. Debug file writer is unsynchronized.
 - Candidate: Manager detached slot snapshot; separate non-nested T accessor; state-only begin/end helpers returning strings; emit after locks; preserve global grouping semantics in Bundle A pending separate decision. No production changes/build/runtime tests.
 - Audit: `audits/ITEMMANAGER_TRACE_DIAGNOSTIC_CONCURRENCY_2026-11-27.md`.
+
+
+## ForgeTooltipDiagnostic callsite verification — 2026-11-27
+
+- Exact scan found zero direct current-baseline callsites for `ForgeTooltipDiagnostic.logSelection`. Internal method has F→R/M reads, but it is dormant in the source call graph; potential, not active runtime lock edge. Low priority unless caller is added.
