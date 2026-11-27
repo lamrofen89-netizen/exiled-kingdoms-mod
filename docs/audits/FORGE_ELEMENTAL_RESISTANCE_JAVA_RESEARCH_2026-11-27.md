@@ -89,3 +89,40 @@ Not approved or specified yet:
 ## Next action
 
 Obtain/confirm the latest user-provided Smali archive in this working context. Then perform targeted Python inspection of only the audit-listed classes/methods and the newly identified elemental-damage/UI paths. Update this checkpoint with a verification matrix (audit claim → current source location → status → design consequence) before implementation.
+
+
+## Current-source verification — 2026-11-27
+
+### Archive identity
+User source `EK ENB 3.0_src.zip` inspected with Python: SHA-256 `7d75ea397fcf3d5a05855361f559d3ee398b056e29569e02b29fb531455bb4ab`; 5,707,203 bytes; 5,001 ZIP entries; 4,778 Smali files; ZIP CRC/read integrity passed. This matches the project's latest recorded source baseline.
+
+### Audit claims checked against current Smali
+
+| Claim | Current source evidence | Result |
+|---|---|---|
+| Resistance aggregate rebuild | `CharacterInventory.u()V`, lines 2573–2704 | Confirmed: clears aggregate, loops ResistanceType, sums equipped item resistances, stores result. |
+| Off-hand resistance excluded for 2H | Same method, lines 2643–2654 | Confirmed explicit `twohander` guard. |
+| Inventory resistance getter | `CharacterInventory.a(ResistanceType)I` | Confirmed: returns aggregate object's getter. |
+| Hardcoded resistance bypass | `CharacterSheet.a(ResistanceType)I` | Confirmed: hardcoded + effect resistances when hardcoded field non-null; normal branch uses inventory + effects + applicable bonuses. |
+| Raw-resistance curve | `CharacterSheet.a(DamageType)I` | Confirmed current tiers: above 50, above 80, above 110; integer division. |
+| Damage mitigation | `CharacterSheet.a(Damage)I` | Confirmed: non-Normal uses mapped resistance and reduction helper; projectile reduction is afterward. Normal uses separate armor/defense path. |
+| Forge main-hand damage | `CharacterSheet.b(Z)I`, `c(Z)I` | Confirmed inventory-backed branches call `ForgeCombatBridge.getMainhandDamageBonus(sheet)`; hardcoded-weapon branch remains separate. |
+| Primary damage type | `CharacterSheet.a(FIZZ)DamageData`, `WeaponStats.damageType` | Confirmed primary packet keeps the weapon DamageType while amount comes from calculated min/max damage. |
+| Existing Forge Damage can affect elemental primary damage | Primary packet + current Forge main-hand hook | Confirmed consequence: if WeaponStats primary type is elemental, existing Forge +N increases that typed primary damage. This is general Forge Damage, not a dedicated elemental upgrade. |
+| Secondary damage | `WeaponStats.secondary_Damage/secondary_damageType/has_secondary_damage`; CharacterSheet packet builder | Confirmed separate component from primary; existing main-hand Forge level hook is not shown adding to secondary component. |
+| Off-hand typed damage bonus | `CharacterInventory.m()I`, `n()DamageType` | Confirmed Forge level is added to off-hand damageBonus at canonical slot 101; off-hand damageBonusType supplies component type. |
+
+Current DamageType enum labels/order verified: 0 Normal, 1 Fire, 2 Cold, 3 Shock, 4 Death, 5 Toxic, 6 Spirit. The resistance switch matches the six elemental types; Normal remains on armor path.
+
+### Design consequence
+Existing Forge Damage already increases an elemental weapon's primary damage when its weapon DamageType is elemental. A new feature must be distinguished deliberately (e.g. selectable independent typed bonus, secondary-damage enhancement, or adding an element to Normal damage). These are questions, not approved designs. Do not double-count elemental primary damage by adding another bonus without an explicit formula.
+
+### Verification boundary
+- Targeted Python inspection: performed.
+- Archive identity/CRC: PASS.
+- Current resistance aggregation, getter, CharacterSheet resistance and mitigation APIs, weapon data fields and Forge main-hand bridge: static verification performed.
+- Smali assembly/APK build/runtime: not performed.
+- Gameplay formulas and upgrade contract: not approved.
+
+### Next research
+Continue targeted review of Rules.Item/WeaponStats parsing and data semantics, ForgeParameterBridge and tooltip/UI display for primary and secondary typed damage. Then propose Java Core API and minimal Smali integration seams, still without inventing balance.
