@@ -235,3 +235,14 @@ Static follow-up completed on Companion Bag→Hero, Hero→Companion STORE, Grou
 - Transaction Contract draft added to the detailed audit. Java Core should expose validated move/swap results, while physical rollback and clear/preserve-source policies remain caller-specific. Stackables never receive InstanceId records.
 - Details: [transaction audit](audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md).
 - Static-only pass: no Smali patch, APK assembly or runtime validation.
+
+
+## ItemManager transaction audit update — 2026-11-27 (swap + Java Core API draft)
+
+- Validated cross-owner swap audited: synchronized; conditional record moves based on caller-supplied expected post-mutation itemIds; mismatched records are discarded; no physical resolver inside Core method. Caller snapshot/current slot derivation is trusted boundary.
+- Hero Equip order confirmed statically: snapshot → physical mutation → bridge detects changed slot → validated swap → reconcile.
+- Hero Unequip uses legacy `transferSlot`; exact destination slot is passed by game caller, but legacy API does not validate source itemId/destination physical state or return result. Migration debt, not reproduced bug.
+- GrimoireExchangeV5 destination slot pre-capture is statically sound: `Items.b()` first-empty; non-stackable add also first-empty; `Items.i()` only initializes units, no compaction. Stackables merge and identity is cleared.
+- Added Java Transfer/Core API draft: validated move/swap result types, Adapter boundaries, Bridge responsibilities, migration order. Design only, no implementation.
+- Full details: [audit](audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md).
+- No Smali patch, APK build or runtime test in this pass.
