@@ -136,3 +136,12 @@ This removes T→R and the unsynchronized T→owners read. Transaction callers s
 - Verify diagnostic and other non-state diagnostic locks are not held while acquiring M/R.
 
 This remains a design proposal, not a patch. Reentrancy and callsite-held M must be explicitly accounted for before implementation.
+
+
+## Static lock graph model validation
+
+A Python graph check was added as research artifact `ItemManager_LockGraph_Model_2026-11-27.zip`. Result: **12 checks PASS**. It verifies the source-supported current edges (M↔R, M→T, T→R), confirms the current monitor graph is cyclic, and verifies the candidate graph (canonical M state, M→R, no R→M, no T→R, Persistence M-first, Migration under M) is acyclic.
+
+ZIP SHA-256: `a236c5be9c5af12a47bd25e22a7e84ae6d4acfe2fbfd9d898448e8d7dc361dbb`.
+
+This is a static graph assertion only; it does not simulate Java/Android monitors or prove runtime deadlock absence.
