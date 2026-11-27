@@ -678,3 +678,10 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Java compile/lint PASS. **28 deterministic assertions PASS**; 6-worker stress ran 3,000 operations plus invariant PASS. Delayed cleanup race confirmed old-token cleanup does not erase new same-key token. Repeated five runs PASS.
 - Model only. No production code, DEX/APK build or runtime testing.
 - Next: map exact production caller families to the candidate coordinator/owner-validation contract; identify hooks that can enforce membership without rejecting valid creation/load/transfer paths; then prepare implementation files only after this matrix is complete.
+
+
+## Refreshed cold-start package — 2026-11-27
+
+- Archive rebuilt to include lifecycle lock/concurrency model and updated README_START.
+- ZIP SHA-256: `a615df3588a29673caf27aa06379d0eab150a3dd84267a29c4e83641957464e6`.
+- ZIP integrity PASS.
