@@ -431,3 +431,10 @@ Persistence restore holds P, not M, while clearing owners and rebuilding maps/co
 Model ZIP: `ItemManager_Migration_Persistence_Interleaving_Model_2026-11-27.zip`; 21 tests PASS; SHA-256 `bad717ae32cc0d1619cb22ecd6d22b43040005a31ea472171380dccf4077fcbd`. Audit: [Migration/Persistence Interleavings](audits/ITEMMANAGER_MIGRATION_PERSISTENCE_INTERLEAVINGS_2026-11-27.md).
 
 Next: serializer timing, legacy-owner provenance/physical evidence, and deterministic restore/bind/transaction/reset tests. No production Smali changes or APK/runtime tests.
+
+
+## 17. Save timing and bind caller provenance — 2026-11-27
+
+Serializer save path: `beforeSave` immediately precedes `Json.prettyPrint(SaveGameData)` and file write; capture is not queued. Capture aliases each Record.statuses HashMap, so concurrent mutation before/during prettyPrint remains a possible snapshot race (not observed). Load deserializes, performs level setup, then calls afterLoad synchronously in the inspected method; thread context unknown.
+
+Bind caller audit (partial): Hero Player.y0 binds backpack and CharacterInventory to HERO:PLAYER; companion bridge binds equipment Inventory and bag to COMPANION:spawn_id; also NPCBagLootable constructor, Items.ekPurge, GrimoireCompanionGearV5, identity-transfer and reward paths. Legacy migration receives the physical Items/Inventory object and canonical OwnerToken. Full caller timing/physical evidence audit remains open.
