@@ -813,3 +813,8 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 
 - VerifyDiagnostic.probe runs under Registry R in bindItems; one-time reflection + file logging. Candidate move outside M/R.
 - Source scan: ItemStatusManager 12 synchronized methods log, Registry 4, Seed 1, Persistence 2, Trace 4. Bundle A focuses lock inversion/live canonical traversal; boundary marker I/O under M may remain as temporary latency risk, not lock-order edge.
+
+
+## 60. Bundle A facade API map — 2026-11-27
+
+- New audit `audits/ITEMMANAGER_BUNDLE_A_FACADE_API_MAP_2026-11-27.md`: proposed static synchronized Manager facade methods and Registry internal locked API; preserves existing public descriptors. Cleanup semantics correction incorporated. New Game atomicity remains Bundle B. Design-only.
