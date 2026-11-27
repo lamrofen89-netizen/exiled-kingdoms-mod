@@ -498,3 +498,10 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 - Current production transfer allocates absent destination owner map before final commit; IMJ8 design should not allocate maps on failed transaction.
 - Potential real lock-order inversion confirmed statically: ItemStatusManager → ItemOwnerRegistry during transfer vs ItemOwnerRegistry → ItemStatusManager during owner clear/unbind. Runtime reproduction pending; do not assume Java model concurrency tests cover it.
 - IMJ8 prototype source could not be materialized from Library in this session; exact Java API review is still pending. No DEX, integration patch, APK or runtime test.
+
+
+## Additional physical evidence and lock findings (2026-11-27)
+- OwnerToken-based PhysicalResolver generic fallback scans itemsOwners and chooses first matching bound object; multiple live bindings could make physical evidence stale/nondeterministic. Conditional static risk only.
+- Transfer callers already pass exact physical destination object/slot. Central facade should use direct destination evidence adapter rather than resolving an object back from OwnerToken.
+- Lock inversion requires broader normalization; candidate is one shared ItemStatusManager.class monitor for Manager and Registry state, not a facade-only synchronization change. Full callgraph review required.
+- IMJ8 exact source/API, DEX conversion, integration, APK and runtime remain pending.
