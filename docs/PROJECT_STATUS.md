@@ -710,7 +710,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - `GameLevelData.C()` clears Ground Loot identity and resets location `lastID=1`; called from level initialization and map respawn. `GameLevelData.k()` clears Ground Loot before entity lists and is used by New Game and cleanup/reset paths. `k()` does not reset level ID or global InstanceId counter.
 - Reused Ground Loot owner keys after cleanup create a fresh token/empty record set. The lifecycle cleanup is source-consistent; no production defect identified here.
 - New Game M/R/S resets remain separate and non-atomic. Do not add combined reset under a naive lock while R→M inversion remains.
-- Source-derived model: **13 PASS**, ZIP SHA `cd5fe147128314ce335c5ab3014472385a703534abcdd142071efa5396be90f0`, integrity PASS. No production changes, DEX/APK build or runtime tests.
+- Source-derived model: **13 PASS**, ZIP SHA `108a087e53a6f671d65cecc9a3eaa8025bc949958403aaa578212d58713717cc`, integrity PASS. No production changes, DEX/APK build or runtime tests.
 - Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md).
 
 
