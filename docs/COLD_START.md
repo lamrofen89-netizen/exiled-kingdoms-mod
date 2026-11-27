@@ -289,3 +289,12 @@ Current archive field census: direct public-field references exist for ItemRecor
 - Audit: [ItemManager Java DTO/Facade Compatibility Boundary](audits/ITEMMANAGER_JAVA_DTO_COMPATIBILITY_BOUNDARY_2026-11-27.md).
 - Java integration, DEX/Smali assembly, APK build, installation and runtime test are **not done**.
 - Immediate task: design and test the compatibility adapter boundary; only then migrate a low-risk method behind the existing façade.
+
+### IM-JA2 shared-state adapter prototype (2026-11-27)
+
+- A standalone adapter prototype now directly accesses the existing `ItemStatusManager.owners` map and preserves exact `ItemRecord` references; it does not create a duplicate map or InstanceId sequence.
+- Prototyped clear-slot, move-slot and swap-slot record helpers matching the current Smali map mutation semantics. Owner resolution and diagnostics remain the façade's responsibility.
+- Standalone Java compile passed; adapter test: **11 checks PASS**. Test stubs are only compile scaffolding.
+- Prototype archive: `ItemManager_SharedStateAdapter_IMJA2_Prototype.zip` (not installable). GitHub source: `java-migration/prototypes/IMJA2/`.
+- Still not integrated: no production Smali changes, DEX assembly, APK build, install or runtime testing.
+- Next: review the adapter against the exact current facade call paths, then choose one low-risk operation for a real wrapper integration patch. Keep trace/debug logging and owner resolution in Smali unless explicitly migrated and verified.
