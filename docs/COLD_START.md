@@ -947,3 +947,12 @@ Corrected combined scratch v9:
 New audit: `audits/ITEMMANAGER_BUNDLE_A_COMBINED_V5_CORRECTION_V9_CHECKPOINT_2026-11-28.md`.
 
 Remaining: detached Persistence physical validation/output; detached Lifecycle and OwnerMigration diagnostic snapshots; direct canonical-field and lock-route review. v9 remains scratch only.
+
+
+## Canonical field coverage v9 — 2026-11-28
+
+A direct field-reference scan of combined baseline+v9 overlay found: Manager owners 24 references; nextInstanceId 8; Registry owners 8; Registry itemsOwners 9. Runtime external paths are M-first through the reviewed facades; Manager private getRecord's nine callers are synchronized Manager methods. Registry/Seed/Migration/Persistence/Lifecycle/OwnerMigrationDiagnostic/adapter Core paths are facade-gated. Trace logSlotCore route is M->T; Trace begin/end/isOperationActive do not acquire M or traverse canonical maps in the audited methods.
+
+Audit: `ITEMMANAGER_BUNDLE_A_CANONICAL_FIELD_ACCESS_COVERAGE_V9_2026-11-28.md`.
+
+Remaining debt is explicit: Persistence physical sampling/logging and Lifecycle/OwnerMigrationDiagnostic live traversal/output still happen under M. These are interim gate-coherent routes, not detached snapshots. No build/runtime validation.
