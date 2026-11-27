@@ -85,3 +85,7 @@ Targeted Python inspection of the latest source baseline confirmed that current 
 ## Java-first architecture proposal recorded — 2026-11-27
 
 The dated elemental/resistance research audit now contains a no-formula Java-first integration proposal. Candidate resistance seam is the per-equipment resistance aggregation in `CharacterInventory.u()`; candidate typed primary damage seam is after the weapon DamageType is known in primary DamageData construction/calculation; secondary typed damage is a separate component. Existing Forge +N already raises elemental primary weapon damage and must not be double-counted. No formulas or gameplay contract are approved. Actual rules/items data remains missing from this mounted source set.
+
+
+## Rules data audit completed — 2026-11-27
+User-provided `rules.zip` was audited with Python and its SHA-256 recorded in the dated Forge research checkpoint. Current table counts: 114 elemental-primary WeaponStats rows; 700 secondary-damage rows (one has missing type); 15 Item typed damageBonus rows; 219 resistance-bearing item rows. This establishes data coverage only and does not approve upgrade formulas or eligibility. Detailed counts/examples and caveats are in `FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md`.
