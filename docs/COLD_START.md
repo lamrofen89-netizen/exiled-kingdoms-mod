@@ -611,3 +611,12 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Canonical ItemStatusManager records/counter, Registry OwnerToken cache and seed cache therefore survive until another lifecycle path resets/restores them. Weak physical object bindings may GC; canonical owner records/tokens do not automatically disappear with the physical objects.
 - Main-menu Load is a source-supported same-process path. Valid ItemManager v1 restore clears/rebuilds canonical state; New Game resets; legacy/null/unknown restore leaves prior canonical state, strengthening the previously identified conditional stale-state reuse risk.
 - Exact detail appended to [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). Static-only; no runtime stale reuse reproduced, no production changes.
+
+
+## 38. Candidate clean ItemManager state before every Load — 2026-11-27
+
+- Proposed policy: before any ItemManagerData version/null branch, clear canonical records/counter, Registry OwnerToken cache/object bindings and ContainerSeed cache. Valid current-version snapshot then rebuilds state/counter; null/legacy and unknown leave clean baseline rather than prior static data.
+- Main Menu transition does not reset ItemManager; Load UI is same-process, so legacy/null contamination is reachable by source-supported UI flow.
+- Candidate policy model: `ItemManager_LoadResetPolicy_Model_2026-11-27.zip`, SHA `22a902d723284c83da94f9df566091857cf7d75bae880713b01c08e16681846d`; ZIP PASS, **17 checks PASS**.
+- Residual: retained old physical object can be passed to direct bind after reset and rebind to the same stable owner key/current token; generation rejection is not present. Reset-only policy is not a complete stale-object guard. Static model only; no runtime reproduction or production change.
+- Details: [Legacy Load audit](audits/ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md) and [Lifecycle Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md).
