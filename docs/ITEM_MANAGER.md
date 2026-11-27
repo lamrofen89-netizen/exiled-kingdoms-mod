@@ -209,3 +209,14 @@ Static follow-up completed on Companion Bag→Hero, Hero→Companion STORE, Grou
 - Added Java Transfer/Core API draft: validated move/swap result types, Adapter boundaries, Bridge responsibilities, migration order. Design only, no implementation.
 - Full details: [audit](audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md).
 - No Smali patch, APK build or runtime test in this pass.
+
+
+## Latest checkpoint: IMJ4 strict Java Transfer Core prototype (2026-11-27)
+
+- Prototype archive created locally: `ItemManager_TransferCore_IMJ4_Prototype.zip`; SHA-256 `f840445751b6b08da24e87dbd07c86008757b7449b077cfa722c8dec9616de70`.
+- Contains StateCore v3 dependency plus `ItemManagerTransferCore`, `TransferResult`, inherited StateCore test, new transfer test.
+- Strict `moveValidated`: source record/itemId exact; physical destination must exactly match expected item (0/unknown rejects); matching destination record blocks; stale mismatching destination record clears only after exact physical evidence; all failures preserve source; success moves same record, InstanceId/status preserved.
+- JDK 21 compile `javac -Xlint:all` PASS; transfer checks 19 PASS; StateCore checks 51 PASS.
+- Not integrated: no Smali/DEX/APK build or runtime test. Core does not handle physical mutation/rollback, stackables, Owner canonicalization, hooks.
+- Audit updated with prototype design and results. Next: edge-case review, then validated swap API with structured results; integration remains deferred until static acceptance.
+- Latest detailed audit: `docs/audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md`.
