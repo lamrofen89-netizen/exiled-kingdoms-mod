@@ -21,3 +21,9 @@ Exact re-read of `ItemOwnerRegistry.clearOwner`, `unbindItems`, `clearOwnerType`
 Do not implement one generic cleanup routine with identical detach semantics. Use Manager facade for M-first lock order, but preserve API-specific behavior. `clearOwner` does not require removing Items bindings. `unbindItems` and `clearOwnerType` have different binding-removal rules. All delayed removal must compare exact Token identity so same-key fresh owners survive.
 
 This is a source-derived correction, not a production patch. No build/runtime test.
+
+## Model validation
+- Model archive: `ItemManager_CleanupSemantics_Model_2026-11-27.zip`
+- SHA-256: `fba3d015e77ef33ba2d9ad3a02fd430180d0c55868def1b7c266587bb06d98ee`
+- ZIP integrity PASS; `python test_cleanup_semantics.py` PASS, 43 deterministic checks.
+- Model only; no production Smali/build/runtime tests.
