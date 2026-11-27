@@ -21,21 +21,15 @@ Current audits and historical records for the Exiled Kingdoms Android/Smali proj
 
 Historical audits must not be silently rewritten. When new evidence supersedes an old conclusion, update the current status documents and add a new dated audit.
 
-
 Current-source note (2026-11-21): the project owner confirms that the ItemManager changes represented in the latest `smali.zip` were already validated in the preceding project conversations. See [source baseline matrix](../SOURCE_BASELINE_MATRIX.md) and [patch change ledger](../itemmanager-audit/PATCH_CHANGE_LEDGER.md). Do not reopen completed patch tests without new evidence.
 
-
 Current-source note (2026-11-21): the project owner confirms that the ItemManager changes represented in the latest `smali.zip` were already validated in the preceding project conversations. See [source baseline matrix](../SOURCE_BASELINE_MATRIX.md) and [patch change ledger](../itemmanager-audit/PATCH_CHANGE_LEDGER.md). Do not reopen completed patch tests without new evidence.
-
 
 - [F-005 RestoreNull / Unknown-Version audit](ITEMMANAGER_RESTORE_NULL_UNKNOWN_2026-11-21.md): prior multi-save legacy-load test recovered and reconciled; one-file cleanup candidate prepared, pending user build/runtime acceptance.
 
-
 - [ItemManager Log 21 final physical consistency — 2026-11-22](ITEMMANAGER_LOG21_FINAL_PHYSICAL_CONSISTENCY_2026-11-22.md): compact closure record for F-016 after save/restore and all-owner physical inventory checks.
 
-
 - [Forge Badge System v1.2 — 2026-11-26](FORGE_BADGE_AUDIT_2026-11-26.md) — all badge contexts user-confirmed working; central equipment literal correction and red badge standard verified in-game; test stage closed.
-
 
 - [ItemManager transaction audit / Java migration preparation — 2026-11-27](ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md): transaction matrix, bridge lifecycle risks, exact-slot capture concerns and Java migration boundary.
 
@@ -48,7 +42,6 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Legacy Save Load — Stale Static State Audit — 2026-11-27](ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md) — exact Serializer/restore lifecycle and Main Menu same-process reachability; current null/unknown contamination plus candidate clean-load reset model (10 + 17 checks PASS separately), no production changes.
 
 - [ItemManager Lifecycle State Matrix — 2026-11-27](ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md) — Save/Load/New Game/Main Menu, Ground Loot and level reset domains, Companion object/bag lifecycle, legacy/unknown restore, owner-specific stale-object binding guard coverage and validator API availability; 12 + 13 + 17 + 8 + 24 model checks PASS in separate models, no production changes.
-
 
 - [ItemManager exact Smali lock/API audit — 2026-11-27](ITEMMANAGER_LOCK_API_AUDIT_2026-11-27.md) — confirmed M/R and M/T/R cycles, shared-state synchronization violations, two-phase cleanup candidate; refined lifecycle contract to M-first with seed S subordinate; graph model 12 PASS, no production changes.
 
@@ -75,3 +68,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager TraceDiagnostic Concurrency Audit — 2026-11-27](ITEMMANAGER_TRACE_DIAGNOSTIC_CONCURRENCY_2026-11-27.md) — global operation nesting, T→R, canonical reads/file I/O under T, unsynchronized writer; candidate snapshot/state-only monitor design.
 
 - [ItemManager Bundle A Facade API Map — 2026-11-27](ITEMMANAGER_BUNDLE_A_FACADE_API_MAP_2026-11-27.md) — proposed Manager synchronized facade methods, preserved external descriptors, Registry internal locked APIs and reset scope.
+
+- [ItemManager Bundle A Facade Caller Review — 2026-11-27](ITEMMANAGER_BUNDLE_A_FACADE_CALLER_REVIEW_V2_2026-11-27.md) — exact caller monitor scan; public bind/cleanup callers have no explicit synchronized/monitor-enter, reentrant paths and exception unwind reviewed; facade model 21 checks PASS (model-only).
