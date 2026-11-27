@@ -477,3 +477,10 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 - TransferCore 102 PASS, StateCore 51 PASS, total 153; javac JDK21 lint PASS; ZIP integrity PASS.
 - Prototype only; not DEX/Smali integrated and not APK/runtime tested.
 - Next: determine supported Android Java/API/DEX toolchain from actual game/build workflow and validate conversion before integration.
+
+
+## IMJ8 architecture checkpoint
+- IMJ8 stateless helper archive SHA-256: `858370c9d8cce649ea2921da437e10d121ee867f6f32edce262441a1474abdb4`.
+- Corrected integration architecture: preserve production ItemStatusManager.owners, ItemRecord descriptor, ItemOwnerRegistry and InstanceId counter. Java helper operates directly on canonical maps/record references and synchronizes on ItemStatusManager.class.
+- 55 PASS (25 functional + 30 concurrency); JDK21 lint and ZIP PASS.
+- No DEX, Smali, APK or runtime integration.
