@@ -527,3 +527,11 @@ GroundLoot serializer follow-up: custom Json field cache walks inherited classes
 - Python transfer-policy model expanded to **15 tests PASS**. It now explicitly models the current Lost Inventory copy identity-failure path (physical destination rollback, false return, source lifecycle replacement) and candidate retain-untracked fallback.
 - ZIP `ItemManager_TransferPolicy_Model_2026-11-27.zip`, SHA `90ada0f6c822c9c6a38bf015906659e46e7258378703ff0314b314e07c4166eb`; ZIP integrity PASS.
 - This is a policy model only, not a game reproduction. No production changes or runtime tests.
+
+
+## 29. ItemManager Owner Binding/rebind audit — 2026-11-27
+
+- Exact source Registry semantics verified: `bindItems` migrates RAW records to the requested canonical OwnerToken, then unconditionally overwrites the object binding. Existing canonical records under a previous token are not migrated. Rebind can orphan old records; no production caller demonstrably changes a live object owner in this audit.
+- Caller families reviewed: Hero, Companion, map/world containers, Ground Loot, Lost Inventory, Hero purge, New Game lifecycle. Map/world containers have explicit mismatch guard. Ground Loot unbinds on destroy. Lost Inventory helper avoids rebinding already canonical objects.
+- Owner Binding Python model: **12 tests PASS**, ZIP integrity PASS, SHA `ec9103df5bf0d2dfb661de7a945f6b95274d5c8c21e80392d341f5e0e0ee6c8a`. Model-only.
+- Details: [Owner Binding and Rebind Audit](audits/ITEMMANAGER_OWNER_BINDING_REBIND_2026-11-27.md). No production changes/runtime tests.
