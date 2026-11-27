@@ -29,9 +29,9 @@ Public Registry `getOwner`, `resolveOwner`, and `findBoundObject` retain exact d
 
 ## Model
 `ItemManager_BundleA_ReadFacade_Model_2026-11-27.zip`
-SHA-256: `5aa897cacb0defe1df5059b34a73f1d3c41142f366a1795b3a5ab91641529328`
+SHA-256: `0f4b8e66c2e6b0a933e8aa467e82b9b9709d0c3f92596702aa14f340d962ea13`
 - ZIP integrity PASS.
-- Python model `PASS checks=13`.
+- Python model `PASS checks=14`.
 - Demonstrates R-only intermediate-state visibility vs M-first serialization for clearOwner, clearOwnerType, and last unbind.
 - Model only; no Java/Smali/Android/game execution.
 
