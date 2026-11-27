@@ -47,8 +47,8 @@ The following bridge families call `transferSlotIfMatches` and preserve source o
 ## Model
 
 Python model archive: `ItemManager_TransferPolicy_Model_2026-11-27.zip`  
-SHA-256: `5009a84c019232ee2226fe45540ff8f2879fefeed72bbb5063084a4eb186b2cf`  
-Tests: **12 PASS**.
+SHA-256: `90ada0f6c822c9c6a38bf015906659e46e7258378703ff0314b314e07c4166eb`  
+Tests: **15 PASS**.
 
 Tests cover strict transfer source validation, destination absent/stale/occupied states, confirmed stale replacement, source-preservation on failure, unconditional overwrite behavior, and validated swap reference-preservation/discard policy. This model validates the modeled API policy only; it is not game runtime testing.
 
@@ -177,3 +177,8 @@ The caller does not retry with an untracked physical copy after that false resul
 No-slot fallback paths do physically add the item and clear source records, and untracked/stale-record paths add physical items directly. The risk is isolated to a failed identity transfer after a successful first add in the tracked non-stackable branch.
 
 Recommended correction candidate: preserve the copy operation's physical result independently from identity transfer. If identity transfer fails, rollback the failed Record commit but retry/retain the physical item as an untracked copy, then clear source maps only after destination physical presence is confirmed. This needs exact failure semantics and a test before production patch.
+
+
+## Lost Inventory copy failure policy model — update
+
+The transfer-policy Python model now includes the exact current copy-failure behavior and a candidate physical-retention fallback. **15 tests PASS**. ZIP SHA-256: `90ada0f6c822c9c6a38bf015906659e46e7258378703ff0314b314e07c4166eb`. The test demonstrates the modeled branch outcome only; it does not reproduce the game. Candidate behavior retains the copied item untracked when strict identity transfer fails, instead of rolling back the physical copy and relying on an ignored false return.
