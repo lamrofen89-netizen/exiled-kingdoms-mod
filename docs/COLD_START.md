@@ -428,7 +428,7 @@ Exact source confirms migration moves nonconflicting ItemRecord references, but 
 
 Persistence restore holds P, not M, while clearing owners and rebuilding maps/counter. A deterministic model interleaving (restore clear → concurrent transaction writes owner map → restore puts same owner map) loses the concurrent write. Source-supported race window, not runtime reproduction. Capture also aliases Record.statuses HashMap rather than copying; save timing impact remains unverified.
 
-Model ZIP: `ItemManager_Migration_Persistence_Interleaving_Model_2026-11-27.zip`; 21 tests PASS; SHA-256 `bad717ae32cc0d1619cb22ecd6d22b43040005a31ea472171380dccf4077fcbd`. Audit: [Migration/Persistence Interleavings](audits/ITEMMANAGER_MIGRATION_PERSISTENCE_INTERLEAVINGS_2026-11-27.md).
+Model ZIP: `ItemManager_Migration_Persistence_Interleaving_Model_2026-11-27.zip`; 24 tests PASS; SHA-256 `930b1290e9f4fcd99be66a5f671ef25fefe99a0f28f0d3ec44853c6b049d465`. Audit: [Migration/Persistence Interleavings](audits/ITEMMANAGER_MIGRATION_PERSISTENCE_INTERLEAVINGS_2026-11-27.md).
 
 Next: serializer timing, legacy-owner provenance/physical evidence, and deterministic restore/bind/transaction/reset tests. No production Smali changes or APK/runtime tests.
 
@@ -438,3 +438,8 @@ Next: serializer timing, legacy-owner provenance/physical evidence, and determin
 Serializer save path: `beforeSave` immediately precedes `Json.prettyPrint(SaveGameData)` and file write; capture is not queued. Capture aliases each Record.statuses HashMap, so concurrent mutation before/during prettyPrint remains a possible snapshot race (not observed). Load deserializes, performs level setup, then calls afterLoad synchronously in the inspected method; thread context unknown.
 
 Bind caller audit (partial): Hero Player.y0 binds backpack and CharacterInventory to HERO:PLAYER; companion bridge binds equipment Inventory and bag to COMPANION:spawn_id; also NPCBagLootable constructor, Items.ekPurge, GrimoireCompanionGearV5, identity-transfer and reward paths. Legacy migration receives the physical Items/Inventory object and canonical OwnerToken. Full caller timing/physical evidence audit remains open.
+
+
+## 18. Direct bind rebind semantics — additional risk
+
+Direct bindItems does not guard owner-token mismatch. It migrates only records keyed by the physical object, not records keyed by the previous OwnerToken. If a bound object is rebound to a different canonical key, old-token records may remain orphaned and the object resolves to the new token. Current stable IDs are intended to prevent this; actual caller rebind not observed. Model added coverage, final **24 tests PASS**, ZIP SHA `930b1290e9f4fcd99be66a5f671ef25fefe99a0f28f0d3ec44853c6b049d465`. Detailed audit updated.
