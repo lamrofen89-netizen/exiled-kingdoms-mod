@@ -312,3 +312,10 @@ Current archive field census: direct public-field references exist for ItemRecor
 - **Not ready to install:** D8 unavailable here; classes3.dex not generated; no Smali assembly, APK build/injection, installation or runtime test.
 - Audit: [IM-JA3 DEX slot correction](audits/ITEMMANAGER_IMJA3_MOVESLOT_DEX_SLOT_CORRECTION_2026-11-27.md).
 - Next: use the corrected `build/build_classes3.bat` with Android SDK D8, inspect the target APK to confirm the slot is free, then continue with integration/build checks.
+
+
+## Current checkpoint: IM-JA3 Java DEX build kit update (2026-11-27)
+
+Latest source archive inspected: `classes.dex` has 4761 Smali files; `classes2.dex` has 18. The MoveSlot adapter is currently integrated as Smali in classes2. Java build kit v2 adds a test batch and makes the D8 batch run the 7 standalone checks before DEX output. Java compile/test PASS; D8 unavailable here, so no classes3.dex/APK integration has occurred. ZIP SHA-256: `c3c3e56a6fff9a8443c990cf8adb6a0d43175010caa43a87ec135ea3dc6191b3`.
+
+Next: run the Java test/build kit on Windows with the Android SDK D8; confirm the actual APK's DEX inventory before injecting anything. Do not replace the working Smali adapter yet.
