@@ -123,3 +123,16 @@ No production changes or runtime tests.
 Most direct clearSlot paths are exact-slot and physically conditioned, or explicitly discard old owner objects after a lifecycle copy. Two pre-removal Hero hooks are intentionally aligned with vanilla first-match removal order but clear before the physical mutation; their failure/exception rollback is not represented. This is a small migration edge to preserve or improve with a post-mutation validated cleanup result.
 
 No production changes or runtime tests.
+
+
+## Ground Drop identity-transfer failure path — follow-up
+
+Additional strict-transfer caller: `DropIdentityDiagnostic.onGroundLootCreated` (despite its diagnostic class name, it performs the identity transfer). The source route is statically traced:
+
+1. `GrimoireGearV5` / `GrimoireCompanionGearV5` / exchange UI captures source slot with `beginDrop`.
+2. `GameLevel.a(x,y,itemId)` creates the Ground Loot object and calls `GameLevelData.a(Loot)`.
+3. `GameLevelData.a(Loot)` binds the new Ground Loot, runs TAKE ALL transfer hooks, then DropIdentityDiagnostic transfer, then fallback identity seed.
+4. DropIdentityDiagnostic scans the new Loot object for the expected itemId and invokes `transferSlotIfMatches(source exact slot → ground slot)`.
+5. The caller removes the original source slot after the Loot creation callback and then calls `finishDrop`.
+
+On strict transfer failure, the new Loot physical item is not rolled back, the source record remains until source removal, and the caller then removes the source physical item. The fallback identity seed runs after the failed transfer. Whether it creates a new InstanceId or another status representation in that failure branch depends on its exact seed eligibility and record state; the likely consequence is identity/status loss or a new identity, but this is not runtime-reproduced. This route joins the weaker post-removal failure group and should be included in the Java adapter failure policy.
