@@ -962,3 +962,11 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Seed and Trace synchronized wrappers will be removed before calling M-first reads. ForgeTooltipDiagnostic is dormant (zero callsites), synchronized F→M potential; redesign before activation.
 - `findBoundObject`: one non-synchronized PhysicalResolver caller.
 - No runtime thread ownership inferred.
+
+
+## Bundle A Registry API split v2 — 2026-11-27
+
+- Exact public descriptors retained; Registry public APIs become unsynchronized forwarding wrappers to M-first Manager facades. Internal Registry methods remain R-only.
+- `getOwner` is lookup-or-create; clearOwner uses separate lookup-only internal to avoid creating tokens during cleanup. `bindItems` migrates before binding installation. unbind and clearType retain source exception/partial-progress semantics.
+- Public reads (`getOwner`, `resolveOwner`, `findBoundObject`) also M-first to hide two-phase cleanup intermediate states. Proposed exact internal descriptors documented in audit.
+- Audit: `ITEMMANAGER_BUNDLE_A_REGISTRY_API_SPLIT_V2_2026-11-27.md`. Design only.
