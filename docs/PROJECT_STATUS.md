@@ -623,3 +623,10 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Three weaker post-removal failure routes identified statically: Ground Loot pickup and Hero→Companion preserve source identity record without destination rollback; Companion→Hero clears source record without destination rollback. Destination physical item can remain without transferred identity if strict transfer fails. No failure reproduced in runtime.
 - Route-specific failure actions should be represented in Java adapter results; do not assume one universal rollback policy.
 - Details in [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production changes or APK/runtime tests.
+
+
+## ItemManager Companion direct swap audit — 2026-11-27
+
+- Companion bag/equipment/quickbar caller paths statically reviewed. Physical selected-item and destination checks exist, and empty destinations clear orphan records. Occupied swaps still exchange Record references without itemId validation.
+- This is a potential stale-record misbinding/reconciliation gap, not a reproduced runtime defect. Candidate Java Core API should use expected physical itemIds and route-specific mismatch policy.
+- Detailed audit: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production changes or runtime tests.
