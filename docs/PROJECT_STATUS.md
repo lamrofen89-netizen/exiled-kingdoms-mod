@@ -1,3 +1,13 @@
+## 2026-11-27 Java migration checkpoint (newer than historical sections below)
+
+- Current source baseline: `EK ENB 3.0_src(1).zip`, SHA-256 `7d75ea397fcf3d5a05855361f559d3ee398b056e29569e02b29fb531455bb4ab`; 5,001 ZIP entries / 4,778 Smali files; CRC passed.
+- ItemManager IM-J1 Java StateCore remains a standalone prototype, not an APK patch. Tests: 51 checks passed in its standalone validation; no DEX/Smali integration or APK/runtime test.
+- DTO/Facade compatibility audit completed. Keep existing Smali `ItemStatusManager`, `ItemRecord`, `ItemStatus` contracts during first migration stage. Existing external references make replacing fields/DTOs or duplicating the state map unsafe.
+- New audit: [ItemManager Java DTO/Facade Compatibility Boundary](audits/ITEMMANAGER_JAVA_DTO_COMPATIBILITY_BOUNDARY_2026-11-27.md).
+- Next: build/test the adapter boundary against the exact existing DTO/state references, then migrate a carefully chosen low-risk operation behind the unchanged façade.
+
+---
+
 # Project status and handoff
 
 **Last consolidated:** 2026-11-21. This is the current handoff snapshot. It distinguishes source inspection, static validation, and user-reported runtime confirmation.
