@@ -683,7 +683,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Refreshed cold-start package — 2026-11-27
 
 - Archive rebuilt to include lifecycle lock/concurrency model and updated README_START.
-- ZIP SHA-256: `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`.
+- ZIP SHA-256: `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`.
 - ZIP integrity PASS.
 
 
@@ -699,7 +699,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Cold-start package refreshed with owner-membership model — 2026-11-27
 
 - Added `ItemManager_OwnerMembershipGuard_Model_2026-11-27.zip` (32 checks) and refreshed lifecycle concurrency model archive.
-- ZIP SHA-256: `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`; integrity PASS.
+- ZIP SHA-256: `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`; integrity PASS.
 
 
 
@@ -714,7 +714,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Cold-start archive refreshed with offline docs — 2026-11-27
 
 - Added offline copies of the Lifecycle Bridge Implementation Plan and Owner Membership Caller Matrix.
-- Archive SHA-256: `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`; ZIP integrity PASS.
+- Archive SHA-256: `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`; ZIP integrity PASS.
 
 
 
@@ -729,7 +729,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Cold-start archive refreshed with lock contract and hook checklist — 2026-11-27
 
 - Added offline copies of exact-source Lifecycle Lock Contract and Patch Hook Checklist.
-- ZIP SHA-256: `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`; integrity PASS.
+- ZIP SHA-256: `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`; integrity PASS.
 
 
 
@@ -738,3 +738,9 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Created [Implementation Bundle Sequence](audits/ITEMMANAGER_IMPLEMENTATION_BUNDLE_SEQUENCE_2026-11-27.md): Bundle A lock-safe canonical foundation (all-or-nothing); Bundle B clean lifecycle boundary; Bundle C owner membership validators; Bundle D IMJ8 Core integration after A–C and Swap semantics.
 - Bundle A cannot be partially deployed because Registry, Migration, Seed, Persistence and Trace lock domains interact. Diagnostics reading canonical state also require snapshot review.
 - Bundle D is blocked by missing D8/DX/Smali/Baksmali/Apktool in this environment. No production changes/build/runtime tests.
+
+
+## Cold-start package refreshed with implementation bundle sequence — 2026-11-27
+
+- Added offline bundle sequence document (A–D, all-or-nothing lock foundation and toolchain gate).
+- ZIP SHA-256: `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`; integrity PASS.
