@@ -78,3 +78,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Bundle A Facade Implementation Blueprint #1 — 2026-11-27](ITEMMANAGER_BUNDLE_A_FACADE_IMPLEMENTATION_BLUEPRINT_1_2026-11-27.md) — exact M-first facade sequences, Registry R-only internals, Migration/Seed/Persistence/Trace splits, diagnostics relocation and acceptance gates; design-only.
 
 - [ItemManager Bundle A Public Read Facade Audit — 2026-11-27](ITEMMANAGER_BUNDLE_A_PUBLIC_READ_FACADE_AUDIT_2026-11-27.md) — exact getOwner/resolveOwner/findBoundObject caller counts and why all public reads must be M-first to hide two-phase cleanup intermediate states; 14 model checks PASS.
+
+- [ItemManager Bundle A Trace Snapshot API — 2026-11-27](ITEMMANAGER_BUNDLE_A_TRACE_SNAPSHOT_API_2026-11-27.md) — exact logSlot field schema and detached M→R snapshot, short T state read, physical sample and output outside locks; diagnostic-only, no production changes.
