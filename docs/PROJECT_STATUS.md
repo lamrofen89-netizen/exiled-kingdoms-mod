@@ -603,3 +603,6 @@ A bound physical object rebound to a different owner key is not migrated from it
 - Merge binds both source/destination, identity transfer and source destruction; cleanup later unbinds.
 - Model 13 tests PASS; ZIP SHA `2f9b756159efd6d50fca190068243348e9459f033c2974428542033c15a63adc`.
 - Unresolved: serializer behavior and reconstruction order for uniqueID/lastID across save/load; lifecycle model does not cover this.
+
+
+GroundLoot serializer stability question narrowed: custom Json includes inherited non-transient/non-static/non-synthetic fields; uniqueID is eligible, lastID eligible. Actual JSON/default-prototype omission and load reconstruction remain unverified. No runtime save file checked.
