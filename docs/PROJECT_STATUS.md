@@ -938,6 +938,6 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 
 - Blueprint #1 added: exact facade sequences for bind, cleanup, Registry internal/public split, Migration, Seed, Persistence, Trace, diagnostics, register/build gates.
 - Critical correction: public Registry reads (`getOwner`, `resolveOwner`, `findBoundObject`) must also be M-first wrappers, not R-only. Exact callers: 2 / 26 / 1. Two-phase cleanup would otherwise expose transitional states to readers. Manager read facade descriptors proposed.
-- Model archive `ItemManager_BundleA_ReadFacade_Model_2026-11-27.zip`, SHA-256 `5aa897cacb0defe1df5059b34a73f1d3c41142f366a1795b3a5ab91641529328`; ZIP PASS; 13 checks PASS. Model-only.
+- Model archive `ItemManager_BundleA_ReadFacade_Model_2026-11-27.zip`, SHA-256 `0f4b8e66c2e6b0a933e8aa467e82b9b9709d0c3f92596702aa14f340d962ea13`; ZIP PASS; 13 checks PASS. Model-only.
 - Dormant ForgeTooltipDiagnostic: zero callsites but synchronized F→M potential if public reads become M-first; review before activation. TraceDiagnostic planned non-synchronized before M.
 - Cold start refreshed. Bundle A remains design-only and all-or-nothing; no production Smali, build, install or runtime test.
