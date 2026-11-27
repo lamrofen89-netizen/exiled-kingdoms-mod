@@ -67,3 +67,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Canonical Diagnostic Reader Audit — 2026-11-27](ITEMMANAGER_CANONICAL_DIAGNOSTIC_READERS_2026-11-27.md) — direct unsynchronized LifecycleDiagnostic/MigrationDiagnostic readers and Trace T→R issue; candidate detached snapshots/logging outside canonical locks.
 
 - [ItemManager Bundle A Exact Lock Patch Design — 2026-11-27](ITEMMANAGER_BUNDLE_A_EXACT_LOCK_PATCH_DESIGN_2026-11-27.md) — file-by-file design for M→R, two-phase Registry cleanup, Migration/Seed/Persistence/Trace/diagnostic changes and Bundle A acceptance gates; design-only, no production edits.
+
+- [ItemManager Bundle A Facade/Monitor Mechanics — 2026-11-27](ITEMMANAGER_BUNDLE_A_FACADE_MONITOR_MECHANICS_2026-11-27.md) — exact source-derived method descriptors/caller counts and Manager facade design to avoid manual monitor-enter/exit; bind, cleanup, migration, seed, persistence, trace and diagnostic routing; design-only.
