@@ -240,3 +240,7 @@ The latest mounted source was verified by targeted Python inspection; source SHA
 
 ### Forge research update — current typed damage/UI data (2026-11-27)
 Targeted source review verified WeaponStats primary/secondary typed damage and proc parser fields; Rules.Item typed damageBonus/resistance; GrimoireGearV5 typed-bonus/resistance presentation; and ForgeParameterCore's limited Armor/Damage preview. The rules/items table is unavailable in the mounted files, so individual weapon data rows remain unverified. No implementation or gameplay design is approved.
+
+
+### Java-first architecture proposal — Forge typed elemental/resistance expansion
+The research audit records provisional Java Core / ItemStatus adapter / thin Smali game adapter boundaries and candidate hooks. No formulas, unlocks, costs, selection schema, or UI decisions approved. Rules/items data archive remains unavailable, so individual weapon records are not yet reviewed.
