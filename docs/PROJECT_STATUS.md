@@ -536,3 +536,11 @@ New exact-source finding: shared `ItemStatusManager.owners` is also accessed dir
 ## ItemManager expanded lock graph — 2026-11-27
 
 New confirmed monitor edges: M→T (synchronized transaction logging), T→R (Trace logSlot resolves Owner), R→M (Registry cleanup). This forms M→T→R→M in addition to direct M↔R. Runtime deadlock not reproduced. Trace logSlot also reads shared owners under T instead of M. Persistence P and migration's own monitor are additional incorrect lock domains for canonical state. Detailed audit: `ITEMMANAGER_EXPANDED_LOCK_GRAPH_2026-11-27.md`. No production edits.
+
+
+## ItemManager broader monitor scan — 2026-11-27
+
+- Synchronized class scan completed for the mod package. Current ItemManager lock cycle remains M↔R and M→T→R→M.
+- No additional cycle involving ContainerIdentitySeed or ItemManagerVerifyDiagnostic was identified in this pass.
+- Candidate Trace split documented: canonical snapshot under M→R, physical data outside locks, short synchronized append helper with no Owner resolution/map reads. No production patch.
+- Detailed audit: `ITEMMANAGER_EXPANDED_LOCK_GRAPH_2026-11-27.md`.
