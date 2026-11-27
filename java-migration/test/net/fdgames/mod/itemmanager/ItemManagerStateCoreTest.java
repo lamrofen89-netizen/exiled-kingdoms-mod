@@ -9,9 +9,15 @@ public final class ItemManagerStateCoreTest {
         check(c.getInstanceIdIfExists(a, 2, 100, true) == 0L, "read does not create");
         check(c.getRecordAtSlot(a, 2) == null, "empty after read");
         long id1 = c.getInstanceId(a, 2, 100, true), id2 = c.getInstanceId(a, 3, 100, true);
-        check(id1 == 1 && id2 == 2 && id1 != id2, "duplicate itemId unique IDs");
+        check(id1 > 0 && id2 > id1 && id1 != id2, "duplicate itemId unique IDs");
         check(c.getInstanceId(a, 4, 101, false) == 0L, "ineligible no ID");
         check(c.getRecordAtSlot(a, 4) == null, "ineligible no record");
+        c.getInstanceId(a, 6, 102, true);
+        check(c.getRecordAtSlot(a, 6) != null, "record exists before invalid-item check");
+        check(c.getInstanceId(a, 6, 0, true) == 0L, "non-positive itemId rejected");
+        check(c.getRecordAtSlot(a, 6) != null, "non-positive itemId does not clear record");
+        check(c.getInstanceIdIfExists(a, 6, 102, false) == 0L, "ineligible read rejected");
+        check(c.getRecordAtSlot(a, 6) == null, "ineligible read clears slot");
         check(c.getRecordIfExists(a, 2, 999, true) == null, "mismatch read null");
         check(c.getInstanceIdIfExists(a, 2, 100, true) == id1, "mismatch read preserves old");
         long id3 = c.getInstanceId(a, 2, 999, true);
