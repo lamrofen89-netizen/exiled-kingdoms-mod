@@ -334,3 +334,18 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 - All 11 transfer callers provide a physical destination object plus exact destination slot to the existing method. Prefer direct raw-object evidence over OwnerToken-to-object lookup. Proposed adapter reads exact Items slot via existing Items.d(I)I or equivalent slot itemID; unsupported/unavailable remains -1, never empty.
 - Lock-normalization proposal only: shared ItemStatusManager.class monitor for both Manager and Registry maps, with a full audit of all Registry synchronized methods and diagnostics. A facade-only hook cannot eliminate the current Manager→Registry / Registry→Manager inversion.
 - No code patch or runtime test. Exact IMJ8 Java source remains unavailable for API review.
+
+
+## 9. ItemManager Java migration — exact source resumed (2026-11-27)
+
+Current user-uploaded source: `EK ENB 3.0_src(5).zip`.
+
+- SHA-256: `94fb95d679b70da9dac767630e240e2d658cdd213f91947da9c612ff5b9380e9`
+- ZIP CRC: passed; 5,004 entries; 4,781 Smali files; roots `smali/` and `smali_classes2/`.
+- Exact ItemStatusManager/ItemOwnerRegistry API and adapter files have now been inspected.
+- Structural lock-order inversion confirmed: ItemStatusManager synchronized paths call ItemOwnerRegistry synchronized `resolveOwner` (M→R), while Registry synchronized `clearOwner`, `unbindItems`, and `clearOwnerType` call ItemStatusManager synchronized `clearOwner` (R→M). This is a potential deadlock if these paths overlap on separate threads; runtime deadlock is **not reproduced**, and thread context still needs inspection.
+- Existing transaction adapters in `smali_classes2` mutate the canonical live map and rely on the caller's ItemStatusManager monitor; they are not independent locking boundaries.
+- IMJ8 v2 swap safety was independently reproduced: compilation succeeds when the baseline compile-only ItemStatusManager stub is supplied; test output is **307 checks PASS**. A corrected verified ZIP now includes that stub under test-only paths. Never include it in APK/DEX output.
+- New audit: [exact API and lock inversion](audits/ITEMMANAGER_LOCK_API_AUDIT_2026-11-27.md). Swap review: [IMJ8 Swap Safety](audits/ITEMMANAGER_IMJ8_SWAP_SAFETY_2026-11-27.md).
+
+**Next:** inspect thread context of GroundLoot reset/destruction, LostInventory cleanup/unbind and Player cleanup; design a two-phase Registry cleanup to avoid R→M nesting; add concurrency tests. No production Smali changes, DEX conversion, APK build, install or runtime test were performed.
