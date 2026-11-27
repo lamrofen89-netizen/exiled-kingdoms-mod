@@ -177,6 +177,6 @@ Proposed Manager read facades (static synchronized M):
 
 Public Registry read wrappers must be non-synchronized and forward to M facade. Internal methods are R-only and called while M is held. This prevents readers from observing canonical-clear/key-remove or binding-detach/canonical-clear intermediate states during two-phase cleanup.
 
-Model: `ItemManager_BundleA_ReadFacade_Model_2026-11-27.zip`, SHA-256 `5aa897cacb0defe1df5059b34a73f1d3c41142f366a1795b3a5ab91641529328`; ZIP PASS; `PASS checks=13`. Model only.
+Model: `ItemManager_BundleA_ReadFacade_Model_2026-11-27.zip`, SHA-256 `0f4b8e66c2e6b0a933e8aa467e82b9b9709d0c3f92596702aa14f340d962ea13`; ZIP PASS; `PASS checks=14`. Model only.
 
 Caller caveat: `ForgeTooltipDiagnostic.logSelection` is synchronized and has zero direct callsites in the current baseline. Because it will call M-first public read APIs if ever activated, it is a dormant F→M potential edge; before adding a caller, remove its broad F monitor or redesign its diagnostic state update. TraceDiagnostic is already planned to become non-synchronized before calling M.
