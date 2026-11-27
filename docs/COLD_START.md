@@ -470,7 +470,7 @@ GroundLoot serializer follow-up: custom Json field cache walks inherited classes
 - Caller contracts statically checked for Hero Grimoire empty-slot move/three-step swap, Companion bag swap, Hero Equip validated swap, Companion equipment/quickbar swaps, Hero Unequip, and GrimoireExchangeV5.
 - Potential migration debt: direct legacy `transferSlot` does not validate source itemId and overwrites destination record. Both inspected production callers use first-free physical destination, but stale destination records can be silently overwritten. This is static risk, not reproduced runtime bug.
 - Companion equipment/quickbar occupied-slot swaps use unvalidated record swaps; stale/mismatched records may follow the wrong physical item. Not reproduced.
-- Python model: **12 tests PASS**. ZIP `ItemManager_TransferPolicy_Model_2026-11-27.zip`, SHA `5009a84c019232ee2226fe45540ff8f2879fefeed72bbb5063084a4eb186b2cf`.
+- Python model: **15 tests PASS**. ZIP `ItemManager_TransferPolicy_Model_2026-11-27.zip`, SHA `90ada0f6c822c9c6a38bf015906659e46e7258378703ff0314b314e07c4166eb`.
 - Details: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production changes, DEX/APK/runtime tests.
 - Next: route-by-route matrix of strict transfer bridges, then direct swap caller reconciliation policy.
 
@@ -520,3 +520,10 @@ GroundLoot serializer follow-up: custom Json field cache walks inherited classes
 - In tracked non-stackable identity-transfer failure, helper rolls back destination physical copy, clears source records and returns false; caller has no fallback retry. The old physical source is discarded when inventory is replaced. Static risk: item may be lost from Lost Inventory if transfer failure occurs. No runtime reproduction.
 - No-slot and untracked/stale-source branches physically add items; risk is isolated to the strict-transfer failure branch.
 - Detailed audit and candidate recovery behavior: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production edits/runtime tests.
+
+
+## 28. Transfer policy model update — Lost Inventory copy failure — 2026-11-27
+
+- Python transfer-policy model expanded to **15 tests PASS**. It now explicitly models the current Lost Inventory copy identity-failure path (physical destination rollback, false return, source lifecycle replacement) and candidate retain-untracked fallback.
+- ZIP `ItemManager_TransferPolicy_Model_2026-11-27.zip`, SHA `90ada0f6c822c9c6a38bf015906659e46e7258378703ff0314b314e07c4166eb`; ZIP integrity PASS.
+- This is a policy model only, not a game reproduction. No production changes or runtime tests.
