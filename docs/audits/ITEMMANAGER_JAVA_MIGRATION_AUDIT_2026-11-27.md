@@ -155,3 +155,30 @@ The Java prototype now also models `swapSlotsAcrossOwnersValidated` from current
 - Same-owner exchange is supported by the core map semantics.
 
 Local compile: PASS. Smoke suite: **51 checks PASS**. Tests cover both-record exchange, one-sided match/stale clearing, and same-owner exchange. This remains isolated prototype code.
+
+## IM-J1 → compatibility-boundary audit (current archive)
+
+Python field-reference census against the verified archive:
+- `ItemRecord.itemId`: 20 direct field references across 7 Smali files.
+- `ItemRecord.instanceId`: 9 references across 7 files.
+- `ItemRecord.statuses`: 11 references across 5 files.
+- `ItemStatus.value`: 4 references across 4 files.
+- `ItemStatus.expiresAt`: 5 references across 4 files.
+
+Direct field consumers outside the state manager/DTOs include `ItemStatusDebugLog`, `ItemManagerPersistence`, `ItemManagerPhysicalAudit`, `LostInventoryIdentityBridge`, `ItemManagerTraceDiagnostic`, `ItemManagerLifecycleDiagnostic`, and `ContainerWindowDebugLog`. These are not all gameplay consumers; several are diagnostics, but their descriptors/field names still form a compatibility surface.
+
+### Exact persistence contract from current Smali
+
+- Snapshot `Data.version=1`; `nextInstanceId`; list of owners.
+- Owner rows persist `ownerType` + `ownerId` only for `OwnerToken` keys.
+- Record rows persist slot, itemId, InstanceId and statuses.
+- Capture skips items for which `shouldSkipInstanceId` is true; outside an active trace operation it verifies physical slot/itemId. Physical `-1` (unbound/unverified) is included; physical `<=0` is skipped; mismatched positive physical itemId is skipped. During active trace mutation, physical filtering is bypassed.
+- Capture is read-only and stores the statuses map reference in RecordData (not a defensive copy in this source).
+- Restore accepts only version 1; clears current owner state; clears container identity seed state; resolves stable owner tokens by ownerType/ownerId; skips unknown owner resolution, stackable/excluded item, nonpositive itemId and nonpositive InstanceId; reconstructs records and copies statuses via putAll; recomputes nextInstanceId as max(valid restored ID+1, saved counter, 1).
+- Null snapshot is a no-op on owner state except ContainerIdentitySeed.clearSeeded(); unknown version is also not imported.
+
+### Compatibility recommendation (not yet implementation)
+
+Do not replace the public Smali API in the first integration. Keep `ItemStatusManager` as a compatibility facade and retain exact external descriptors for `ItemRecord` and `ItemStatus` DTOs. The Java core should operate on compatible DTOs or an adapter that returns the exact DTO references; avoid duplicating state in two maps. Before removing the Smali DTO classes, verify the Java output creates exact class descriptors and field modifiers/types. Migration of capture/restore must preserve version-1 behavior and physical validation through an adapter; it must not silently turn capture into a cleanup operation or copy statuses in a different lifecycle point.
+
+The Java prototype remains a state-operation proof only. Persistence implementation and production DTO/facade integration are still pending.
