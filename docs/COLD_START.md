@@ -197,8 +197,7 @@ Latest user-uploaded source: `smali.zip`, SHA-256 `7a8cdc2665f29d152de5d28b4c492
 - Patch ZIP SHA-256: `b5a64a180734ba806cb41f9c477e4cbd138a2a0547863b7be5b20f7f9fb1050b`.
 - Runtime confirmation is user-reported. Maintainer static inspection and archive validation are recorded separately; no independent Apktool assembly is claimed.
 - See [ForgeUpgradeData Java Port v3 audit](audits/FORGE_UPGRADE_DATA_JAVA_PORT_V3_2026-11-27.md).
-## ItemManager transaction audit / Java migration preparation — 2026-11-27- Latest current-dialogue source: `EK ENB 3.0_src.zip`, SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`; ZIP CRC passed, 5,004 entries, roots `smali/` and `smali_classes2/`. This is the archive used for the current static transaction research.- MoveSlot, ClearSlot and SwapSlot quiet behavior are user-confirmed runtime checkpoints carried forward; not independently reproduced in this pass.
-- Validated transfer contract statically reviewed: same ItemRecord reference, source validation, destination occupancy/physical stale validation, no InstanceId regeneration, source preservation on failure.
+## ItemManager transaction audit / Java migration preparation — 2026-11-27- Latest current-dialogue source: `EK ENB 3.0_src.zip`, SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`; ZIP CRC passed, 5,004 entries, roots `smali/` and `smali_classes2/`. This is the archive used for the current static transaction research.- MoveSlot, ClearSlot and SwapSlot quiet behavior are user-confirmed runtime checkpoints carried forward; not independently reproduced in this pass.- Validated transfer contract statically reviewed: same ItemRecord reference, source validation, destination occupancy/physical stale validation, no InstanceId regeneration, source preservation on failure.
 - TAKE ALL lifecycle appears to reset state on begin/item/end and terminal failures. Potential exact-destination risk remains because destination capture uses an itemId scan; verify duplicates and call order.
 - Container transfer lifecycle is statically sound in the inspected paths: begin/reset, exact destination capture, physical validation, transfer, exact-slot rollback, cancel/reset.
 - Drop diagnostic not-found/unavailable branches may leave active state until finish or next begin/reset; static risk only. Verify hook order before any patch.
@@ -398,7 +397,6 @@ Detailed report: [expanded lock graph](audits/ITEMMANAGER_EXPANDED_LOCK_GRAPH_20
 
 ## 15. Static monitor graph model — 2026-11-27
 Python static graph test ZIP: `ItemManager_LockGraph_Model_2026-11-27.zip`; **12 checks PASS**. It confirms current monitor edges/cycle and candidate acyclic order. SHA-256: `a236c5be9c5af12a47bd25e22a7e84ae6d4acfe2fbfd9d898448e8d7dc361dbb`. Static only, no runtime simulation.
-
 ## Trace lock correction
 
 A non-synchronized Trace wrapper does not itself release M when invoked from current synchronized ItemStatusManager callers. Narrow deadlock fix: canonical snapshot under M→R, then no T→R or live-map reads; logging/file I/O may still occur while caller M is held. Moving I/O outside M requires splitting transaction mutation and post-lock diagnostics, a broader change. Do not conflate cycle removal with lock-duration/performance improvement.
@@ -596,7 +594,6 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - MainMenuScreen show calls `GameLevelData.E()` then `GameData.N()`. These clear static game/level pointers but do not call ItemStatusManager reset, Registry reset, GroundLoot reset or ContainerSeed clear. Scan of the MainMenuScreen class found no direct ItemManager reset references.
 - Canonical ItemStatusManager records/counter, Registry OwnerToken cache and seed cache therefore survive until another lifecycle path resets/restores them. Weak physical object bindings may GC; canonical owner records/tokens do not automatically disappear with the physical objects.
 - Main-menu Load is a source-supported same-process path. Valid ItemManager v1 restore clears/rebuilds canonical state; New Game resets; legacy/null/unknown restore leaves prior canonical state, strengthening the previously identified conditional stale-state reuse risk.- Exact detail appended to [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). Static-only; no runtime stale reuse reproduced, no production changes.
-
 
 ## 38. Candidate clean ItemManager state before every Load — 2026-11-27
 
@@ -798,7 +795,6 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## 60. Bundle A facade API map — 2026-11-27
 
 - New audit `audits/ITEMMANAGER_BUNDLE_A_FACADE_API_MAP_2026-11-27.md`: proposed static synchronized Manager facade methods and Registry internal locked API; preserves existing public descriptors. Cleanup semantics correction incorporated. New Game atomicity remains Bundle B. Design-only.
-
 ## ItemManager Bundle A facade caller review — 2026-11-27
 
 - Exact caller scan against `EK ENB 3.0_src(5).zip` (SHA `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`): direct `bindItems`, `clearOwner`, `unbindItems`, `clearOwnerType` callsites have no synchronized declaration and no explicit `monitor-enter` before these API calls. Runtime thread context remains unknown.
@@ -836,3 +832,11 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Migration canonical mutation is M-only; Seed uses M→S; Persistence canonical capture/restore moves to M; Trace snapshots canonical data before short T state access and writes outside locks.
 - Verify probe/reflection, migration dumps, canonical diagnostics and Trace output move outside M/R/T where feasible. Existing public descriptors preserved.
 - Acceptance gate: Python source checker for descriptors/registers/invoke words/labels/branches/wide pairs; user Apktool build; then runtime tests. No production changes/build/runtime tests yet.
+
+## ItemManager Bundle A public read facade correction — 2026-11-27
+
+- Exact source caller scan: `getOwner` 2 calls; `resolveOwner` 26; `findBoundObject` 1.
+- Two-phase cleanup creates observable intermediate states for R-only readers. Public read APIs must also route M-first: proposed Manager `getRegistryOwner`, `resolveRegistryOwner`, `findRegistryBoundObject` facades. Registry public read descriptors remain but become unsynchronized forwarding wrappers; internals remain R-only.
+- Model: `ItemManager_BundleA_ReadFacade_Model_2026-11-27.zip`, SHA-256 `5aa897cacb0defe1df5059b34a73f1d3c41142f366a1795b3a5ab91641529328`; ZIP PASS; `PASS checks=13`. Model-only.
+- Dormant caveat: ForgeTooltipDiagnostic has zero direct callsites but is synchronized and will create a potential F→M edge if activated; redesign its broad monitor before adding a caller. Trace is planned non-synchronized before M reads.
+- Audit: [Public Read Facade Audit](audits/ITEMMANAGER_BUNDLE_A_PUBLIC_READ_FACADE_AUDIT_2026-11-27.md). No production changes/build/runtime tests.
