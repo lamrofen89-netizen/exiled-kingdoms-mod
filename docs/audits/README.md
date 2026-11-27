@@ -57,3 +57,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Lifecycle Lock Contract — 2026-11-27](ITEMMANAGER_LIFECYCLE_LOCK_CONTRACT_2026-11-27.md) — exact-source M/R/T/Mi/P/S lock mapping and M-first candidate contract; new Java concurrency model 28 deterministic assertions + 3,000 stress operations, repeated runs PASS.
 
 - [ItemManager Owner Membership Caller Matrix — 2026-11-27](ITEMMANAGER_OWNER_MEMBERSHIP_CALLER_MATRIX_2026-11-27.md) — exact binding caller matrix for Hero/Companion/containers/GroundLoot/Lost Inventory; Ground Loot constructor merge exception; 32 membership-guard model checks PASS.
+
+- [ItemManager Lifecycle Bridge Implementation Plan — 2026-11-27](ITEMMANAGER_LIFECYCLE_BRIDGE_IMPLEMENTATION_PLAN_2026-11-27.md) — staged implementation plan; production changes deferred pending hook checklist and read-only current-object helper APIs.
