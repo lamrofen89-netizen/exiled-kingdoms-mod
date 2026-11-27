@@ -1,4 +1,13 @@
-## 2026-11-27 Java migration checkpoint (newer than historical sections below)
+## 2026-11-27 Java migration checkpoint
+
+### IM-JA2 adapter prototype update
+
+- Added standalone shared-state adapter prototype for clear/move/swap record operations. It uses the existing Manager `owners` map and preserves record references; no duplicate state is created.
+- Java compile and test passed: **11 checks**. Prototype only; not DEX/APK/runtime tested and not installable.
+- Files: `java-migration/prototypes/IMJA2/`.
+- Next step remains exact façade-path review and selecting a low-risk method for integration behind the unchanged Smali wrapper.
+
+ (newer than historical sections below)
 
 - Current source baseline: `EK ENB 3.0_src(1).zip`, SHA-256 `7d75ea397fcf3d5a05855361f559d3ee398b056e29569e02b29fb531455bb4ab`; 5,001 ZIP entries / 4,778 Smali files; CRC passed.
 - ItemManager IM-J1 Java StateCore remains a standalone prototype, not an APK patch. Tests: 51 checks passed in its standalone validation; no DEX/Smali integration or APK/runtime test.
