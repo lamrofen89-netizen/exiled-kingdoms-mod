@@ -674,7 +674,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## 45. Lifecycle lock contract + concurrency model — 2026-11-27
 
 - Exact-source lock/API contract audit created: [Lifecycle Lock Contract](audits/ITEMMANAGER_LIFECYCLE_LOCK_CONTRACT_2026-11-27.md). It maps M/R/T/Mi/P/S monitors, source-supported cycles, proposed M-first order, cleanup detachment, seed/cache synchronization, persistence, reset and owner-membership requirements.
-- New model ZIP: `ItemManager_LifecycleConcurrency_Model_2026-11-27.zip`; SHA-256 `9d12b109b0fe99ed4973cc0407202f703ce52f9e6c0643ad3b75fdcb84d8e1ed`; ZIP integrity PASS.
+- New model ZIP: `ItemManager_LifecycleConcurrency_Model_2026-11-27.zip`; SHA-256 `ae5e7eea73263ec2aaf89b937c01718cb8eb866b222f2c9b3baf7cbd3febac28`; ZIP integrity PASS.
 - Java compile/lint PASS. **28 deterministic assertions PASS**; 6-worker stress ran 3,000 operations plus invariant PASS. Delayed cleanup race confirmed old-token cleanup does not erase new same-key token. Repeated five runs PASS.
 - Model only. No production code, DEX/APK build or runtime testing.
 - Next: map exact production caller families to the candidate coordinator/owner-validation contract; identify hooks that can enforce membership without rejecting valid creation/load/transfer paths; then prepare implementation files only after this matrix is complete.
