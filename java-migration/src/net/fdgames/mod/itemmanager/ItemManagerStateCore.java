@@ -114,6 +114,38 @@ public final class ItemManagerStateCore {
         destination.put(Integer.valueOf(destinationSlot), r);
     }
     /**
+     * Validated two-way slot exchange matching the current Smali behavior.
+     * expectedSourceRecordItemId and expectedDestinationRecordItemId are physical
+     * itemIds observed by the adapter after the game mutation.
+     * Records with mismatched itemIds are cleared; only matching records move.
+     */
+    public synchronized void swapSlotsAcrossOwnersValidated(Object sourceOwner, int sourceSlot,
+            int expectedSourceRecordItemId, Object destinationOwner, int destinationSlot,
+            int expectedDestinationRecordItemId) {
+        if (sourceOwner == null || destinationOwner == null) return;
+        Map<Integer, ItemRecord> source = owners.get(sourceOwner);
+        if (source == null) {
+            source = new HashMap<Integer, ItemRecord>();
+            owners.put(sourceOwner, source);
+        }
+        Map<Integer, ItemRecord> destination = owners.get(destinationOwner);
+        if (destination == null) {
+            destination = new HashMap<Integer, ItemRecord>();
+            owners.put(destinationOwner, destination);
+        }
+        ItemRecord sourceRecord = source.get(Integer.valueOf(sourceSlot));
+        ItemRecord destinationRecord = destination.get(Integer.valueOf(destinationSlot));
+        boolean sourceMatches = sourceRecord != null
+                && sourceRecord.itemId == expectedSourceRecordItemId;
+        boolean destinationMatches = destinationRecord != null
+                && destinationRecord.itemId == expectedDestinationRecordItemId;
+        source.remove(Integer.valueOf(sourceSlot));
+        destination.remove(Integer.valueOf(destinationSlot));
+        if (sourceMatches) destination.put(Integer.valueOf(destinationSlot), sourceRecord);
+        if (destinationMatches) source.put(Integer.valueOf(sourceSlot), destinationRecord);
+    }
+
+    /**
      * Validated transfer matching ItemStatusManager.transferSlotIfMatches semantics.
      * Owners are assumed to be already-resolved stable owner tokens. The physical
      * destination itemId is supplied by the game adapter; zero means empty/unknown.
