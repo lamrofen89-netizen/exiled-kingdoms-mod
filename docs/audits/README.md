@@ -72,3 +72,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Bundle A Facade Caller Review — 2026-11-27](ITEMMANAGER_BUNDLE_A_FACADE_CALLER_REVIEW_V2_2026-11-27.md) — exact caller monitor scan; public bind/cleanup callers have no explicit synchronized/monitor-enter, reentrant paths and exception unwind reviewed; facade model 21 checks PASS (model-only).
 
 - [ItemManager Bundle A Register Budget Review — 2026-11-27](ITEMMANAGER_BUNDLE_A_REGISTER_BUDGET_REVIEW_2026-11-27.md) — source-derived existing register counts, proposed small Manager facade budgets, invoke/register acceptance rules, and diagnostic work moved outside locks; design-only.
+
+- [ItemManager Bundle A Exception Semantics Review — 2026-11-27](ITEMMANAGER_BUNDLE_A_EXCEPTION_SEMANTICS_REVIEW_2026-11-27.md) — source-order/failure-state review for bindItems, clearOwner, unbindItems, clearOwnerType and reset; injected-failure model 9 checks PASS (model-only).
