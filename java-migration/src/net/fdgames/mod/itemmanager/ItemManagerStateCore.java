@@ -113,6 +113,40 @@ public final class ItemManagerStateCore {
         source.remove(Integer.valueOf(sourceSlot));
         destination.put(Integer.valueOf(destinationSlot), r);
     }
+    /**
+     * Validated transfer matching ItemStatusManager.transferSlotIfMatches semantics.
+     * Owners are assumed to be already-resolved stable owner tokens. The physical
+     * destination itemId is supplied by the game adapter; zero means empty/unknown.
+     * On success, source record moves unchanged. On failure, source remains intact.
+     */
+    public synchronized boolean transferSlotIfMatches(Object sourceOwner, int sourceSlot,
+            int expectedItemId, Object destinationOwner, int destinationSlot,
+            int physicalDestinationItemId) {
+        if (sourceOwner == null || destinationOwner == null) return false;
+        Map<Integer, ItemRecord> source = owners.get(sourceOwner);
+        if (source == null) return false;
+        ItemRecord record = source.get(Integer.valueOf(sourceSlot));
+        if (record == null || record.itemId != expectedItemId) return false;
+
+        Map<Integer, ItemRecord> destination = owners.get(destinationOwner);
+        ItemRecord destinationRecord = destination == null ? null
+                : destination.get(Integer.valueOf(destinationSlot));
+        if (destinationRecord != null) {
+            // A matching record is considered occupied. A mismatched record can
+            // be stale only if the physical destination now contains expectedItemId.
+            if (destinationRecord.itemId == expectedItemId
+                    || physicalDestinationItemId != expectedItemId) return false;
+            destination.remove(Integer.valueOf(destinationSlot));
+        }
+        if (destination == null) {
+            destination = new HashMap<Integer, ItemRecord>();
+            owners.put(destinationOwner, destination);
+        }
+        source.remove(Integer.valueOf(sourceSlot));
+        destination.put(Integer.valueOf(destinationSlot), record);
+        return true;
+    }
+
     public synchronized void resetForNewGame() { owners.clear(); nextInstanceId = 1L; }
 
     public static final class ItemRecord {
