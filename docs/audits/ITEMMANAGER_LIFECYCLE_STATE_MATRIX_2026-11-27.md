@@ -107,3 +107,34 @@ The load method `Serializer.a(int slot, int mode)` has multiple source callsites
 - Save/load UI `e/a/d/h.a(I)`: direct load branches call Serializer load.
 
 The inspected caller branches do not invoke ItemStatusManager/Registry reset before Serializer load. This makes switching to another save through the in-game load UI a source-supported same-process path, not merely a hypothetical external caller. The legacy/null-data stale-state risk is therefore reachable by UI flow if a legacy save is loaded after ItemManager state was populated in the current process. Actual stale InstanceId/status reuse remains conditional on same owner/slot/itemId and is not runtime-reproduced.
+
+
+## Ground Loot and location-reset follow-up — 2026-11-27
+
+Exact-source methods/callers re-opened in `EK ENB 3.0_src(5).zip`:
+
+- `GroundLootBridge.resetAll()` calls `ItemOwnerRegistry.clearOwnerType("GROUND_LOOT")`.
+- `ItemOwnerRegistry.clearOwnerType(type)` removes matching canonical OwnerToken entries and calls `ItemStatusManager.clearOwner(token)`; it then removes every weak object binding whose token has that owner type. Other owner types remain untouched.
+- `GameLevelData.C()`: calls `GroundLootBridge.resetAll()`, then sets `GameLevelData.lastID=1`. It is called from `GameLevel.InitializeLevel` and the map-respawn routine.
+- `GameLevelData.k()`: calls `GroundLootBridge.resetAll()` before clearing level NPC, Loot, container and other lists. It is called during New Game and level cleanup/reset paths.
+- New Game's ItemStatusManager/Registry/Seed resets occur earlier in `GameData.a(PlayerCreation,int)`; the later `k()` Ground Loot cleanup is redundant in state effect after the full Registry reset but preserves the level lifecycle contract.
+- `k()` does not reset GameLevelData.lastID. `C()` does. Neither directly resets the global ItemManager nextInstanceId; that counter is reset only by ItemStatusManager.resetForNewGame() in the inspected reset paths.
+
+### Reset invariants verified in the source-derived model
+
+Model archive: `ItemManager_LifecycleReset_Model_2026-11-27.zip`, SHA-256 `cd5fe147128314ce335c5ab3014472385a703534abcdd142071efa5396be90f0`. ZIP integrity PASS; Python model **13 checks PASS**.
+
+- Ground Loot reset removes its canonical records/tokens and live object bindings while preserving Hero records.
+- Rebinding the same Ground Loot owner key after reset creates a fresh token with no old record.
+- `C()` resets the level-local ID counter to 1 but leaves the global InstanceId counter unchanged.
+- `k()` clears Ground Loot identity but leaves the level ID and global InstanceId counters unchanged.
+- Repeated reset calls are idempotent.
+- New Game clears all modeled owner state and resets global InstanceId counter to 1.
+
+This is a source-derived deterministic model, not an Android runtime reproduction. The prior lifecycle matrix model remains separate and its 12-test result is not replaced or aggregated.
+
+### Assessment / next step
+
+The inspected Ground Loot cleanup is internally consistent with the stable owner key and level-local ID reset: cleanup removes old owner bindings before ID reuse, so a new object using a reused level ID does not inherit the old Ground Loot token/record. The broader New Game M/R/S reset remains non-atomic and the previously documented lock inversion still prevents a naive synchronized combined helper. No production patch is justified by this follow-up.
+
+No Smali/Java production edits, DEX conversion, APK build, installation, or game runtime tests performed.
