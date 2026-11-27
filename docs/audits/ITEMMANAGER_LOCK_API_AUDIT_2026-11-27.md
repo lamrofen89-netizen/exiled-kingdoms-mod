@@ -156,6 +156,6 @@ This is a design candidate, not a patch. It must be tested against a model of th
 
 ## Two-phase cleanup model validation — 2026-11-27
 
-A standalone research model was created and compiled with `javac -Xlint:all`. Test result: **16 checks PASS**. Coverage includes shared-owner retention, last-unbind cleanup, delayed cleanup after same-key rebind (old-token cleanup cannot remove new-token records), clearOwnerType and concurrent bind/resolve/unbind/clear stress.
+A standalone research model was created and compiled with `javac -Xlint:all`. Test result: **22 checks PASS**. Coverage includes shared-owner retention, last-unbind cleanup, delayed cleanup after same-key rebind (old-token cleanup cannot remove new-token records), clearOwnerType and concurrent bind/resolve/unbind/clear stress.
 
-This validates the candidate semantics in a model only. It does not prove exact WeakHashMap semantics, game threading, or runtime deadlock absence. See [two-phase cleanup model audit](ITEMMANAGER_TWO_PHASE_CLEANUP_MODEL_2026-11-27.md) and ZIP `ItemOwnerRegistry_TwoPhaseCleanup_Model_2026-11-27.zip` (SHA-256 `46d3e01f235ee3e3d1a1329f21724e06ac188d16e8b96359dafe063dd2467547`).
+This validates the candidate semantics in a model only. It does not prove exact WeakHashMap semantics, game threading, or runtime deadlock absence. See [two-phase cleanup model audit](ITEMMANAGER_TWO_PHASE_CLEANUP_MODEL_2026-11-27.md) and ZIP `ItemOwnerRegistry_TwoPhaseCleanup_Model_2026-11-27.zip` (SHA-256 `bbec3961522ca4e8ff018d8f70ca5ae7850d8c65029bee9c0ef1e608adde74a0`).
