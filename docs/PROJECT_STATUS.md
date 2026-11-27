@@ -523,6 +523,6 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 
 - Two-phase cleanup research model created; compilation PASS; **16 checks PASS**.
 - Main semantic safety test: detached old OwnerToken cleanup after same-key rebind cannot clear the fresh token's status records.
-- Shared Owner binding, last-unbind, clearOwnerType, and concurrency stress passed in the model.
+- Shared Owner binding, last-unbind, stale unbind after rebind, simultaneous last-unbind race, clearOwnerType, and concurrency stress passed in the model.
 - Detailed audit: [two-phase cleanup model](audits/ITEMMANAGER_TWO_PHASE_CLEANUP_MODEL_2026-11-27.md). ZIP: `ItemOwnerRegistry_TwoPhaseCleanup_Model_2026-11-27.zip`, SHA-256 `46d3e01f235ee3e3d1a1329f21724e06ac188d16e8b96359dafe063dd2467547`.
 - Model-only validation; no production Smali changes, DEX conversion, APK build/install/runtime test.
