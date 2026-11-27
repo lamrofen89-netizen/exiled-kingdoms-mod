@@ -543,3 +543,10 @@ GroundLoot serializer follow-up: custom Json field cache walks inherited classes
 - Exact restore(null) and unknown-version branches return without clearing ItemStatusManager owners or resetting nextInstanceId. Valid v1 restore does clear/reconstruct state.
 - Static risk: loading a legacy save after a modded save in the same process can retain previous canonical records. Same owner/slot/itemId may reuse old InstanceId/statuses; previous companions may remain in static owners. Runtime reproduction not performed.
 - Python model: **10 PASS**, ZIP integrity PASS, SHA `2a6e6a8cb6cae5025bb46ec9bf2ea5f9f661894c539bb857fd6af4c8560ae8f3`. Detailed audit: [Legacy Load Stale State](audits/ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md). No production edits/runtime tests.
+
+
+## 31. ItemManager save snapshot lifecycle follow-up — 2026-11-27
+
+- Save path exact order: SaveGameData construction/field assignment → beforeSave (Hero sync, Party bind, capture, itemManagerData assignment) → Json.prettyPrint. Load path: restore snapshot → bind Party → Hero sync → Ground Loot level bind.
+- Capture stores live statuses HashMap references. Synchronous Serializer prettyPrint immediately follows capture and no intervening ItemManager mutation call was found; concurrent mutation remains unverified, not a demonstrated defect.
+- Added to [Legacy Load Stale State Audit](audits/ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md). No production edits/runtime tests.
