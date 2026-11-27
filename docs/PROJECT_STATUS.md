@@ -772,3 +772,12 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Candidate model **24 PASS**, ZIP SHA `cb49dfddc7ee6bb27a1b3410149e67ce135e89ef417b3b9d92ad60513ab439b0`, integrity PASS.
 - Combines clean reset, owner generation/token freshness, live membership binding contract, seeding, Ground Loot reset/ID reuse and shared-owner cleanup. Requires bridge membership evidence; WorldContainer read-only helper remains needed.
 - Model only; no production changes, DEX/APK build or runtime tests. See [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md).
+
+
+## ItemManager Java-to-DEX readiness — 2026-11-27
+
+- Existing classes2 precedent confirmed: Java-backed Forge state/adapters and ItemManager Move/Clear/Swap adapters are called from root Smali. Cross-dex helper integration exists in source.
+- Verified IMJ8 v2 prototype SHA `b9088ba31dec1b8bbffc1706ac96e48d174177ad35c469a054748ff5655079fa`; compile/lint PASS with compile-only stub; **307 checks PASS** (250 randomized swaps included). Stub is test-only.
+- Environment: JDK21 present; D8/DX/Smali/Baksmali/Apktool unavailable. Conversion/disassembly unavailable here; existing Forge toolchain commands not recovered.
+- Production integration deferred pending lifecycle reset/lock contract, membership validation, cleanup/seed races and production swap semantics.
+- Details: [Java-to-DEX readiness audit](audits/ITEMMANAGER_JAVA_TO_DEX_READINESS_2026-11-27.md). No production changes or APK/runtime testing.
