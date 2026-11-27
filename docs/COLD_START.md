@@ -359,3 +359,12 @@ User provided extracted localization tables (`strings.zip`), confirming keys `TR
 ## Trait Description Localization Fix v2 — user confirmed (2026-11-27)
 
 User tested `TraitDescriptionFix_v2_TypeB.zip` in game and confirmed tooltip now correctly displays `+1 Выносливость`. The fix is accepted. Root cause/correction: use `CharacterTraits.d(I)` (localized trait name via TRAIT_* strings) instead of `CharacterTraits.c(I)` (raw malformed/internal key). Patch changed four call sites in `GrimoireGearV5.smali`. User runtime confirmation received; no further fix needed.
+
+
+## ItemManager roadmap clarification and ClearSlot patch (2026-11-27)
+
+User clarified: ItemManager must undergo Java migration after stabilization; the current Smali helpers are not the final migration. The agreed goal remains full Java migration behind thin Smali facade/hooks, while user receives only Type B build/test patches.
+
+Prepared `ItemManager_ClearSlot_TypeB_v1.zip`, SHA-256 `ae49d59860916e59bcd904e640a8e36dcb96da81910aa3635d3954d9b9e8f069`. It changes `ItemStatusManager.clearSlot()` only at the record-removal operation, delegating to a new helper in `smali_classes2`. Facade keeps synchronization, boundary log, owner resolution, map lookup, and record diagnostics. Helper removes the slot key from the already-resolved HashMap; no new state/identity is created. Static target uniqueness/signature checks and ZIP integrity pass. This is explicitly a modularization/seam patch, NOT Java-compiled migration; actual Java migration is still planned after stabilization and verified Java-to-Smali toolchain. User-side APK build/game test pending.
+
+ItemManager stabilization sequence: MoveSlot (user-confirmed) → ClearSlot (current patch) → SwapSlot → transfer/owner moves → persistence/save-load audit → regression audit across grimoire, quickbar, exchange, ground loot, companion. Then perform Java migration of stabilized ItemManager operations behind existing Smali facade, keeping shared state/DTO compatibility and no duplicated owner map or InstanceId counter.
