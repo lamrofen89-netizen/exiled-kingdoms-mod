@@ -413,3 +413,7 @@ Legacy dialog-Forge upgraded items in `rules/items.txt` (commonly named with `+1
 ## Java migration direction — 2026-11-27
 
 Current sequence is **ItemManager Java migration → Forge Java migration → Elemental Damage/Resistance feature**. The elemental feature is paused until the Java architecture is established; secondary damage is not a standalone migration prerequisite. Start with [ItemManager Java Migration Audit](docs/audits/ITEMMANAGER_JAVA_MIGRATION_AUDIT_2026-11-27.md). The current user source baseline used for that audit is SHA-256 `7d75ea397fcf3d5a05855361f559d3ee398b056e29569e02b29fb531455bb4ab`, ZIP CRC passed. Static architecture/callsite audit is complete; no Java implementation, DEX, APK build or runtime test has been performed. Preserve public ItemStatusManager Smali API compatibility, identity/owner/slot invariants, read-only non-creating behavior and save/load semantics.
+
+## Java migration active checkpoint — 2026-11-27
+
+Sequence: ItemManager Java migration → Forge Java migration → elemental/resistance implementation. The ItemManager current-source audit is complete. IM-J1 isolated prototype `ItemManagerStateCore.java` and smoke test are in the repository; `javac -source 8 -target 8` and 25 checks PASS. No production Smali integration, D8/classes4.dex, APK build or runtime test. See [ItemManager Java migration audit](audits/ITEMMANAGER_JAVA_MIGRATION_AUDIT_2026-11-27.md).
