@@ -59,3 +59,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Owner Membership Caller Matrix — 2026-11-27](ITEMMANAGER_OWNER_MEMBERSHIP_CALLER_MATRIX_2026-11-27.md) — exact binding caller matrix for Hero/Companion/containers/GroundLoot/Lost Inventory; Ground Loot constructor merge exception; 32 membership-guard model checks PASS.
 
 - [ItemManager Lifecycle Bridge Implementation Plan — 2026-11-27](ITEMMANAGER_LIFECYCLE_BRIDGE_IMPLEMENTATION_PLAN_2026-11-27.md) — staged implementation plan; production changes deferred pending hook checklist and read-only current-object helper APIs.
+
+- [ItemManager Lifecycle Patch Hook Checklist — 2026-11-27](ITEMMANAGER_LIFECYCLE_PATCH_HOOK_CHECKLIST_2026-11-27.md) — exact source methods and phased hooks for reset/load/save, Registry, migration, seed, diagnostics and owner validation; implementation deferred.
