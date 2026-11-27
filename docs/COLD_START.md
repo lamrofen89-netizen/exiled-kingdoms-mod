@@ -801,3 +801,9 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## 57. ForgeTooltipDiagnostic caller verification — 2026-11-27
 
 - Exact descriptor scan: zero direct current-baseline callsites for `ForgeTooltipDiagnostic.logSelection`. Method internally has F→R/M access but is dormant; not an active source-supported lock edge. Low-priority diagnostic review.
+
+
+## 58. Direct canonical reader caller verification — 2026-11-27
+
+- Source-wide scan: 19 methods reference canonical owners; 6 reference nextInstanceId. External readers are Persistence, Migration, LifecycleDiagnostic, MigrationDiagnostic, TraceDiagnostic, and classes2 Move/Swap adapters.
+- `getRecord` has 9 callers, all synchronized ItemStatusManager methods. Move/Swap adapters each have one callsite from synchronized Manager transaction methods; already under M. No extra adapter lock injection planned.
