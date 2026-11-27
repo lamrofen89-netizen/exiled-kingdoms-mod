@@ -197,8 +197,7 @@ Latest user-uploaded source: `smali.zip`, SHA-256 `7a8cdc2665f29d152de5d28b4c492
 - Patch ZIP SHA-256: `b5a64a180734ba806cb41f9c477e4cbd138a2a0547863b7be5b20f7f9fb1050b`.
 - Runtime confirmation is user-reported. Maintainer static inspection and archive validation are recorded separately; no independent Apktool assembly is claimed.
 - See [ForgeUpgradeData Java Port v3 audit](audits/FORGE_UPGRADE_DATA_JAVA_PORT_V3_2026-11-27.md).
-## ItemManager transaction audit / Java migration preparation — 2026-11-27
-- Latest current-dialogue source: `EK ENB 3.0_src.zip`, SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`; ZIP CRC passed, 5,004 entries, roots `smali/` and `smali_classes2/`. This is the archive used for the current static transaction research.
+## ItemManager transaction audit / Java migration preparation — 2026-11-27- Latest current-dialogue source: `EK ENB 3.0_src.zip`, SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`; ZIP CRC passed, 5,004 entries, roots `smali/` and `smali_classes2/`. This is the archive used for the current static transaction research.
 - MoveSlot, ClearSlot and SwapSlot quiet behavior are user-confirmed runtime checkpoints carried forward; not independently reproduced in this pass.
 - Validated transfer contract statically reviewed: same ItemRecord reference, source validation, destination occupancy/physical stale validation, no InstanceId regeneration, source preservation on failure.
 - TAKE ALL lifecycle appears to reset state on begin/item/end and terminal failures. Potential exact-destination risk remains because destination capture uses an itemId scan; verify duplicates and call order.
@@ -398,7 +397,6 @@ A scan of synchronized classes in the mod package found ItemStatusManager, ItemO
 Candidate Trace refactor: make public logSlot a non-synchronized snapshot wrapper using canonical M→R discipline, gather physical slot data outside locks, then call a short synchronized Trace append helper that never resolves Owners or reads canonical maps. Avoid file/log I/O under M/R. This is design only; transaction callers may already hold M, so exact callsite boundaries and reentrancy need careful implementation.
 Detailed report: [expanded lock graph](audits/ITEMMANAGER_EXPANDED_LOCK_GRAPH_2026-11-27.md). Production Smali remains unchanged.
 
-
 ## 15. Static monitor graph model — 2026-11-27
 
 Python static graph test ZIP: `ItemManager_LockGraph_Model_2026-11-27.zip`; **12 checks PASS**. It confirms current monitor edges/cycle and candidate acyclic order. SHA-256: `a236c5be9c5af12a47bd25e22a7e84ae6d4acfe2fbfd9d898448e8d7dc361dbb`. Static only, no runtime simulation.
@@ -597,7 +595,6 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 **Next:** model the combined M/R/S reset and seed-once behavior together with two-phase Registry cleanup before proposing code.
 
 ## 37. Main-menu transition ItemManager reset gap — 2026-11-27
-
 - MainMenuScreen show calls `GameLevelData.E()` then `GameData.N()`. These clear static game/level pointers but do not call ItemStatusManager reset, Registry reset, GroundLoot reset or ContainerSeed clear. Scan of the MainMenuScreen class found no direct ItemManager reset references.
 - Canonical ItemStatusManager records/counter, Registry OwnerToken cache and seed cache therefore survive until another lifecycle path resets/restores them. Weak physical object bindings may GC; canonical owner records/tokens do not automatically disappear with the physical objects.
 - Main-menu Load is a source-supported same-process path. Valid ItemManager v1 restore clears/rebuilds canonical state; New Game resets; legacy/null/unknown restore leaves prior canonical state, strengthening the previously identified conditional stale-state reuse risk.
@@ -798,7 +795,6 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 
 
 ## 59. Diagnostic I/O lock scope — 2026-11-27
-
 - VerifyDiagnostic.probe runs under Registry R in bindItems; one-time reflection + file logging. Candidate move outside M/R.
 - Source scan: ItemStatusManager 12 synchronized methods log, Registry 4, Seed 1, Persistence 2, Trace 4. Bundle A focuses lock inversion/live canonical traversal; boundary marker I/O under M may remain as temporary latency risk, not lock-order edge.
 
@@ -828,3 +824,9 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Injected-failure model: `ItemManager_BundleA_ExceptionSemantics_Model_2026-11-27.zip`, SHA `e7bca8972859bda37602fa8d5a6df9eee0828d692d97d894323b311868190944`; ZIP PASS; `PASS checks=9`. Abstract model only.
 - Audit: [Exception Semantics Review](audits/ITEMMANAGER_BUNDLE_A_EXCEPTION_SEMANTICS_REVIEW_2026-11-27.md). Bulk detach before canonical clear would change exception/failure states and is rejected.
 - No production changes, Smali assembly, DEX/APK build or runtime test.
+
+## ItemManager bindItems return contract — 2026-11-27
+
+- 26 direct callsites; five consume OwnerToken/null return and 21 ignore it. Consuming callsites: GrimoireGearV5.refresh, ShopSaleItemRecordBridge.removeSoldItem, ContainerToHeroTransferBridge.begin, TakeAllIdentityTransfer.onBackpackNewSlot, RewardItemIdentityBridge.onRewardAdded.
+- Public descriptor, exact returned token and null gating are mandatory; all 26 callsites must remain valid after facade conversion. See [Facade Caller Review](audits/ITEMMANAGER_BUNDLE_A_FACADE_CALLER_REVIEW_V2_2026-11-27.md).
+- No production changes/build/runtime tests.
