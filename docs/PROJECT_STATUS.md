@@ -651,3 +651,11 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - IMJ8 v2 verified prototype rerun: **307 checks PASS**, JDK21 lint compile PASS, ZIP integrity PASS.
 - Structured Move/Swap result types reviewed against source caller matrix. Core result should not dictate physical rollback; route-specific bridge policy remains separate. IMJ8 strict partial Swap behavior differs from production validated swap mismatch-clearing semantics; decide explicitly before integration.
 - Details in [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No DEX, Smali, APK or runtime integration.
+
+
+## Lost Inventory copy failure-path risk — 2026-11-27
+
+- Player.F0() ignores LostInventoryIdentityBridge copy return values, then replaces Hero backpack/CharacterInventory and clears old source records.
+- If strict identity transfer fails after the tracked non-stackable destination add, copy helper rolls back destination physical item and returns false. Caller does not retry untracked copy, so physical item may be lost from Lost Inventory. Static risk only; not reproduced.
+- Candidate: ensure destination physical copy is retained/retried independently from identity transfer, and clear old source only after destination presence is confirmed.
+- Details: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production changes/runtime tests.
