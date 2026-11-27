@@ -961,3 +961,10 @@ Remaining debt is explicit: Persistence physical sampling/logging and Lifecycle/
 ## Persistence two-phase capture model — 2026-11-28
 
 A Python model compared old capture filtering with proposed Phase A detached-copy + Phase B physical validation. 500 random generated cases passed: identical include/skip decisions, output records and owner preservation, assuming physical resolver results remain stable between phases. This is model-only; no Smali split is implemented yet. Audit: `ITEMMANAGER_BUNDLE_A_PERSISTENCE_TWO_PHASE_CAPTURE_MODEL_2026-11-28.md`. Next: implement transient Work/Candidate DTOs in Smali and validate statically; keep live ItemRecord/ItemStatus/maps out of detached state.
+
+
+## Persistence capture v11 three-phase scratch — 2026-11-28
+
+Implemented a new scratch capture split in combined v11: Phase A detached canonical copy under M; Phase B physical validation outside M; Phase C synchronized canonical owner/record identity revalidation plus current status/counter refresh; Phase D diagnostic output outside M. Added transient CaptureWork/CaptureCandidate DTO classes. Removed OwnerData for tokens no longer canonical and rejects removed/replaced records. Physical state remains best-effort/non-atomic between B and C.
+
+Artifact: `ItemManager_BundleA_COMBINED_scratch_v11_20261128.zip`, 17 changed-only Smali files, SHA-256 `c0428c1eca9551ce72aff6eaa0f36eac606badfba0b5fd98088417e780324eda`. Targeted checker 99 methods / 0 errors (one expected missing-file warning); expanded checker 197 methods / 0 errors; internal invoke resolution 0 unresolved; ZIP CRC PASS. Model tests: stable-state equivalence 500/500, canonical mutation revalidation 300/300. No Apktool assembly/build/install/runtime test. Audit: `ITEMMANAGER_BUNDLE_A_PERSISTENCE_THREE_PHASE_CAPTURE_V11_2026-11-28.md`.
