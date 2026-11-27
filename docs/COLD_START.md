@@ -333,3 +333,14 @@ Immediate next step: obtain/locate a verified D8 and baksmali toolchain on the u
 ## IM-JA3 MoveSlot Type B candidate — 2026-11-27
 
 User preference established: assistant performs Java compile/tests, Smali checks and packaging; user receives only Type B ZIP for Apktool M. Candidate patch `ItemManager_IMJA3_MoveSlot_JavaMigration_TypeB_v1.zip`, SHA-256 `5e17c6cdc348705ff4581f930435ba646447cbdff9d6b084f250110693b55f96`, based on archive SHA `7d75ea397fcf3d5a05855361f559d3ee398b056e29569e02b29fb531455bb4ab`. Contains only `ItemStatusManager.smali` (targeted moveSlot delegation) and new helper under `smali_classes2`, plus README. Java test harness: 7 checks PASS; targeted replacement unique; static helper checks; ZIP CRC PASS. D8/baksmali conversion was not available in this runtime and outbound DNS was blocked; helper Smali was carried forward from the previous candidate, not freshly generated. No Apktool M assembly, APK build, install or runtime test. Treat as candidate pending user build/test. This preserves the current two-DEX-root layout and does not introduce classes3.
+
+
+## Working protocol — responsibilities locked (2026-11-27)
+
+**Assistant (Type A work):** analyze current baseline; write/modify Java and Smali; run available Java compilation/tests; perform static Smali/API/register/descriptor/structure checks; prepare and integrity-check patch ZIPs; document exact changes, limitations, and test status. If required toolchains are unavailable, clearly state what could not be verified; do not claim successful conversion/build/runtime testing.
+
+**User (Type B acceptance):** receives only ready patch ZIPs containing changed/new files and a concise README; applies patch to the Apktool M project; performs APK assembly; installs/runs the APK; carries out in-game testing and reports build errors, behavior, or logs. APK assembly and subsequent game testing are explicitly the user's responsibility and are not expected to be performed by the assistant.
+
+**Patch layout:** use existing project DEX roots. For this baseline, place new mod classes in smali_classes2/ unless verified constraints require otherwise; keep hooks/targeted changes in the appropriate existing Smali tree. Do not introduce a new DEX root without a verified need. ZIPs should include only changed/new files plus a brief README, not the whole project.
+
+**Release status labels:** assistant checks = Java compile/tests and static validation, explicitly listed; user checks = Apktool M build and in-game test. Never imply the latter are done before user reports results.
