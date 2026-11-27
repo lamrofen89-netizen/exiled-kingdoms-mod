@@ -593,3 +593,13 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Party source review found add/lookup/active-companion operations, no direct companion-list removal operation. Removal outside Party was not exhaustively ruled out. No live rebind or bag replacement path demonstrated.
 - Old object weak bindings can coexist with replacement objects sharing spawn_id; physical companion resolver searches the live Party roster. No runtime stale-object scenario reproduced.
 - Details appended to [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). Static-only, no production edits/build/runtime tests.
+
+
+## 36. Lifecycle lock contract refinement — 2026-11-27
+
+- Newly re-opened exact `ContainerIdentitySeed.seed`: static synchronized on S and holds S while calling Registry resolveOwner (R), then Manager getInstanceId (M). R and M are sequential, but S spans both. `clearSeeded` also uses S.
+- Therefore combined reset M→R→S would create S→M/M→S inversion if seed remains unchanged. Candidate contract refined: canonical M first; Registry M→R; seed M→R/state seeding then brief S cache bookkeeping; never S→M/R. Trace, Persistence and Migration must not hold independent monitors over canonical-state operations.
+- Lock graph model: `ItemManager_LifecycleLockContract_Model_2026-11-27.zip`, SHA `82e758692d0f205d45f7ddf428d911746851ff7c9d4a35c3d31346bfc5732d46`; integrity PASS, **12 checks PASS**. Graph-only model, not runtime proof.
+- Details: [Exact lock/API audit](audits/ITEMMANAGER_LOCK_API_AUDIT_2026-11-27.md) and [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes.
+
+**Next:** model the combined M/R/S reset and seed-once behavior together with two-phase Registry cleanup before proposing code.
