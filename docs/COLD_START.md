@@ -620,3 +620,12 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Candidate policy model: `ItemManager_LoadResetPolicy_Model_2026-11-27.zip`, SHA `22a902d723284c83da94f9df566091857cf7d75bae880713b01c08e16681846d`; ZIP PASS, **17 checks PASS**.
 - Residual: retained old physical object can be passed to direct bind after reset and rebind to the same stable owner key/current token; generation rejection is not present. Reset-only policy is not a complete stale-object guard. Static model only; no runtime reproduction or production change.
 - Details: [Legacy Load audit](audits/ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md) and [Lifecycle Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md).
+
+
+## 39. Owner-specific stale-object binding coverage — 2026-11-27
+
+- Binding guard matrix added to [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md): Hero/Companion/MapContainer/WorldContainer/GroundLoot/Lost Inventory stable-key paths and whether current-object membership is checked.
+- Ground Loot risk: `ownerId` derives current CurrentLevel + old Loot.uniqueID. `GameLevelData.C()` clears Ground Loot owner type and resets level-local ID to 1. `bindLoot` has no current-loot-list membership check. A retained old Loot passed after reset could share token with a new Loot using a reused ID; physical resolution is generic Registry lookup. Conditional static risk; no runtime reproduction.
+- Normal inspected callers bind after current-list insertion, current-level bind, or current destination transfer/merge. No stale old Loot caller demonstrated.
+- Candidate guard: owner-specific live membership validation at bridge boundaries, not generic Registry; validate Hero current GameData, Companion current roster, map/world current containers, Ground Loot current list, Lost Inventory current fields/captured recovery objects.
+- No production changes/build/runtime tests.
