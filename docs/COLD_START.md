@@ -683,7 +683,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Refreshed cold-start package — 2026-11-27
 
 - Archive rebuilt to include lifecycle lock/concurrency model and updated README_START.
-- ZIP SHA-256: `99a03f25ee75d49bbef19e1b383b27d6fb08781d74c04a6774f4e744a16847d3`.
+- ZIP SHA-256: `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`.
 - ZIP integrity PASS.
 
 
@@ -699,7 +699,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Cold-start package refreshed with owner-membership model — 2026-11-27
 
 - Added `ItemManager_OwnerMembershipGuard_Model_2026-11-27.zip` (32 checks) and refreshed lifecycle concurrency model archive.
-- ZIP SHA-256: `99a03f25ee75d49bbef19e1b383b27d6fb08781d74c04a6774f4e744a16847d3`; integrity PASS.
+- ZIP SHA-256: `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`; integrity PASS.
 
 
 
@@ -714,7 +714,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Cold-start archive refreshed with offline docs — 2026-11-27
 
 - Added offline copies of the Lifecycle Bridge Implementation Plan and Owner Membership Caller Matrix.
-- Archive SHA-256: `99a03f25ee75d49bbef19e1b383b27d6fb08781d74c04a6774f4e744a16847d3`; ZIP integrity PASS.
+- Archive SHA-256: `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`; ZIP integrity PASS.
 
 
 
@@ -724,3 +724,9 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Hook order verified for New Game: GameData resets M/R/S separately, then constructs current Hero and later calls GameLevelData.k() Ground Loot cleanup. Keep latter semantics; coordinator reset can make it idempotent but do not remove without caller review.
 - Load: Serializer installs loaded GameData/Level, then afterLoad restores ItemManager and binds Party/Hero/GroundLoot. Candidate clean reset belongs inside restore before version branch; separate pre-JSON reset is not needed and could discard save state.
 - Next: turn checklist into patch sequence, starting with lock-safe Registry cleanup and lifecycle coordinator. No production edits/build/runtime tests.
+
+
+## Cold-start archive refreshed with lock contract and hook checklist — 2026-11-27
+
+- Added offline copies of exact-source Lifecycle Lock Contract and Patch Hook Checklist.
+- ZIP SHA-256: `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`; integrity PASS.
