@@ -979,3 +979,11 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Proposed detached M→R snapshot deep-copies record/status scalar fields; temporary strong Items worklist for physical sampling after lock; no ItemRecord/ItemStatus/OwnerToken references retained. Existing caller may hold M across output, temporary diagnostic I/O-under-M latency risk.
 - Model ZIP `ItemManager_BundleA_LifecycleDiagnosticSnapshot_Model_2026-11-27.zip`, SHA-256 `e6a6409c74eedeca2f5de7e40959ff0d34f539422be9f55ca2ef1dd81aca95a1`; ZIP PASS; 12 checks PASS, model-only.
 - Audit: `ITEMMANAGER_BUNDLE_A_LIFECYCLE_DIAGNOSTIC_SNAPSHOT_2026-11-27.md`. No production changes/build/runtime tests.
+
+
+## Bundle A final canonical/Registry lock coverage matrix — 2026-11-27
+
+- Exact direct scan: ItemStatusManager.owners 19 methods; nextInstanceId 6. External canonical domains are Persistence (P), Migration (Mi), LifecycleDiagnostic (none), MigrationDiagnostic (called under Mi), TraceDiagnostic (T); classes2 Move/Swap adapters already run under M.
+- Registry owners/itemsOwners direct references external only LifecycleDiagnostic. After snapshot conversion, Registry class should own all direct Registry field accesses.
+- Acceptance matrix requires all canonical direct accesses M-owned except initialization, public Registry wrappers non-sync M-first, internals R-only, no P/Mi/S/T→M/R reverse edge.
+- Audit: `ITEMMANAGER_BUNDLE_A_LOCK_COVERAGE_MATRIX_2026-11-27.md`. No production changes/build/runtime tests.
