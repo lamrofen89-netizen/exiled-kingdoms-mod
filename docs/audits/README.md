@@ -73,3 +73,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Cleanup Source Semantics Correction — 2026-11-27](ITEMMANAGER_CLEANUP_SOURCE_SEMANTICS_CORRECTION_2026-11-27.md) — source re-read corrects generic cleanup plan: clearOwner preserves Items bindings; unbindItems and clearOwnerType have distinct binding semantics.
 
 - [ItemManager TraceDiagnostic Concurrency Audit — 2026-11-27](ITEMMANAGER_TRACE_DIAGNOSTIC_CONCURRENCY_2026-11-27.md) — global operation nesting, T→R, canonical reads/file I/O under T, unsynchronized writer; candidate snapshot/state-only monitor design.
+
+- [ItemManager Bundle A Facade API Map — 2026-11-27](ITEMMANAGER_BUNDLE_A_FACADE_API_MAP_2026-11-27.md) — proposed Manager synchronized facade methods, preserved external descriptors, Registry internal locked APIs and reset scope.
