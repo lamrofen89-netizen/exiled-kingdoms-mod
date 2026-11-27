@@ -33,3 +33,8 @@ The local `build/` directory and generated source lists are ignored by Git.
 ## Verification boundary
 
 Passing these tests verifies only the dependency-free Java core. It does **not** verify DEX packaging, Smali integration, APK assembly, or in-game behavior.
+## GitHub Actions CI
+
+The workflow `.github/workflows/forge-java-core.yml` automatically runs the same compile-and-test script on pushes and pull requests targeting `forge-java-migration`, when core files or the workflow change. It can also be started manually from the Actions tab with `workflow_dispatch`.
+
+The CI run uses Ubuntu and Temurin Java 21. A green workflow confirms the core compilation and three smoke tests passed in CI; it still does not verify DEX conversion, APK integration, or in-game behavior.
