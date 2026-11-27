@@ -311,3 +311,10 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 - Tests 55 PASS (25 functional + 30 concurrency races), JDK21 lint PASS, ZIP PASS.
 - Test stub is compile-only and must not be included in APK.
 - Research only: no DEX/Smali/APK/runtime test. Next: verify exact facade API/callsites and Java-to-DEX route.
+
+
+## Toolchain checkpoint
+- This environment has JDK21 only; D8/dx/Apktool/smali/baksmali unavailable locally. Java-to-DEX conversion remains unverified.
+- Official D8 route: Android SDK Build Tools 28.0.1+; https://developer.android.com/tools/d8
+- Java2Dex on-device is a candidate, not tested: https://github.com/ModderTools/Java2Dex
+- Latest static scan: 11 old transfer API callsites across 9 files. Next integration focus is central ItemStatusManager facade, preserving diagnostics and passing exact physical destination evidence to IMJ8 helper.
