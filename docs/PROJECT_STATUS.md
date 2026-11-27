@@ -606,3 +606,12 @@ A bound physical object rebound to a different owner key is not migrated from it
 
 
 GroundLoot serializer stability question narrowed: custom Json includes inherited non-transient/non-static/non-synthetic fields; uniqueID is eligible, lastID eligible. Actual JSON/default-prototype omission and load reconstruction remain unverified. No runtime save file checked.
+
+
+## ItemManager transfer primitive/caller audit — 2026-11-27
+
+- Exact API policies and caller contracts mapped against `EK ENB 3.0_src(5).zip` SHA `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`.
+- `transferSlotIfMatches` is strict and preserves source on failure. Legacy `transferSlot` is source-itemId-unvalidated and overwrites destination records; callers must establish destination empty. Two inspected production callers (Hero Unequip and GrimoireExchangeV5) use physically first-free destinations, but stale destination ItemRecords may be overwritten.
+- Hero Grimoire move/swap and Companion bag swap caller-side physical contracts statically checked. Companion occupied equipment/quickbar record swaps remain unvalidated against expected itemIds, so stale record mismatch is a potential reconciliation risk.
+- Transfer policy model: 12 tests PASS; ZIP SHA `5009a84c019232ee2226fe45540ff8f2879fefeed72bbb5063084a4eb186b2cf`. Detailed audit: [Transfer Primitive and Caller Contract](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md).
+- No production edits, DEX conversion, APK build/install or runtime tests. Next: route-by-route matrix of strict bridge transfer callsites and failure cleanup semantics.
