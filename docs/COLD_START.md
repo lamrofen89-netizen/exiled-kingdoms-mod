@@ -244,3 +244,7 @@ Targeted source review verified WeaponStats primary/secondary typed damage and p
 
 ### Java-first architecture proposal — Forge typed elemental/resistance expansion
 The research audit records provisional Java Core / ItemStatus adapter / thin Smali game adapter boundaries and candidate hooks. No formulas, unlocks, costs, selection schema, or UI decisions approved. Rules/items data archive remains unavailable, so individual weapon records are not yet reviewed.
+
+
+### Forge elemental/resistance research: rules data now audited
+The user-provided `rules.zip` was analyzed with Python. Counts: 114 elemental primary WeaponStats rows, 700 secondary damage rows (one blank type), 15 typed Item.damageBonus rows, and 219 resistance-bearing item rows. See the dated audit for details. This is descriptive research, not an upgrade design approval.
