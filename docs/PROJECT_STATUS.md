@@ -970,3 +970,12 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - `getOwner` is lookup-or-create; clearOwner uses separate lookup-only internal to avoid creating tokens during cleanup. `bindItems` migrates before binding installation. unbind and clearType retain source exception/partial-progress semantics.
 - Public reads (`getOwner`, `resolveOwner`, `findBoundObject`) also M-first to hide two-phase cleanup intermediate states. Proposed exact internal descriptors documented in audit.
 - Audit: `ITEMMANAGER_BUNDLE_A_REGISTRY_API_SPLIT_V2_2026-11-27.md`. Design only.
+
+
+## Bundle A LifecycleDiagnostic detached snapshot — 2026-11-27
+
+- Direct Registry field scan: only external direct traversal of owners/itemsOwners is ItemManagerLifecycleDiagnostic.dump; unsynchronized. Registry itself otherwise owns field access.
+- Diagnostic output schema audited: counts/counter, owner token keys/identities, Items bindings identity/class/token, physical bag slots, canonical owner/record/status details.
+- Proposed detached M→R snapshot deep-copies record/status scalar fields; temporary strong Items worklist for physical sampling after lock; no ItemRecord/ItemStatus/OwnerToken references retained. Existing caller may hold M across output, temporary diagnostic I/O-under-M latency risk.
+- Model ZIP `ItemManager_BundleA_LifecycleDiagnosticSnapshot_Model_2026-11-27.zip`, SHA-256 `e6a6409c74eedeca2f5de7e40959ff0d34f539422be9f55ca2ef1dd81aca95a1`; ZIP PASS; 12 checks PASS, model-only.
+- Audit: `ITEMMANAGER_BUNDLE_A_LIFECYCLE_DIAGNOSTIC_SNAPSHOT_2026-11-27.md`. No production changes/build/runtime tests.
