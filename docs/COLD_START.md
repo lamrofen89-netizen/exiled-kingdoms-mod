@@ -232,3 +232,7 @@ Java compile and linkage tests: PASS. D8 conversion remains unavailable in this 
 ## Forge Java expansion research checkpoint — 2026-11-27
 
 Start from `docs/audits/FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md` on branch `forge-java-migration`. Existing Forge stat audits were reviewed first. Next, verify their exact claims against the latest user-provided Smali archive by targeted Python inspection. All new Forge extension logic should be Java-first; Smali hooks/adapters only. No implementation or gameplay design decisions are made yet.
+
+
+### Forge elemental/resistance source verification (2026-11-27)
+The latest mounted source was verified by targeted Python inspection; source SHA `7d75ea397fcf3d5a05855361f559d3ee398b056e29569e02b29fb531455bb4ab`, ZIP CRC/read integrity PASS. The current resistance and weapon-damage path findings are recorded in `docs/audits/FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md`. Key design caution: general Forge +N already raises the primary typed damage of elemental weapons, while secondary damage is separate. No formulas/unlocks/costs/UI contract are approved yet; next audit targets item/weapon rules parsing and display paths.
