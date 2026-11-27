@@ -70,3 +70,8 @@ A possible progression idea was raised: **+1 Forge talent for each item upgrade*
 7. Patch ZIP contains only new/modified files, not the full project.
 8. Document patch base, files, hashes, static checks, build status, and runtime status separately.
 9. Update this roadmap and cold-start/status docs after meaningful decisions or completion.
+
+
+## Research checkpoint — 2026-11-27
+
+Audit-first review has started on branch `forge-java-migration`. Existing `FORGE_STAT_INTEGRATION_AUDIT_2026-11-22.md` findings are being used as targeted verification leads; they are not assumed compatible with the latest Smali. The dated checkpoint `FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md` records findings, open questions, and the Java-first implementation direction. **No new elemental/resistance gameplay formula or upgrade contract is approved yet.** The next action is targeted verification against the latest user-provided archive before implementation.
