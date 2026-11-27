@@ -765,3 +765,10 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Existing read-only validators are available: GameData.O() current object; Party.b(String) companion lookup; GameLevelData.r() map-container list; GameLevelData.t() GroundLoot list. Use object identity.
 - WorldContainer GameData.d(String) lookup-or-create is unsuitable for validation because it creates/inserts on missing ID; a read-only helper is needed. Lost Inventory validation must allow captured recovery objects as well as current fields.
 - Details: [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). Static-only, no production changes/tests.
+
+
+## ItemManager integrated lifecycle coordinator model — 2026-11-27
+
+- Candidate model **24 PASS**, ZIP SHA `cb49dfddc7ee6bb27a1b3410149e67ce135e89ef417b3b9d92ad60513ab439b0`, integrity PASS.
+- Combines clean reset, owner generation/token freshness, live membership binding contract, seeding, Ground Loot reset/ID reuse and shared-owner cleanup. Requires bridge membership evidence; WorldContainer read-only helper remains needed.
+- Model only; no production changes, DEX/APK build or runtime tests. See [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md).
