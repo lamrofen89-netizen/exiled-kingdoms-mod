@@ -644,3 +644,11 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - `GameData.d(String)` WorldContainer is lookup-or-create and creates/inserts on miss. It is not a safe validator. The backing `worldContainers` list is private; a read-only helper is needed for stale-object validation.
 - Lost Inventory current fields are `GameData.lostBackpack` and `lostEquipment`; recovery bridges capture old objects, so guard must allow explicitly captured recovery transaction objects.
 - Detailed API matrix appended to [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes/runtime tests.
+
+
+## 42. Integrated lifecycle coordinator candidate model — 2026-11-27
+
+- Model ZIP: `ItemManager_LifecycleCoordinator_Model_2026-11-27.zip`, SHA `cb49dfddc7ee6bb27a1b3410149e67ce135e89ef417b3b9d92ad60513ab439b0`; ZIP PASS; **24 checks PASS**.
+- Combines candidate M-first reset, clean load/New Game baseline, generation/token freshness, owner-specific live membership validation, Map/World/Companion seed semantics, Ground Loot reset/ID reuse, stackable skip and shared-owner cleanup.
+- Model assumes bridges supply current-membership evidence; WorldContainer requires a read-only helper. Does not model Java monitor/Android scheduling, WeakHashMap, DEX/Smali or runtime.
+- Details in [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes.
