@@ -60,3 +60,26 @@ Tests cover strict transfer source validation, destination absent/stale/occupied
 4. Only after route policy is explicit, adapt Java Core result semantics and decide which legacy wrappers can be migrated.
 
 No production Smali edits, DEX conversion, APK build, installation, or runtime tests performed.
+
+
+## Strict transfer bridge failure-path matrix — follow-up
+
+| Route | Physical mutation order | Identity transfer failure policy | Source physical state after failure | Assessment |
+|---|---|---|---|---|
+| GroundLootBridge.mergeSlot | destination add → identity transfer → source remove | Exact destination rollback; source untouched | Source remains | Strong local transaction/rollback. |
+| GroundLootPickupBridge | Hero destination add and source removal happen before finish | Transfer failure preserves source record for diagnostics; no destination rollback | Source is already empty; destination item remains | Identity may remain stale at source; destination item can be untracked. Edge failure not reproduced. |
+| CompanionBagTransferBridge (Companion→Hero) | Hero add/source removal before finish | Failed transfer clears source record; destination is not rolled back | Source empty; destination physical item remains | Failure can discard identity/status record. Static risk, not reproduced. |
+| HeroToCompanionTransferBridge (Hero→Companion) | Destination add/source removal before finish | Failed transfer preserves source record; no destination rollback | Source empty; destination physical item remains | Preserves evidence but leaves source record orphaned and destination may be untracked. Static risk. |
+| ContainerItemIdentityTransfer (Hero→Map/World/Ground container) | Reserve first-free destination → add → strict transfer; source removal occurs only after finish succeeds | Exact reserved destination slot rolled back on identity-transfer failure | Source remains | Strong local transaction; source removal is gated by successful identity transfer. |
+| ContainerToHeroTransferBridge (Take) | Reserve Hero destination → Player add → identity transfer; container source removal occurs only after finish success | Exact Hero destination rolled back; bridge returns false | Container source remains | Strong local transaction for tracked non-stackables. |
+| TakeAllIdentityTransfer | Per-item begin → Hero add → strict transfer; original source clear only if finish returns true | Destination physical slot and record rolled back; finish returns false | Source item remains | Strong source/destination gating for tracked item; verified by exact Items loop ordering. |
+| LostInventoryIdentityBridge.recoverAdd | Source record validated → destination first-free add → strict transfer | Destination slot rolled back/record cleared on transfer failure | Recovery source remains | Copy path; failure does not consume source. |
+| LostInventory overflow-to-ground | New Loot object created → transfer attempt | On failure exact created Loot is destroyed and removed from level list | Lost-inventory source remains in method's transfer context | Exact-object rollback; static path reviewed. |
+
+### Failure-path conclusion
+
+Most container/recovery paths have explicit rollback and source-removal gating. Three post-removal routes stand out as weaker: Ground Loot pickup, Companion bag transfer, and Hero→Companion transfer. They do not rollback the physical destination when identity transfer fails. Their policies differ: preserve stale source evidence (Ground Loot and Hero→Companion) versus clear source record (Companion→Hero). These are not confirmed bugs because the strict transfer normally succeeds when captures/bindings are valid, but they are inconsistent failure policies and should be made explicit in the Java Core/adapter contract.
+
+A future adapter should return a structured result that allows the bridge to select a route-specific failure action: rollback destination, preserve source record for diagnostics, clear source record after confirmed removal, or retain source physical item. Do not centralize one universal rollback policy without accounting for the game operation's mutation order.
+
+No production changes or runtime tests.
