@@ -531,3 +531,8 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 ## ItemManager synchronization contract research — 2026-11-27
 
 New exact-source finding: shared `ItemStatusManager.owners` is also accessed directly by `ItemOwnerMigration` (its own class monitor), `ItemManagerPersistence` (Persistence class monitor), and diagnostic readers (unsynchronized). The transaction adapters remain safe only through their current synchronized callers. Candidate global lock contract is M→R with cleanup's Registry detach phase separated from Manager cleanup. No production change yet. Model ZIP updated to M→R bind and R-detach→M-clear cleanup: 22 checks PASS, SHA `d5d857e5b78f7011c196b787da0b6d02175a9ba212e011c2aca4f9c8f74d840d`.
+
+
+## ItemManager expanded lock graph — 2026-11-27
+
+New confirmed monitor edges: M→T (synchronized transaction logging), T→R (Trace logSlot resolves Owner), R→M (Registry cleanup). This forms M→T→R→M in addition to direct M↔R. Runtime deadlock not reproduced. Trace logSlot also reads shared owners under T instead of M. Persistence P and migration's own monitor are additional incorrect lock domains for canonical state. Detailed audit: `ITEMMANAGER_EXPANDED_LOCK_GRAPH_2026-11-27.md`. No production edits.
