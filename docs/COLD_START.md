@@ -227,3 +227,8 @@ Java compile and tests passed: `ForgeUpgradeDataTest` PASS; `ForgeIntegrationCom
 Final patch ZIP SHA-256: `fc7f9ea1c328731b570066526f5ea613ca1e42e65323581f8e134a698afe4ef0`. ZIP CRC/read validation passed; includes the correctly rooted `smali/net/fdgames/mod/ForgeUpgradeData.smali` delegate and `build/build_classes4.bat`. The D8 script was corrected to locate the Java source/stub folders relative to the integration candidate folder. The earlier ZIP hashes are superseded.
 
 Java compile and linkage tests: PASS. D8 conversion remains unavailable in this environment. No APK build/injection/install/runtime test has occurred. Do not install the delegate without the generated classes4.dex.
+
+
+## Forge Java expansion research checkpoint — 2026-11-27
+
+Start from `docs/audits/FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md` on branch `forge-java-migration`. Existing Forge stat audits were reviewed first. Next, verify their exact claims against the latest user-provided Smali archive by targeted Python inspection. All new Forge extension logic should be Java-first; Smali hooks/adapters only. No implementation or gameplay design decisions are made yet.
