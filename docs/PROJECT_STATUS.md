@@ -945,3 +945,11 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Public Registry read facade semantics correction — 2026-11-27
 
 - `getOwner(String,String)` is lookup-or-create, not a pure read. M-first facade must preserve stable OwnerToken creation/reuse. The read facade model includes this identity assertion; current result `PASS checks=14`.
+
+
+## Bundle A Trace detached snapshot API — 2026-11-27
+
+- Exact `logSlot` output schema audited: opId/stage/time, owner identity/type/id or RAW/NULL, object identity/class, slot/caller physical ID, bag physical ID/units, record itemId/instanceId or NONE.
+- Proposed detached snapshot is scalar/string only; no live OwnerToken/Items/ItemRecord/status-map references. Canonical snapshot M→R; Trace operation-state snapshot short T-only; physical reads/format/output outside locks. `logSlot` non-synchronized.
+- Remaining caveat: callers already holding M may retain M through diagnostic output; no T→M/R inversion remains. Global operation grouping is not thread-owned and remains unchanged/unproven.
+- Audit: `audits/ITEMMANAGER_BUNDLE_A_TRACE_SNAPSHOT_API_2026-11-27.md`. No production changes/build/runtime tests.
