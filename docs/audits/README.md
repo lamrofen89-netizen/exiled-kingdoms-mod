@@ -80,3 +80,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Bundle A Public Read Facade Audit — 2026-11-27](ITEMMANAGER_BUNDLE_A_PUBLIC_READ_FACADE_AUDIT_2026-11-27.md) — exact getOwner/resolveOwner/findBoundObject caller counts and why all public reads must be M-first to hide two-phase cleanup intermediate states; 14 model checks PASS; direct caller monitor scan: 12 synchronized M callers, 14 unmonitored resolveOwner callers, no monitor-enter.
 
 - [ItemManager Bundle A Trace Snapshot API — 2026-11-27](ITEMMANAGER_BUNDLE_A_TRACE_SNAPSHOT_API_2026-11-27.md) — exact logSlot field schema and detached M→R snapshot, short T state read, physical sample and output outside locks; diagnostic-only, no production changes.
+
+- [ItemManager Bundle A Registry Public/Internal API Split v2 — 2026-11-27](ITEMMANAGER_BUNDLE_A_REGISTRY_API_SPLIT_V2_2026-11-27.md) — exact public descriptors retained, M-first wrapper mapping, R-only internal descriptors, lookup-vs-create semantics, caller counts and lock ordering.
