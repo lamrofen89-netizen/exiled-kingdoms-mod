@@ -594,3 +594,12 @@ A bound physical object rebound to a different owner key is not migrated from it
 - Caller lifecycle partially reviewed: hero reset path, companion bag/equipment, ground loot, map/world containers, operation-specific hero transfers.
 - Python model: 29 tests PASS, ZIP SHA 14b4deba2d1d409f2d6153b08680cd596f1b65da041578bee9948e484d8b2361.
 - Detailed audit ITEMMANAGER_PHYSICAL_RECONCILIATION_2026-11-27.md. No production edits or runtime test.
+
+
+## GroundLoot lifecycle checkpoint
+
+- Owner key source-derived: CurrentLevel + Loot.uniqueID; uniqueID generated through GameLevel.d() / GameLevelData.lastID.
+- Bind creation/load; fallback seed after level bind; destruction cleanup unbind; level reset clears GROUND_LOOT owner type.
+- Merge binds both source/destination, identity transfer and source destruction; cleanup later unbinds.
+- Model 13 tests PASS; ZIP SHA `2f9b756159efd6d50fca190068243348e9459f033c2974428542033c15a63adc`.
+- Unresolved: serializer behavior and reconstruction order for uniqueID/lastID across save/load; lifecycle model does not cover this.
