@@ -412,3 +412,11 @@ Python static graph test ZIP: `ItemManager_LockGraph_Model_2026-11-27.zip`; **12
 ## Trace lock correction
 
 A non-synchronized Trace wrapper does not itself release M when invoked from current synchronized ItemStatusManager callers. Narrow deadlock fix: canonical snapshot under M→R, then no T→R or live-map reads; logging/file I/O may still occur while caller M is held. Moving I/O outside M requires splitting transaction mutation and post-lock diagnostics, a broader change. Do not conflate cycle removal with lock-duration/performance improvement.
+
+
+## Lifecycle reset and container seeding review
+
+- New Game sequence is currently M reset → separate R reset → S seed-registry clear; caller is not synchronized, so the sequence is not atomic across the monitor domains. A concurrent bind/transaction interleaving is a potential race (not reproduced).
+- Candidate: one reset helper acquires M→R and clears canonical ItemManager + Registry state atomically, then handles ContainerSeedRegistry under a documented order. Do not merely add M acquisition to the existing R reset without addressing the gap/repeated reset semantics.
+- `ContainerIdentitySeed.seed` currently holds S and calls R resolution then M instance-ID operations sequentially; it does not nest R→M, but under a standardized M→R policy should validate/seeding atomically or define stale-owner race handling.
+- Detailed findings in expanded lock graph audit. No production change.
