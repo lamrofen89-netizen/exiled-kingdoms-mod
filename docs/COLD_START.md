@@ -340,7 +340,7 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 
 Current user-uploaded source: `EK ENB 3.0_src(5).zip`.
 
-- SHA-256: `94fb95d679b70da9dac767630e240e2d658cdd213f91947da9c612ff5b9380e9`
+- SHA-256: `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`
 - ZIP CRC: passed; 5,004 entries; 4,781 Smali files; roots `smali/` and `smali_classes2/`.
 - Exact ItemStatusManager/ItemOwnerRegistry API and adapter files have now been inspected.
 - Structural lock-order inversion confirmed: ItemStatusManager synchronized paths call ItemOwnerRegistry synchronized `resolveOwner` (M→R), while Registry synchronized `clearOwner`, `unbindItems`, and `clearOwnerType` call ItemStatusManager synchronized `clearOwner` (R→M). This is a potential deadlock if these paths overlap on separate threads; runtime deadlock is **not reproduced**, and thread context still needs inspection.
