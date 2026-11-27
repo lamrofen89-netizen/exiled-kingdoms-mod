@@ -443,3 +443,12 @@ Bind caller audit (partial): Hero Player.y0 binds backpack and CharacterInventor
 ## 18. Direct bind rebind semantics — additional risk
 
 Direct bindItems does not guard owner-token mismatch. It migrates only records keyed by the physical object, not records keyed by the previous OwnerToken. If a bound object is rebound to a different canonical key, old-token records may remain orphaned and the object resolves to the new token. Current stable IDs are intended to prevent this; actual caller rebind not observed. Model added coverage, final **24 tests PASS**, ZIP SHA `c9c51416f3e112e448aa481f4b8fa1e614feb43b840b4efcac7ec0b067b1aea5`. Detailed audit updated.
+
+
+## 19. Physical reconciliation / seed audit — 2026-11-27
+
+Capture physical decision matrix confirmed: stackable skip; active transaction bypasses physical filter; resolver -1 includes unverified; physical <=0 skips; physical itemId mismatch skips; match includes. Seed only correctly bound positive nonstackable equipment. Matching record preserves original object/InstanceId; missing or mismatched itemId creates/replaces record with next ID and does not merge old statuses. Physical audit diagnostic statuses: EMPTY_NO_RECORD, MISSING_IDENTITY_RECORD, ORPHAN_RECORD_EMPTY_SLOT, RECORD_ITEM_MISMATCH, INVALID_INSTANCE_ID, RECORD_MATCH.
+
+Caller audit: Hero Player.y0 binds backpack and current CharacterInventory, clears the resolved inventory owner map, replaces CharacterInventory and resets state; this looks like a reset path but exact intent/call contexts remain to be reviewed. Companion bag and equipment are bound/seeding/audited through their lifecycle/UI bridges. Ground loot binds by stable owner id and unbinds on destruction. Map/world containers derive stable IDs and reject owner mismatch via bindIfNeeded, then seed. Hero transfer/reward/sale/lost-inventory paths bind operation-specific owners.
+
+Model ZIP ItemManager_PhysicalReconciliation_Model_2026-11-27.zip; 29 tests PASS; SHA-256 14b4deba2d1d409f2d6153b08680cd596f1b65da041578bee9948e484d8b2361. Audit: [Physical Reconciliation](audits/ITEMMANAGER_PHYSICAL_RECONCILIATION_2026-11-27.md). No production changes or APK/runtime tests.
