@@ -57,3 +57,4 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 ## Java migration
 
 - [ItemManager Java Migration Audit — 2026-11-27](ITEMMANAGER_JAVA_MIGRATION_AUDIT_2026-11-27.md) — current-source architecture, public API footprint, migration phases and invariants. Static audit complete; Java implementation not started.
+- [ItemManager Java Transfer/Owner Adapter Contract — 2026-11-27](ITEMMANAGER_JAVA_TRANSFER_OWNER_CONTRACT_2026-11-27.md) — exact-slot transfer rules, stable-owner boundary, failure semantics and next prototype test matrix.
