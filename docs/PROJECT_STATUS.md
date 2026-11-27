@@ -987,3 +987,17 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Registry owners/itemsOwners direct references external only LifecycleDiagnostic. After snapshot conversion, Registry class should own all direct Registry field accesses.
 - Acceptance matrix requires all canonical direct accesses M-owned except initialization, public Registry wrappers non-sync M-first, internals R-only, no P/Mi/S/T→M/R reverse edge.
 - Audit: `ITEMMANAGER_BUNDLE_A_LOCK_COVERAGE_MATRIX_2026-11-27.md`. No production changes/build/runtime tests.
+
+
+## ItemManager Bundle A implementation checkpoint — 2026-11-27
+
+- Production Smali implementation work has started in a local checkpoint (7 changed files), but the checkpoint is not installable/final.
+- Registry public read, bind, cleanup, and reset wrappers now route through M-first ItemStatusManager facades; Registry internal methods retain R-only synchronized sections.
+- Bind/migration order: probe outside M/R; M owner lookup; migration under M without Mi; install binding under R after migration.
+- Cleanup facades preserve binding retention, shared-token unbind, exact-token key removal, clearOwnerType partial progress, and orphan binding cleanup.
+- Seed and Persistence public methods are M-first. Persistence capture copies status HashMaps to detached RecordData.
+- LifecycleDiagnostic and Trace logSlot public entry points are M-first. File I/O/physical reads still occur inside M/T in this checkpoint and are a known latency limitation.
+- Static checker v2: 85 targeted methods / 0 errors. Facade assertions 32 PASS; cleanup model 12 PASS; ZIP integrity PASS.
+- Checkpoint ZIP SHA-256: `28f9a84fdb3b5a77c68a670f3045666e3ffa6833a8e801e0f8e2afceb2a17160`.
+- No DEX assembly, Apktool build, installation, or runtime tests.
+- Next: final caller/lock review, remaining diagnostic work, checker/model reruns, then one final Bundle A patch ZIP with only changed Smali files.
