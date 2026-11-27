@@ -65,3 +65,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Implementation Bundle Sequence — 2026-11-27](ITEMMANAGER_IMPLEMENTATION_BUNDLE_SEQUENCE_2026-11-27.md) — atomic Bundle A lock foundation, B lifecycle reset, C membership guards, D transaction Core; partial A is not deployable.
 
 - [ItemManager Canonical Diagnostic Reader Audit — 2026-11-27](ITEMMANAGER_CANONICAL_DIAGNOSTIC_READERS_2026-11-27.md) — direct unsynchronized LifecycleDiagnostic/MigrationDiagnostic readers and Trace T→R issue; candidate detached snapshots/logging outside canonical locks.
+
+- [ItemManager Bundle A Exact Lock Patch Design — 2026-11-27](ITEMMANAGER_BUNDLE_A_EXACT_LOCK_PATCH_DESIGN_2026-11-27.md) — file-by-file design for M→R, two-phase Registry cleanup, Migration/Seed/Persistence/Trace/diagnostic changes and Bundle A acceptance gates; design-only, no production edits.
