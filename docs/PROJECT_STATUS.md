@@ -383,3 +383,8 @@ The Forge window's existing layout remains unchanged by explicit user instructio
 - Patch ZIP SHA-256: `b5a64a180734ba806cb41f9c477e4cbd138a2a0547863b7be5b20f7f9fb1050b`.
 - Runtime confirmation is user-reported. Maintainer static inspection and archive validation are recorded separately; no independent Apktool assembly is claimed.
 - See [ForgeUpgradeData Java Port v3 audit](audits/FORGE_UPGRADE_DATA_JAVA_PORT_V3_2026-11-27.md).
+
+
+## ItemManager transaction audit / Java migration preparation — 2026-11-27
+
+Static research checkpoint added: [ItemManager transaction audit](audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md). TAKE ALL and Container transaction lifecycle look structurally sound in inspected paths; destination exact-slot capture and Drop diagnostic stale-active branches remain unverified risks. Java prototypes are not a completed Java-to-DEX migration. No source patch/build/runtime test was performed in this pass. Continue bridge mutation-order audit and finalize Transaction Contract before Java Transfer/Core implementation.
