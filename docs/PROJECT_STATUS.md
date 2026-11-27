@@ -615,3 +615,11 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Hero Grimoire move/swap and Companion bag swap caller-side physical contracts statically checked. Companion occupied equipment/quickbar record swaps remain unvalidated against expected itemIds, so stale record mismatch is a potential reconciliation risk.
 - Transfer policy model: 12 tests PASS; ZIP SHA `5009a84c019232ee2226fe45540ff8f2879fefeed72bbb5063084a4eb186b2cf`. Detailed audit: [Transfer Primitive and Caller Contract](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md).
 - No production edits, DEX conversion, APK build/install or runtime tests. Next: route-by-route matrix of strict bridge transfer callsites and failure cleanup semantics.
+
+
+## ItemManager strict bridge failure-path matrix — 2026-11-27
+
+- Source-order review of eight transfer bridge families completed. Strong local rollback/source gating in GroundLoot merge, Hero→container, container→Hero TAKE, TAKE ALL and Lost Inventory recovery.
+- Three weaker post-removal failure routes identified statically: Ground Loot pickup and Hero→Companion preserve source identity record without destination rollback; Companion→Hero clears source record without destination rollback. Destination physical item can remain without transferred identity if strict transfer fails. No failure reproduced in runtime.
+- Route-specific failure actions should be represented in Java adapter results; do not assume one universal rollback policy.
+- Details in [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production changes or APK/runtime tests.
