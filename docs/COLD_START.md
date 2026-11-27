@@ -926,3 +926,24 @@ Recent audit checkpoints (2026-11-28):
 - `ITEMMANAGER_BUNDLE_A_ADAPTER_CANONICAL_GATE_PROTOTYPE_2026-11-28.md`
 
 Immediate continuation: audit every remaining direct read/write of Manager/Registry canonical fields against the combined overlay, finish detached Persistence/Lifecycle diagnostics, validate all call routes and exception semantics, then produce one integrated patch only after structural and lock-route checks. Keep historical candidate entries above as chronology; this correction supersedes their “patch available” assumption.
+
+
+## Combined scratch v5 correction and v9 checkpoint — 2026-11-28
+
+**Correction:** a source-backed internal invoke scan found a missing helper in combined v5: Persistence invoked `copyStatuses(HashMap)` but the helper body was not present. The earlier v5 “0 internal invoke warnings” claim was therefore incomplete; v5 is not a structurally complete integration.
+
+Corrected combined scratch v9:
+- Archive: `ItemManager_BundleA_COMBINED_scratch_v9_20261128.zip`
+- 15 changed-only Smali files.
+- SHA-256: `ab036365fbfaac0e2ff6ccd3ec385e52f361c4385b67a9528142cc256a2a0e39`.
+- Restored verified deep-copy helper `copyStatuses(HashMap)`.
+- Added M-gated `ItemOwnerMigrationDiagnostic.dump` compatibility route; core is package-private.
+- Targeted checker: 94 methods / 0 errors, 1 expected missing target warning.
+- Expanded overlay structural checker: 190 methods / 0 errors.
+- Internal mod invoke resolution: 0 unresolved.
+- ZIP CRC: PASS.
+- No Apktool assembly/build/install/runtime test.
+
+New audit: `audits/ITEMMANAGER_BUNDLE_A_COMBINED_V5_CORRECTION_V9_CHECKPOINT_2026-11-28.md`.
+
+Remaining: detached Persistence physical validation/output; detached Lifecycle and OwnerMigration diagnostic snapshots; direct canonical-field and lock-route review. v9 remains scratch only.
