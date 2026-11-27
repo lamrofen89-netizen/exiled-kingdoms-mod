@@ -2,7 +2,7 @@
 
 Date: 2026-11-27
 Branch: `forge-java-migration`
-Status: GitHub audit review started; current-source Smali verification is pending.
+Status: Existing GitHub audits reviewed; targeted current-source Smali verification completed. Rules/items data audit and Java architecture proposal remain pending.
 
 ## Research protocol
 
