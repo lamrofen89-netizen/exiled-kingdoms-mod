@@ -388,3 +388,10 @@ The Forge window's existing layout remains unchanged by explicit user instructio
 - Current Forge main-hand level is added to inventory-backed min/max weapon damage. Since the primary DamageData component retains `WeaponStats.damageType`, current general Forge Damage already increases elemental primary damage on elemental weapons. It does not independently add to the separate WeaponStats secondary-damage component.
 - Current Grimoire typed bonus/resistance display exists; Forge parameter preview remains Armor/primary min-max Damage only.
 - Detailed verification and caveats: `audits/FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md`. No build/runtime test or new gameplay design approved.
+
+
+### Forge research follow-up — typed damage data/display (2026-11-27)
+- Current source parser verifies WeaponStats primary type, optional secondary typed damage, and proc fields; Rules.Item also has typed damageBonus and resistance fields.
+- GrimoireGearV5 displays existing typed Item.damageBonus and six resistance values. ForgeParameterCore preview remains Armor/primary weapon min-max Damage only.
+- The active rules/items data table is not present in the mounted source set, so individual weapon rows and elemental/secondary-damage prevalence are not yet verified.
+- Research remains design-only; no formulas or upgrade choices approved. See dated Forge research audit.
