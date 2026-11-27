@@ -1008,3 +1008,10 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 Checkpoint now contains eight changed Smali files, including removal of the dormant ForgeTooltipDiagnostic synchronized monitor. Static checker v2: 87 targeted methods, 0 errors. Facade acceptance 32 PASS; cleanup model 12 PASS; migration/persistence interleaving suite 24 tests PASS after updating the capture-status alias expectation to detached-copy behavior; internal helper caller matrix 16 entries / 0 mismatches; ZIP integrity PASS.
 
 Checkpoint ZIP SHA-256: `19b83f22553ca8d0b12ec4cd6ed8f3e5b006eac453b9702f2d6eb1c95ed610c2`. This remains local implementation checkpoint, not installable/final Bundle A. No Smali assembly, APK build, install, or runtime test.
+
+
+## Bundle A implementation checkpoint revision 3 — 2026-11-27
+
+Correction: `clearOwner` now uses lookup-only Registry helper, preserving source semantics and preventing token creation for a missing owner. Static checker v3: 88 targeted methods, 0 errors (register bounds, p-registers, literal ranges, wide pairs, invoke word counts, labels/branches, duplicate methods). Facade acceptance 32 PASS; cleanup model 13 PASS; migration/persistence interleaving suite 24 PASS; internal helper caller matrix 17 entries / 0 mismatches; ZIP integrity PASS.
+
+Checkpoint ZIP SHA-256: `00c8db808f3beeffcb3e4d9d3ba7ef0be06b135480f28ca54a74edc699d53e8c`. Still not installable/final Bundle A. No Smali assembly, APK build, installation, or runtime test.
