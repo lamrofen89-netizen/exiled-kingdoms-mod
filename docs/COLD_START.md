@@ -578,7 +578,7 @@ Exact source re-opened in `EK ENB 3.0_src(5).zip` (SHA `94fb95d679b70da9dac39913
 - New Game performs M→R→S resets separately, then later invokes `k()`; the latter Ground Loot cleanup is redundant after the full Registry reset but preserves level lifecycle behavior.
 - Ground Loot ID reuse after reset is protected by owner-type cleanup: rebinding the reused key creates a new token with no previous record.
 
-Model archive: `ItemManager_LifecycleReset_Model_2026-11-27.zip`, SHA `cd5fe147128314ce335c5ab3014472385a703534abcdd142071efa5396be90f0`; ZIP integrity PASS; **13 checks PASS**. Model only, no Android runtime reproduction.
+Model archive: `ItemManager_LifecycleReset_Model_2026-11-27.zip`, SHA `108a087e53a6f671d65cecc9a3eaa8025bc949958403aaa578212d58713717cc`; ZIP integrity PASS; **13 checks PASS**. Model only, no Android runtime reproduction.
 
 Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production patch, DEX conversion, APK build or runtime test.
 
