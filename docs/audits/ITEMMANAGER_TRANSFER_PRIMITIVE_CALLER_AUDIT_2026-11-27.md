@@ -159,3 +159,21 @@ Exact verified IMJ8 v2 prototype source was re-opened. It has structured Move re
 5. Diagnostics run from detached snapshots/post-commit state; lock graph normalization remains a separate required prerequisite.
 
 No DEX conversion, Smali integration, APK build or runtime testing.
+
+
+## Lost Inventory copy failure — high-priority static risk
+
+Exact caller `Player.F0()` was re-opened. It loops old Hero backpack slots and calls `LostInventoryIdentityBridge.copyBackpackSlot(...)`; return value is ignored. It then replaces GameData.backpack and CharacterInventory, copies equipment through `copyEquipmentSlot` calls whose return values are also ignored, and finally calls `onLoseCopied` to clear the old Hero source maps.
+
+For tracked non-stackable items, both copy helpers:
+- capture an empty destination slot and clear any stale destination Record;
+- physically add the copy;
+- validate the destination itemId;
+- call strict `transferSlotIfMatches`;
+- on identity-transfer failure, remove the physical destination item, clear its Record, clear old source-map Records, and return false.
+
+The caller does not retry with an untracked physical copy after that false result. The old backpack/equipment is subsequently replaced and source maps are cleared. Therefore, if strict identity transfer fails in this specific tracked-item copy branch, the physical item may be omitted from Lost Inventory. This is a source-supported failure-path risk, not a reproduced runtime defect.
+
+No-slot fallback paths do physically add the item and clear source records, and untracked/stale-record paths add physical items directly. The risk is isolated to a failed identity transfer after a successful first add in the tracked non-stackable branch.
+
+Recommended correction candidate: preserve the copy operation's physical result independently from identity transfer. If identity transfer fails, rollback the failed Record commit but retry/retain the physical item as an untracked copy, then clear source maps only after destination physical presence is confirmed. This needs exact failure semantics and a test before production patch.
