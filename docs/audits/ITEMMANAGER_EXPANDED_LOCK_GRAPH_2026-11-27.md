@@ -145,3 +145,10 @@ A Python graph check was added as research artifact `ItemManager_LockGraph_Model
 ZIP SHA-256: `a236c5be9c5af12a47bd25e22a7e84ae6d4acfe2fbfd9d898448e8d7dc361dbb`.
 
 This is a static graph assertion only; it does not simulate Java/Android monitors or prove runtime deadlock absence.
+
+
+## Correction: logging remains under caller locks unless callsites are split
+
+The proposed non-synchronized Trace wrapper can remove T→R and the unsynchronized shared-map read, but current callers in synchronized ItemStatusManager methods hold M for the entire method. Therefore simply making logSlot non-synchronized does **not** release M during trace formatting or ItemStatusDebugLog file writes. The narrow safe first step is: snapshot canonical owner/record using M→R, then use T only for trace-state formatting without resolving Owner or touching shared maps. File I/O may still happen while caller M is held, preserving existing behavior but retaining a latency/performance concern.
+
+To move file I/O outside M, transaction methods must be split into a locked mutation phase and post-lock diagnostic emission (or equivalent wrapper/core structure). This is broader and should be considered separately from deadlock prevention. Do not claim the narrow Trace change removes all I/O from the Manager lock.
