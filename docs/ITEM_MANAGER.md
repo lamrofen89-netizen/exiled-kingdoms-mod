@@ -228,3 +228,14 @@ Static follow-up completed on Companion Bag→Hero, Hero→Companion STORE, Grou
 - Added same-owner different-slot move test (success, InstanceId preserved, source clears) and same-owner stale-destination proof test (stale record clears only after exact physical destination confirmation).
 - Updated prototype archive SHA-256: `b833f8291368a3c32c492f4e5f0db1d901b6487667eae6ab06cb66b1e6af5007`.
 - Still not integrated; no DEX/Smali/APK/runtime validation.
+
+
+## Latest checkpoint — IMJ5 structured Swap prototype (2026-11-27)
+
+- Archive: `ItemManager_TransferCore_IMJ5_Prototype.zip`; SHA-256 `e099a6fbfa37d9e95e45dba854c62960a631713251b0f3aa7ef7814c224175c4`.
+- Extends IMJ4 strict move with `swapValidated` and explicit results: BOTH_RECORDS_MOVED, SOURCE_RECORD_MOVED, DESTINATION_RECORD_MOVED, NO_RECORDS_MATCHED, INVALID_ARGUMENT.
+- State operation synchronized/atomic; supports same-owner and cross-owner; moves same ItemRecord objects preserving InstanceId/statuses; mismatch records cleared according to existing validated-swap policy.
+- JDK 21 compile PASS. Transfer tests 42 PASS; StateCore 51 PASS; total 93 PASS. ZIP integrity PASS, 33 entries.
+- Research prototype only: no DEX/Smali integration, APK build, or runtime test.
+- Detailed audit: `docs/audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md`.
+- Next: compare swap argument derivation with exact Hero Equip callsite, clarify expected-record-ID contract, then edge-case tests before integration design.
