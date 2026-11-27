@@ -751,3 +751,10 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Reviewed current membership validation by owner type. Hero sync accepts supplied GameData without explicit global-current check; Companion bindNpc lacks roster membership check; map/world container bridge has stable-key mismatch guard but no explicit current-list check; GroundLoot bindLoot/ownerId has no current-list membership check; Lost Inventory normal paths use current GameData/captured objects.
 - GroundLoot key uses current level + serialized uniqueID. Level C() clears GroundLoot owners and resets ID counter; stale old Loot rebinding after ID reuse could collide with new physical Loot and generic bound-object physical resolution. Static conditional risk only, not reproduced.
 - Candidate: owner-specific live membership validation at bridge boundaries, caller contracts reviewed before implementation. Details in [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes/build/runtime tests.
+
+
+## ItemManager Ground Loot stale-binding collision model — 2026-11-27
+
+- Model: **8 PASS**, ZIP SHA `01962de980725f94058926d71ec40627cc20a8cfdad48d0d8e6d8667d54bf2ac`, integrity PASS.
+- If retained old Loot is passed to bind after level reset/ID reuse, it can share `CurrentLevel:uniqueID` token with new physical Loot; generic Registry lookup may resolve either. Current-list membership guard prevents the modeled collision.
+- No stale post-reset caller or runtime reproduction. Details in [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes.
