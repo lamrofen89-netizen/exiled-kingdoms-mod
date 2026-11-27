@@ -505,3 +505,15 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 - Transfer callers already pass exact physical destination object/slot. Central facade should use direct destination evidence adapter rather than resolving an object back from OwnerToken.
 - Lock inversion requires broader normalization; candidate is one shared ItemStatusManager.class monitor for Manager and Registry state, not a facade-only synchronization change. Full callgraph review required.
 - IMJ8 exact source/API, DEX conversion, integration, APK and runtime remain pending.
+
+
+## ItemManager Java migration continuation — 2026-11-27
+
+- Exact source upload `EK ENB 3.0_src(5).zip`: SHA-256 `94fb95d679b70da9dac767630e240e2d658cdd213f91947da9c612ff5b9380e9`; ZIP CRC passed; 5,004 entries; 4,781 Smali files.
+- Exact ItemStatusManager/ItemOwnerRegistry API and existing classes2 adapters audited.
+- Confirmed structural lock inversion: synchronized ItemStatusManager paths resolve Owner through synchronized Registry (M→R), while Registry cleanup paths call synchronized ItemStatusManager.clearOwner (R→M). Runtime deadlock not reproduced; threading context/exposure remains unknown.
+- Existing Move/Clear/Swap adapters rely on ItemStatusManager callers holding the class monitor; they are not standalone lock boundaries.
+- IMJ8 v2 independently compiled and ran **307 checks PASS** when supplied the baseline compile-only ItemStatusManager stub. The original v2 ZIP omitted that stub; corrected verified ZIP now includes it test-only. Do not package stub into DEX/APK.
+- New detailed audit: [ItemManager exact API/lock audit](audits/ITEMMANAGER_LOCK_API_AUDIT_2026-11-27.md).
+- No production Smali edits, DEX conversion, APK build, install or runtime testing performed in this checkpoint.
+- Next: inspect threading/call context for GroundLoot and LostInventory cleanup; prototype two-phase Registry cleanup and deterministic concurrency tests before considering a patch.
