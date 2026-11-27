@@ -127,3 +127,67 @@ Architecture target: preserve Smali public facade and nested ItemRecord descript
 ## Evidence boundary
 
 This document records static source inspection and prior owner-reported checkpoints. It does not claim APK assembly or runtime verification for the new findings.
+
+
+## Follow-up static pass — remaining transfer paths (2026-11-27)
+
+Source remains the exact archive SHA `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`; CRC passed. No patch/build/runtime test was performed.
+
+### Companion Bag → Hero
+
+- `begin()` resets bridge state, validates non-stackable item, exact source slot/itemId, canonical Owner type COMPANION, and requires an existing positive InstanceId (`getInstanceIdIfExists`, does not create).
+- Destination capture is tied to Hero backpack object and expected itemId; captures first event slot and clears stale destination identity.
+- Caller removes source via Lootable.removeItem(itemId), then bridge finish checks source slot is physically changed and destination slot contains expected item.
+- Commit uses `transferSlotIfMatches`.
+- Failure after source removal clears source record when source is physically empty (policy C). This may lose identity/status if destination physical item exists but validated identity transfer fails; physical item remains, and no rollback of the Hero destination is attempted by this bridge. Static risk only; no failure reproduction. This policy differs from Ground Loot Pickup and Hero→Companion.
+
+### Hero → Companion (Exchange / STORE)
+
+- The exact source slot is resolved before transaction for non-stackables, preferring the selected slot if it still matches; otherwise first remaining match. Stackables remain tied to selected source slot.
+- Begin validates canonical HERO and COMPANION Owners, exact source slot/itemId, non-stackable, and creates/ensures the source InstanceId.
+- Physical destination add occurs before identity commit. Destination slot hook captures exact slot and verifies physical itemId, clearing stale destination record.
+- STORE path: Container transfer finish first; only if accepted does caller remove the exact source slot; then HeroToCompanion finish validates source empty/destination exact and transfers identity.
+- If destination add fails, both bridges cancel and source remains. If Container identity validation fails, caller does not remove source and cancels HeroToCompanion. If HeroToCompanion transfer fails after physical removal, its source record is preserved for diagnostics/recovery. No exact destination rollback is performed by this bridge; the preceding Container bridge owns rollback when it is active.
+- This ordering is statically consistent with the accepted mass-transfer fix. Duplicate itemIds are handled by concrete slot resolution for non-stackables.
+
+### Ground Loot Pickup
+
+- Begin resets state, requires exact source slot/itemId and canonical GROUND_LOOT Owner, then ensures InstanceId.
+- Destination capture is Hero-backpack object + itemId event; captures only first destination slot.
+- Caller physically removes the selected Lootable item before finish.
+- Finish verifies exact source/destination physical states and uses validated transfer. If identity transfer fails, source record is preserved for diagnostics/recovery. If source is empty but destination is unavailable/mismatched, source record is cleared. Reset/cancel are terminal.
+- No stale active-state path was found in the caller's normal sequence. Caller invokes finish after removeItem.
+
+### Lost Inventory recovery
+
+- beginRecover captures old Lost Backpack/Equipment references and binds Lost and Hero Owners.
+- recoverAdd for tracked non-stackables captures the first empty Hero slot, clears stale destination record, physically adds, validates exact slot/itemId, then validated identity transfer. Failure removes exact destination slot and clears destination record; source record remains.
+- Untracked/stackable path preserves vanilla add semantics and does not guess merge destinations.
+- Caller loops each Lost slot. When add fails, it invokes recoverOverflow per remaining unit. Tracked non-stackable overflow creates exact Loot object, verifies its Items owner and slot0 physical item, then transfers the source record. Failure destroys/removes the exact created Loot object; source remains. Untracked/stale records use vanilla overflow path after source record cleanup.
+- finishRecover reconciles Lost containers: valid tracked non-stackables remain in Lost inventory; empty/stale/stackable/untracked physical entries are cleared or physically removed according to reconciliation. Owners are unbound when container empties; retained containers are put back into GameData.
+- No defect found in this static path. Reconciliation is intentionally destructive to untracked physical entries in Lost Inventory; that is existing recovery policy, not an ordinary transfer policy.
+
+### Hero Equip / Unequip
+
+- Equip bridge binds Hero backpack and, when target is Hero inventory, the same HERO owner token. It detects changed equipment field using pre-mutation snapshot, derives equipment slot code, and invokes validated cross-owner swap with exact backpack/equipment slot/item IDs. It then reconciles InstanceId reads and logs committed state. Static ordering is mutation → snapshot-based identity swap; validated swap checks are documented in earlier audit.
+- Unequip identifies changed field from pre-mutation snapshot and calls legacy `transferSlot` after physical unequip/backpack allocation. This is legacy migration debt: no exact destination physical validation or rollback is present in this bridge. It is not a confirmed bug; caller allocation/order and failure semantics need a targeted audit.
+- `beforeRemoveByItemId` is Hero-only and mirrors CharacterInventory.e(itemId) priority: backpack takes priority, then equipment field scan. For eligible stackable removal it clears the matching equipment record. Static hook does not bind Companion/NPC inventories as Hero.
+
+### Legacy GrimoireExchangeV5
+
+- Binds Hero and Companion owners, chooses direction, captures source itemId and units, remembers first-free destination slot, adds physically.
+- Stackable path clears source record; non-stackable path uses legacy `transferSlot` to the remembered destination slot. Source is physically removed only after identity operation path, then quickbar update/render.
+- This is a trusted legacy flow, not the validated transaction protocol. Potential destination slot drift/merge semantics remain dependent on exact Items.a(II) behavior and the event path; no failure case was reproduced. Keep as migration debt and do not silently unify with newer validated bridges.
+
+## Transaction contract update
+
+For the audited routes, preserve operation-specific policy:
+
+- Ground Loot Pickup: source identity preserved on validated transfer failure; clear only when physical source is empty and destination is not valid.
+- Companion Bag → Hero: source identity is cleared when physical source is empty and identity commit fails; this is a deliberate/current policy but a potential status-loss risk.
+- Hero → Companion: preserve source identity on identity commit failure after physical removal; destination rollback is delegated to Container bridge where applicable.
+- Lost Inventory: exact destination rollback for tracked recoverAdd; exact created-Loot rollback for tracked overflow; source remains recoverable.
+- Equip: validated cross-owner swap after physical mutation.
+- Unequip and GrimoireExchangeV5: legacy trusted transfer, still require migration contract.
+
+Next audit priority: inspect validated cross-owner swap failure semantics and exact physical hooks for Hero Unequip/legacy Exchange; then finalize the operation-by-operation Transaction Contract. The Java port must implement policy as explicit per-operation behavior, not one generic rollback.
