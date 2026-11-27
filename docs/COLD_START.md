@@ -258,3 +258,7 @@ For the new Forge system's balance analysis, exclude legacy dialog-Forge upgrade
 ## Java migration direction — 2026-11-27
 
 Current sequence is **ItemManager Java migration → Forge Java migration → Elemental Damage/Resistance feature**. The elemental feature is paused until the Java architecture is established; secondary damage is not a standalone migration prerequisite. Start with [ItemManager Java Migration Audit](docs/audits/ITEMMANAGER_JAVA_MIGRATION_AUDIT_2026-11-27.md). The current user source baseline used for that audit is SHA-256 `7d75ea397fcf3d5a05855361f559d3ee398b056e29569e02b29fb531455bb4ab`, ZIP CRC passed. Static architecture/callsite audit is complete; no Java implementation, DEX, APK build or runtime test has been performed. Preserve public ItemStatusManager Smali API compatibility, identity/owner/slot invariants, read-only non-creating behavior and save/load semantics.
+
+### IM-J1 prototype progress — 2026-11-27
+
+A pure Java ItemManager state-core prototype and smoke test have been added to the repository under `java-migration/src/net/fdgames/mod/itemmanager/` and `java-migration/test/net/fdgames/mod/itemmanager/`. `javac -source 8 -target 8` and 25 checks PASS. This is not production integration: the Smali ItemStatusManager API remains untouched; no D8/classes4.dex, APK build, installation or runtime test. Next: extend exact-semantic tests and settle DTO/compatibility strategy for direct ItemRecord/ItemStatus field consumers before any delegate or class replacement.
