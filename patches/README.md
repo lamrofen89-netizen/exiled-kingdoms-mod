@@ -264,3 +264,16 @@ These are the hashes of the current cumulative source, not claims that every his
 - [Forge Badge audit](../docs/audits/FORGE_BADGE_AUDIT_2026-11-26.md)
 - [Patch details and hashes](Forge_Badge_Patches_v1_2.md)
 - The three ZIP binaries are **not hosted in this GitHub commit**; only audit/docs and hashes are recorded. They remain available as conversation attachments.
+
+
+## ForgeUpgradeData Java Port v3 — Production Clean (2026-11-27)
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `ForgeUpgradeData_JavaPort_v3_PRODUCTION_CLEAN.zip` | **User runtime-confirmed; accepted stable version.** Probe removed; Grimoire lag gone. | [Audit](../docs/audits/FORGE_UPGRADE_DATA_JAVA_PORT_V3_2026-11-27.md) |
+
+- ZIP SHA-256: `b5a64a180734ba806cb41f9c477e4cbd138a2a0547863b7be5b20f7f9fb1050b`.
+- Current source baseline: `EK ENB 3.0_src.zip`, SHA-256 `7d75ea397fcf3d5a05855361f559d3ee398b056e29569e02b29fb531455bb4ab`.
+- Exact payload match confirmed for `ForgeUpgradeData.smali` and `ForgeItemStatusAdapter.smali`; Java Core classes are already present and probe-free.
+- Runtime evidence: InstanceId 117 level 0→1; InstanceId 204 level 2→6; cap 6 enforced. User subsequently confirmed Production Clean works.
+- No maintainer-side Apktool build claimed.
