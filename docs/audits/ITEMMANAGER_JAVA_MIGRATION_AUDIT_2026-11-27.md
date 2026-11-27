@@ -131,3 +131,7 @@ A first isolated Java prototype was created in `java-migration/src/net/fdgames/m
 ### Semantic correction and expanded test coverage
 
 The first prototype review found a subtle current-source rule and corrected it before acceptance: non-positive itemId returns null without clearing an existing slot record; a positive but identity-ineligible item clears the slot record even on a read-only lookup. The test suite now passes **30 checks** and covers both branches. This is a test-driven prototype correction, not production integration.
+
+### Transfer semantics test update
+
+The J1 test now also verifies the current simple `transferSlot` behavior when the destination already contains a record: the caller is responsible for physical destination emptiness, and the state operation replaces/displaces the destination record while moving the source record unchanged. The test still passes 30 checks. Complex validated transfer remains excluded from the prototype.
