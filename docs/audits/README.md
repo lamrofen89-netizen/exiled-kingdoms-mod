@@ -44,3 +44,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Transfer Primitive and Caller Contract Audit — 2026-11-27](ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md) — updated with strict bridge failure matrix, Companion swap validation and ClearSlot caller audit.
 
 - [ItemManager Owner Binding and Rebind Audit — 2026-11-27](ITEMMANAGER_OWNER_BINDING_REBIND_2026-11-27.md) — caller identity schemes, Registry rebind hazard and lifecycle cleanup; 12 Python model tests PASS, no production changes.
+
+- [ItemManager Legacy Save Load — Stale Static State Audit — 2026-11-27](ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md) — exact Serializer/restore lifecycle and potential cross-save contamination on null/unknown ItemManagerData; 10 Python model tests PASS, no production changes.
