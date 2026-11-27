@@ -458,3 +458,14 @@ Static follow-up completed on Companion Bag→Hero, Hero→Companion STORE, Grou
 ## IMJ5 callsite contract clarification
 
 Latest exact Hero Equip callsite was re-opened: source expected record ID is newly equipped itemId from current equipment; destination expected record ID is displaced pre-mutation equipment itemId. The Java swap parameters therefore validate/move expected identity records, not post-mutation slot physical IDs. This clarification is recorded in the detailed audit; test setup uses this contract. Prototype remains isolated research-only.
+
+
+## Latest checkpoint — IMJ6 atomic strict Move refinement (2026-11-27)
+
+- Prototype archive: `ItemManager_TransferCore_IMJ6_Prototype.zip`; SHA-256 `f5360539bfb3eeb7079a8dcde6f5756f9ffde4e3d0051576070742b3391114a6`.
+- Strict Move validation+commit now lives in one synchronized StateCore method `transferSlotStrict()`; closes check/commit window between separately synchronized StateCore calls.
+- Legacy `transferSlotIfMatches()` boolean semantics retained for old empty-destination callers/regression.
+- Tests: TransferCore 49 PASS; StateCore 51 PASS; total 100 PASS. JDK 21 compile `-Xlint:all` PASS; ZIP integrity PASS.
+- Additional invariants: repeated same-owner swap reversible; statuses follow records; Move/Swap do not allocate InstanceIds; missing source does not create Owner map.
+- Research only: no DEX/Smali/APK/runtime integration.
+- Audit updated: `docs/audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md`.
