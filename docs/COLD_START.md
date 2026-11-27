@@ -685,3 +685,12 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Archive rebuilt to include lifecycle lock/concurrency model and updated README_START.
 - ZIP SHA-256: `a615df3588a29673caf27aa06379d0eab150a3dd84267a29c4e83641957464e6`.
 - ZIP integrity PASS.
+
+
+
+## 46. Owner membership caller matrix — 2026-11-27
+
+- Exact source caller-family matrix created: [Owner Membership Caller Matrix](audits/ITEMMANAGER_OWNER_MEMBERSHIP_CALLER_MATRIX_2026-11-27.md), covering Hero, Companion, MapContainer, WorldContainer, GroundLoot and Lost Inventory direct bindings/transaction callers.
+- Newly important Ground Loot exception: `GameLevelData.D()` constructs a fresh merge destination Loot and merges source loots through `GroundLootBridge.mergeSlot` before destination is inserted into current `loots`. A current-list guard would reject it. `GameObject` constructor allocates uniqueID before insertion. Proposed explicit constructor-scoped fresh-destination binding exception; ordinary binding remains current-list validated. Cleanup/unbind must not require list membership.
+- Owner membership model: `ItemManager_OwnerMembershipGuard_Model_2026-11-27.zip`, SHA `b7a8022a64b507f9f3cc41fb6a25dd76fd0965c40607db63146f41164acb8797`, integrity PASS, **32 deterministic checks PASS**.
+- No production edits/build/runtime tests. Next: decide bridge API shape, then draft patch plan with exact callsite hooks and regressions.
