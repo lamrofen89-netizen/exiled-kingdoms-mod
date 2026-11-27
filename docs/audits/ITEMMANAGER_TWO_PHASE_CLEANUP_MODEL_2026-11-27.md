@@ -20,7 +20,7 @@ Research-only standalone Java model:
 
 ZIP: `ItemOwnerRegistry_TwoPhaseCleanup_Model_2026-11-27.zip`
 
-SHA-256: `bbec3961522ca4e8ff018d8f70ca5ae7850d8c65029bee9c0ef1e608adde74a0`
+SHA-256: `f89911a152bbef154e9f549b5670cfaea7cd9e3d211269e30111a36fd03d51ec`
 
 Compilation: `javac -Xlint:all` PASS.
 
@@ -33,7 +33,7 @@ Covered:
 4. A new binding after detachment receives a new token.
 5. Delayed cleanup of the old token after rebind cannot erase new-token records.
 6. `clearOwnerType` clears only matching type bindings/records.
-7. Concurrent bind/resolve/unbind/clear stress completes within timeout and raises no exceptions.
+7. Stale unbind after object rebind cannot remove the current binding.\n8. Two simultaneous unbinds complete and clear the shared token safely.\n9. Concurrent bind/resolve/unbind/clear stress completes within timeout and raises no exceptions.
 
 ## Interpretation
 
