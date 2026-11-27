@@ -801,7 +801,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Refreshed cold-start archive — 2026-11-27
 
 - Added LifecycleConcurrency model and updated start instructions.
-- ZIP SHA-256 `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`; integrity PASS.
+- ZIP SHA-256 `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`; integrity PASS.
 
 
 
@@ -816,7 +816,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Cold-start package refreshed — 2026-11-27
 
 - Includes owner membership guard model (32 checks) and refreshed lifecycle concurrency model.
-- ZIP SHA-256 `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`, integrity PASS.
+- ZIP SHA-256 `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`, integrity PASS.
 
 
 
@@ -829,7 +829,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Cold-start archive refreshed with offline docs — 2026-11-27
 
 - Added offline lifecycle bridge plan and owner membership caller matrix.
-- ZIP SHA-256 `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`, integrity PASS.
+- ZIP SHA-256 `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`, integrity PASS.
 
 
 
@@ -843,7 +843,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Cold-start archive refreshed — 2026-11-27
 
 - Added offline Lifecycle Lock Contract and Patch Hook Checklist docs.
-- ZIP SHA-256 `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`, integrity PASS.
+- ZIP SHA-256 `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`, integrity PASS.
 
 
 
@@ -852,3 +852,9 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - [Implementation Bundle Sequence](audits/ITEMMANAGER_IMPLEMENTATION_BUNDLE_SEQUENCE_2026-11-27.md) defines A (lock-safe canonical foundation, all-or-nothing), B (clean lifecycle boundary), C (owner membership validation), D (IMJ8 transaction Core after A–C and Swap agreement).
 - Bundle A includes Registry/Migration/Seed/Persistence/Trace and canonical diagnostics; partial migration is not safe. Bundle D toolchain-blocked here.
 - No production changes/build/runtime tests.
+
+
+## Cold-start package refreshed with implementation bundle sequence — 2026-11-27
+
+- Added offline Bundle A–D implementation sequence.
+- ZIP SHA-256 `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`, integrity PASS.
