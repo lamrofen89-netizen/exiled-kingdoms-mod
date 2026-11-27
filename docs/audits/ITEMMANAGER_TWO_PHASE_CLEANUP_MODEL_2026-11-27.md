@@ -20,7 +20,7 @@ Research-only standalone Java model:
 
 ZIP: `ItemOwnerRegistry_TwoPhaseCleanup_Model_2026-11-27.zip`
 
-SHA-256: `f89911a152bbef154e9f549b5670cfaea7cd9e3d211269e30111a36fd03d51ec`
+SHA-256: `d4554fe856970ecd85752fe2b40de56eb227b2825c59a06a50060af99b2c5b42`
 
 Compilation: `javac -Xlint:all` PASS.
 
@@ -39,7 +39,7 @@ Covered:
 
 The two-phase model supports the proposed semantics: mutate Registry state while holding only the Registry lock, detach exact canonical token(s), release that lock, then clear ItemStatusManager state for those detached tokens.
 
-This is **not** a production implementation and does not prove the real game's thread schedule. The stress test exercises the model's lock discipline; it does not reproduce the exact ItemOwnerRegistry/ItemStatusManager monitor inversion or prove runtime deadlock absence.
+The model's bind path now follows the proposed M→R order: it acquires the model Manager lock before the Registry lock. Cleanup still detaches under Registry and releases it before status cleanup.\n\nThis is **not** a production implementation and does not prove the real game's thread schedule. The stress test exercises the model's lock discipline; it does not reproduce the exact ItemOwnerRegistry/ItemStatusManager monitor inversion or prove runtime deadlock absence.
 
 ## Exact production behavior still to preserve
 
