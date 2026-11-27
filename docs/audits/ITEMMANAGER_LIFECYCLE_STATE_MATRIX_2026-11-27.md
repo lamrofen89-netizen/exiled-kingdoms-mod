@@ -96,3 +96,14 @@ A safe lifecycle boundary should be designed with the existing lock graph in min
 6. Add lifecycle tests for save-slot switching, legacy save after current save, unknown version, New Game, retained old object references, and interleaving reset/bind.
 
 No production Smali/Java changes, DEX conversion, APK build/install or runtime tests.
+
+
+## Same-process Load entrypoints follow-up
+
+The load method `Serializer.a(int slot, int mode)` has multiple source callsites:
+
+- Main load menu callback `e/a/b/e.a(F)`: dispatches `MENU_LOAD_DISPATCH`, then calls Serializer load.
+- Save/load confirmation callback `e/a/d/h$d.result(Object)`: on affirmative response, calls Serializer load.
+- Save/load UI `e/a/d/h.a(I)`: direct load branches call Serializer load.
+
+The inspected caller branches do not invoke ItemStatusManager/Registry reset before Serializer load. This makes switching to another save through the in-game load UI a source-supported same-process path, not merely a hypothetical external caller. The legacy/null-data stale-state risk is therefore reachable by UI flow if a legacy save is loaded after ItemManager state was populated in the current process. Actual stale InstanceId/status reuse remains conditional on same owner/slot/itemId and is not runtime-reproduced.
