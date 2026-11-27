@@ -80,3 +80,8 @@ Audit-first review has started on branch `forge-java-migration`. Existing `FORGE
 ## Current-source research note — 2026-11-27
 
 Targeted Python inspection of the latest source baseline confirmed that current Forge main-hand level is added to inventory-backed min/max weapon damage, and the primary damage packet retains the weapon's DamageType. Therefore existing Forge Damage already increases elemental primary damage for elemental weapons; it is not a separate elemental-upgrade system. Secondary damage is a separate WeaponStats component and is not shown receiving the current Forge main-hand increment. See `FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md` for the verification matrix. No balance/design decision is made.
+
+
+## Java-first architecture proposal recorded — 2026-11-27
+
+The dated elemental/resistance research audit now contains a no-formula Java-first integration proposal. Candidate resistance seam is the per-equipment resistance aggregation in `CharacterInventory.u()`; candidate typed primary damage seam is after the weapon DamageType is known in primary DamageData construction/calculation; secondary typed damage is a separate component. Existing Forge +N already raises elemental primary weapon damage and must not be double-counted. No formulas or gameplay contract are approved. Actual rules/items data remains missing from this mounted source set.
