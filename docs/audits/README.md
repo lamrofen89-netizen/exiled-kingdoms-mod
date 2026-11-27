@@ -38,3 +38,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 
 
 - [ItemManager transaction audit / Java migration preparation — 2026-11-27](ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md): transaction matrix, bridge lifecycle risks, exact-slot capture concerns and Java migration boundary.
+
+- [ItemManager Transfer Primitive and Caller Contract Audit — 2026-11-27](ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md) — source policy matrix for strict/legacy transfer, move/swap primitives, caller contracts and migration risks; 12 Python model tests PASS, no production changes.
