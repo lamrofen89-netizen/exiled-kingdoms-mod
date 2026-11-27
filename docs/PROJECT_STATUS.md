@@ -403,3 +403,8 @@ Research now includes a technical, no-formula Java-first architecture proposal: 
 
 ### Rules data audit completed — 2026-11-27
 User-provided `rules.zip` SHA-256 `c6993218612736d8b76da1e93648c8e07bc383496fd968b97c0c4c8c34eb793a`. Python table analysis: 1,217 WeaponStats rows; 114 typed elemental primary rows; 700 rows with secondary damage (one missing type); 15 item typed damageBonus rows; 219 resistance-bearing item rows. Data coverage only; no formulas/eligibility decisions approved. Full results are in the dated Forge research audit.
+
+
+## Forge elemental/resistance balance rule (2026-11-27)
+
+Legacy dialog-Forge upgraded items in `rules/items.txt` (commonly named with `+1/+2/+3` or similar) are no longer part of the new Forge system. Exclude them from future balancing/statistical samples and comparisons. This is an analysis filter only; do not remove or edit rows automatically. Verify legacy classification rather than filtering every plus-named item blindly. See the dated elemental/resistance research audit.
