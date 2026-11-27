@@ -350,3 +350,17 @@ No DEX conversion, Smali integration, APK build, or runtime testing. Prototype i
 
 ### Next audit focus
 Review swap policy against actual Hero Equip callsite argument derivation and ensure the API parameter names/documentation clearly encode expected record IDs versus post-mutation physical slot IDs. Then edge-case fuzz/static test null/empty records, same Owner, mismatched IDs and preservation invariants before integration planning.
+
+
+### IMJ5 contract clarification from exact Hero Equip callsite
+
+Re-opened `HeroEquipmentItemBridge.onEquip` from the latest Smali archive. Argument staging is:
+
+- source Owner: Hero backpack;
+- source slot: exact backpack source slot (`p1`);
+- expected source record itemId: newly equipped itemId from current equipment slot (`v6`);
+- destination Owner: target CharacterInventory (Hero or Companion);
+- destination slot: changed equipment slot (`v4`);
+- expected destination record itemId: displaced pre-mutation itemId (`v5`).
+
+This confirms the Swap API's expected IDs are **record itemIds to validate/move**, not the post-mutation physical itemId at the slot with the same parameter position. The physical game mutation has already occurred; source record is expected to follow the newly equipped item into equipment, while displaced destination record returns to backpack. Prototype method comments and test argument setup were clarified accordingly. Cross-owner and same-owner tests now exercise this contract.
