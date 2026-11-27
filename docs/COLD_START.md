@@ -261,6 +261,6 @@ Current sequence is **ItemManager Java migration → Forge Java migration → El
 
 ### IM-J1 prototype progress — 2026-11-27
 
-A pure Java ItemManager state-core prototype and smoke test have been added to the repository under `java-migration/src/net/fdgames/mod/itemmanager/` and `java-migration/test/net/fdgames/mod/itemmanager/`. `javac -source 8 -target 8` and 25 checks PASS. This is not production integration: the Smali ItemStatusManager API remains untouched; no D8/classes4.dex, APK build, installation or runtime test. Next: extend exact-semantic tests and settle DTO/compatibility strategy for direct ItemRecord/ItemStatus field consumers before any delegate or class replacement.
+A pure Java ItemManager state-core prototype and smoke test have been added to the repository under `java-migration/src/net/fdgames/mod/itemmanager/` and `java-migration/test/net/fdgames/mod/itemmanager/`. `javac -source 8 -target 8` and 30 checks PASS. This is not production integration: the Smali ItemStatusManager API remains untouched; no D8/classes4.dex, APK build, installation or runtime test. Next: extend exact-semantic tests and settle DTO/compatibility strategy for direct ItemRecord/ItemStatus field consumers before any delegate or class replacement.
 
 **IM-J1 test correction:** 30 checks PASS after correcting the exact `getRecord` guard semantics: non-positive itemId does not clear; positive identity-ineligible itemId clears the record even in a read path. The production Smali API is unchanged.
