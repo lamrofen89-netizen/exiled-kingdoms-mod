@@ -126,3 +126,8 @@ Existing Forge Damage already increases an elemental weapon's primary damage whe
 
 ### Next research
 Continue targeted review of Rules.Item/WeaponStats parsing and data semantics, ForgeParameterBridge and tooltip/UI display for primary and secondary typed damage. Then propose Java Core API and minimal Smali integration seams, still without inventing balance.
+
+
+## Historical elemental upgrade formula found in the old Forge design
+
+The repository's `Кузница/UPGRADE_ITEMMANAGER_DESIGN.md` contains an older `EkFeat` design/implementation reference. It records elemental increments at levels +1..+6 as `0, 0, +1, +2, +2, +3`, alongside old percentage-based armor/HP/Mana/resistance rules. This is **historical legacy design**, not the current InstanceId-based Forge contract and not approved for reuse. The same document explains that the old system keyed upgrades by `itemId`, conflated duplicate instances, and has been superseded by per-InstanceId status storage. Keep the formula only as a reference for a future design discussion; do not port it or assume it is the intended new balance.
