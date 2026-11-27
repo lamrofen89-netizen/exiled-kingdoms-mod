@@ -720,3 +720,11 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Bag is lazy-created by `NPC.bag()`. NPCBagLootable constructor binds+seeds the real bag; Companion Grimoire buildBag binds before physical audit/traversal; Quickbar use binds the live companion before using bag/equipment. UI slot assignment relies on its Grimoire path having bound the bag.
 - Old live objects may remain weak-bound to the same owner token when a replacement NPC shares spawn_id; physical companion resolver searches the live Party roster. No actual rebind/replacement scenario reproduced.
 - Details: [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). Static review only; no production changes/build/runtime tests.
+
+
+## ItemManager lifecycle lock contract refinement — 2026-11-27
+
+- `ContainerIdentitySeed.seed` currently holds S while calling Registry (R) then Manager (M). This is sequential R/M access but S remains held. A combined M→R→S reset would introduce S→M inversion unless seed is redesigned.
+- Refined candidate contract: M canonical first; Registry operations M→R; seed M-first and S only for short cache bookkeeping; no S→M/R; Trace/Persistence/Migration do not retain separate monitors around canonical-state access.
+- Graph model **12 PASS**, ZIP SHA `82e758692d0f205d45f7ddf428d911746851ff7c9d4a35c3d31346bfc5732d46`, integrity PASS. Graph-only, no runtime proof or production edits.
+- Details in [lock/API audit](audits/ITEMMANAGER_LOCK_API_AUDIT_2026-11-27.md) and [lifecycle matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md).
