@@ -567,9 +567,9 @@ A non-synchronized Trace wrapper does not itself release M when invoked from cur
 ## Migration/Persistence interleaving checkpoint — 2026-11-27
 
 - Migration conflict behavior confirmed: canonical wins by slot key alone; legacy conflicting record discarded; nonconflicting original references move. Risk needs physical/lifecycle review.
-- Persistence restore uses P rather than M and performs clear/rebuild/counter update without atomicity relative to Manager transactions. Deterministic model reproduces lost-write interleaving; 21 tests PASS.
+- Persistence restore uses P rather than M and performs clear/rebuild/counter update without atomicity relative to Manager transactions. Deterministic model reproduces lost-write interleaving; 24 tests PASS.
 - Capture stores statuses HashMap by reference; serializer timing impact not established.
-- Model ZIP `ItemManager_Migration_Persistence_Interleaving_Model_2026-11-27.zip`, SHA `bad717ae32cc0d1619cb22ecd6d22b43040005a31ea472171380dccf4077fcbd`.
+- Model ZIP `ItemManager_Migration_Persistence_Interleaving_Model_2026-11-27.zip`, SHA `930b1290e9f4fcd99be66a5f671ef25fefe99a0f28f0d3ec44853c6b049d465`.
 - Detailed audit: `ITEMMANAGER_MIGRATION_PERSISTENCE_INTERLEAVINGS_2026-11-27.md`. No production edits, DEX/APK/runtime testing.
 
 
@@ -580,3 +580,8 @@ A non-synchronized Trace wrapper does not itself release M when invoked from cur
 - Load calls afterLoad after deserialization/level setup in inspected method; thread context unknown.
 - Bind caller audit partial: Hero backpack/equipment Inventory→HERO:PLAYER; companion equipment/bag→COMPANION:spawn_id; NPCBagLootable, Items.ekPurge, companion gear UI, reward and identity-transfer bridges. Legacy migration takes physical legacy object + canonical token. Caller lifecycle/physical evidence audit still open.
 - Details in migration/persistence audit.
+
+
+## Direct bind rebind review
+
+A bound physical object rebound to a different owner key is not migrated from its previous OwnerToken by current bindItems; migration only probes the physical object as legacy key. Potential orphan old-token state, not observed in current callers. Model now 24 tests PASS, SHA `930b1290e9f4fcd99be66a5f671ef25fefe99a0f28f0d3ec44853c6b049d465`.
