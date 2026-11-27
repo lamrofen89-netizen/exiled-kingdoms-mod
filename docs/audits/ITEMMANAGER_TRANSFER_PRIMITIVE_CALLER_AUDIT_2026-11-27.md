@@ -83,3 +83,22 @@ Most container/recovery paths have explicit rollback and source-removal gating. 
 A future adapter should return a structured result that allows the bridge to select a route-specific failure action: rollback destination, preserve source record for diagnostics, clear source record after confirmed removal, or retain source physical item. Do not centralize one universal rollback policy without accounting for the game operation's mutation order.
 
 No production changes or runtime tests.
+
+
+## Direct Companion swap caller audit — follow-up
+
+| Caller | Physical operation | ItemRecord operation | Validation before record swap | Static assessment |
+|---|---|---|---|---|
+| `GrimoireCompanionGearV5.moveBagSlot` | Physical bag `swapSlots(p1,p2)` after source nonempty; target may be empty or occupied | `ItemStatusManager.swapSlots(p1,p2)` | Source physical nonempty; no source/destination record itemId comparison | Correct for consistent records; stale record can be exchanged without reconciliation. |
+| `equipItem` / `equipItemAtSlot` | Source bag slot validated against selected itemId; target equipment read; if occupied, bag source is replaced with displaced item; otherwise source is removed | Swap bag key and equipment key (100+slotCode). Empty target explicitly clears orphan equipment record before swap | Physical source itemId and equipment slot are checked; Record itemId values are not checked before swap | Occupied target can move stale/mismatched records. Empty-target stale equipment record is explicitly cleared. |
+| `quickbarEquipBagSlot` | Selected bag item validated; if equipment occupied, displaced item returned to bag cell; if empty, source removed | Swap bag/equipment record keys; empty target explicitly clears orphan record | Physical checks; no Record.itemId checks | Same mismatch risk as equipItem. |
+| `unequipSlot` | Adds equipment item to first-free bag slot, then clears equipment physical slot | Clears stale bag destination Record and swaps bag/equipment record keys | Destination physical empty is checked by insertion/capture path; source record is not compared to equipment itemId | Destination orphan handled; source record mismatch can move wrong identity. |
+| `dragUnequipToBag` | Validates requested target empty; performs unequip into first-free slot; then moves that bag slot to requested target | Clears target orphan Record, then `moveBagSlot` performs record swap alongside physical swap | Target physical emptiness; no Record.itemId reconciliation | Destination stale record handled; identity consistency of original equipment/bag records assumed. |
+
+### Swap conclusion
+
+Companion equipment/quickbar code is physically slot-aware and validates the selected item, but the record adapter is a pure reference swap. Hero Equip has a stronger validated API that conditionally moves only records matching expected itemIds. This is a consistency gap in validation policy, not a demonstrated wrong-item runtime result.
+
+Migration candidate: introduce a structured `swapValidated` operation with explicit expected source/destination itemIds. For empty physical slots, expected ID 0 should clear a stale record. For occupied swaps, mismatch policy must be decided per route: retain/reconcile evidence or drop stale binding. Do not silently discard every mismatch until physical authority rules are approved.
+
+No production changes or runtime tests.
