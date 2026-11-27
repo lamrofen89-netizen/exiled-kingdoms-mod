@@ -20,7 +20,7 @@ Research-only standalone Java model:
 
 ZIP: `ItemOwnerRegistry_TwoPhaseCleanup_Model_2026-11-27.zip`
 
-SHA-256: `d4554fe856970ecd85752fe2b40de56eb227b2825c59a06a50060af99b2c5b42`
+SHA-256: `d5d857e5b78f7011c196b787da0b6d02175a9ba212e011c2aca4f9c8f74d840d`
 
 Compilation: `javac -Xlint:all` PASS.
 
