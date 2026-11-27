@@ -480,3 +480,16 @@ Recommended commit sequence: resolve/validate Source; read Destination map witho
 - D8 conversion, Smali descriptor inspection, APK integration and runtime tests remain unperformed.
 
 Static findings added: empty destination map allocation on failure path (confirmed code behavior); lock inversion potential (confirmed lock graph, runtime risk unconfirmed). No patch/build/runtime test.
+
+
+### Physical evidence adapter review — exact caller object vs OwnerToken lookup
+
+The existing ItemManagerPhysicalResolver.getPhysicalItemId(Object,int) takes an OwnerToken-like owner and, for generic owner types, calls ItemOwnerRegistry.findBoundObject(owner,slot). That registry method scans itemsOwners.entrySet() and returns the first object whose value is the requested OwnerToken and whose type matches the slot domain. If more than one physical object is simultaneously bound to the same canonical OwnerToken, WeakHashMap iteration order makes this lookup non-deterministic and a stale bound object could be selected. This is a conditional static risk; duplicate live bindings for a given owner were not runtime reproduced.
+
+All audited transfer callsites pass the physical destination object and exact destination slot into transferSlotIfMatches (destination is generally an Items object, not merely the OwnerToken). This is stronger evidence than resolving back from OwnerToken. Proposed evidence adapter: read the raw destination object/slot directly (for Items, exact d(slot) / slot itemID; optionally CharacterInventory slot 100–111 through the existing field mapping), return explicit UNAVAILABLE/-1 for unsupported types, and never search bound objects when the caller supplied the exact physical object. This adapter is design-only; no code change.
+
+### Lock normalization proposal (not accepted/integrated)
+
+A facade-only lock change cannot eliminate the existing inversion because synchronized ItemStatusManager methods still call synchronized ItemOwnerRegistry methods, while registry clear/unbind/type-clear call synchronized ItemStatusManager methods. Candidate normalization for review: make both state systems use one shared monitor, ItemStatusManager.class, for all accesses to ItemStatusManager.owners, ItemOwnerRegistry.owners, and itemsOwners. Registry methods would become non-method-synchronized and guard their bodies with the shared monitor; calls from ItemStatusManager would be reentrant. ItemOwnerMigration's separate class monitor is only reached from bindItems in current call graph, but diagnostics and migration call graph require a full lock audit before accepting this. Do not implement solely as a transfer hook patch.
+
+ItemStatusManager.transferSlotIfMatches should remain a narrow public facade with the existing descriptor; initially no 11-callsite edits. A central facade can call stateless Java Core using canonical state only after exact IMJ8 source/API and DEX compatibility are verified.
