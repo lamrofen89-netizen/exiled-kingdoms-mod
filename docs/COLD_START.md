@@ -394,3 +394,12 @@ Exact-source review found a three-lock cycle: M (ItemStatusManager)→T (ItemMan
 Additional state-lock domains: ItemOwnerMigration writes owners under its own class monitor; ItemManagerPersistence capture/restore reads/writes owners and nextInstanceId under Persistence monitor P; Trace logSlot reads owners under T. These do not protect canonical shared state with M.
 
 New detailed audit: [expanded lock graph](audits/ITEMMANAGER_EXPANDED_LOCK_GRAPH_2026-11-27.md). Next: audit R→T callsites, complete M/R/T/P lock graph, test model with T/P, then propose implementation. No production Smali changes, DEX/APK/runtime testing.
+
+
+## 14. Trace lock redesign candidate and broader monitor scan
+
+A scan of synchronized classes in the mod package found ItemStatusManager, ItemOwnerRegistry, Persistence, Migration, VerifyDiagnostic, ContainerIdentitySeed, ItemManagerTraceDiagnostic, ForgeDebugLog, ForgeTooltipDiagnostic, ModRuntime and ModuleRegistry. In the ItemManager graph, no reverse cycle involving ContainerIdentitySeed/VerifyDiagnostic was identified in this pass.
+
+Candidate Trace refactor: make public logSlot a non-synchronized snapshot wrapper using canonical M→R discipline, gather physical slot data outside locks, then call a short synchronized Trace append helper that never resolves Owners or reads canonical maps. Avoid file/log I/O under M/R. This is design only; transaction callers may already hold M, so exact callsite boundaries and reentrancy need careful implementation.
+
+Detailed report: [expanded lock graph](audits/ITEMMANAGER_EXPANDED_LOCK_GRAPH_2026-11-27.md). Production Smali remains unchanged.
