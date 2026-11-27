@@ -68,3 +68,14 @@ Python model only. No production Smali edits, DEX conversion, APK build, install
 2. Audit migration callers/legacy-owner provenance and physical evidence at bind time.
 3. Design a unified M→R state lock contract; restore must hold M for clear/rebuild/counter update and then R as needed, without P being the canonical state lock.
 4. Add deterministic concurrency tests for restore/bind/transaction/reset before production changes.
+
+
+## Save serializer timing follow-up
+
+Exact Serializer save method calls ItemManagerSaveBridge.beforeSave, then immediately calls Json.prettyPrint(SaveGameData), then writes the resulting string to the save file. Capture therefore does not hand off to a delayed queue in this path. However, captured RecordData.statuses is still the same mutable HashMap reference; a concurrent status mutation between capture and prettyPrint can affect the serialized snapshot or race with serialization. This is a potential concurrent consistency issue only; no runtime occurrence was observed.
+
+The load method deserializes SaveGameData, performs normal level setup, then calls ItemManagerSaveBridge.afterLoad synchronously in the inspected method. The bridge restore call is followed by companion binding, hero sync, and current-level GroundLoot binding. The method is not declared synchronized; actual thread context remains unverified.
+
+## Bind caller provenance (partial caller audit)
+
+Exact bindItems callers include Hero Player.y0 (backpack and CharacterInventory under HERO:PLAYER), CompanionOwnerBindingBridge (companion equipment inventory and bag under COMPANION:spawn_id), NPCBagLootable constructor, Items.ekPurge, GrimoireCompanionGearV5, and identity-transfer/reward bridges. Several are repeat-bind paths. Legacy migration receives the physical Items/Inventory object as legacy key and canonical OwnerToken as destination. Caller-specific timing/physical evidence is not yet fully audited.
