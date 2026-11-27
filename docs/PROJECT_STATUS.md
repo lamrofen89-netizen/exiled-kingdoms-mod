@@ -644,3 +644,10 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Ground Drop route statically traced: transfer into newly created Loot occurs before original source physical removal. Failed strict transfer does not rollback the new Loot item; source removal still follows. Fallback seed runs after transfer hook; resulting identity behavior on failure is not runtime-confirmed.
 - This is a weaker failure path and should receive explicit route policy in Java migration.
 - Details in [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production changes/runtime tests.
+
+
+## ItemManager Java Core structured-result mapping — 2026-11-27
+
+- IMJ8 v2 verified prototype rerun: **307 checks PASS**, JDK21 lint compile PASS, ZIP integrity PASS.
+- Structured Move/Swap result types reviewed against source caller matrix. Core result should not dictate physical rollback; route-specific bridge policy remains separate. IMJ8 strict partial Swap behavior differs from production validated swap mismatch-clearing semantics; decide explicitly before integration.
+- Details in [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No DEX, Smali, APK or runtime integration.
