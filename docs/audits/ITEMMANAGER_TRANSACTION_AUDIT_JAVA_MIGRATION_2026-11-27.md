@@ -497,7 +497,7 @@ ItemStatusManager.transferSlotIfMatches should remain a narrow public facade wit
 
 ## Follow-up exact source lock/API audit — 2026-11-27
 
-The latest upload `EK ENB 3.0_src(5).zip` was inspected. It is the same content hash recorded for the source in this migration audit: SHA-256 `94fb95d679b70da9dac767630e240e2d658cdd213f91947da9c612ff5b9380e9`; ZIP CRC passed, 5,004 entries and 4,781 Smali files.
+The latest upload `EK ENB 3.0_src(5).zip` was inspected. It is the same content hash recorded for the source in this migration audit: SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`; ZIP CRC passed, 5,004 entries and 4,781 Smali files.
 
 A structural lock-order inversion was confirmed between synchronized ItemStatusManager and ItemOwnerRegistry methods. ItemStatusManager paths call Registry.resolveOwner while holding the manager monitor (M→R). Registry clearOwner, unbindItems, and clearOwnerType call ItemStatusManager.clearOwner while holding the Registry monitor (R→M). This is a potential deadlock under concurrent callers, not a runtime-reproduced deadlock. Thread context must be checked before deciding exposure.
 
