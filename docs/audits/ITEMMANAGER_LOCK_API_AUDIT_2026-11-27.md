@@ -213,3 +213,10 @@ Additional exact findings: synchronized Persistence capture/restore use P rather
 Detailed expanded graph: [ItemManager expanded lock graph](ITEMMANAGER_EXPANDED_LOCK_GRAPH_2026-11-27.md).
 
 The candidate global contract must be revised to include T: logging must snapshot under canonical locks and release them before formatting/I/O; logSlot must not hold T while resolving Owner or reading the canonical map. Persistence and migration must use M for canonical state. No production change.
+
+
+## Restore and migration interleaving follow-up
+
+See [migration/persistence interleavings audit](ITEMMANAGER_MIGRATION_PERSISTENCE_INTERLEAVINGS_2026-11-27.md). Confirmed restore monitor is P rather than M while it clears/rebuilds canonical owners and nextInstanceId. Restore's P→R edge exists through getOwner; no M held. A deterministic model reproduces a lost transaction write when restore clears, a transaction writes, then restore inserts its owner map. This validates a race window in the abstract sequence, not device/runtime occurrence.
+
+Migration conflict resolution remains canonical-wins by slot key only; no physical itemId/InstanceId validation at this migration layer.
