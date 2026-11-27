@@ -767,3 +767,11 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - File-by-file design: Registry bind under M→R; two-phase exact-token cleanup; Migration under M without Mi; seed cache under M; Persistence detached capture/deep-copy statuses and clean baseline restore; Trace no T→R; diagnostic snapshots/logging after lock release.
 - Bundle A acceptance gates enumerated. No production changes/build/runtime tests. Partial Bundle A is explicitly unsafe.
 - GitHub commits: audit `0bd3b1c33f1beecae8914d8916cdecd161db5d03`, audit index `5ff307f5ce613491966b625e25ca2e8e915651c8`, status `903f39d047f81dce5efa872f2e574455c4270135`.
+
+
+## 53. Bundle A facade/monitor mechanics — 2026-11-27
+
+- Exact source baseline re-inspected: `EK ENB 3.0_src(5).zip`, SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`.
+- New audit `audits/ITEMMANAGER_BUNDLE_A_FACADE_MONITOR_MECHANICS_2026-11-27.md` documents practical Manager facade strategy, exact public descriptors and caller counts: Registry bindItems 26, migration 1, persistence capture/restore 1 each, seed 3, trace logSlot 86.
+- Candidate Manager synchronized facade establishes M→R without hand-written monitor-enter/exit. Registry internals bind/detach only; migration under M after R release. Persistence and Seed use M wrappers. Trace snapshot under M then output after all locks.
+- No production Smali changes/build/runtime tests. Bundle A still atomic.
