@@ -744,3 +744,12 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 
 - Added offline bundle sequence document (A–D, all-or-nothing lock foundation and toolchain gate).
 - ZIP SHA-256: `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`; integrity PASS.
+
+
+
+## 50. Canonical diagnostic reader audit — 2026-11-27
+
+- New audit: [Canonical Diagnostic Readers](audits/ITEMMANAGER_CANONICAL_DIAGNOSTIC_READERS_2026-11-27.md). Direct readers enumerated: Persistence, Migration, LifecycleDiagnostic, MigrationDiagnostic, TraceDiagnostic, classes2 Move/Swap adapters and ForgeTooltipDiagnostic.
+- New precise issue: `ItemManagerLifecycleDiagnostic.dump` is unsynchronized and reads nextInstanceId, Registry maps, canonical owners/records/statuses and physical Items; callers include Main Menu, LoadGame and restore. It can observe mixed state or race map iteration.
+- `ItemOwnerMigrationDiagnostic.dump` runs under Mi but Mi does not protect canonical Manager writers. `Trace.logSlot` holds T while resolving Registry; called from synchronized and non-synchronized paths. Move/Swap adapters are safe under current synchronized Manager callers.
+- Candidate: deep detached canonical snapshot under M; Registry snapshot M→R; physical evidence after locks; diagnostic logging/file I/O after release. No production changes/build/runtime tests.
