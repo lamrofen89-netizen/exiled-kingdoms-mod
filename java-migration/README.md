@@ -61,3 +61,5 @@ The Java migration is now the active infrastructure work. **ItemManager first**,
 ## IM-J1 ItemManager state-core prototype
 
 New isolated Java prototype: `src/net/fdgames/mod/itemmanager/ItemManagerStateCore.java`, test `test/net/fdgames/mod/itemmanager/ItemManagerStateCoreTest.java`. Compilation and 25 smoke checks passed. It is not integrated, DEX-converted or APK/runtime-tested. Read the [dated source audit](../docs/audits/ITEMMANAGER_JAVA_MIGRATION_AUDIT_2026-11-27.md) before extending it.
+
+**Updated IM-J1 tests:** 30 smoke checks PASS. The prototype preserves the current distinction: itemId <= 0 returns null without clearing, while positive identity-ineligible itemIds clear the slot record even on read.
