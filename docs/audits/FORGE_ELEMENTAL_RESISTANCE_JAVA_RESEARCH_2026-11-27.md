@@ -131,3 +131,15 @@ Continue targeted review of Rules.Item/WeaponStats parsing and data semantics, F
 ## Historical elemental upgrade formula found in the old Forge design
 
 The repository's `Кузница/UPGRADE_ITEMMANAGER_DESIGN.md` contains an older `EkFeat` design/implementation reference. It records elemental increments at levels +1..+6 as `0, 0, +1, +2, +2, +3`, alongside old percentage-based armor/HP/Mana/resistance rules. This is **historical legacy design**, not the current InstanceId-based Forge contract and not approved for reuse. The same document explains that the old system keyed upgrades by `itemId`, conflated duplicate instances, and has been superseded by per-InstanceId status storage. Keep the formula only as a reference for a future design discussion; do not port it or assume it is the intended new balance.
+
+
+## Current Forge UI and Java-module boundary checked
+
+- Current `ForgeParameterBridge.describe(IIZ)String` is only a delegate to `ForgeParameterCore.describe(IIZ)String`. The inspected Smali core displays Armor + level or primary weapon min/max Damage + level (and the fallback item damageBonus). It does not describe or preview separate elemental/resistance upgrades.
+- Current `GrimoireGearV5.bonuses(Item)` displays existing typed `Item.damageBonus` using `damageBonusType`, six trait values, armor/HP/Mana and six resistance values. `damageTag(DamageType)` labels non-Normal typed damage. These are existing item-stat presentation, not Forge selectable elemental upgrade UI.
+- `WeaponStats` exposes primary `damageType`, secondary damage flag/value/type and `procEffect`; `Rules.Item` exposes typed `damageBonusType`/flag/value and `procEffect`. These are candidate data fields to map in the next targeted rules-data audit.
+- Current Java migration is narrow: `ForgeUpgradeState` and its `ItemStatusAccess` core are Java-backed; `ForgeUpgradeData` remains the Smali facade, and `ForgeParameterCore` is still Smali. Do not call the whole Forge Java-port.
+
+## Historical formula caution
+
+The old `UPGRADE_ITEMMANAGER_DESIGN.md` record includes +1..+6 elemental increments `0, 0, +1, +2, +2, +3`. This is explicitly legacy itemId-based design. It is not part of the current per-InstanceId contract and is not approved balance for the new system.
