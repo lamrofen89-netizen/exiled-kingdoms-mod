@@ -62,3 +62,12 @@ Model tests source-derived capture decisions, seed preserve/create/replace seman
 3. Direct bindItems remains weaker than bindIfNeeded for owner mismatch/rebind.
 4. Audit exact Player.y0 reset caller contexts before interpreting its bind-then-clear order.
 5. Continue caller audit for ground-loot stable IDs, map/world container lifecycle, and all bind paths; identify any raw-owner record creation path that can survive to persistence.
+
+
+## GroundLoot lifecycle follow-up
+
+GroundLoot owner key is `CurrentLevel:Loot.uniqueID`. `GameObject.uniqueID` is assigned from `GameLevel.d()`, which increments current `GameLevelData.lastID`; therefore IDs are level-scoped and the level string is part of the owner key. GroundLoot binds during creation and level bind/load; level bind also invokes identity seeding. Cleanup unbinds destroyed Loot objects; resetAll clears the GROUND_LOOT owner type. Merge binds both endpoints, transfers eligible identity, then marks the source Loot destroyed on complete merge; cleanup unbind is later in level cleanup.
+
+Model ZIP `ItemManager_GroundLoot_Lifecycle_Model_2026-11-27.zip`; **13 tests PASS**; SHA-256 `2f9b756159efd6d50fca190068243348e9459f033c2974428542033c15a63adc`.
+
+Open question: exact serializer persistence/restoration of inherited GameObject.uniqueID and GameLevelData.lastID across level save/load is not yet established. Do not assume GroundLoot owner key stability across load until the Json field behavior and load construction order are verified. The current model tests key formula and lifecycle, not save/load ID reconstruction.
