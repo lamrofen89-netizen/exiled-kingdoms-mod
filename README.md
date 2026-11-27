@@ -58,3 +58,8 @@ Next ItemManager task: F-005 RestoreNull/Unknown-Version cleanup. The previous m
 ## Forge Badge System checkpoint — 2026-11-26
 
 **Forge Badge System v1.2 is closed and user-confirmed working.** All tested windows work, all newly introduced badges are red, and the central equipment literal-range build error is corrected. See [Forge Badge audit](docs/audits/FORGE_BADGE_AUDIT_2026-11-26.md), [patch notes](patches/Forge_Badge_Patches_v1_2.md), and [patch index](patches/README.md).
+
+
+## Java-first migration checkpoint — 2026-11-27
+
+The active sequence is ItemManager Java migration, then Forge Java migration, then elemental damage/resistance implementation. The source audit is complete and implementation has not started. See [ItemManager Java Migration Audit](docs/audits/ITEMMANAGER_JAVA_MIGRATION_AUDIT_2026-11-27.md) and the [revised Forge roadmap](docs/audits/FORGE_ROADMAP_2026-11-26.md).
