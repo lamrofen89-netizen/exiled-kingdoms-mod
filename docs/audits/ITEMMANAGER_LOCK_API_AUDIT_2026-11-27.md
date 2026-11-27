@@ -196,3 +196,20 @@ This remains a design proposal. A complete lock graph/callsite review and determ
 To preserve bind atomicity while standardizing the map lock, the candidate is **M→R**: the non-synchronized public `bindItems` wrapper acquires ItemStatusManager.class first; under that lock it performs legacy-record migration and enters a small synchronized Registry helper to canonicalize the token and bind the physical object. It must not begin by holding R and then acquire M. This is a design only; exact method signatures, register budgets and weak-map behavior need a separate implementation review.
 
 Persistence capture/restore should protect canonical state with M rather than its own class monitor. Restore must enter M then Registry getOwner (M→R). Diagnostics should snapshot the manager state under M and Registry maps under R separately, avoiding simultaneous locks. No changes made.
+
+
+## Expanded lock graph: Trace monitor creates a third-lock cycle
+
+Exact source review confirmed an additional edge:
+
+- M→T: synchronized ItemStatusManager `moveSlot` and `transferSlotIfMatches` call synchronized `ItemManagerTraceDiagnostic.logSlot`.
+- T→R: synchronized `logSlot` calls `ItemOwnerRegistry.resolveOwner` while holding the Trace monitor.
+- R→M: Registry cleanup calls synchronized `ItemStatusManager.clearOwner`.
+
+Therefore the source supports a second monitor cycle **M→T→R→M**, in addition to direct M↔R. This is a potential deadlock graph, not a reproduced runtime deadlock. The trace method also directly reads `ItemStatusManager.owners` under T rather than M.
+
+Additional exact findings: synchronized Persistence capture/restore use P rather than M to access owners/nextInstanceId; restore calls Registry getOwner while P is held (P→R). Synchronized ItemOwnerMigration uses its own monitor and directly mutates owners; bindItems invokes migration while Registry is held. These are shared-state synchronization violations, though not individually proven runtime races.
+
+Detailed expanded graph: [ItemManager expanded lock graph](ITEMMANAGER_EXPANDED_LOCK_GRAPH_2026-11-27.md).
+
+The candidate global contract must be revised to include T: logging must snapshot under canonical locks and release them before formatting/I/O; logSlot must not hold T while resolving Owner or reading the canonical map. Persistence and migration must use M for canonical state. No production change.
