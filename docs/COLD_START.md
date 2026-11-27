@@ -629,3 +629,10 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Normal inspected callers bind after current-list insertion, current-level bind, or current destination transfer/merge. No stale old Loot caller demonstrated.
 - Candidate guard: owner-specific live membership validation at bridge boundaries, not generic Registry; validate Hero current GameData, Companion current roster, map/world current containers, Ground Loot current list, Lost Inventory current fields/captured recovery objects.
 - No production changes/build/runtime tests.
+
+
+## 40. Ground Loot stale-binding collision model — 2026-11-27
+
+- Model ZIP: `ItemManager_GroundLootStaleBind_Model_2026-11-27.zip`, SHA `01962de980725f94058926d71ec40627cc20a8cfdad48d0d8e6d8667d54bf2ac`; ZIP PASS; **8 checks PASS**.
+- Simulates Ground Loot owner key `CurrentLevel:uniqueID`, `GameLevelData.C()` owner cleanup + lastID reset, then new Loot and conditional stale old Loot binding. Both physical objects can share token; generic Registry bound-object resolution can be ambiguous. Current-list membership guard rejects stale object in model.
+- No source callsite passing old Loot after reset was demonstrated. Conditional static risk, not runtime reproduced. Details in [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md).
