@@ -197,3 +197,17 @@ Latest user-uploaded source: `smali.zip`, SHA-256 `7a8cdc2665f29d152de5d28b4c492
 - Patch ZIP SHA-256: `b5a64a180734ba806cb41f9c477e4cbd138a2a0547863b7be5b20f7f9fb1050b`.
 - Runtime confirmation is user-reported. Maintainer static inspection and archive validation are recorded separately; no independent Apktool assembly is claimed.
 - See [ForgeUpgradeData Java Port v3 audit](audits/FORGE_UPGRADE_DATA_JAVA_PORT_V3_2026-11-27.md).
+
+
+## ItemManager transaction audit / Java migration preparation — 2026-11-27
+
+- Latest current-dialogue source: `EK ENB 3.0_src.zip`, SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`; ZIP CRC passed, 5,004 entries, roots `smali/` and `smali_classes2/`. This is the archive used for the current static transaction research.
+- MoveSlot, ClearSlot and SwapSlot quiet behavior are user-confirmed runtime checkpoints carried forward; not independently reproduced in this pass.
+- Validated transfer contract statically reviewed: same ItemRecord reference, source validation, destination occupancy/physical stale validation, no InstanceId regeneration, source preservation on failure.
+- TAKE ALL lifecycle appears to reset state on begin/item/end and terminal failures. Potential exact-destination risk remains because destination capture uses an itemId scan; verify duplicates and call order.
+- Container transfer lifecycle is statically sound in the inspected paths: begin/reset, exact destination capture, physical validation, transfer, exact-slot rollback, cancel/reset.
+- Drop diagnostic not-found/unavailable branches may leave active state until finish or next begin/reset; static risk only. Verify hook order before any patch.
+- Transaction matrix and Java boundary are documented in [the audit](${auditLink}).
+- Prototype validation carried forward: StateCore 51 checks, SharedStateAdapter 11, validated transfer 44, validated swap 51; these are prototypes/static checks, not a completed Java-to-DEX integration. MoveSlot behavior was runtime-tested, but its accepted helper integration was Smali-injected; do not label full Java migration.
+- Next: complete exact physical ordering and failure-policy audits for Companion Bag transfer, Hero→Companion, Ground Loot Pickup, Lost Inventory, Hero Equip/Unequip and legacy Exchange; then finalize Transaction Contract before Java Transfer/Core implementation.
+- No source patch, APK assembly or runtime test was performed during this audit pass.
