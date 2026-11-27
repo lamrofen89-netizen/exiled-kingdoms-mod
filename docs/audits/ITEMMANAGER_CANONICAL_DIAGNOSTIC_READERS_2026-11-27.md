@@ -53,3 +53,9 @@ The snapshot must deep-copy status map values; copying only ItemRecord reference
 - Concurrent transaction/reset/capture/diagnostic stress does not deadlock or throw concurrent-modification exceptions.
 
 No production changes, DEX/APK build or runtime testing.
+
+
+## ForgeTooltipDiagnostic caller verification — 2026-11-27
+
+- `ForgeTooltipDiagnostic.logSelection` internally holds its class monitor F and calls Registry resolve (R), ItemStatusManager getInstanceIdIfExists (M), and ForgeUpgradeData level read through the status adapter (M). However, exact descriptor scan of the current baseline found **zero direct callsites** for `Lnet/fdgames/mod/ForgeTooltipDiagnostic;->logSelection`.
+- Therefore its internal F→R/M ordering is a potential dormant path, not a source-supported active runtime lock edge. It remains a low-priority diagnostic cleanup/review item; do not prioritize it as an active production hook unless a caller is added.
