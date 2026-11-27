@@ -583,3 +583,13 @@ Model archive: `ItemManager_LifecycleReset_Model_2026-11-27.zip`, SHA `cd5fe1471
 Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production patch, DEX conversion, APK build or runtime test.
 
 **Next:** continue auditing object lifecycle boundaries (NPC/companion replacement and container recreation), then finalize a lifecycle reset contract for Java Core. Do not implement a combined reset until the R→M lock inversion is resolved.
+
+
+## 35. Companion owner object lifecycle follow-up — 2026-11-27
+
+- `Party.a(NPC)` rejects duplicate roster entries by `spawn_id`; a newly appended NPC is bound to ItemManager. Duplicate-ID candidate is not appended/bound.
+- `CompanionOwnerBindingBridge.bindNpc` binds existing inventory and bag only; `bindParty` rebinds current roster during save/load preparation.
+- `NPC.bag()` lazily creates an Items object. `NPCBagLootable` constructor binds and seeds the actual bag under COMPANION:<spawn_id>. Companion Grimoire `buildBag` binds before physical audit/slot traversal. Quickbar use binds the resolved live companion before use; `setSlotIndex` relies on its Grimoire UI caller path having already bound the bag.
+- Party source review found add/lookup/active-companion operations, no direct companion-list removal operation. Removal outside Party was not exhaustively ruled out. No live rebind or bag replacement path demonstrated.
+- Old object weak bindings can coexist with replacement objects sharing spawn_id; physical companion resolver searches the live Party roster. No runtime stale-object scenario reproduced.
+- Details appended to [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). Static-only, no production edits/build/runtime tests.
