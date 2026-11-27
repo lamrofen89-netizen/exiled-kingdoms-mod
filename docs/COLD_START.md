@@ -512,3 +512,11 @@ GroundLoot serializer follow-up: custom Json field cache walks inherited classes
 - Verified IMJ8 v2 prototype recompiled/reran: **307 checks PASS**, JDK21 `javac -Xlint:all`; ZIP CRC PASS. Structured Move/Swap results and strict partial-swap no-commit policy confirmed.
 - Migration mapping reviewed: Core commit result must remain separate from bridge physical rollback/reconciliation policy. Existing production validated-swap mismatch semantics differ from IMJ8 strict partial-preservation; empty-slot stale cleanup and mismatch policy must be explicitly decided before integration.
 - Proposed adapter boundary documented in [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No DEX/Smali/APK/runtime integration.
+
+
+## 27. Lost Inventory copy identity-failure risk — 2026-11-27
+
+- Exact Player.F0() caller re-opened. It ignores boolean returns from backpack/equipment copy helpers, then replaces Hero backpack/inventory and clears old source maps.
+- In tracked non-stackable identity-transfer failure, helper rolls back destination physical copy, clears source records and returns false; caller has no fallback retry. The old physical source is discarded when inventory is replaced. Static risk: item may be lost from Lost Inventory if transfer failure occurs. No runtime reproduction.
+- No-slot and untracked/stale-source branches physically add items; risk is isolated to the strict-transfer failure branch.
+- Detailed audit and candidate recovery behavior: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production edits/runtime tests.
