@@ -759,3 +759,11 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 
 - Added offline canonical diagnostic reader audit.
 - ZIP SHA-256: `02649d3ee0010cb3a9d31d3bc13a24adb8bc746d09d8c6ade76e28cdf0d2e7bf`; integrity PASS.
+
+
+## 51. Bundle A exact lock patch design — 2026-11-27
+
+- New audit: `audits/ITEMMANAGER_BUNDLE_A_EXACT_LOCK_PATCH_DESIGN_2026-11-27.md`.
+- File-by-file design: Registry bind under M→R; two-phase exact-token cleanup; Migration under M without Mi; seed cache under M; Persistence detached capture/deep-copy statuses and clean baseline restore; Trace no T→R; diagnostic snapshots/logging after lock release.
+- Bundle A acceptance gates enumerated. No production changes/build/runtime tests. Partial Bundle A is explicitly unsafe.
+- GitHub commits: audit `0bd3b1c33f1beecae8914d8916cdecd161db5d03`, audit index `5ff307f5ce613491966b625e25ca2e8e915651c8`, status `903f39d047f81dce5efa872f2e574455c4270135`.
