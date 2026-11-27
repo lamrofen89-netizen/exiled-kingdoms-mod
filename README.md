@@ -58,3 +58,11 @@ Next ItemManager task: F-005 RestoreNull/Unknown-Version cleanup. The previous m
 ## Forge Badge System checkpoint — 2026-11-26
 
 **Forge Badge System v1.2 is closed and user-confirmed working.** All tested windows work, all newly introduced badges are red, and the central equipment literal-range build error is corrected. See [Forge Badge audit](docs/audits/FORGE_BADGE_AUDIT_2026-11-26.md), [patch notes](patches/Forge_Badge_Patches_v1_2.md), and [patch index](patches/README.md).
+
+
+## Latest accepted Forge checkpoint — 2026-11-27
+
+- **ForgeUpgradeData Java Port v3 Production Clean is user-runtime-confirmed and stable.** Temporary Runtime Probe removed; Grimoire lag resolved.
+- Java-backed per-instance Forge level read/write confirmed in runtime logs; level cap 6 enforced.
+- [Checkpoint audit](docs/audits/FORGE_UPGRADE_DATA_JAVA_PORT_V3_2026-11-27.md)
+- Next Forge task: source audit for elemental damage and resistance integration. Do not reopen the accepted core absent a regression.
