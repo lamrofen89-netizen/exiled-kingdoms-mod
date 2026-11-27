@@ -327,3 +327,10 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 - Newly found potential lock inversion: transfer holds ItemStatusManager monitor then OwnerRegistry monitor, while OwnerRegistry clear/unbind/type-clear hold registry monitor then ItemStatusManager monitor. Runtime deadlock not reproduced. IMJ7 Java model tests do not cover production monitor graph.
 - IMJ8 source exact compatibility remains pending because prototype archive could not be materialized; attach source/ZIP again. No integration patch, DEX, APK or runtime tests.
 - Next: resolve lock-order design, then facade contract while preserving 11 callsites, diagnostic boundaries and caller-specific failure policies.
+
+
+## Additional physical-evidence and lock-order findings — 2026-11-27
+- Current PhysicalResolver generic path uses ItemOwnerRegistry.findBoundObject, which scans a WeakHashMap and returns the first bound physical object matching OwnerToken and slot-domain type. If multiple live physical objects are bound to the same token, evidence may be nondeterministic/stale (conditional static risk, no runtime reproduction).
+- All 11 transfer callers provide a physical destination object plus exact destination slot to the existing method. Prefer direct raw-object evidence over OwnerToken-to-object lookup. Proposed adapter reads exact Items slot via existing Items.d(I)I or equivalent slot itemID; unsupported/unavailable remains -1, never empty.
+- Lock-normalization proposal only: shared ItemStatusManager.class monitor for both Manager and Registry maps, with a full audit of all Registry synchronized methods and diagnostics. A facade-only hook cannot eliminate the current Manager→Registry / Registry→Manager inversion.
+- No code patch or runtime test. Exact IMJ8 Java source remains unavailable for API review.
