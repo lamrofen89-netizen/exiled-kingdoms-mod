@@ -274,3 +274,10 @@ Prototype now models `transferSlotIfMatches`: source itemId must match; destinat
 ### IM-J1 validated swap checkpoint
 
 Prototype now also models `swapSlotsAcrossOwnersValidated`: physical itemIds validate records independently, stale records are cleared, matching records move, and same-owner swaps are supported. Compilation and **51 checks PASS**. No production integration.
+
+### IM-J1 compatibility boundary audit
+
+Current archive field census: direct public-field references exist for ItemRecord.itemId (20), instanceId (9), statuses (11), ItemStatus.value (4), expiresAt (5), spread across manager/DTO, persistence, diagnostics, physical audit and LostInventoryIdentityBridge. These field descriptors are a compatibility surface. Current persistence snapshot is version 1 and includes stable OwnerToken ownerType/ownerId, slot/itemId/InstanceId/statuses and nextInstanceId. Capture has physical verification rules and is read-only; restore clears/rebuilds only version 1, skips invalid records/unknown owners and recomputes the next ID. Full detail is in the ItemManager Java Migration Audit.
+
+
+**Next IM-J1/J2 boundary task:** define Java-compatible DTO/facade strategy without duplicate state. Keep Smali API stable; verify exact class descriptors, field types/modifiers and direct consumer compatibility before replacing DTO files. Persistence capture/restore is not ported yet.
