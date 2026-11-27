@@ -6,9 +6,16 @@ The stable Forge Core and Forge Badge System v1.2 are closed and user-confirmed.
 
 **Do not start roadmap features speculatively.** Each feature must be designed, source-audited against the current uploaded Smali, implemented with minimal hooks/helper classes, and tested separately.
 
-## Planned expansion order
+## Revised work sequence — 2026-11-27
 
-### 1. Elemental damage and resistances integration — NEXT
+The earlier elemental-first sequence is paused. The user clarified the broader objective: migrate the existing ItemManager and Forge infrastructure to Java first, then implement the elemental/resistance feature on the Java architecture. Secondary-damage research is not a standalone prerequisite to Java migration; revisit the specific game damage seam when the elemental feature reaches integration.
+
+1. **ItemManager Java migration** — start with a pure Java state/data core and compatibility façade. Current-source architecture audit: [ItemManager Java Migration Audit](ITEMMANAGER_JAVA_MIGRATION_AUDIT_2026-11-27.md). No implementation started yet.
+2. **Forge Java migration** — continue from the accepted ForgeUpgradeData Java port and integration candidate; migrate remaining Forge rules/state/preview/presentation logic incrementally. Keep stable Forge Core and UI behavior intact.
+3. **Elemental damage/resistance feature** — resume from the 2026-11-27 research checkpoint after the Java APIs are established. Do targeted secondary-damage/resistance seam research as part of implementation, not as a separate speculative detour.
+4. Then continue material costs, Forge Skill (three grades), moving existing Forge Reputation UI, upgrade-path grid, and long-term per-item selectable upgrade parameters.
+
+### 1. Elemental damage and resistances integration — PAUSED until Java migration sequence
 Connect Forge item upgrades with the game's existing elemental damage and resistance mechanics.
 
 Scope for the next task:
