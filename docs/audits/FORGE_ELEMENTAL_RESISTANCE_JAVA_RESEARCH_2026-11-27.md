@@ -164,3 +164,14 @@ The source ZIP contains Smali classes, not the active rules/items table. Exact i
 
 ### Next checkpoint
 Map current Forge Java module interfaces and storage semantics, then produce a Java-first design proposal for typed elemental/resistance upgrades with minimal Smali seams. Keep legacy elemental formula from old `EkFeat` reference explicitly non-authoritative.
+
+
+## ItemManager status/storage architecture verified — 2026-11-27
+
+Current source inspection confirms the storage layer needed for a future Java extension:
+- `ItemStatusManager.setStatus(owner, physicalSlot, itemId, key, value, expiry)` stores a named status in the existing ItemRecord's status map; status value and expiry are 64-bit values.
+- `getStatusValue(...)` performs a non-creating lookup: it resolves the existing record without creating it and returns zero if owner/record/key is absent.
+- `transferSlot(sourceOwner, sourceSlot, destinationOwner, destinationSlot)` resolves owner bindings and moves the ItemRecord object itself. Existing named statuses therefore travel with the same per-instance record on transfers, rather than being reconstructed by itemId.
+- The existing Forge level uses key `FORGE_UPGRADE_LEVEL`; new elemental/resistance state could technically use additional named statuses on the same record, but **specific keys/schema are not yet selected**.
+
+This is confirmed current-source infrastructure and supports a Java data-driven per-instance design. Do not write statuses or add keys until the gameplay design specifies what state is needed.
