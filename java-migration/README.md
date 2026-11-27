@@ -80,3 +80,15 @@ Prepared a candidate delegate for the existing synchronized Smali `ItemStatusMan
 - Standalone compile/test: **9 checks PASS**; static source checks PASS; ZIP CRC PASS.
 - D8 unavailable here; classes4.dex, APK integration/build, install and runtime testing are not done.
 - This is the first operation-specific integration candidate, not a production patch. See the archive README for build steps and limitations.
+
+
+## ItemManager Java migration: IM-JA3 MoveSlot candidate (2026-11-27)
+
+A narrow candidate delegates only `ItemStatusManager.moveSlot(Object,int,int)` to a Java adapter while retaining the synchronized Smali façade, diagnostics, owner resolution and existing shared map.
+
+- Current source archive has only `smali/` and `smali_classes2/`; the next DEX slot is **classes3.dex**. Verify that the target APK has no existing classes3.dex before injection because the APK itself was not part of the source archive.
+- Corrected candidate ZIP: `ItemManager_IMJA3_MoveSlot_IntegrationCandidate_classes3.zip`.
+- SHA-256: `70e9d730716de918fde409895fe1a3f1fc5cf060d0ac83a21f9d1e5668b3a468`.
+- Java standalone test: 9 checks PASS; static checks and ZIP integrity PASS.
+- D8/DEX generation, APK build, installation and runtime testing are not performed.
+- Full checkpoint: [IM-JA3 DEX slot correction audit](../docs/audits/ITEMMANAGER_IMJA3_MOVESLOT_DEX_SLOT_CORRECTION_2026-11-27.md).
