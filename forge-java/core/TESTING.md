@@ -38,3 +38,14 @@ Passing these tests verifies only the dependency-free Java core. It does **not**
 The workflow `.github/workflows/forge-java-core.yml` automatically runs the same compile-and-test script on pushes and pull requests targeting `forge-java-migration`, when core files or the workflow change. It can also be started manually from the Actions tab with `workflow_dispatch`.
 
 The CI run uses Ubuntu and Temurin Java 21. A green workflow confirms the core compilation and three smoke tests passed in CI; it still does not verify DEX conversion, APK integration, or in-game behavior.
+
+## One-command local build (Termux)
+
+After D8 is available in PATH, run:
+
+```bash
+cd ~/exiled-kingdoms-mod/forge-java/core
+bash build-forge.sh
+```
+
+This runs the Java compile and smoke tests, then converts the compiled core classes to DEX using `run-d8.sh`. The resulting DEX output is in `build/dex/`. This is a build artifact only; it is not an APK patch and is not game-integrated.
