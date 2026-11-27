@@ -54,7 +54,7 @@ GameData New Game sequence is Manager reset (M), Registry reset (R), ContainerSe
 
 `ItemManager_Migration_Persistence_Interleaving_Model_2026-11-27.zip`
 - Python unittest: **21 PASS**
-- SHA-256: `bad717ae32cc0d1619cb22ecd6d22b43040005a31ea472171380dccf4077fcbd`
+- SHA-256: `930b1290e9f4fcd99be66a5f671ef25fefe99a0f28f0d3ec44853c6b049d465`
 
 Coverage includes canonical-wins conflicts (different item IDs and same item ID/different InstanceId), preservation of nonconflicting Record references, restore replacement/counter behavior, capture status alias, duplicate serialized slot behavior, and deterministic restore-vs-transaction lost write.
 
@@ -79,3 +79,10 @@ The load method deserializes SaveGameData, performs normal level setup, then cal
 ## Bind caller provenance (partial caller audit)
 
 Exact bindItems callers include Hero Player.y0 (backpack and CharacterInventory under HERO:PLAYER), CompanionOwnerBindingBridge (companion equipment inventory and bag under COMPANION:spawn_id), NPCBagLootable constructor, Items.ekPurge, GrimoireCompanionGearV5, and identity-transfer/reward bridges. Several are repeat-bind paths. Legacy migration receives the physical Items/Inventory object as legacy key and canonical OwnerToken as destination. Caller-specific timing/physical evidence is not yet fully audited.
+
+
+## Direct bind rebind risk
+
+The direct `bindItems` method always resolves the new canonical token and calls migration with `physicalObject` as legacy key, then overwrites `itemsOwners[physicalObject]`. If the physical object was already bound to old OwnerToken T_old, canonical records are keyed by T_old, not the physical object. Migration therefore does not find that old record map; rebinding to T_new can leave T_old records in the Manager map while the physical object resolves to T_new. The Registry owners map retains tokens until explicit clear/reset. Current caller IDs appear intended stable, so this is an API-risk case; no actual rebind failure has been observed.
+
+Model added three rebind cases. Final Python test count: **24 PASS**. Updated ZIP SHA: `930b1290e9f4fcd99be66a5f671ef25fefe99a0f28f0d3ec44853c6b049d465`.
