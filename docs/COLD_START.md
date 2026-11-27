@@ -266,3 +266,7 @@ A pure Java ItemManager state-core prototype and smoke test have been added to t
 **IM-J1 test correction:** 30 checks PASS after correcting the exact `getRecord` guard semantics: non-positive itemId does not clear; positive identity-ineligible itemId clears the record even in a read path. The production Smali API is unchanged.
 
 **IM-J1 transfer semantics:** the prototype test also covers simple `transferSlot` into an occupied state destination: it displaces the destination record and moves the source record unchanged; the caller is responsible for physical destination emptiness. Complex validated transfer is not yet ported.
+
+### IM-J1 validated transfer checkpoint
+
+Prototype now models `transferSlotIfMatches`: source itemId must match; destination record matching expected item is treated as occupied; mismatched destination record is replaceable only when adapter-provided physical destination itemId confirms the expected item. Success preserves the source record/InstanceId/statuses. Local compile and **44 checks PASS**. Physical resolver/owner registry integration remains pending.
