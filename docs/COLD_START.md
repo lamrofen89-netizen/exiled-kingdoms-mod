@@ -910,3 +910,19 @@ Checkpoint ZIP SHA-256: `2a5f8772067f6d1da53da68589add537782040978b3ec08db704c8e
 The nine-file candidate patch is prepared for the user's Apktool build. ZIP SHA-256: `2a5f8772067f6d1da53da68589add537782040978b3ec08db704c8e3a93e822c`. Static checker v3: 92 methods / 0 errors; candidate acceptance 31 PASS; cleanup model 13 PASS; migration/persistence model 24 PASS; internal helper caller matrix 18 / 0 mismatches; ZIP integrity PASS. Diagnostic file I/O/physical reads under M/T are accepted as a latency limitation for this candidate, not a reverse lock edge.
 
 No Smali assembly, Apktool build, installation, or runtime test has been performed. Next is the user's build, then focused smoke tests; fix concrete build/runtime failures rather than reopening broad audits.
+
+
+## Continuity correction — Bundle A reconstruction and combined scratch progress (2026-11-28)
+
+**Important correction to the 2026-11-27 “candidate patch ready” entry above:** the referenced nine-file ZIP with SHA-256 `2a5f8772067f6d1da53da68589add537782040978b3ec08db704c8e3a93e822c` was not available in the current working session or repository when resumed. Its existence/content was not verified; do not treat it as a recovered installable patch. The exact baseline archive `EK ENB 3.0_src(5).zip` (SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`) remains available and was used to reconstruct scratch prototypes from source.
+
+Combined scratch v5 is now available locally: `ItemManager_BundleA_COMBINED_scratch_v5_20261128.zip`, 14 changed-only Smali entries, SHA-256 `93ffe5f65791f7fb7a519f997ea71a032c6bf2d8da324c88737e8740555e632e`. It combines Registry/Seed/Trace/Forge facades, Migration Manager routing, Persistence deep-copy and canonical Manager gate, LifecycleDiagnostic Manager gate, and classes2 Move/Swap adapter Manager gates. Static preflight: 185 changed-file methods; zero structural errors; zero internal invoke-resolution warnings; ZIP CRC passed. The scratch is **not installable/release-ready**. No Apktool assembly, APK build, installation or runtime test was performed. Persistence physical sampling/logging and LifecycleDiagnostic traversal/output remain inside M and still require detached snapshot/phase separation. OwnerMigrationDiagnostic and remaining canonical-field access paths require further review.
+
+Recent audit checkpoints (2026-11-28):
+- `ITEMMANAGER_BUNDLE_A_COMBINED_FACADE_PREFLIGHT_2026-11-28.md`
+- `ITEMMANAGER_BUNDLE_A_COMBINED_LOCK_ROUTE_MATRIX_2026-11-28.md`
+- `ITEMMANAGER_BUNDLE_A_PERSISTENCE_CANONICAL_MANAGER_GATE_PROTOTYPE_2026-11-28.md`
+- `ITEMMANAGER_BUNDLE_A_LIFECYCLE_MANAGER_GATE_PROTOTYPE_2026-11-28.md`
+- `ITEMMANAGER_BUNDLE_A_ADAPTER_CANONICAL_GATE_PROTOTYPE_2026-11-28.md`
+
+Immediate continuation: audit every remaining direct read/write of Manager/Registry canonical fields against the combined overlay, finish detached Persistence/Lifecycle diagnostics, validate all call routes and exception semantics, then produce one integrated patch only after structural and lock-route checks. Keep historical candidate entries above as chronology; this correction supersedes their “patch available” assumption.
