@@ -801,7 +801,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Refreshed cold-start archive — 2026-11-27
 
 - Added LifecycleConcurrency model and updated start instructions.
-- ZIP SHA-256 `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`; integrity PASS.
+- ZIP SHA-256 `02649d3ee0010cb3a9d31d3bc13a24adb8bc746d09d8c6ade76e28cdf0d2e7bf`; integrity PASS.
 
 
 
@@ -816,7 +816,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Cold-start package refreshed — 2026-11-27
 
 - Includes owner membership guard model (32 checks) and refreshed lifecycle concurrency model.
-- ZIP SHA-256 `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`, integrity PASS.
+- ZIP SHA-256 `02649d3ee0010cb3a9d31d3bc13a24adb8bc746d09d8c6ade76e28cdf0d2e7bf`, integrity PASS.
 
 
 
@@ -829,7 +829,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Cold-start archive refreshed with offline docs — 2026-11-27
 
 - Added offline lifecycle bridge plan and owner membership caller matrix.
-- ZIP SHA-256 `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`, integrity PASS.
+- ZIP SHA-256 `02649d3ee0010cb3a9d31d3bc13a24adb8bc746d09d8c6ade76e28cdf0d2e7bf`, integrity PASS.
 
 
 
@@ -843,7 +843,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Cold-start archive refreshed — 2026-11-27
 
 - Added offline Lifecycle Lock Contract and Patch Hook Checklist docs.
-- ZIP SHA-256 `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`, integrity PASS.
+- ZIP SHA-256 `02649d3ee0010cb3a9d31d3bc13a24adb8bc746d09d8c6ade76e28cdf0d2e7bf`, integrity PASS.
 
 
 
@@ -857,7 +857,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Cold-start package refreshed with implementation bundle sequence — 2026-11-27
 
 - Added offline Bundle A–D implementation sequence.
-- ZIP SHA-256 `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`, integrity PASS.
+- ZIP SHA-256 `02649d3ee0010cb3a9d31d3bc13a24adb8bc746d09d8c6ade76e28cdf0d2e7bf`, integrity PASS.
 
 
 
@@ -867,3 +867,9 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - `ItemManagerLifecycleDiagnostic.dump` is unsynchronized and traverses Registry + Manager canonical maps/statuses and physical Items. Callers: Main Menu, LoadGame, Persistence restore. Mixed snapshot/concurrent iteration risk is source-supported.
 - `ItemOwnerMigrationDiagnostic.dump` uses Mi but not canonical M; `ItemManagerTraceDiagnostic.logSlot` holds T while resolving Registry R; Move/Swap adapters are called under synchronized Manager methods.
 - Candidate diagnostics deep-copy under M and Registry under M→R, then physical evidence/logging after release. Static only; no production changes/tests.
+
+
+## Cold-start archive refreshed with diagnostic reader audit — 2026-11-27
+
+- Added offline canonical diagnostic reader audit.
+- ZIP SHA-256 `02649d3ee0010cb3a9d31d3bc13a24adb8bc746d09d8c6ade76e28cdf0d2e7bf`, integrity PASS.
