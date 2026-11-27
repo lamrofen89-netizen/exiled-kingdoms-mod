@@ -428,3 +428,14 @@ Exact production Smali inspection confirmed the canonical identity state lives i
 
 ### Next
 Verify Java helper descriptor/API against actual ItemStatusManager fields and exact transfer/swap callsites, then prove Java-to-DEX conversion in the real toolchain before creating an integration patch.
+
+
+## Java-to-DEX toolchain feasibility (2026-11-27)
+
+- Local environment inspection: `java`/`javac` JDK 21 available; `d8`, `dx`, `apktool`, `smali`, and `baksmali` are not installed in this container. Therefore no local DEX conversion can be validated yet.
+- Official Android documentation states D8 converts Java bytecode to DEX and is included in Android SDK Build Tools 28.0.1+; it accepts class files/JAR/ZIP. Reference: https://developer.android.com/tools/d8
+- A third-party Android tool, Java2Dex, advertises an on-device ECJ → D8 → DEX → Smali pipeline, including multi-dex output. Treat as a candidate tool only; not installed or tested here. Reference: https://github.com/ModderTools/Java2Dex
+- Preferred reproducible route for this project: compile helper against a test stub matching the canonical nested ItemRecord descriptor, then run official D8, inspect generated DEX/smali, remove test stub from output, verify package/descriptors, and only then prepare patch files. No conversion claims until this sequence is run.
+
+### Exact transfer API callsite scope
+Static search of the latest source archive found **11 invocation sites** of `ItemStatusManager.transferSlotIfMatches` across 9 bridge/diagnostic files (GroundLootBridge, GroundLootPickupBridge, DropIdentityDiagnostic, CompanionBagTransferBridge, HeroToCompanionTransferBridge, ContainerItemIdentityTransfer, ContainerToHeroTransferBridge, TakeAllIdentityTransfer, LostInventoryIdentityBridge; LostInventory has multiple callsites). This supports a central facade migration rather than changing each caller, but the facade must preserve diagnostics and supply physical destination evidence to IMJ8.
