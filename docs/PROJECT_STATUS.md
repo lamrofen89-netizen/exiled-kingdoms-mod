@@ -395,3 +395,7 @@ The Forge window's existing layout remains unchanged by explicit user instructio
 - GrimoireGearV5 displays existing typed Item.damageBonus and six resistance values. ForgeParameterCore preview remains Armor/primary weapon min-max Damage only.
 - The active rules/items data table is not present in the mounted source set, so individual weapon rows and elemental/secondary-damage prevalence are not yet verified.
 - Research remains design-only; no formulas or upgrade choices approved. See dated Forge research audit.
+
+
+### Java-first architecture proposal checkpoint — 2026-11-27
+Research now includes a technical, no-formula Java-first architecture proposal: pure Java Core owns typed rules/calculation; ItemStatusManager-backed adapter stores per-instance state; Smali is only the game owner/type/slot bridge. Candidate resistance seam is inventory equipment aggregation; typed primary damage must be modified only after its type is known, and secondary damage is separate. No gameplay decisions approved. Rules/items data table unavailable in this context.
