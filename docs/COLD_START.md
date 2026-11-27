@@ -403,3 +403,8 @@ A scan of synchronized classes in the mod package found ItemStatusManager, ItemO
 Candidate Trace refactor: make public logSlot a non-synchronized snapshot wrapper using canonical M→R discipline, gather physical slot data outside locks, then call a short synchronized Trace append helper that never resolves Owners or reads canonical maps. Avoid file/log I/O under M/R. This is design only; transaction callers may already hold M, so exact callsite boundaries and reentrancy need careful implementation.
 
 Detailed report: [expanded lock graph](audits/ITEMMANAGER_EXPANDED_LOCK_GRAPH_2026-11-27.md). Production Smali remains unchanged.
+
+
+## 15. Static monitor graph model — 2026-11-27
+
+Python static graph test ZIP: `ItemManager_LockGraph_Model_2026-11-27.zip`; **12 checks PASS**. It confirms current monitor edges/cycle and candidate acyclic order. SHA-256: `a236c5be9c5af12a47bd25e22a7e84ae6d4acfe2fbfd9d898448e8d7dc361dbb`. Static only, no runtime simulation.
