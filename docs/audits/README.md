@@ -55,3 +55,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Java-to-DEX integration readiness — 2026-11-27](ITEMMANAGER_JAVA_TO_DEX_READINESS_2026-11-27.md) — classes2 cross-dex precedent, verified IMJ8 v2 307 tests, toolchain unavailable here; production integration deferred.
 
 - [ItemManager Lifecycle Lock Contract — 2026-11-27](ITEMMANAGER_LIFECYCLE_LOCK_CONTRACT_2026-11-27.md) — exact-source M/R/T/Mi/P/S lock mapping and M-first candidate contract; new Java concurrency model 28 deterministic assertions + 3,000 stress operations, repeated runs PASS.
+
+- [ItemManager Owner Membership Caller Matrix — 2026-11-27](ITEMMANAGER_OWNER_MEMBERSHIP_CALLER_MATRIX_2026-11-27.md) — exact binding caller matrix for Hero/Companion/containers/GroundLoot/Lost Inventory; Ground Loot constructor merge exception; 32 membership-guard model checks PASS.
