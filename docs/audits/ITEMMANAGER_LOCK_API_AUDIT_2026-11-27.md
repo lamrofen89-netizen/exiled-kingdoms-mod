@@ -225,3 +225,20 @@ Migration conflict resolution remains canonical-wins by slot key only; no physic
 ## Direct bind owner mismatch behavior
 
 Unlike ContainerOwnerBindingBridge.bindIfNeeded (which refuses a mismatch), direct ItemOwnerRegistry.bindItems overwrites an existing physical-object binding after migrating only the physical object-keyed legacy map. If the object was previously bound to OwnerToken T_old, records under T_old are not considered legacy and are not migrated to T_new. Potential orphan state if callers ever change stable owner IDs; current caller contracts appear stable but are not all lifecycle-verified.
+
+
+## Container seed monitor: lifecycle-reset lock contract refinement — 2026-11-27
+
+Exact source: `ContainerIdentitySeed.seed` is static synchronized on S and, while holding S, calls `ItemOwnerRegistry.resolveOwner` (R) and then `ItemStatusManager.getInstanceId` (M). The calls are sequential, so this method does not itself nest R→M, but **S is held across both state locks**. `clearSeeded` also holds S while clearing the cache.
+
+This adds a reset-order constraint: a proposed combined lifecycle reset that acquires M→R→S would create S→M versus M→S inversion while the current seed method still holds S and enters M. The previous candidate global contract therefore needs this refinement:
+
+- Canonical state/lifecycle gate is M.
+- Registry operations that mutate canonical owner state follow M→R. Registry cleanup must not enter M while holding R.
+- Seed passes must not hold S while acquiring M or R. Candidate order: M first; validate/bind through R; seed slot records while M is held; then briefly acquire S for cache check/mark. Cache-only clear is M→S at a lifecycle boundary.
+- Trace logging must not hold T while resolving Registry or reading canonical owners; diagnostics use snapshots.
+- Persistence and migration must use M, not independent P/Mi monitors, for canonical state.
+
+A pure Python lock graph model was created: `ItemManager_LifecycleLockContract_Model_2026-11-27.zip`, SHA-256 `82e758692d0f205d45f7ddf428d911746851ff7c9d4a35c3d31346bfc5732d46`; ZIP integrity PASS; **12 graph checks PASS**. It confirms the source graph contains cycles and the proposed M-first graph is acyclic. Graph-only model, not a Java monitor/runtime proof.
+
+No production changes. Before implementation, re-review seed cache semantics and seed-once behavior under concurrency, then model exact M/R/S operations and the two-phase cleanup semantics together.
