@@ -630,3 +630,10 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Companion bag/equipment/quickbar caller paths statically reviewed. Physical selected-item and destination checks exist, and empty destinations clear orphan records. Occupied swaps still exchange Record references without itemId validation.
 - This is a potential stale-record misbinding/reconciliation gap, not a reproduced runtime defect. Candidate Java Core API should use expected physical itemIds and route-specific mismatch policy.
 - Detailed audit: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production changes or runtime tests.
+
+
+## ItemManager clear/removal caller audit — 2026-11-27
+
+- Direct clearSlot callers classified. Exact-slot post-removal cleanup, rollback cleanup and discarded old-owner lifecycle cleanup are physically or lifecycle-supported.
+- Hero backpack/equipment hooks clear before vanilla removal, but mirror the source search order statically. Exception/failure rollback is not implemented; no failure observed.
+- Detailed findings in [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production changes/runtime tests.
