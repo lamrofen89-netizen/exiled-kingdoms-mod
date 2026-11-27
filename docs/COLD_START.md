@@ -559,3 +559,10 @@ GroundLoot serializer follow-up: custom Json field cache walks inherited classes
 - Valid restore can retain weak bindings from old physical objects; stable OwnerToken cache is reused. Potential stale old-object access to newly restored owner records if old objects remain reachable; no runtime reproduction.
 - Lifecycle model: **12 PASS**, ZIP integrity PASS, SHA `8cd83b5af32aafdd373923e2bf182634e1e95f1141cc1d1c244e386682cefad`.
 - Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes/runtime tests.
+
+
+## 33. Same-process save-slot load caller confirmation — 2026-11-27
+
+- Serializer load has multiple UI callers: main Load menu callback, confirmation dialog callback, and Save/Load UI direct branches. Inspected caller branches do not reset ItemStatusManager/Registry before load.
+- Same-process loading a legacy/null ItemManagerData save after modded ItemManager state is populated is therefore source-supported by UI flow. Conditional stale record reuse remains static/unreproduced.
+- Caller note added to [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes/runtime tests.
