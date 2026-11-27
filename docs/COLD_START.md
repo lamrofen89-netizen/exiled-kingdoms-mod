@@ -535,3 +535,11 @@ GroundLoot serializer follow-up: custom Json field cache walks inherited classes
 - Caller families reviewed: Hero, Companion, map/world containers, Ground Loot, Lost Inventory, Hero purge, New Game lifecycle. Map/world containers have explicit mismatch guard. Ground Loot unbinds on destroy. Lost Inventory helper avoids rebinding already canonical objects.
 - Owner Binding Python model: **12 tests PASS**, ZIP integrity PASS, SHA `ec9103df5bf0d2dfb661de7a945f6b95274d5c8c21e80392d341f5e0e0ee6c8a`. Model-only.
 - Details: [Owner Binding and Rebind Audit](audits/ITEMMANAGER_OWNER_BINDING_REBIND_2026-11-27.md). No production changes/runtime tests.
+
+
+## 30. ItemManager legacy-save load stale-state risk — 2026-11-27
+
+- Serializer load replaces global GameData, completes game/level load, then ItemManagerSaveBridge.afterLoad calls restore before binding Party/Hero/Ground Loot.
+- Exact restore(null) and unknown-version branches return without clearing ItemStatusManager owners or resetting nextInstanceId. Valid v1 restore does clear/reconstruct state.
+- Static risk: loading a legacy save after a modded save in the same process can retain previous canonical records. Same owner/slot/itemId may reuse old InstanceId/statuses; previous companions may remain in static owners. Runtime reproduction not performed.
+- Python model: **10 PASS**, ZIP integrity PASS, SHA `2a6e6a8cb6cae5025bb46ec9bf2ea5f9f661894c539bb857fd6af4c8560ae8f3`. Detailed audit: [Legacy Load Stale State](audits/ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md). No production edits/runtime tests.
