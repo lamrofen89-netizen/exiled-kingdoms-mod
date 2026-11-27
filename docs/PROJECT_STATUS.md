@@ -880,3 +880,11 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Added `audits/ITEMMANAGER_BUNDLE_A_EXACT_LOCK_PATCH_DESIGN_2026-11-27.md` with exact file-by-file plan for Registry M→R entry, two-phase cleanup, Migration, Seed, Persistence detached capture/clean restore, Trace snapshotting and diagnostic readers.
 - Explicit gate: Bundle A remains all-or-nothing. No production Smali edits, DEX/APK build, or runtime tests performed. Toolchain remains unavailable here.
 - GitHub audit committed: `0bd3b1c33f1beecae8914d8916cdecd161db5d03`; audit index update: `5ff307f5ce613491966b625e25ca2e8e915651c8`.
+
+
+## Bundle A facade/monitor mechanics — 2026-11-27
+
+- Exact baseline method/caller audit completed from `EK ENB 3.0_src(5).zip` (SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`).
+- Candidate design: preserve public Registry descriptors and route bind/cleanup through synchronized ItemStatusManager facade (M), then Registry internal methods (R). Migration and Seed become M-only internals. Persistence public wrappers delegate to M, with detached capture/deep status copy and clean restore baseline. Trace `logSlot` becomes non-synchronized snapshot-then-output.
+- Caller counts source-confirmed: bindItems 26, migrate 1, Persistence capture/restore 1 each, Seed 3, Trace logSlot 86.
+- New audit `audits/ITEMMANAGER_BUNDLE_A_FACADE_MONITOR_MECHANICS_2026-11-27.md`. Design only; no production changes/build/runtime tests. Bundle A remains atomic.
