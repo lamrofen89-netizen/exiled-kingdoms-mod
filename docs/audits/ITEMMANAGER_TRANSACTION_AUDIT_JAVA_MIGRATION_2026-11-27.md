@@ -493,3 +493,16 @@ All audited transfer callsites pass the physical destination object and exact de
 A facade-only lock change cannot eliminate the existing inversion because synchronized ItemStatusManager methods still call synchronized ItemOwnerRegistry methods, while registry clear/unbind/type-clear call synchronized ItemStatusManager methods. Candidate normalization for review: make both state systems use one shared monitor, ItemStatusManager.class, for all accesses to ItemStatusManager.owners, ItemOwnerRegistry.owners, and itemsOwners. Registry methods would become non-method-synchronized and guard their bodies with the shared monitor; calls from ItemStatusManager would be reentrant. ItemOwnerMigration's separate class monitor is only reached from bindItems in current call graph, but diagnostics and migration call graph require a full lock audit before accepting this. Do not implement solely as a transfer hook patch.
 
 ItemStatusManager.transferSlotIfMatches should remain a narrow public facade with the existing descriptor; initially no 11-callsite edits. A central facade can call stateless Java Core using canonical state only after exact IMJ8 source/API and DEX compatibility are verified.
+
+
+## Follow-up exact source lock/API audit — 2026-11-27
+
+The latest upload `EK ENB 3.0_src(5).zip` was inspected. It is the same content hash recorded for the source in this migration audit: SHA-256 `94fb95d679b70da9dac767630e240e2d658cdd213f91947da9c612ff5b9380e9`; ZIP CRC passed, 5,004 entries and 4,781 Smali files.
+
+A structural lock-order inversion was confirmed between synchronized ItemStatusManager and ItemOwnerRegistry methods. ItemStatusManager paths call Registry.resolveOwner while holding the manager monitor (M→R). Registry clearOwner, unbindItems, and clearOwnerType call ItemStatusManager.clearOwner while holding the Registry monitor (R→M). This is a potential deadlock under concurrent callers, not a runtime-reproduced deadlock. Thread context must be checked before deciding exposure.
+
+Exact descriptors, the canonical maps/OwnerToken, and classes2 transaction adapters are documented in [the exact API/lock audit](ITEMMANAGER_LOCK_API_AUDIT_2026-11-27.md). The current recommendation is to investigate two-phase Registry cleanup first; no code change yet.
+
+The IMJ8 v2 ZIP was independently compiled and tested. The original v2 ZIP lacked its compile-only ItemStatusManager stub; compilation succeeds when the baseline stub is supplied. Test output: **307 checks PASS**. A corrected ZIP with the stub included in test-only paths was prepared and verified. The stub must not enter APK/DEX output.
+
+No production Smali files were changed. DEX conversion, APK build, installation and runtime tests remain unperformed.
