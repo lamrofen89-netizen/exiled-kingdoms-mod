@@ -239,3 +239,19 @@ This requires caller-context review before implementation so valid creation/load
 ZIP: `ItemManager_GroundLootStaleBind_Model_2026-11-27.zip`; SHA-256 `01962de980725f94058926d71ec40627cc20a8cfdad48d0d8e6d8667d54bf2ac`; ZIP integrity PASS; **8 checks PASS**.
 
 The model shows the owner-key collision after level reset/ID reuse if a retained old Loot object is bound after a new Loot with the same current-level key. Both physical objects then share the same token; generic bound-object lookup can choose either physical item. A current-list membership guard rejects the stale object and leaves only the current Loot binding. Model only; no stale post-reset binding callsite or runtime collision is proven.
+
+
+## Live-membership validation API availability — 2026-11-27
+
+Exact helper/accessor review for the candidate stale-binding guards:
+
+- **Hero:** `GameData.O()` returns the current global GameData. `syncCurrentHero(GameData)` currently uses its parameter without explicit reference comparison against the global current object.
+- **Companion:** `Party.b(String)NPC` is a read-only roster lookup by spawn_id and can be compared by object identity to validate a candidate NPC. `bindNpc` currently only checks null/spawn_id and does not perform this membership comparison.
+- **MapContainer:** `GameLevelData.r()ArrayList<MapContainer>` returns the current level container list; object-identity membership can be checked without creating an object. `MapContainer.h()` currently binds on access.
+- **Ground Loot:** `GameLevelData.t()ArrayList<Loot>` returns current level loot list; object-identity membership can be checked. `GameLevelData.a(Loot)` adds to the current list before bindLoot is called in the creation path.
+- **WorldContainer:** `GameData.d(String)WorldContainer` is a lookup-or-create method; it creates and inserts a new WorldContainer when the ID is absent. It is not a safe read-only membership validator. The backing `worldContainers` field is private. A read-only membership helper would be needed if the bridge should reject stale WorldContainer objects.
+- **Lost Inventory:** current GameData has direct `lostBackpack` and `lostEquipment` fields; recovery bridges capture old objects explicitly. Validation must distinguish current fields from intentionally captured transaction objects.
+
+This narrows the implementation plan: current roster/list membership can be checked for Hero/Companion/MapContainer/GroundLoot using existing APIs. WorldContainer requires a new read-only accessor/helper; do not use the lookup-or-create method as a guard because that would create state on failed validation.
+
+No production code changes or runtime tests.
