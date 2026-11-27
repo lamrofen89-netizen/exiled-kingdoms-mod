@@ -408,3 +408,7 @@ Detailed report: [expanded lock graph](audits/ITEMMANAGER_EXPANDED_LOCK_GRAPH_20
 ## 15. Static monitor graph model — 2026-11-27
 
 Python static graph test ZIP: `ItemManager_LockGraph_Model_2026-11-27.zip`; **12 checks PASS**. It confirms current monitor edges/cycle and candidate acyclic order. SHA-256: `a236c5be9c5af12a47bd25e22a7e84ae6d4acfe2fbfd9d898448e8d7dc361dbb`. Static only, no runtime simulation.
+
+## Trace lock correction
+
+A non-synchronized Trace wrapper does not itself release M when invoked from current synchronized ItemStatusManager callers. Narrow deadlock fix: canonical snapshot under M→R, then no T→R or live-map reads; logging/file I/O may still occur while caller M is held. Moving I/O outside M requires splitting transaction mutation and post-lock diagnostics, a broader change. Do not conflate cycle removal with lock-duration/performance improvement.
