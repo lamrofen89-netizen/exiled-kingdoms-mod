@@ -894,3 +894,9 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 
 - Exact source re-read corrected the generic cleanup design. `clearOwner` removes owner key/canonical records but **preserves Items bindings**; LostInventory onLoseBegin retains old Items refs after calling it. `unbindItems` removes one binding and clears only when last exact token binding is gone. `clearOwnerType` clears owners-map tokens and removes all matching-type bindings, including unmatched binding tokens.
 - New audit `audits/ITEMMANAGER_CLEANUP_SOURCE_SEMANTICS_CORRECTION_2026-11-27.md`. Bundle A must preserve API-specific behavior; no generic identical detach routine.
+
+
+## Cleanup semantics model — 2026-11-27
+
+- Added deterministic model archive `ItemManager_CleanupSemantics_Model_2026-11-27.zip`; SHA-256 `fba3d015e77ef33ba2d9ad3a02fd430180d0c55868def1b7c266587bb06d98ee`; ZIP integrity PASS; 43 checks PASS.
+- Model covers `clearOwner` binding preservation, shared/last `unbindItems`, `clearOwnerType` owner-map versus binding-only tokens, and delayed exact-token cleanup. Abstract model only; no production changes/build/runtime tests.
