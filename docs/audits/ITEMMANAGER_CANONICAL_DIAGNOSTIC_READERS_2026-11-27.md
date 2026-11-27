@@ -59,3 +59,10 @@ No production changes, DEX/APK build or runtime testing.
 
 - `ForgeTooltipDiagnostic.logSelection` internally holds its class monitor F and calls Registry resolve (R), ItemStatusManager getInstanceIdIfExists (M), and ForgeUpgradeData level read through the status adapter (M). However, exact descriptor scan of the current baseline found **zero direct callsites** for `Lnet/fdgames/mod/ForgeTooltipDiagnostic;->logSelection`.
 - Therefore its internal F→R/M ordering is a potential dormant path, not a source-supported active runtime lock edge. It remains a low-priority diagnostic cleanup/review item; do not prioritize it as an active production hook unless a caller is added.
+
+
+## Direct canonical access caller verification — 2026-11-27
+
+- Source-wide field scan: 19 methods reference `ItemStatusManager.owners`; 6 methods reference `nextInstanceId`. Outside ItemStatusManager, direct canonical readers are Persistence capture/restore, ItemOwnerMigration, LifecycleDiagnostic, MigrationDiagnostic, TraceDiagnostic, and classes2 Move/Swap adapters.
+- ItemStatusManager private `getRecord` has 9 source callsites, all in `static synchronized` methods. `ItemManagerMoveSlotAdapter.moveSlotRecord` and `ItemManagerSwapSlotAdapter.swapSlotRecords` each have exactly one source callsite, from synchronized ItemStatusManager transaction methods. This confirms their canonical access is under M in current source.
+- This narrows the production direct-reader patch scope: Move/Swap adapters do not need separate lock acquisition; avoid double-lock/manual monitor changes. Persistence/Migration/diagnostic paths remain the principal external access audit targets.
