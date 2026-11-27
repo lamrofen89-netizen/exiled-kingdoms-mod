@@ -47,7 +47,7 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 
 - [ItemManager Legacy Save Load — Stale Static State Audit — 2026-11-27](ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md) — exact Serializer/restore lifecycle and potential cross-save contamination on null/unknown ItemManagerData; 10 Python model tests PASS, no production changes.
 
-- [ItemManager Lifecycle State Matrix — 2026-11-27](ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md) — Save/Load/New Game, Ground Loot and level reset domains, Companion object/bag lifecycle, legacy/unknown restore, stale old-object bindings; 12 + 13 model checks PASS in separate models, no production changes.
+- [ItemManager Lifecycle State Matrix — 2026-11-27](ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md) — Save/Load/New Game/Main Menu, Ground Loot and level reset domains, Companion object/bag lifecycle, legacy/unknown restore, stale old-object bindings; 12 + 13 model checks PASS in separate models, no production changes.
 
 
 - [ItemManager exact Smali lock/API audit — 2026-11-27](ITEMMANAGER_LOCK_API_AUDIT_2026-11-27.md) — confirmed M/R and M/T/R cycles, shared-state synchronization violations, two-phase cleanup candidate; refined lifecycle contract to M-first with seed S subordinate; graph model 12 PASS, no production changes.
