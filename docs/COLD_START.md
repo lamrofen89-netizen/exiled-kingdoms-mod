@@ -796,3 +796,8 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Audit `audits/ITEMMANAGER_TRACE_DIAGNOSTIC_CONCURRENCY_2026-11-27.md`: Trace uses global active operation state; synchronized but not thread-owned, so concurrent operations could be misgrouped. Actual parallel caller behavior unproven.
 - `logSlot` holds T while resolving Registry and reading canonical/physical state, then performs file output; `snapshotItems` loops 20 slots; writer is unsynchronized. Candidate detached snapshot/state-only T and output after lock release.
 - No production changes/build/runtime tests.
+
+
+## 57. ForgeTooltipDiagnostic caller verification — 2026-11-27
+
+- Exact descriptor scan: zero direct current-baseline callsites for `ForgeTooltipDiagnostic.logSelection`. Method internally has F→R/M access but is dormant; not an active source-supported lock edge. Low-priority diagnostic review.
