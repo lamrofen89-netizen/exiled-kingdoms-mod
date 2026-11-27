@@ -380,3 +380,11 @@ The Forge window's existing layout remains unchanged by explicit user instructio
 - Existing Forge stable Core, badges/UI, and ItemManager are not to be rewritten for this task.
 - No elemental/resistance formulas, unlock progression, costs, UI contract, or Forge-Level coupling are approved yet.
 - Current source archive has not yet been confirmed/mounted in this dialogue context; no current-source verification or code patch has been performed.
+
+
+### Current-source verification update — Forge elemental/resistance research (2026-11-27)
+- Source `EK ENB 3.0_src.zip` SHA-256 `7d75ea397fcf3d5a05855361f559d3ee398b056e29569e02b29fb531455bb4ab`; 5,001 ZIP entries, 4,778 Smali files; Python ZIP integrity PASS.
+- Targeted verification confirms resistance aggregation in `CharacterInventory.u()V`, two-handed off-hand exclusion, inventory getter, hardcoded-resistance bypass, raw-resistance diminishing-return conversion, and non-Normal mitigation in `CharacterSheet`.
+- Current Forge main-hand level is added to inventory-backed min/max weapon damage. Since the primary DamageData component retains `WeaponStats.damageType`, current general Forge Damage already increases elemental primary damage on elemental weapons. It does not independently add to the separate WeaponStats secondary-damage component.
+- Current Grimoire typed bonus/resistance display exists; Forge parameter preview remains Armor/primary min-max Damage only.
+- Detailed verification and caveats: `audits/FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md`. No build/runtime test or new gameplay design approved.
