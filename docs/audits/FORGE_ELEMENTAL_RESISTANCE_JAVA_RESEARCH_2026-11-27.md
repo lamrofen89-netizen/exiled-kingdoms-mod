@@ -175,3 +175,33 @@ Current source inspection confirms the storage layer needed for a future Java ex
 - The existing Forge level uses key `FORGE_UPGRADE_LEVEL`; new elemental/resistance state could technically use additional named statuses on the same record, but **specific keys/schema are not yet selected**.
 
 This is confirmed current-source infrastructure and supports a Java data-driven per-instance design. Do not write statuses or add keys until the gameplay design specifies what state is needed.
+
+
+## Java-first integration architecture proposal (no gameplay formulas)
+
+This is a technical proposal derived from the verified seams; it does not approve upgrade values or unlocks.
+
+### Java Core
+- A pure Java Forge elemental/resistance rules module owns data definitions, type mapping, eligibility/validation, calculations and testable rules.
+- It receives normalized inputs (item/instance level, typed base values, selected type, current raw resistance) and returns a contribution/result. It must not mutate `Rules.Item`, `WeaponStats`, or game-owned resistance objects.
+- Keep general Forge Level/status separate from elemental and resistance selection/status. Storage schema/status keys are deferred until the design chooses the required selections.
+
+### Smali adapters/hooks
+- Resistance candidate seam: current `CharacterInventory.u()V` per-equipment resistance aggregation. Adapter must pass the actual `CharacterInventory` owner, canonical equipment slot and validated itemId to the read-only ItemManager/Java Core path; two-handed off-hand exclusion remains exactly as vanilla.
+- Elemental primary damage candidate seam: primary typed `DamageData` construction/calculation, after the weapon DamageType is known. Do not blindly add a new elemental value to the generic min/max path, because existing Forge +N already raises that primary typed amount and could double-count.
+- Secondary damage candidate seam: current separate secondary component creation from `WeaponStats.secondary_Damage` and `secondary_damageType`. This is a distinct path and must be analyzed if the feature is intended to upgrade secondary typed damage.
+- UI adapter: current Forge Parameter Core is Smali; if elemental/resistance upgrades are approved, port presentation/rules to Java Core and leave Smali as a thin facade. Tooltip display should use validated read-only per-instance status and never create InstanceId.
+
+### Suggested Java module boundaries (names provisional)
+- `ForgeElementalUpgradeCore`: pure rules/calculation/eligibility.
+- `ForgeElementalUpgradeData`: read/write API for per-instance selected state, implemented via an ItemStatusManager adapter.
+- `ForgeElementalGameAdapter`: Smali-only conversion between game enums/owners/slots and Java Core inputs/outputs.
+- `ForgeElementalPreviewCore`: data-only preview formatting/values, integrated with the Java Forge parameter module after design.
+
+### Required design decisions before implementation
+1. Is the new feature a selectable typed damage bonus, a secondary-damage upgrade, an element conversion/addition, or some combination?
+2. Is resistance upgradeable per item, and if so, is the type selectable or fixed by the item?
+3. Does the existing general Forge +N remain independent, and how is double-counting prevented?
+4. What are eligibility, progression, costs, and UI selection rules?
+
+Once those decisions are made, implementation should begin with Java Core unit tests, then the narrow Smali adapter/hook, static checks, build, and user runtime tests.
