@@ -270,3 +270,7 @@ A pure Java ItemManager state-core prototype and smoke test have been added to t
 ### IM-J1 validated transfer checkpoint
 
 Prototype now models `transferSlotIfMatches`: source itemId must match; destination record matching expected item is treated as occupied; mismatched destination record is replaceable only when adapter-provided physical destination itemId confirms the expected item. Success preserves the source record/InstanceId/statuses. Local compile and **44 checks PASS**. Physical resolver/owner registry integration remains pending.
+
+### IM-J1 validated swap checkpoint
+
+Prototype now also models `swapSlotsAcrossOwnersValidated`: physical itemIds validate records independently, stale records are cleared, matching records move, and same-owner swaps are supported. Compilation and **51 checks PASS**. No production integration.
