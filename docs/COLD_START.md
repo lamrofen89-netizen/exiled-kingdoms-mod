@@ -683,7 +683,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Refreshed cold-start package — 2026-11-27
 
 - Archive rebuilt to include lifecycle lock/concurrency model and updated README_START.
-- ZIP SHA-256: `fee3806a864b20af5b9dd0a8ad433812ff55872fc548a94ba5a2d9ff39b53dcc`.
+- ZIP SHA-256: `99a03f25ee75d49bbef19e1b383b27d6fb08781d74c04a6774f4e744a16847d3`.
 - ZIP integrity PASS.
 
 
@@ -699,7 +699,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Cold-start package refreshed with owner-membership model — 2026-11-27
 
 - Added `ItemManager_OwnerMembershipGuard_Model_2026-11-27.zip` (32 checks) and refreshed lifecycle concurrency model archive.
-- ZIP SHA-256: `fee3806a864b20af5b9dd0a8ad433812ff55872fc548a94ba5a2d9ff39b53dcc`; integrity PASS.
+- ZIP SHA-256: `99a03f25ee75d49bbef19e1b383b27d6fb08781d74c04a6774f4e744a16847d3`; integrity PASS.
 
 
 
@@ -709,3 +709,9 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Notable owner-validation APIs needed: safe current GameData identity check (avoid lazy getter side effect); current Party identity lookup; MapContainer and GroundLoot list identity; read-only WorldContainer membership helper; bounded Lost Inventory capture context.
 - Ground Loot merge constructor remains an explicit exception: freshly constructed destination has uniqueID before insertion and merges current-list sources before list insertion. Ordinary bind must still require current list; cleanup is membership-exempt.
 - No production changes. Next: hook-by-hook patch checklist with exact methods and guard contracts, then decide targeted read-only helpers in GameData/GameLevelData.
+
+
+## Cold-start archive refreshed with offline docs — 2026-11-27
+
+- Added offline copies of the Lifecycle Bridge Implementation Plan and Owner Membership Caller Matrix.
+- Archive SHA-256: `99a03f25ee75d49bbef19e1b383b27d6fb08781d74c04a6774f4e744a16847d3`; ZIP integrity PASS.
