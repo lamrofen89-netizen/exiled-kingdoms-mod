@@ -1,13 +1,12 @@
-# ItemManager Bundle A implementation checkpoint — 2026-11-27
+# ItemManager Bundle A implementation checkpoint — revision 2 — 2026-11-27
 
 ## Baseline
-- Source archive: `EK ENB 3.0_src(5).zip`
+- Source: `EK ENB 3.0_src(5).zip`
 - SHA-256: `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`
-- This is an implementation checkpoint, not an installable final Bundle A patch.
-- No Apktool build, DEX assembly, installation, or in-game test has been performed.
+- Local checkpoint, not installable/final Bundle A.
+- No Smali assembly, DEX/APK build, installation, or runtime tests.
 
-## Implemented locally
-Changed Smali files in the checkpoint ZIP:
+## Eight changed Smali files
 - `ItemStatusManager.smali`
 - `ItemOwnerRegistry.smali`
 - `ItemOwnerMigration.smali`
@@ -15,59 +14,30 @@ Changed Smali files in the checkpoint ZIP:
 - `ItemManagerPersistence.smali`
 - `ItemManagerLifecycleDiagnostic.smali`
 - `ItemManagerTraceDiagnostic.smali`
+- `ForgeTooltipDiagnostic.smali`
 
-### Registry M-first public facades
-Public descriptors retained; public wrappers are no longer synchronized on Registry R. They forward to static synchronized ItemStatusManager M facades:
-- `getOwner` / lookup-or-create
-- `resolveOwner`
-- `findBoundObject`
-- `bindItems`
-- `clearOwner`
-- `unbindItems`
-- `clearOwnerType`
-- `resetForNewGame`
-
-Internal Registry methods retain short R synchronized regions and are called through M-first paths.
-
-### Bind and migration
-- `bindItems` public wrapper runs Verify probe before entering M.
-- Manager order: M → Registry owner lookup (R) → R release → migration under M → Registry binding install (R).
-- `ItemOwnerMigration.migrate` public descriptor is retained as M-forwarding wrapper; source implementation is now `migrateLocked`, non-synchronized on Mi.
-- RAW absent remains no-op; canonical absent moves legacy map reference; canonical present copies missing slot records; canonical wins collisions.
-- Binding is installed after migration.
-
-### Cleanup facades
-- `clearOwner`: canonical clear then exact-token owner-key removal; Items bindings remain.
-- `unbindItems`: validates exact object/type/id and detaches binding first; canonical clear and exact key removal only when no other binding references the token.
-- `clearOwnerType`: snapshots matching owner tokens, clears and exact-removes sequentially, then detaches matching-type bindings including orphan bindings. Partial-progress semantics are preserved.
-- `resetForNewGame`: Registry-only maps reset through M. Full canonical lifecycle reset remains Bundle B.
-
-### Seed and persistence
-- Seed/clear public APIs forward to M; internal seed/cache methods use subordinate S. Seed resolves owner through R-internal method rather than public M wrapper.
-- Persistence capture/restore public descriptors forward to M; internal methods no longer hold independent P monitor over canonical data.
-- Capture now copies each status HashMap into detached RecordData rather than retaining the canonical status-map reference.
-- Restore semantics for null/legacy/unknown version are not changed here; clean baseline reset is Bundle B.
-
-### Diagnostics
-- Lifecycle diagnostic public dump forwards to M-gated internal dump, so direct canonical and Registry map traversal is serialized. File I/O still occurs while M is held; latency remains a known limitation.
-- Trace `logSlot` public wrapper forwards M-first to synchronized T internal method. This removes the active T→M inversion; output and physical reads still occur under M/T and are not detached yet.
-- Verify probe moved outside M/R on bind.
-- Dormant ForgeTooltipDiagnostic has zero direct callsites in the baseline; redesign before activation.
+## Implementation
+- Public Registry read/bind/cleanup/reset descriptors retained; wrappers forward M-first to synchronized ItemStatusManager facades.
+- Registry internal methods are short R synchronized regions and only called through M-first paths.
+- Bind: Verify probe outside M/R; M owner lookup; migration under M without Mi; install binding under R after migration.
+- Migration preserves RAW absent no-op, canonical absent map-reference move, canonical-present missing-slot merge, canonical collision wins.
+- Cleanup: clearOwner preserves Items bindings; unbind detaches requested binding and clears canonical state only when last exact-token binding is gone; clearOwnerType snapshots tokens, clears/removes per-token, then detaches type bindings including orphan bindings; reset is Registry-only.
+- Seed public APIs route through M, internal cache operations subordinate S.
+- Persistence public capture/restore route through M. Capture status HashMaps are copied to detached RecordData maps. Restore policy for null/legacy/unknown remains Bundle B.
+- LifecycleDiagnostic and Trace logSlot public entry points are M-first; diagnostic file I/O and physical reads remain under M/T as a latency limitation, not a reverse-lock edge.
+- Dormant ForgeTooltipDiagnostic had zero direct callsites; synchronized modifier removed from logSelection to eliminate dormant F→M lock edge before activation.
 
 ## Validation
-- Static checker v2: 85 targeted methods, 0 errors for registers, p-register bounds, invoke word counts, labels/branch targets, duplicate methods. It is not a Smali assembler.
-- Facade acceptance: 32 assertions PASS.
+- Static checker v2: 87 targeted methods, 0 errors for register bounds, p-register bounds, invoke word counts, labels/branch targets and duplicate methods. Not a Smali assembler.
+- Facade acceptance: 32 checks PASS.
 - Cleanup semantics model: 12 checks PASS.
-- Existing migration/persistence interleaving model: 24 tests PASS before the capture-alias behavior was changed; its alias-specific assertion must be updated to the new detached-copy behavior before rerunning as a full suite.
+- Migration/persistence interleaving suite: 24 tests PASS after replacing capture-alias expectation with detached-copy expectation.
+- Internal API caller matrix: 16 entries, 0 mismatches.
 - ZIP integrity PASS.
-- Checkpoint ZIP SHA-256: `28f9a84fdb3b5a77c68a670f3045666e3ffa6833a8e801e0f8e2afceb2a17160`.
+- Checkpoint ZIP SHA-256: `19b83f22553ca8d0b12ec4cd6ed8f3e5b006eac453b9702f2d6eb1c95ed610c2`.
 
-## Remaining Bundle A work
-1. Review/reconcile diagnostic snapshots and file-I/O scope.
-2. Verify all public/internal caller paths and monitor context against the merged source.
-3. Run the upgraded checker and focused models after every final adjustment.
-4. Assemble one final patch ZIP containing only changed/new Smali files.
-5. User runs Apktool build; only then proceed to runtime smoke tests.
-
-## Current status
-Implementation is progressing. This checkpoint is not installable and should not be used as a standalone patch.
+## Remaining
+- Final caller/lock review and diagnostic I/O scope decision.
+- Run checker/models once more on final merged source.
+- Produce one final Bundle A patch ZIP containing only changed/new Smali files.
+- User's Apktool build is mandatory before runtime smoke tests.
