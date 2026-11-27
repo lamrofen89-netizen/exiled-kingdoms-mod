@@ -61,3 +61,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Lifecycle Bridge Implementation Plan — 2026-11-27](ITEMMANAGER_LIFECYCLE_BRIDGE_IMPLEMENTATION_PLAN_2026-11-27.md) — staged implementation plan; production changes deferred pending hook checklist and read-only current-object helper APIs.
 
 - [ItemManager Lifecycle Patch Hook Checklist — 2026-11-27](ITEMMANAGER_LIFECYCLE_PATCH_HOOK_CHECKLIST_2026-11-27.md) — exact source methods and phased hooks for reset/load/save, Registry, migration, seed, diagnostics and owner validation; implementation deferred.
+
+- [ItemManager Implementation Bundle Sequence — 2026-11-27](ITEMMANAGER_IMPLEMENTATION_BUNDLE_SEQUENCE_2026-11-27.md) — atomic Bundle A lock foundation, B lifecycle reset, C membership guards, D transaction Core; partial A is not deployable.
