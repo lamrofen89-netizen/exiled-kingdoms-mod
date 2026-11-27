@@ -70,3 +70,14 @@ No production Smali edits, DEX conversion, APK build/install or runtime tests.
 - `beforeSave` synchronizes Hero, binds current Party companions, captures ItemManager Data, and stores it in the public `SaveGameData.itemManagerData` field.
 - Capture holds its own Persistence monitor, but stores each RecordData.statuses as the live ItemRecord.statuses HashMap reference rather than deep-copying it. In the inspected Serializer path, prettyPrint follows capture synchronously and no intervening ItemManager mutation call was found. Concurrent mutation from another thread remains unverified; this is not presently a demonstrated save-snapshot defect.
 - After load, `restore` runs before Party/Hero binding and current Ground Loot level binding. The sequencing is deliberate so stable owner records are restored before live objects are rebound.
+
+
+## Main Menu reachability and candidate reset model — 2026-11-27
+
+MainMenuScreen show clears the static GameData and GameLevelData references but does not reset ItemManager state. The Load UI then invokes Serializer in the same process. This makes the legacy/null restore stale-state path source-supported through normal UI flow.
+
+Candidate load-boundary model: `ItemManager_LoadResetPolicy_Model_2026-11-27.zip`, SHA `22a902d723284c83da94f9df566091857cf7d75bae880713b01c08e16681846d`; ZIP PASS; **17 checks PASS**. Candidate reset clears canonical records/counter, Registry tokens/bindings and seed cache before version branch; valid data rebuilds saved state, legacy/null and unknown leave baseline.
+
+Residual: direct bind of a retained old physical object after reset can rebind it to the same stable owner key and access newly restored records because the current API has no object-generation rejection. This is modeled/identified, not runtime reproduced. Reset-only policy is not a complete stale-object barrier.
+
+No production changes or runtime tests.
