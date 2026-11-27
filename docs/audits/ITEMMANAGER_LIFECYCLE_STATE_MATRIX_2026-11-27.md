@@ -138,3 +138,23 @@ This is a source-derived deterministic model, not an Android runtime reproductio
 The inspected Ground Loot cleanup is internally consistent with the stable owner key and level-local ID reset: cleanup removes old owner bindings before ID reuse, so a new object using a reused level ID does not inherit the old Ground Loot token/record. The broader New Game M/R/S reset remains non-atomic and the previously documented lock inversion still prevents a naive synchronized combined helper. No production patch is justified by this follow-up.
 
 No Smali/Java production edits, DEX conversion, APK build, installation, or game runtime tests performed.
+
+
+## Companion object/bag lifecycle follow-up — 2026-11-27
+
+Static source review of Companion creation, bag lazy initialization, binding and party lifecycle:
+
+- `Party.a(NPC)` checks existing roster entries by `spawn_id`. If a matching ID exists, it does not append/bind the new NPC; if new, it appends the NPC and calls `CompanionOwnerBindingBridge.bindNpc`.
+- `CompanionOwnerBindingBridge.bindNpc` binds existing CharacterInventory and existing `NPC.bag` under `COMPANION:<spawn_id>`; it does not create a bag.
+- `bindParty(GameData)` rebinds existing roster companions during save/load bridge preparation.
+- `NPC.bag()` lazily creates an Items object when null. This is a creation point, not an identity owner assignment by itself.
+- `NPCBagLootable` constructor calls bag(), binds the real bag to COMPANION:<spawn_id>, and seeds identity. The adapter is temporary and not serialized.
+- Companion Grimoire `buildBag` calls bag(), binds it by spawn_id and performs physical audit before slot-loop identity reads/seeding. The UI path therefore establishes ownership before the bag is traversed.
+- Quickbar `useSlot` resolves the live companion and calls bindNpc before bag/equipment use. Consumable bridge's `useBagSlot` is only called from this bound path in the inspected source. Quickbar `setSlotIndex` does not itself bind; its callsites are inside Grimoire UI paths after bag build.
+- Party methods inspected show add/lookup/active-companion operations; no direct companion-list removal operation was found in Party. Dismissal/removal behavior outside Party was not exhaustively proven, so do not conclude global removal is impossible.
+
+### Assessment
+
+No live companion owner-ID rebind or bag replacement path was demonstrated. Stable `spawn_id` is the canonical companion owner key. Retaining records when active companion changes is consistent with the roster-based owner design. Existing weak bindings for old NPC/bag objects can coexist with new objects sharing the same spawn_id; this is a stale-object consideration, but the physical resolver's companion lookup searches the live Party roster rather than relying on arbitrary WeakHashMap iteration.
+
+No production changes, DEX/APK build or runtime tests.
