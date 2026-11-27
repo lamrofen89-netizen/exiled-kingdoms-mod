@@ -1,0 +1,62 @@
+# ItemManager Transfer Primitive and Caller Contract Audit — 2026-11-27
+
+## Baseline
+
+Exact inspected source: `EK ENB 3.0_src(5).zip`  
+SHA-256: `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`  
+ZIP CRC and targeted source extraction completed with Python. This is static source analysis only.
+
+## Primitive policies
+
+| Primitive | Behavior | Caller obligation / risk |
+|---|---|---|
+| `transferSlotIfMatches` | Source record must exist and match expected itemId. Destination absent succeeds. Same-item destination record rejects. Different-item destination record is replaced only if physical resolver confirms expected itemId. Failure preserves source. Success moves exact record reference. | Strictest current transfer API. Resolver evidence is itemId-only, not physical InstanceId. |
+| `transferSlot` | Requires source record, but does not validate source itemId. Removes destination record unconditionally, removes source, inserts same reference. | Caller must prove source corresponds to physical item and destination is physically empty. Does not return result. |
+| `swapSlotsAcrossOwnersValidated` | Removes both slot bindings, then moves each exact reference only if its itemId matches the caller-supplied expected itemId. Mismatches are discarded. | Caller snapshot/current-slot derivation is the trust boundary. |
+| `moveSlot` + adapter | Removes source and inserts exact reference at destination, overwriting destination record. No validation. | Destination must be physically empty or an intentionally displaced record must already be staged elsewhere. |
+| `swapSlots` + adapter | Exchanges exact references, including null state. | Appropriate when physical operation is a true swap and both slot identities were consistent. It does not reconcile itemId mismatch. |
+
+## Caller audit
+
+### Confirmed caller-side slot contracts
+
+- `GrimoireGearV5.moveInPack`: checks target physical itemId is zero before using physical `Items.moveSlot` and ItemStatusManager `moveSlot`. For occupied targets it first obtains a free slot and performs a three-step physical+record move. Static sequence is coherent assuming the free-slot helper returns a physically empty slot.
+- Legacy `e/a/d/e/i.smali`: Hero-backpack and Loot-container destination branches check the destination physical slot is empty before allocating/moving the item and calling ItemStatusManager `moveSlot`. Source and destination owner binding/lifecycle must remain verified in the broader caller audit.
+- `GrimoireCompanionGearV5.moveBagSlot`: physical `swapSlots` and ItemStatusManager `swapSlots` are paired; this is a real slot swap, including empty target.
+- Companion equipment/quickbar equipment paths use record `swapSlots` paired with physical equipment mutation. In the empty-equipment branch, orphan target record is explicitly cleared first. Occupied-equipment branch swaps records without itemId validation; a stale/mismatched record can therefore move to the wrong physical item. This is a reconciliation risk, not a reproduced runtime defect.
+- Hero Equip uses `swapSlotsAcrossOwnersValidated` with expected IDs derived from the pre-mutation snapshot/current physical equipment; stronger validation than legacy primitives.
+
+### Legacy direct `transferSlot` callers
+
+1. `HeroEquipmentItemBridge.onUnequip`: physical equipment removal + backpack insertion precede the identity transfer. Exact destination slot is supplied, but source record itemId and destination-record occupancy are not validated. The destination is allocated as a new backpack slot, so physical emptiness is caller-supported. A stale record at that empty slot is overwritten. A source mismatch could transfer an unrelated identity record.
+2. `GrimoireExchangeV5.transferSlot`: both owners are bound; source physical item is checked; destination first-free slot is captured before add and the game add path inserts at first free slot. For non-stackables, the caller's slot capture is statically coherent. However, legacy `transferSlot` does not validate source record itemId and overwrites any stale destination record. Stackables clear source identity instead of transferring.
+3. `ItemTransferEngine.transferToEmptySlot`: wrapper has no source/destination validation and no discovered production callsite in this archive. Treat as unused utility, not a production route.
+
+## Strict bridge transfer callsites
+
+The following bridge families call `transferSlotIfMatches` and preserve source on failed identity transfer: GroundLoot pickup, Companion bag transfer, Hero→Companion, Container identity transfer, Container→Hero, TAKE ALL, Lost Inventory/recovery. Their individual source/destination capture and physical mutation sequencing still require caller-by-caller matrix coverage; the shared primitive is strict but does not make physical mutations transactional.
+
+## Current policy observations
+
+- The codebase has a strict validated transfer primitive, but some older routes still use unconditional `transferSlot`.
+- The legacy method's destination overwrite is explicitly documented as caller responsibility. In two inspected production routes, destination allocation is physically first-free; stale ItemRecord occupancy is possible and gets silently overwritten.
+- More important unresolved legacy weakness: `transferSlot` does not validate source record itemId. It can move a record that does not describe the physical source item if the source slot has stale data.
+- The Move adapter likewise overwrites destination records. Current inspected UI callers guard physical empty destinations or stage occupied swaps through a free slot. This should be preserved as an explicit contract during migration.
+- Companion equipment/quickbar `swapSlots` routes are less strict than Hero Equip's validated cross-owner swap; they rely on records being physically consistent before the mutation.
+
+## Model
+
+Python model archive: `ItemManager_TransferPolicy_Model_2026-11-27.zip`  
+SHA-256: `5009a84c019232ee2226fe45540ff8f2879fefeed72bbb5063084a4eb186b2cf`  
+Tests: **12 PASS**.
+
+Tests cover strict transfer source validation, destination absent/stale/occupied states, confirmed stale replacement, source-preservation on failure, unconditional overwrite behavior, and validated swap reference-preservation/discard policy. This model validates the modeled API policy only; it is not game runtime testing.
+
+## Recommended next audit
+
+1. Build a per-route table for all `transferSlotIfMatches` callers: exact source capture, destination capture, physical mutation order, post-mutation validation, failure cleanup.
+2. Audit every direct `swapSlots` equipment route against snapshots/current itemIds; identify which callers can reconcile mismatch rather than blindly exchange stale records.
+3. Trace identity loss/duplication policy for failed record transfer after physical mutation. No rollback currently exists in the inspected bridges; decide whether record failure should preserve source, clear source, reconcile, or mark diagnostic.
+4. Only after route policy is explicit, adapt Java Core result semantics and decide which legacy wrappers can be migrated.
+
+No production Smali edits, DEX conversion, APK build, installation, or runtime tests performed.
