@@ -59,3 +59,15 @@ Result: `PASS checks=21`. Model-only; not a Smali, Java concurrency, Android, or
 
 ## Validation boundary
 No production Smali changed. No DEX/APK build or runtime test. Existing source callers do not hold explicit monitors at these public API callsites; runtime thread ownership remains unknown.
+
+
+## 8. bindItems return contract
+
+Source scan found 26 direct bindItems calls. **Five consume the returned OwnerToken** with immediate `move-result-object`; 21 ignore the return. Consuming callsites:
+- `GrimoireGearV5.refresh` — captures return but then performs its own Hero sync path.
+- `ShopSaleItemRecordBridge.removeSoldItem` — uses token to clear exact slot identity after physical removal.
+- `ContainerToHeroTransferBridge.begin` — null return blocks transfer identity path.
+- `TakeAllIdentityTransfer.onBackpackNewSlot` — captures return, then continues destination capture.
+- `RewardItemIdentityBridge.onRewardAdded` — null return gates identity creation.
+
+Therefore public descriptor and exact return-token/null behavior are mandatory. No callsite relies on Registry method being synchronized as an API promise, but all 26 direct callsites must remain valid after wrapper conversion.
