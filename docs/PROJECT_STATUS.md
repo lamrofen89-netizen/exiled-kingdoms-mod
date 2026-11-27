@@ -801,7 +801,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Refreshed cold-start archive — 2026-11-27
 
 - Added LifecycleConcurrency model and updated start instructions.
-- ZIP SHA-256 `99a03f25ee75d49bbef19e1b383b27d6fb08781d74c04a6774f4e744a16847d3`; integrity PASS.
+- ZIP SHA-256 `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`; integrity PASS.
 
 
 
@@ -816,7 +816,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Cold-start package refreshed — 2026-11-27
 
 - Includes owner membership guard model (32 checks) and refreshed lifecycle concurrency model.
-- ZIP SHA-256 `99a03f25ee75d49bbef19e1b383b27d6fb08781d74c04a6774f4e744a16847d3`, integrity PASS.
+- ZIP SHA-256 `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`, integrity PASS.
 
 
 
@@ -829,7 +829,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Cold-start archive refreshed with offline docs — 2026-11-27
 
 - Added offline lifecycle bridge plan and owner membership caller matrix.
-- ZIP SHA-256 `99a03f25ee75d49bbef19e1b383b27d6fb08781d74c04a6774f4e744a16847d3`, integrity PASS.
+- ZIP SHA-256 `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`, integrity PASS.
 
 
 
@@ -838,3 +838,9 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - [Lifecycle Patch Hook Checklist](audits/ITEMMANAGER_LIFECYCLE_PATCH_HOOK_CHECKLIST_2026-11-27.md) now maps exact source methods for New Game, Load, Save, Registry, Migration, Seed, Trace, Hero/Companion/Container/GroundLoot/LostInventory binding.
 - New Game reset is split M/R/S; later GameLevelData.k() clears GroundLoot. Load installs GameData/Level then afterLoad restore and binds current owners. Candidate clean reset should be inside restore before version branch, not an unrelated pre-load reset.
 - No production changes/build/runtime tests. Next: patch sequence design.
+
+
+## Cold-start archive refreshed — 2026-11-27
+
+- Added offline Lifecycle Lock Contract and Patch Hook Checklist docs.
+- ZIP SHA-256 `f58fbddc5b8687d8d3a4cf48472c766a241b355bbe928674e7f27e202044b8c4`, integrity PASS.
