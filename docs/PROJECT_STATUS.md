@@ -434,3 +434,11 @@ Static follow-up completed on Companion Bag→Hero, Hero→Companion STORE, Grou
 - Not integrated: no Smali/DEX/APK build or runtime test. Core does not handle physical mutation/rollback, stackables, Owner canonicalization, hooks.
 - Audit updated with prototype design and results. Next: edge-case review, then validated swap API with structured results; integration remains deferred until static acceptance.
 - Latest detailed audit: `docs/audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md`.
+
+
+## IMJ4 follow-up: edge cases (2026-11-27)
+
+- TransferCore test count updated to 25 PASS; StateCore remains 51 PASS.
+- Added same-owner different-slot move test (success, InstanceId preserved, source clears) and same-owner stale-destination proof test (stale record clears only after exact physical destination confirmation).
+- Updated prototype archive SHA-256: `b833f8291368a3c32c492f4e5f0db1d901b6487667eae6ab06cb66b1e6af5007`.
+- Still not integrated; no DEX/Smali/APK/runtime validation.
