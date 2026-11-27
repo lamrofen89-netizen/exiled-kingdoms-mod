@@ -255,3 +255,19 @@ Exact helper/accessor review for the candidate stale-binding guards:
 This narrows the implementation plan: current roster/list membership can be checked for Hero/Companion/MapContainer/GroundLoot using existing APIs. WorldContainer requires a new read-only accessor/helper; do not use the lookup-or-create method as a guard because that would create state on failed validation.
 
 No production code changes or runtime tests.
+
+
+## Integrated lifecycle coordinator candidate model — 2026-11-27
+
+Model archive: `ItemManager_LifecycleCoordinator_Model_2026-11-27.zip`, SHA-256 `cb49dfddc7ee6bb27a1b3410149e67ce135e89ef417b3b9d92ad60513ab439b0`; ZIP integrity PASS; **24 checks PASS**.
+
+The model combines the candidate clean lifecycle reset, generation/token freshness, owner-specific live-membership validation, map/world/companion seed behavior, Ground Loot owner-type reset, stackable skipping, shared-owner unbind semantics, and reset/reseed ordering.
+
+Candidate contract reflected by the model:
+- M-first lifecycle reset clears canonical records/counter, Registry token/bindings and seed cache; generation advances.
+- Owner binding is accepted only when the bridge confirms current/live object membership. This is an input contract; actual bridge checks must be implemented separately.
+- Map/world container seed-once behavior is cache-controlled; clearing cache does not duplicate matching InstanceIds. Companion seed has no cache but matching records remain idempotent.
+- Ground Loot level reset clears only GROUND_LOOT owners/bindings and resets level ID where C() requires it; reused key gets a fresh token.
+- Shared owner records survive unbind of one physical object and clear only after the last binding.
+
+Model only. It does not prove Java monitor behavior, Android threading, actual weak-map iteration, DEX/Smali or runtime. WorldContainer membership validation still needs a read-only helper; candidate model assumes the bridge can supply live-membership evidence.
