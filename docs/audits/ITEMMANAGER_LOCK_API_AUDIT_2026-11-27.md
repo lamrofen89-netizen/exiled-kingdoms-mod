@@ -158,4 +158,27 @@ This is a design candidate, not a patch. It must be tested against a model of th
 
 A standalone research model was created and compiled with `javac -Xlint:all`. Test result: **22 checks PASS**. Coverage includes shared-owner retention, last-unbind cleanup, delayed cleanup after same-key rebind (old-token cleanup cannot remove new-token records), stale unbind after rebind, simultaneous unbind race, clearOwnerType and concurrent bind/resolve/unbind/clear stress.
 
-This validates the candidate semantics in a model only. It does not prove exact WeakHashMap semantics, game threading, or runtime deadlock absence. See [two-phase cleanup model audit](ITEMMANAGER_TWO_PHASE_CLEANUP_MODEL_2026-11-27.md) and ZIP `ItemOwnerRegistry_TwoPhaseCleanup_Model_2026-11-27.zip` (SHA-256 `f89911a152bbef154e9f549b5670cfaea7cd9e3d211269e30111a36fd03d51ec`).
+This validates the candidate semantics in a model only. It does not prove exact WeakHashMap semantics, game threading, or runtime deadlock absence. See [two-phase cleanup model audit](ITEMMANAGER_TWO_PHASE_CLEANUP_MODEL_2026-11-27.md) and ZIP `ItemOwnerRegistry_TwoPhaseCleanup_Model_2026-11-27.zip` (SHA-256 `d4554fe856970ecd85752fe2b40de56eb227b2825c59a06a50060af99b2c5b42`).
+
+
+## Additional shared-state synchronization audit — 2026-11-27
+
+Direct accesses to `ItemStatusManager.owners` were enumerated across the archive. The core public transaction methods are synchronized on `ItemStatusManager.class`; the Move/Swap adapters are non-synchronized but their only production callsites are inside those synchronized methods, so they currently rely on that caller contract.
+
+Additional direct accesses:
+
+- `ItemOwnerMigration.migrate`: synchronized on its own class, directly mutates the shared `owners` map. Called by `ItemOwnerRegistry.bindItems`, which holds Registry monitor. This is a confirmed different-lock mutation of shared state; thread race exposure is not reproduced.
+- `ItemManagerPersistence.capture/restore`: synchronized on Persistence class, directly reads/clears/rebuilds `owners` and reads/writes `nextInstanceId`. Restore also calls Registry `getOwner`. This is another lock domain for canonical state, not the ItemStatusManager monitor.
+- `ItemManagerLifecycleDiagnostic.dump` and `ItemOwnerMigrationDiagnostic.dump`: direct reads of registry/status maps and record maps without a consistent shared-state lock. Diagnostic-only, but concurrent iteration can theoretically race or fail.
+
+The two-phase cleanup model was updated so bind follows the candidate global order **M→R** (Manager lock then Registry lock), while cleanup detaches under R and releases R before touching M. Model compilation and **22 checks PASS**. ZIP SHA-256: `d4554fe856970ecd85752fe2b40de56eb227b2825c59a06a50060af99b2c5b42`.
+
+### Candidate global synchronization contract (not implemented)
+
+- All canonical `ItemStatusManager.owners` and `nextInstanceId` mutation/read operations use M (`ItemStatusManager.class`) as the state lock.
+- Any operation that also needs Registry must enter in order **M→R**, never R→M.
+- Registry-only cleanup performs detach/map changes under R, returns exact detached tokens, then clears records under M after releasing R.
+- Persistence capture/restore and migration must use M; they must not keep a separate class monitor as the protection for shared ItemStatusManager state.
+- Diagnostics should take safe snapshots under the corresponding locks, sequentially, without holding R while acquiring M.
+
+This remains a design proposal. A complete lock graph/callsite review and deterministic race tests are required before patching.
