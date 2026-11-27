@@ -198,7 +198,6 @@ Latest user-uploaded source: `smali.zip`, SHA-256 `7a8cdc2665f29d152de5d28b4c492
 - Runtime confirmation is user-reported. Maintainer static inspection and archive validation are recorded separately; no independent Apktool assembly is claimed.
 - See [ForgeUpgradeData Java Port v3 audit](audits/FORGE_UPGRADE_DATA_JAVA_PORT_V3_2026-11-27.md).
 
-
 ## ItemManager transaction audit / Java migration preparation — 2026-11-27
 
 - Latest current-dialogue source: `EK ENB 3.0_src.zip`, SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`; ZIP CRC passed, 5,004 entries, roots `smali/` and `smali_classes2/`. This is the archive used for the current static transaction research.
@@ -397,7 +396,6 @@ New detailed audit: [expanded lock graph](audits/ITEMMANAGER_EXPANDED_LOCK_GRAPH
 
 
 ## 14. Trace lock redesign candidate and broader monitor scan
-
 A scan of synchronized classes in the mod package found ItemStatusManager, ItemOwnerRegistry, Persistence, Migration, VerifyDiagnostic, ContainerIdentitySeed, ItemManagerTraceDiagnostic, ForgeDebugLog, ForgeTooltipDiagnostic, ModRuntime and ModuleRegistry. In the ItemManager graph, no reverse cycle involving ContainerIdentitySeed/VerifyDiagnostic was identified in this pass.
 
 Candidate Trace refactor: make public logSlot a non-synchronized snapshot wrapper using canonical M→R discipline, gather physical slot data outside locks, then call a short synchronized Trace append helper that never resolves Owners or reads canonical maps. Avoid file/log I/O under M/R. This is design only; transaction callers may already hold M, so exact callsite boundaries and reentrancy need careful implementation.
@@ -597,8 +595,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 
 ## 36. Lifecycle lock contract refinement — 2026-11-27
 
-- Newly re-opened exact `ContainerIdentitySeed.seed`: static synchronized on S and holds S while calling Registry resolveOwner (R), then Manager getInstanceId (M). R and M are sequential, but S spans both. `clearSeeded` also uses S.
-- Therefore combined reset M→R→S would create S→M/M→S inversion if seed remains unchanged. Candidate contract refined: canonical M first; Registry M→R; seed M→R/state seeding then brief S cache bookkeeping; never S→M/R. Trace, Persistence and Migration must not hold independent monitors over canonical-state operations.
+- Newly re-opened exact `ContainerIdentitySeed.seed`: static synchronized on S and holds S while calling Registry resolveOwner (R), then Manager getInstanceId (M). R and M are sequential, but S spans both. `clearSeeded` also uses S.- Therefore combined reset M→R→S would create S→M/M→S inversion if seed remains unchanged. Candidate contract refined: canonical M first; Registry M→R; seed M→R/state seeding then brief S cache bookkeeping; never S→M/R. Trace, Persistence and Migration must not hold independent monitors over canonical-state operations.
 - Lock graph model: `ItemManager_LifecycleLockContract_Model_2026-11-27.zip`, SHA `82e758692d0f205d45f7ddf428d911746851ff7c9d4a35c3d31346bfc5732d46`; integrity PASS, **12 checks PASS**. Graph-only model, not runtime proof.
 - Details: [Exact lock/API audit](audits/ITEMMANAGER_LOCK_API_AUDIT_2026-11-27.md) and [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes.
 
@@ -797,7 +794,6 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - `logSlot` holds T while resolving Registry and reading canonical/physical state, then performs file output; `snapshotItems` loops 20 slots; writer is unsynchronized. Candidate detached snapshot/state-only T and output after lock release.
 - No production changes/build/runtime tests.
 
-
 ## 57. ForgeTooltipDiagnostic caller verification — 2026-11-27
 
 - Exact descriptor scan: zero direct current-baseline callsites for `ForgeTooltipDiagnostic.logSelection`. Method internally has F→R/M access but is dormant; not an active source-supported lock edge. Low-priority diagnostic review.
@@ -818,3 +814,11 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## 60. Bundle A facade API map — 2026-11-27
 
 - New audit `audits/ITEMMANAGER_BUNDLE_A_FACADE_API_MAP_2026-11-27.md`: proposed static synchronized Manager facade methods and Registry internal locked API; preserves existing public descriptors. Cleanup semantics correction incorporated. New Game atomicity remains Bundle B. Design-only.
+
+## ItemManager Bundle A facade caller review — 2026-11-27
+
+- Exact caller scan against `EK ENB 3.0_src(5).zip` (SHA `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`): direct `bindItems`, `clearOwner`, `unbindItems`, `clearOwnerType` callsites have no synchronized declaration and no explicit `monitor-enter` before these API calls. Runtime thread context remains unknown.
+- Reentrant API paths reviewed: bind/migration; clearOwner preserving Items binding; shared-token unbind; clearOwnerType including orphan bindings; reset.
+- Deterministic model ZIP: `ItemManager_BundleA_Facade_Model_2026-11-27.zip`, SHA `4c1c70e33cdff41ba5adaffb1dd4feba6566b5d6ca5e1447f1d85c191e7f0ff5`; ZIP PASS; `PASS checks=21`. Model only.
+- Audit: [Facade Caller Review](audits/ITEMMANAGER_BUNDLE_A_FACADE_CALLER_REVIEW_V2_2026-11-27.md). Proposed order refined: Manager M facade first; Registry internal methods R-only and return detached data; Migration/Seed canonical work under M; Persistence canonical capture/restore under M; Trace/diagnostics snapshot then output.
+- No production Smali changes, DEX/APK build, or runtime test.
