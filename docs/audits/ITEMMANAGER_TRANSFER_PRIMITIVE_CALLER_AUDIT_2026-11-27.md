@@ -102,3 +102,24 @@ Companion equipment/quickbar code is physically slot-aware and validates the sel
 Migration candidate: introduce a structured `swapValidated` operation with explicit expected source/destination itemIds. For empty physical slots, expected ID 0 should clear a stale record. For occupied swaps, mismatch policy must be decided per route: retain/reconcile evidence or drop stale binding. Do not silently discard every mismatch until physical authority rules are approved.
 
 No production changes or runtime tests.
+
+
+## ClearSlot cleanup caller audit — follow-up
+
+### Source-derived cleanup categories
+
+- `ItemStatusManager.getRecord`: when physical itemId is identity-ineligible, clears the exact slot Record and returns no identity. Intentional cleanup for items that should not have InstanceIds.
+- `HeroBackpackRemovalBridge.beforeRemove`: scans the same first matching itemId slot as `Items.i(itemId)`; clears exact non-stackable source slot before removal. Stackables are excluded. The source and hook search order align statically; the clear is pre-mutation, so it relies on the original removal operation succeeding.
+- `HeroEquipmentItemBridge.beforeRemoveByItemId`: Hero-only; mirrors backpack-first behavior, then exact CharacterInventory equipment-field order. Clears the matching equipment-key record before original removal. Stackables excluded. Static ordering is coherent; pre-removal clear has no rollback if vanilla removal fails.
+- `ShopSaleItemRecordBridge.removeSoldItem`: exact sale slot physically removed first; clears identity only when post-removal physical itemId is zero. If slot remains populated, preserves record.
+- `GroundLootBridge.mergeSlot`: source record cleared after successful destination/identity transfer and physical source removal. Failed transfer clears destination Record and removes the inserted destination item.
+- GroundLoot pickup, Companion bag transfer and other bridge source cleanup occurs only after source emptiness is confirmed; route-specific failure behavior is detailed above.
+- Container/TAKE/recovery rollback clears exact reserved destination Record and physical slot. This is paired cleanup, not broad owner cleanup.
+- `LostInventoryIdentityBridge.onLoseCopied`: clears all slot/equipment keys on the discarded old Hero backpack/inventory representations after copy/recovery operations; this is intentional lifecycle cleanup. `reconcileLostItems` clears records at physically empty slots, and itemId-mismatched records before exact-slot physical removal/reconciliation.
+- `ItemTransferEngine.clearSlot`: wrapper has no discovered production callsite in this archive.
+
+### Cleanup conclusion
+
+Most direct clearSlot paths are exact-slot and physically conditioned, or explicitly discard old owner objects after a lifecycle copy. Two pre-removal Hero hooks are intentionally aligned with vanilla first-match removal order but clear before the physical mutation; their failure/exception rollback is not represented. This is a small migration edge to preserve or improve with a post-mutation validated cleanup result.
+
+No production changes or runtime tests.
