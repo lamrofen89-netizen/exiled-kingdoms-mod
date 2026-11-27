@@ -49,3 +49,4 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 
 - [ItemManager Lifecycle State Matrix — 2026-11-27](ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md) — Save/Load/New Game state domains, legacy/unknown restore, stale old-object bindings, New Game reset interleaving; 12 Python model tests PASS, no production changes.
 \n- [ItemManager Lifecycle State Matrix — 2026-11-27](ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md) — follow-up confirms same-process Load UI callers do not reset ItemManager before Serializer load.\n
+- [ItemManager Lifecycle State Matrix — 2026-11-27](ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md) — extended with Ground Loot owner-type reset, level-local ID reset and lifecycle model (13 checks PASS); no production changes.
