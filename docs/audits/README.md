@@ -45,3 +45,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 ## Java migration integration candidates
 
 - `java-migration/integration/ForgeUpgradeData_JavaIntegration_v1/` — first candidate that switches the existing Smali ForgeUpgradeData API to Java core through a concrete ItemStatusManager adapter. Java compile/link PASS; D8/APK/runtime pending. **Do not install Smali delegate without classes4.dex.**
+
+- [Forge elemental damage/resistance Java research checkpoint — 2026-11-27](FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md) — audit-first research started from existing GitHub audits; current-source verification pending.
