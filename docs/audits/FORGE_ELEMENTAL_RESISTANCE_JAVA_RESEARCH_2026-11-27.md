@@ -296,3 +296,8 @@ User clarified that many rows in `rules/items.txt` whose names contain Forge-sty
 - Keep ordinary base items, original uniques, and naturally occurring item bonuses/resistances in the sample.
 - Treat this as an analytics/balancing filter only; no implementation or item-removal decision is implied.
 - During future rules audits, identify/filter legacy rows explicitly before calculating distributions. Do not assume every item name containing a plus sign is legacy without checking the naming/data context.
+
+
+## Sequencing update — Java migration first (2026-11-27)
+
+This research checkpoint is frozen as a reference. The active work sequence is now **ItemManager Java migration → Forge Java migration → elemental damage/resistance implementation**. No further standalone secondary-damage audit is required before Java migration. Revisit the exact primary/secondary typed-damage and resistance seams during feature implementation once the Java module APIs are established. The latest current-source findings remain valid for their recorded archive SHA, but no formula, eligibility, progression, cost or UI contract has been approved. See [ItemManager Java Migration Audit](ITEMMANAGER_JAVA_MIGRATION_AUDIT_2026-11-27.md) and the revised [Forge roadmap](FORGE_ROADMAP_2026-11-26.md).
