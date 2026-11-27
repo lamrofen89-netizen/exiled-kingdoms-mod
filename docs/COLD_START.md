@@ -490,3 +490,11 @@ GroundLoot serializer follow-up: custom Json field cache walks inherited classes
 - Physical source/target validation exists, and empty equipment/bag destinations explicitly clear orphan records. Occupied Companion equipment/quickbar and bag swaps use pure Record-reference swaps without comparing Record.itemId to the physical pre-state. Stale records can therefore move incorrectly; risk not reproduced.
 - Hero Equip's validated cross-owner swap is stricter. Candidate Java Core contract: structured validated swap with expected itemIds, including expected-empty clearing policy.
 - Detailed audit: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production edits/runtime tests.
+
+
+## 24. ItemRecord clear/removal caller audit — 2026-11-27
+
+- Direct `clearSlot` cleanup paths classified: identity-ineligible item cleanup, exact Hero backpack/equipment pre-removal hooks, post-removal Shop Sale, Ground Loot merge source/destination rollback, transfer bridge source/destination cleanup, Lost Inventory old-owner bulk cleanup and reconciliation.
+- Most cleanup is exact-slot and physically conditioned or lifecycle-discard cleanup. Hero backpack/equipment removal hooks clear before the vanilla mutation but statically mirror its first-match/backpack-first field order; no rollback is present if original removal fails.
+- `ItemTransferEngine.clearSlot` has no discovered production callsite.
+- Details: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production changes/runtime tests.
