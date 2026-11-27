@@ -253,3 +253,8 @@ The user-provided `rules.zip` was analyzed with Python. Counts: 114 elemental pr
 ## Forge balance filter clarification (2026-11-27)
 
 For the new Forge system's balance analysis, exclude legacy dialog-Forge upgraded equipment from `items.txt` (commonly named `+1/+2/+3` and similar). The user says these legacy items will no longer be used. Keep data rows untouched; this is a filtering rule for analysis. Do not classify every plus-named item as legacy without checking.
+
+
+## Java migration direction — 2026-11-27
+
+Current sequence is **ItemManager Java migration → Forge Java migration → Elemental Damage/Resistance feature**. The elemental feature is paused until the Java architecture is established; secondary damage is not a standalone migration prerequisite. Start with [ItemManager Java Migration Audit](docs/audits/ITEMMANAGER_JAVA_MIGRATION_AUDIT_2026-11-27.md). The current user source baseline used for that audit is SHA-256 `7d75ea397fcf3d5a05855361f559d3ee398b056e29569e02b29fb531455bb4ab`, ZIP CRC passed. Static architecture/callsite audit is complete; no Java implementation, DEX, APK build or runtime test has been performed. Preserve public ItemStatusManager Smali API compatibility, identity/owner/slot invariants, read-only non-creating behavior and save/load semantics.
