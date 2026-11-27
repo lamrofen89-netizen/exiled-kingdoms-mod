@@ -571,3 +571,12 @@ A non-synchronized Trace wrapper does not itself release M when invoked from cur
 - Capture stores statuses HashMap by reference; serializer timing impact not established.
 - Model ZIP `ItemManager_Migration_Persistence_Interleaving_Model_2026-11-27.zip`, SHA `bad717ae32cc0d1619cb22ecd6d22b43040005a31ea472171380dccf4077fcbd`.
 - Detailed audit: `ITEMMANAGER_MIGRATION_PERSISTENCE_INTERLEAVINGS_2026-11-27.md`. No production edits, DEX/APK/runtime testing.
+
+
+## Save timing / bind caller provenance
+
+- `beforeSave` immediately precedes Json.prettyPrint and file write in Serializer; capture not queued.
+- Capture aliases status HashMap; concurrent mutation before/during prettyPrint is a potential consistency race, not observed.
+- Load calls afterLoad after deserialization/level setup in inspected method; thread context unknown.
+- Bind caller audit partial: Hero backpack/equipment Inventory→HERO:PLAYER; companion equipment/bag→COMPANION:spawn_id; NPCBagLootable, Items.ekPurge, companion gear UI, reward and identity-transfer bridges. Legacy migration takes physical legacy object + canonical token. Caller lifecycle/physical evidence audit still open.
+- Details in migration/persistence audit.
