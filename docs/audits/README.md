@@ -35,3 +35,6 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 
 
 - [Forge Badge System v1.2 — 2026-11-26](FORGE_BADGE_AUDIT_2026-11-26.md) — all badge contexts user-confirmed working; central equipment literal correction and red badge standard verified in-game; test stage closed.
+
+
+- [ItemManager transaction audit / Java migration preparation — 2026-11-27](ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md): transaction matrix, bridge lifecycle risks, exact-slot capture concerns and Java migration boundary.
