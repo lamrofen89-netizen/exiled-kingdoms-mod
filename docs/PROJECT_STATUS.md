@@ -423,3 +423,7 @@ Sequence: ItemManager Java migration → Forge Java migration → elemental/resi
 ### IM-J1 update — validated transfer
 
 Prototype `transferSlotIfMatches` added, with adapter-supplied physical destination itemId. 44 checks PASS. It preserves identity/status on successful transfer and rejects source mismatch, missing source, occupied destination, and unverified stale destination. Not production-integrated; validated cross-owner swap and persistence remain pending.
+
+### IM-J1 update — validated swaps
+
+Added prototype `swapSlotsAcrossOwnersValidated` with exact current-source behavior: independently validate source/destination record itemIds against post-mutation physical itemIds, remove old bindings, move matching records, clear mismatches. Same-owner swaps tested. Java compile and **51 checks PASS**. Still not production-integrated.
