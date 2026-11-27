@@ -188,3 +188,16 @@ Exact source caller: `e/a/b/e.a()V` (MainMenuScreen show) invokes `GameLevelData
 - Exit-app caller also invokes GameData.N(), but application shutdown normally ends the process; no ItemManager reset is present there either.
 
 This is source-supported static lifecycle behavior. It does not establish that stale records are used in a specific runtime sequence; the conditional same-owner/slot/itemId reuse scenario remains unreproduced. No production edits/build/runtime tests.
+
+
+## Candidate clean-state boundary before every Load — 2026-11-27
+
+The source-supported same-process Main Menu load path makes the previously identified legacy/null restore risk reachable through normal UI. Candidate policy: establish a clean ItemManager lifecycle boundary before branching on saved ItemManagerData, then valid data rebuilds the state; null/legacy or unknown-version data leaves the clean baseline. This should clear canonical owners/counter, Registry owner-token cache and physical bindings, and seed cache. The same reset coordinator can serve New Game, with the valid-load restore then importing the saved counter and records.
+
+Model archive: `ItemManager_LoadResetPolicy_Model_2026-11-27.zip`, SHA-256 `22a902d723284c83da94f9df566091857cf7d75bae880713b01c08e16681846d`; ZIP integrity PASS; **17 checks PASS**. It compares current null-restore stale-state behavior against the candidate clean boundary, valid snapshot reconstruction, counter reset/restoration, old companion/ground owner cleanup and seed cache cleanup.
+
+### Residual stale-object issue
+
+The model explicitly does **not** claim that reset invalidates every retained old physical object. If an old object survives and is later passed to direct `ItemOwnerRegistry.bindItems`, it can be rebound to a newly created canonical token for the same stable owner key and thereby access restored records. The current API has no object-generation marker. A reset boundary alone clears old weak bindings but does not reject later stale-object rebinding. This needs either a generation-aware object/owner binding, a verified main-thread/lifecycle confinement contract that makes old callbacks impossible, or another explicit stale-object guard. No runtime scenario reproduced.
+
+No production edits, DEX/APK build or runtime tests.
