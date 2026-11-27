@@ -603,3 +603,11 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Details: [Exact lock/API audit](audits/ITEMMANAGER_LOCK_API_AUDIT_2026-11-27.md) and [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes.
 
 **Next:** model the combined M/R/S reset and seed-once behavior together with two-phase Registry cleanup before proposing code.
+
+
+## 37. Main-menu transition ItemManager reset gap — 2026-11-27
+
+- MainMenuScreen show calls `GameLevelData.E()` then `GameData.N()`. These clear static game/level pointers but do not call ItemStatusManager reset, Registry reset, GroundLoot reset or ContainerSeed clear. Scan of the MainMenuScreen class found no direct ItemManager reset references.
+- Canonical ItemStatusManager records/counter, Registry OwnerToken cache and seed cache therefore survive until another lifecycle path resets/restores them. Weak physical object bindings may GC; canonical owner records/tokens do not automatically disappear with the physical objects.
+- Main-menu Load is a source-supported same-process path. Valid ItemManager v1 restore clears/rebuilds canonical state; New Game resets; legacy/null/unknown restore leaves prior canonical state, strengthening the previously identified conditional stale-state reuse risk.
+- Exact detail appended to [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). Static-only; no runtime stale reuse reproduced, no production changes.
