@@ -473,3 +473,12 @@ GroundLoot serializer follow-up: custom Json field cache walks inherited classes
 - Python model: **12 tests PASS**. ZIP `ItemManager_TransferPolicy_Model_2026-11-27.zip`, SHA `5009a84c019232ee2226fe45540ff8f2879fefeed72bbb5063084a4eb186b2cf`.
 - Details: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production changes, DEX/APK/runtime tests.
 - Next: route-by-route matrix of strict transfer bridges, then direct swap caller reconciliation policy.
+
+
+## 22. Strict bridge transfer failure-path audit — 2026-11-27
+
+- Route-by-route static matrix completed for GroundLoot merge/pickup, Companion→Hero, Hero→Companion, Hero→container, container→Hero TAKE, TAKE ALL, and Lost Inventory recovery/overflow.
+- Strong rollback/source gating found in merge, Hero→container, container→Hero TAKE, TAKE ALL, and recovery copy/overflow paths.
+- Weak post-removal failure paths: Ground Loot pickup and Hero→Companion preserve source ItemRecord but leave destination physical item after failed identity transfer; Companion→Hero clears source record and also leaves destination physical item. These are static failure-edge risks, not reproduced runtime bugs.
+- Detailed matrix and policy conclusion: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md).
+- No production edits or APK/runtime tests. Next: direct swap/equipment caller validation matrix and decide route-specific failure actions for Java Core adapters.
