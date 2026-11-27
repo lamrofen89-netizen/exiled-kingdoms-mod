@@ -175,3 +175,16 @@ Refined candidate:
 Graph model: `ItemManager_LifecycleLockContract_Model_2026-11-27.zip`, SHA `82e758692d0f205d45f7ddf428d911746851ff7c9d4a35c3d31346bfc5732d46`; ZIP PASS; 12 checks PASS. Graph-only, not runtime proof.
 
 No implementation. Exact seed-once cache behavior and races must be modeled with the two-phase cleanup model before any reset patch.
+
+
+## Main-menu transition reset follow-up — 2026-11-27
+
+Exact source caller: `e/a/b/e.a()V` (MainMenuScreen show) invokes `GameLevelData.E()` then `GameData.N()`. Neither method calls ItemStatusManager reset, Registry reset, GroundLoot reset or ContainerIdentitySeed clear. A scan of this screen class found no direct ItemManager reset references.
+
+- `GameLevelData.E()` clears the static GameLevelData reference (with lifecycle diagnostics around it).
+- `GameData.N()` clears the static GameData reference (with diagnostics).
+- Canonical ItemStatusManager owner records/counter, Registry canonical OwnerToken cache, and seed cache therefore survive the main-menu transition until another explicit lifecycle reset/load branch runs. Weak physical-object bindings may disappear as old object graphs are collected; canonical tokens/records are not weakly keyed by physical objects and do not automatically disappear with them.
+- Main-menu Save/Load UI is a source-supported same-process path. Valid ItemManager v1 restore rebuilds canonical records; New Game resets them; legacy/null/unknown ItemManagerData restore does not. This strengthens the already documented legacy-save contamination risk after returning to Main Menu.
+- Exit-app caller also invokes GameData.N(), but application shutdown normally ends the process; no ItemManager reset is present there either.
+
+This is source-supported static lifecycle behavior. It does not establish that stale records are used in a specific runtime sequence; the conditional same-owner/slot/itemId reuse scenario remains unreproduced. No production edits/build/runtime tests.
