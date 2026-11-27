@@ -364,3 +364,23 @@ Re-opened `HeroEquipmentItemBridge.onEquip` from the latest Smali archive. Argum
 - expected destination record itemId: displaced pre-mutation itemId (`v5`).
 
 This confirms the Swap API's expected IDs are **record itemIds to validate/move**, not the post-mutation physical itemId at the slot with the same parameter position. The physical game mutation has already occurred; source record is expected to follow the newly equipped item into equipment, while displaced destination record returns to backpack. Prototype method comments and test argument setup were clarified accordingly. Cross-owner and same-owner tests now exercise this contract.
+
+
+## IMJ6 — atomic strict move refinement and expanded regression (2026-11-27)
+
+Archive: `ItemManager_TransferCore_IMJ6_Prototype.zip`; SHA-256 `f5360539bfb3eeb7079a8dcde6f5756f9ffde4e3d0051576070742b3391114a6`.
+
+### Refinement
+IMJ5 strict move performed source/destination validation through multiple separately synchronized StateCore calls and then committed with legacy transfer. Although TransferCore synchronized its own methods, other direct StateCore callers were not serialized by that lock. IMJ6 moves the entire strict validation+commit into one synchronized StateCore method `transferSlotStrict()`; TransferCore delegates and maps explicit result values. This closes the check/commit window within StateCore.
+
+Legacy `transferSlotIfMatches()` boolean API was restored to its prior empty-destination behavior for inherited regression compatibility. New strict API still requires exact destination physical evidence.
+
+### Additional checks
+- Repeated same-owner swap forward/reverse restores both identity IDs.
+- Status maps remain attached through repeated swaps.
+- InstanceId counter unchanged by Move/Swap.
+- Missing source/Owner does not allocate Owner map.
+- TransferCore 49 checks PASS; StateCore regression 51 checks PASS; total 100 PASS.
+- JDK 21 compile with `javac -Xlint:all` PASS; ZIP integrity PASS.
+
+No DEX conversion, Smali integration, APK build or runtime testing. Prototype remains research-only.
