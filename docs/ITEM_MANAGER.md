@@ -187,3 +187,14 @@ Static follow-up completed on Companion Bag→Hero, Hero→Companion STORE, Grou
 - GrimoireExchangeV5 remains legacy transfer path with remembered free slot; migration debt, no reproduced failure.
 - Updated full findings and operation-specific failure policies in [transaction audit](audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md).
 - No source patch, APK assembly or runtime test in this pass. Next: inspect validated swap failure semantics and exact physical hooks for Unequip/legacy Exchange; finalize Transaction Contract before Java Transfer/Core implementation.
+
+
+## ItemManager transaction audit update — 2026-11-27 (validated swap + legacy paths)
+
+- Validated cross-owner swap is synchronized; it conditionally moves records by expected post-mutation itemId, removes both old bindings, and drops mismatched bindings. It does not physically resolve slots internally; caller snapshot/current-slot IDs are the trust boundary.
+- Hero Equip hook: snapshot → physical equipment/backpack mutation → current-slot/snapshot comparison → validated identity swap → reconciliation; static ordering coherent.
+- Hero Unequip: snapshot → physical backpack insertion → clear equipment field → hook → legacy transfer. Exact destination slot is passed by game method, but legacy `transferSlot` does not validate source itemId, physical destination or destination record occupancy; migration debt.
+- GrimoireExchangeV5: `Items.b()` captures first empty; non-stackable `Items.a(itemId,units)` also inserts into first empty slot. `Items.i()` only initializes stackUnits, no compaction. Thus slot drift not indicated statically. Legacy transfer still trusts source/destination and overwrites destination record.
+- Transaction Contract draft added to the detailed audit. Java Core should expose validated move/swap results, while physical rollback and clear/preserve-source policies remain caller-specific. Stackables never receive InstanceId records.
+- Details: [transaction audit](audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md).
+- Static-only pass: no Smali patch, APK assembly or runtime validation.
