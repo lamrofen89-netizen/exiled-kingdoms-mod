@@ -136,3 +136,26 @@ Additional strict-transfer caller: `DropIdentityDiagnostic.onGroundLootCreated` 
 5. The caller removes the original source slot after the Loot creation callback and then calls `finishDrop`.
 
 On strict transfer failure, the new Loot physical item is not rolled back, the source record remains until source removal, and the caller then removes the source physical item. The fallback identity seed runs after the failed transfer. Whether it creates a new InstanceId or another status representation in that failure branch depends on its exact seed eligibility and record state; the likely consequence is identity/status loss or a new identity, but this is not runtime-reproduced. This route joins the weaker post-removal failure group and should be included in the Java adapter failure policy.
+
+
+## Java Core result mapping — IMJ8 v2 review
+
+Exact verified IMJ8 v2 prototype source was re-opened. It has structured Move results (`MOVED`, `NO_SOURCE_RECORD`, `SOURCE_ITEM_MISMATCH`, `DEST_RECORD_CONFLICT`, `DEST_PHYSICAL_MISMATCH`, `INVALID_ARGUMENT`) and Swap results (`BOTH_RECORDS_MOVED`, `PARTIAL_MATCH_NOT_COMMITTED`, `NO_RECORDS_MATCHED`, `INVALID_ARGUMENT`). The swap's strict rule is important: a partial match does not detach either record. The verified prototype was recompiled with JDK21 `javac -Xlint:all` and rerun: **307 checks PASS**; ZIP CRC PASS. This remains research-only.
+
+### Mapping to production routes
+
+- Move success/failure should be separated from the bridge's physical mutation outcome. Core commit results alone do not decide whether the game item should be rolled back, source retained, or diagnostic evidence preserved.
+- Legacy `transferSlot` routes need source itemId validation and physical destination proof before Core commit. Current caller capture of first-free slots is useful but insufficient to validate a possibly stale source Record.
+- Strict `transferSlotIfMatches` routes already expose boolean success but lose failure reason. Structured results can distinguish owner/argument failure, source missing/mismatch, destination identity conflict, and physical mismatch; bridges then apply route-specific failure actions from the matrix.
+- IMJ8 strict Swap partial-match preservation differs from production `swapSlotsAcrossOwnersValidated`, which removes both keys and moves only matching records. Before integration, define empty-slot stale-record cleanup and partial mismatch policy explicitly. Do not blindly replace production semantics with either policy.
+- Direct Companion swaps need expected physical itemIds from the pre-mutation state. The bridge should choose a policy for each mismatch (preserve for diagnostics, clear confirmed stale binding, or move only matching side) instead of using an unvalidated reference swap.
+
+### Proposed adapter boundary
+
+1. Smali bridge captures exact OwnerTokens, slots, expected itemIds and physical destination evidence.
+2. Physical game mutation is performed by existing vanilla/bridge logic.
+3. Stateless Java Core commits canonical Record-reference mutation under the agreed ItemStatusManager lock.
+4. Bridge consumes structured result and performs route-specific rollback/reconciliation. This layer must preserve the different failure policies documented above.
+5. Diagnostics run from detached snapshots/post-commit state; lock graph normalization remains a separate required prerequisite.
+
+No DEX conversion, Smali integration, APK build or runtime testing.
