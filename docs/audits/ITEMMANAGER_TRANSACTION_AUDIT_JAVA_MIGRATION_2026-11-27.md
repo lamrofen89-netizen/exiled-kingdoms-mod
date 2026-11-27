@@ -402,3 +402,29 @@ The strict move transaction is atomic within StateCore synchronization. The conc
 
 ### Next
 Before integration candidate: compatibility audit for the game's Android/DEX toolchain and Java language/API level; verify conversion route from Java source to DEX/smali in the actual Apktool/Termux workflow. Do not replace production ItemManager or claim Java integration until that conversion and descriptor/API compatibility are demonstrated.
+
+
+## IMJ8 — stateless helper over canonical ItemManager state (2026-11-27)
+
+Archive: `ItemManager_TransactionCore_IMJ8_Prototype.zip`; SHA-256 `858370c9d8cce649ea2921da437e10d121ee867f6f32edce262441a1474abdb4`.
+
+### Why this direction changed
+Exact production Smali inspection confirmed the canonical identity state lives in `ItemStatusManager.owners`, with records `ItemStatusManager$ItemRecord`, existing InstanceId counter, and OwnerToken resolution through ItemOwnerRegistry. IMJ1–IMJ7 StateCore prototypes own a second record type/map/counter and are therefore research models, not direct integration candidates.
+
+### IMJ8 design
+- Stateless helper receives canonical production `owners` WeakHashMap and canonical OwnerToken keys.
+- Operates on the existing `ItemStatusManager.ItemRecord` references; no record/status/InstanceId allocation and no second registry.
+- Synchronizes on `ItemStatusManager.class`, matching the production static-synchronized monitor.
+- Owner resolution, persistence, physical mutation, and evidence remain in existing Smali facade/bridges.
+- Strict Move: exact source record, physical destination proof, matching destination record blocks, stale record clears only after proof; destination Owner map is created only on successful commit.
+- Swap: structured outcomes; mismatched records cleared by existing validated policy; absent owners/no-match do not create maps.
+
+### Checks
+- 25 functional checks, including same-owner/cross-owner swap, status and record-reference preservation, missing source map behavior, absent Owner map creation, and strict destination evidence.
+- 30 concurrent competing Move races over canonical WeakHashMap model: exactly one commit, one missing-source result, and one identity at destination.
+- Total **55 PASS**; JDK 21 `javac -Xlint:all` PASS; ZIP integrity PASS; archive contains no compiled classes.
+- Test-only stub mirrors canonical descriptor and must be excluded from APK/DEX output.
+- No DEX conversion, Smali integration, APK build, or runtime testing.
+
+### Next
+Verify Java helper descriptor/API against actual ItemStatusManager fields and exact transfer/swap callsites, then prove Java-to-DEX conversion in the real toolchain before creating an integration patch.
