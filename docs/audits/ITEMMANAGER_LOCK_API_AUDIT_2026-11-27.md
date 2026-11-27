@@ -158,7 +158,7 @@ This is a design candidate, not a patch. It must be tested against a model of th
 
 A standalone research model was created and compiled with `javac -Xlint:all`. Test result: **22 checks PASS**. Coverage includes shared-owner retention, last-unbind cleanup, delayed cleanup after same-key rebind (old-token cleanup cannot remove new-token records), stale unbind after rebind, simultaneous unbind race, clearOwnerType and concurrent bind/resolve/unbind/clear stress.
 
-This validates the candidate semantics in a model only. It does not prove exact WeakHashMap semantics, game threading, or runtime deadlock absence. See [two-phase cleanup model audit](ITEMMANAGER_TWO_PHASE_CLEANUP_MODEL_2026-11-27.md) and ZIP `ItemOwnerRegistry_TwoPhaseCleanup_Model_2026-11-27.zip` (SHA-256 `d4554fe856970ecd85752fe2b40de56eb227b2825c59a06a50060af99b2c5b42`).
+This validates the candidate semantics in a model only. It does not prove exact WeakHashMap semantics, game threading, or runtime deadlock absence. See [two-phase cleanup model audit](ITEMMANAGER_TWO_PHASE_CLEANUP_MODEL_2026-11-27.md) and ZIP `ItemOwnerRegistry_TwoPhaseCleanup_Model_2026-11-27.zip` (SHA-256 `d5d857e5b78f7011c196b787da0b6d02175a9ba212e011c2aca4f9c8f74d840d`).
 
 
 ## Additional shared-state synchronization audit — 2026-11-27
@@ -171,7 +171,7 @@ Additional direct accesses:
 - `ItemManagerPersistence.capture/restore`: synchronized on Persistence class, directly reads/clears/rebuilds `owners` and reads/writes `nextInstanceId`. Restore also calls Registry `getOwner`. This is another lock domain for canonical state, not the ItemStatusManager monitor.
 - `ItemManagerLifecycleDiagnostic.dump` and `ItemOwnerMigrationDiagnostic.dump`: direct reads of registry/status maps and record maps without a consistent shared-state lock. Diagnostic-only, but concurrent iteration can theoretically race or fail.
 
-The two-phase cleanup model was updated so bind follows the candidate global order **M→R** (Manager lock then Registry lock), while cleanup detaches under R and releases R before touching M. Model compilation and **22 checks PASS**. ZIP SHA-256: `d4554fe856970ecd85752fe2b40de56eb227b2825c59a06a50060af99b2c5b42`.
+The two-phase cleanup model was updated so bind follows the candidate global order **M→R** (Manager lock then Registry lock), while cleanup detaches under R and releases R before touching M. Model compilation and **22 checks PASS**. ZIP SHA-256: `d5d857e5b78f7011c196b787da0b6d02175a9ba212e011c2aca4f9c8f74d840d`.
 
 ### Candidate global synchronization contract (not implemented)
 
