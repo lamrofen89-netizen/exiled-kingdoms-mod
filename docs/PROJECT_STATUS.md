@@ -758,3 +758,10 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Model: **8 PASS**, ZIP SHA `01962de980725f94058926d71ec40627cc20a8cfdad48d0d8e6d8667d54bf2ac`, integrity PASS.
 - If retained old Loot is passed to bind after level reset/ID reuse, it can share `CurrentLevel:uniqueID` token with new physical Loot; generic Registry lookup may resolve either. Current-list membership guard prevents the modeled collision.
 - No stale post-reset caller or runtime reproduction. Details in [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes.
+
+
+## ItemManager live-membership validator API review — 2026-11-27
+
+- Existing read-only validators are available: GameData.O() current object; Party.b(String) companion lookup; GameLevelData.r() map-container list; GameLevelData.t() GroundLoot list. Use object identity.
+- WorldContainer GameData.d(String) lookup-or-create is unsuitable for validation because it creates/inserts on missing ID; a read-only helper is needed. Lost Inventory validation must allow captured recovery objects as well as current fields.
+- Details: [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). Static-only, no production changes/tests.
