@@ -76,7 +76,7 @@ Stable owner IDs alone do not validate physical-object lifecycle. Generation tok
 
 ## Deterministic model validation
 Model ZIP: `ItemManager_LifecycleConcurrency_Model_2026-11-27.zip`
-- SHA-256 `9d12b109b0fe99ed4973cc0407202f703ce52f9e6c0643ad3b75fdcb84d8e1ed`
+- SHA-256 `ae5e7eea73263ec2aaf89b937c01718cb8eb866b222f2c9b3baf7cbd3febac28`
 - ZIP integrity PASS; `javac -Xlint:all` PASS.
 - Deterministic assertions: **28 PASS**.
 - Concurrent stress: 6 workers × 500 = **3,000 operations** plus final invariant PASS.
