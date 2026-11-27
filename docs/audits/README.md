@@ -63,3 +63,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Lifecycle Patch Hook Checklist — 2026-11-27](ITEMMANAGER_LIFECYCLE_PATCH_HOOK_CHECKLIST_2026-11-27.md) — exact source methods and phased hooks for reset/load/save, Registry, migration, seed, diagnostics and owner validation; implementation deferred.
 
 - [ItemManager Implementation Bundle Sequence — 2026-11-27](ITEMMANAGER_IMPLEMENTATION_BUNDLE_SEQUENCE_2026-11-27.md) — atomic Bundle A lock foundation, B lifecycle reset, C membership guards, D transaction Core; partial A is not deployable.
+
+- [ItemManager Canonical Diagnostic Reader Audit — 2026-11-27](ITEMMANAGER_CANONICAL_DIAGNOSTIC_READERS_2026-11-27.md) — direct unsynchronized LifecycleDiagnostic/MigrationDiagnostic readers and Trace T→R issue; candidate detached snapshots/logging outside canonical locks.
