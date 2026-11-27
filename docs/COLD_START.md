@@ -550,3 +550,12 @@ GroundLoot serializer follow-up: custom Json field cache walks inherited classes
 - Save path exact order: SaveGameData construction/field assignment → beforeSave (Hero sync, Party bind, capture, itemManagerData assignment) → Json.prettyPrint. Load path: restore snapshot → bind Party → Hero sync → Ground Loot level bind.
 - Capture stores live statuses HashMap references. Synchronous Serializer prettyPrint immediately follows capture and no intervening ItemManager mutation call was found; concurrent mutation remains unverified, not a demonstrated defect.
 - Added to [Legacy Load Stale State Audit](audits/ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md). No production edits/runtime tests.
+
+
+## 32. ItemManager Lifecycle State Matrix — 2026-11-27
+
+- Exact Save/Load/New Game order reviewed. Valid restore clears/rebuilds canonical owners and counter but retains Registry token cache/object bindings. Null/legacy and unknown-version restore preserve owners and counter while clearing seed cache.
+- New Game performs separate M, R, S resets, then Hero sync, then GameLevelData.k() GroundLoot reset. Static interleaving between M reset and R reset can leave a record after bindings are cleared; no runtime concurrency reproduction.
+- Valid restore can retain weak bindings from old physical objects; stable OwnerToken cache is reused. Potential stale old-object access to newly restored owner records if old objects remain reachable; no runtime reproduction.
+- Lifecycle model: **12 PASS**, ZIP integrity PASS, SHA `8cd83b5af32aafdd373923e2bf182634e1e95f1141cc1d1c244e386682cefad`.
+- Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes/runtime tests.
