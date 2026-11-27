@@ -318,3 +318,12 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 - Official D8 route: Android SDK Build Tools 28.0.1+; https://developer.android.com/tools/d8
 - Java2Dex on-device is a candidate, not tested: https://github.com/ModderTools/Java2Dex
 - Latest static scan: 11 old transfer API callsites across 9 files. Next integration focus is central ItemStatusManager facade, preserving diagnostics and passing exact physical destination evidence to IMJ8 helper.
+
+
+## ItemManager IMJ8 exact API follow-up — 2026-11-27
+- Revalidated control archive: `EK ENB 3.0_src(5).zip` and `(4)` hash exactly `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`; 5,004 entries, CRC PASS. Un-suffixed archive is a different source (5,000 entries, SHA `61e23223bccf8ad7e82493d6fdf3856c92e7e623cbbb69cdb8d5e17e57c3e15e`) and must not be used.
+- Exact API verified: `owners` WeakHashMap; `nextInstanceId:J`; `transferSlotIfMatches(Ljava/lang/Object;IILjava/lang/Object;I)Z`; ItemRecord fields and constructor; OwnerToken fields/constructor; OwnerRegistry resolver; PhysicalResolver descriptor.
+- Newly found: current transfer creates destination owner map before commit, so failed paths may leave empty map. IMJ8 should avoid this.
+- Newly found potential lock inversion: transfer holds ItemStatusManager monitor then OwnerRegistry monitor, while OwnerRegistry clear/unbind/type-clear hold registry monitor then ItemStatusManager monitor. Runtime deadlock not reproduced. IMJ7 Java model tests do not cover production monitor graph.
+- IMJ8 source exact compatibility remains pending because prototype archive could not be materialized; attach source/ZIP again. No integration patch, DEX, APK or runtime tests.
+- Next: resolve lock-order design, then facade contract while preserving 11 callsites, diagnostic boundaries and caller-specific failure policies.
