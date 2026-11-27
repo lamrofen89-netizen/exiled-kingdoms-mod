@@ -220,3 +220,8 @@ The candidate global contract must be revised to include T: logging must snapsho
 See [migration/persistence interleavings audit](ITEMMANAGER_MIGRATION_PERSISTENCE_INTERLEAVINGS_2026-11-27.md). Confirmed restore monitor is P rather than M while it clears/rebuilds canonical owners and nextInstanceId. Restore's P→R edge exists through getOwner; no M held. A deterministic model reproduces a lost transaction write when restore clears, a transaction writes, then restore inserts its owner map. This validates a race window in the abstract sequence, not device/runtime occurrence.
 
 Migration conflict resolution remains canonical-wins by slot key only; no physical itemId/InstanceId validation at this migration layer.
+
+
+## Direct bind owner mismatch behavior
+
+Unlike ContainerOwnerBindingBridge.bindIfNeeded (which refuses a mismatch), direct ItemOwnerRegistry.bindItems overwrites an existing physical-object binding after migrating only the physical object-keyed legacy map. If the object was previously bound to OwnerToken T_old, records under T_old are not considered legacy and are not migrated to T_new. Potential orphan state if callers ever change stable owner IDs; current caller contracts appear stable but are not all lifecycle-verified.
