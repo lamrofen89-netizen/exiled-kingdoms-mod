@@ -925,3 +925,10 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 
 - VerifyDiagnostic.probe currently runs from Registry.bindItems while R held; performs reflection + file log. Candidate move outside R/M.
 - Source scan: ItemStatusManager 12 synchronized methods log; Registry 4 synchronized logging methods; Seed 1; Persistence 2; Trace 4. Bundle A should prioritize lock inversions and live canonical diagnostic traversal. Small boundary marker I/O under M may remain as a temporary latency risk, not a lock-order risk; track separately.
+
+
+## Bundle A facade API map — 2026-11-27
+
+- Added proposed API route map: preserve external Registry/Seed/Persistence/Trace descriptors, route canonical mutations through static synchronized ItemStatusManager facade (M), then Registry internal methods (R). Exact provisional descriptors and internal methods documented.
+- Cleanup source semantics preserved; New Game atomicity remains Bundle B. No production changes/build/runtime tests.
+- Audit: `audits/ITEMMANAGER_BUNDLE_A_FACADE_API_MAP_2026-11-27.md`.
