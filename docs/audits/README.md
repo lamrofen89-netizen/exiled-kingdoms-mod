@@ -76,3 +76,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Bundle A Exception Semantics Review — 2026-11-27](ITEMMANAGER_BUNDLE_A_EXCEPTION_SEMANTICS_REVIEW_2026-11-27.md) — source-order/failure-state review for bindItems, clearOwner, unbindItems, clearOwnerType and reset; injected-failure model 9 checks PASS (model-only).
 
 - [ItemManager Bundle A Facade Implementation Blueprint #1 — 2026-11-27](ITEMMANAGER_BUNDLE_A_FACADE_IMPLEMENTATION_BLUEPRINT_1_2026-11-27.md) — exact M-first facade sequences, Registry R-only internals, Migration/Seed/Persistence/Trace splits, diagnostics relocation and acceptance gates; design-only.
+
+- [ItemManager Bundle A Public Read Facade Audit — 2026-11-27](ITEMMANAGER_BUNDLE_A_PUBLIC_READ_FACADE_AUDIT_2026-11-27.md) — exact getOwner/resolveOwner/findBoundObject caller counts and why all public reads must be M-first to hide two-phase cleanup intermediate states; 13 model checks PASS.
