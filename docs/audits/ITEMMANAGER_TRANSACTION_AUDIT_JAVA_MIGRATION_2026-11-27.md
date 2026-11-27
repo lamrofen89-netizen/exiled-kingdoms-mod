@@ -384,3 +384,21 @@ Legacy `transferSlotIfMatches()` boolean API was restored to its prior empty-des
 - JDK 21 compile with `javac -Xlint:all` PASS; ZIP integrity PASS.
 
 No DEX conversion, Smali integration, APK build or runtime testing. Prototype remains research-only.
+
+
+## IMJ7 — concurrency regression extension (2026-11-27)
+
+Archive: `ItemManager_TransferCore_IMJ7_Prototype.zip`; SHA-256 `4ac126c02458309a0525bacc973a47122b5c248b8973220d4624e7a32c2f66f9`.
+
+- Added 50 concurrent attempts to move one source record to two different destination Owners through `moveValidated()`.
+- Each race asserts exactly one `MOVED`, exactly one `NO_SOURCE_RECORD`, source cleared, and the original InstanceId appears at exactly one destination.
+- Added no-match swap on absent Owners; verifies no records appear and InstanceId counter does not advance.
+- TransferCore regression: **102 PASS**; StateCore regression: **51 PASS**; total **153 PASS**.
+- JDK 21 compile with `javac -Xlint:all` PASS; ZIP integrity PASS; archive contains source/test/README only, no compiled classes.
+- This is concurrency testing of the Java state core only. It does not model Android/game physical inventory mutations or establish runtime integration.
+
+### Review conclusion
+The strict move transaction is atomic within StateCore synchronization. The concurrent probe demonstrated that two competing moves cannot both commit the same source identity. TransferCore takes its own monitor then StateCore's monitor; inspected StateCore paths do not call back into TransferCore, so no lock inversion was found in this prototype. No concurrency guarantee is made for physical game inventory operations or static Smali bridge transaction state.
+
+### Next
+Before integration candidate: compatibility audit for the game's Android/DEX toolchain and Java language/API level; verify conversion route from Java source to DEX/smali in the actual Apktool/Termux workflow. Do not replace production ItemManager or claim Java integration until that conversion and descriptor/API compatibility are demonstrated.
