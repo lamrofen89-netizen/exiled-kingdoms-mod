@@ -683,7 +683,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Refreshed cold-start package — 2026-11-27
 
 - Archive rebuilt to include lifecycle lock/concurrency model and updated README_START.
-- ZIP SHA-256: `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`.
+- ZIP SHA-256: `02649d3ee0010cb3a9d31d3bc13a24adb8bc746d09d8c6ade76e28cdf0d2e7bf`.
 - ZIP integrity PASS.
 
 
@@ -699,7 +699,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Cold-start package refreshed with owner-membership model — 2026-11-27
 
 - Added `ItemManager_OwnerMembershipGuard_Model_2026-11-27.zip` (32 checks) and refreshed lifecycle concurrency model archive.
-- ZIP SHA-256: `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`; integrity PASS.
+- ZIP SHA-256: `02649d3ee0010cb3a9d31d3bc13a24adb8bc746d09d8c6ade76e28cdf0d2e7bf`; integrity PASS.
 
 
 
@@ -714,7 +714,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Cold-start archive refreshed with offline docs — 2026-11-27
 
 - Added offline copies of the Lifecycle Bridge Implementation Plan and Owner Membership Caller Matrix.
-- Archive SHA-256: `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`; ZIP integrity PASS.
+- Archive SHA-256: `02649d3ee0010cb3a9d31d3bc13a24adb8bc746d09d8c6ade76e28cdf0d2e7bf`; ZIP integrity PASS.
 
 
 
@@ -729,7 +729,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Cold-start archive refreshed with lock contract and hook checklist — 2026-11-27
 
 - Added offline copies of exact-source Lifecycle Lock Contract and Patch Hook Checklist.
-- ZIP SHA-256: `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`; integrity PASS.
+- ZIP SHA-256: `02649d3ee0010cb3a9d31d3bc13a24adb8bc746d09d8c6ade76e28cdf0d2e7bf`; integrity PASS.
 
 
 
@@ -743,7 +743,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 ## Cold-start package refreshed with implementation bundle sequence — 2026-11-27
 
 - Added offline bundle sequence document (A–D, all-or-nothing lock foundation and toolchain gate).
-- ZIP SHA-256: `0ddd61c0215e49addc1abe13bec45f5fd44eb4e31aa73e22ae6dc22bb0d2420`; integrity PASS.
+- ZIP SHA-256: `02649d3ee0010cb3a9d31d3bc13a24adb8bc746d09d8c6ade76e28cdf0d2e7bf`; integrity PASS.
 
 
 
@@ -753,3 +753,9 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - New precise issue: `ItemManagerLifecycleDiagnostic.dump` is unsynchronized and reads nextInstanceId, Registry maps, canonical owners/records/statuses and physical Items; callers include Main Menu, LoadGame and restore. It can observe mixed state or race map iteration.
 - `ItemOwnerMigrationDiagnostic.dump` runs under Mi but Mi does not protect canonical Manager writers. `Trace.logSlot` holds T while resolving Registry; called from synchronized and non-synchronized paths. Move/Swap adapters are safe under current synchronized Manager callers.
 - Candidate: deep detached canonical snapshot under M; Registry snapshot M→R; physical evidence after locks; diagnostic logging/file I/O after release. No production changes/build/runtime tests.
+
+
+## Cold-start archive refreshed with diagnostic reader audit — 2026-11-27
+
+- Added offline canonical diagnostic reader audit.
+- ZIP SHA-256: `02649d3ee0010cb3a9d31d3bc13a24adb8bc746d09d8c6ade76e28cdf0d2e7bf`; integrity PASS.
