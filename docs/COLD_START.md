@@ -482,3 +482,11 @@ GroundLoot serializer follow-up: custom Json field cache walks inherited classes
 - Weak post-removal failure paths: Ground Loot pickup and Hero→Companion preserve source ItemRecord but leave destination physical item after failed identity transfer; Companion→Hero clears source record and also leaves destination physical item. These are static failure-edge risks, not reproduced runtime bugs.
 - Detailed matrix and policy conclusion: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md).
 - No production edits or APK/runtime tests. Next: direct swap/equipment caller validation matrix and decide route-specific failure actions for Java Core adapters.
+
+
+## 23. Companion direct swap validation audit — 2026-11-27
+
+- Static caller review completed for Companion bag movement, equip/equip-at-slot, quickbar equip, unequip and drag-unequip.
+- Physical source/target validation exists, and empty equipment/bag destinations explicitly clear orphan records. Occupied Companion equipment/quickbar and bag swaps use pure Record-reference swaps without comparing Record.itemId to the physical pre-state. Stale records can therefore move incorrectly; risk not reproduced.
+- Hero Equip's validated cross-owner swap is stricter. Candidate Java Core contract: structured validated swap with expected itemIds, including expected-empty clearing policy.
+- Detailed audit: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production edits/runtime tests.
