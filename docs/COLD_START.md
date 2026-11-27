@@ -349,3 +349,8 @@ User preference established: assistant performs Java compile/tests, Smali checks
 ## Trait tooltip localization bugfix — candidate (2026-11-27)
 
 User reported raw trait key displayed in item tooltip (example `+1 trait_endurance`) while confirming IM-JA3 MoveSlot works. Current uploaded baseline `EK ENB 3.0_src.zip` was inspected. `GrimoireGearV5.smali` has 3 item-trait tooltip rendering call sites that take `CharacterTraits.c(I)` raw key and append it without localization. `GameString.a(String)` exists in baseline and performs lookup. Type B patch `TraitDescriptionFix_v1_TypeB.zip`, SHA-256 `e1f9490585fa336bf357183104bfd3c802776a12f9c346a009b9eaa99392704b`, changes only `GrimoireGearV5.smali`, inserting `GameString.a(String)` at all 3 call sites, reusing existing registers. ZIP integrity verified. APK build/install/runtime not performed; user-side validation pending.
+
+
+## Trait tooltip localization fix v2 (2026-11-27)
+
+User provided extracted localization tables (`strings.zip`), confirming keys `TRAIT_STR`, `TRAIT_END`, `TRAIT_AGI`, `TRAIT_INT`, `TRAIT_AWA`, `TRAIT_PER` with Russian translations. Root cause: `CharacterTraits.c(I)` returns raw/malformed keys (`trait_endurance`, etc.); `CharacterTraits.d(I)` correctly resolves localized labels via GameString and the TRAIT_* keys. Prepared Type B patch `TraitDescriptionFix_v2_TypeB.zip`, SHA-256 `334de30583e34e158d1bec2ad444c3a2a5ea7565f99be44ede24fb3e2ac6c917`. Exactly four display-name call sites in `GrimoireGearV5.smali` changed from `c(I)` to `d(I)`. ZIP integrity verified. APK build and game test pending user.
