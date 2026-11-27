@@ -862,3 +862,23 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Registry owners/itemsOwners direct external access only LifecycleDiagnostic. After conversion, Registry class must own all direct Registry field accesses.
 - Acceptance: canonical direct accesses M-owned except initialization; Registry public wrappers non-sync M-first; internals R-only; no P/Mi/S/T→M/R reverse edge. Audit: [Lock Coverage Matrix](audits/ITEMMANAGER_BUNDLE_A_LOCK_COVERAGE_MATRIX_2026-11-27.md).
 - No production changes/build/runtime tests.
+
+
+## Bundle A implementation checkpoint — 2026-11-27
+
+**Implementation has begun; this is no longer audit-only.** Local checkpoint changed seven Smali files:
+- ItemStatusManager
+- ItemOwnerRegistry
+- ItemOwnerMigration
+- ContainerIdentitySeed
+- ItemManagerPersistence
+- ItemManagerLifecycleDiagnostic
+- ItemManagerTraceDiagnostic
+
+Public Registry read/bind/cleanup/reset facades are M-first. Migration no longer uses a separate Mi monitor; cleanup semantics are preserved with exact-token guards and shared-binding behavior. Seed and Persistence public APIs route through M. LifecycleDiagnostic and Trace logSlot are M-first wrappers. Persistence capture copies status HashMaps into detached RecordData snapshots.
+
+Static checker v2: 85 targeted methods, 0 errors (registers, p-register bounds, invoke word counts, labels/branches, duplicate methods). Facade acceptance 32 checks PASS; cleanup model 12 checks PASS; ZIP integrity PASS. The earlier migration/persistence interleaving suite has 24 tests, but its capture-alias expectation needs updating for the new detached-copy behavior before rerunning as a full suite.
+
+Checkpoint ZIP SHA-256: `28f9a84fdb3b5a77c68a670f3045666e3ffa6833a8e801e0f8e2afceb2a17160`. **Not installable and not a final Bundle A patch.** No Smali assembly, Apktool build, installation, or runtime tests have occurred.
+
+Next: finish remaining Bundle A diagnostics/concurrency review and caller scan, then produce one final patch ZIP containing only changed Smali files. Do not revert to broad exploratory audits unless a concrete implementation blocker is found.
