@@ -459,3 +459,6 @@ Model ZIP ItemManager_PhysicalReconciliation_Model_2026-11-27.zip; 29 tests PASS
 GroundLoot owner key: `CurrentLevel:Loot.uniqueID`. GameObject uniqueID is assigned by GameLevel.d(), which increments GameLevelData.lastID. GroundLoot binds on creation and level bind/load; level bind runs fallback identity seed. Destroy cleanup unbinds; level reset clears GROUND_LOOT owners. Merge binds both endpoints, transfers eligible identity, and marks source destroyed on complete merge; unbind is deferred to cleanup.
 
 Model ZIP `ItemManager_GroundLoot_Lifecycle_Model_2026-11-27.zip`; **13 tests PASS**; SHA-256 `2f9b756159efd6d50fca190068243348e9459f033c2974428542033c15a63adc`. Save/load stability of inherited uniqueID and lastID is still unverified; do not assume owner-key stability across reconstruction. Detailed audit updated.
+
+
+GroundLoot serializer follow-up: custom Json field cache walks inherited classes, uses declared fields, and excludes transient/static/synthetic; GameObject.uniqueID is protected but eligible, and GameLevelData.lastID public/eligible. Prototype/default-value omission and reconstruction order are still not checked against an actual save. GroundLoot save/load owner-key stability is therefore source-supported but not empirically confirmed.
