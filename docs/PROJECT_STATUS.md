@@ -370,3 +370,13 @@ The user-defined target flow is documented in [Forge Upgrade design](../Кузн
 Use the latest user-supplied `smali.zip` for all implementation work. Preserve ItemManager identity: owner + slot + itemId + InstanceId. Do not use the historical `item_upg_<itemId>` storage because it merges identical item instances. The old EkFeat/EkUpgradeButton source is a historical reference from a different archive; verify all callsites and signatures against the current Smali before porting.
 
 The Forge window's existing layout remains unchanged by explicit user instruction. Next implementation task: hook the Hero Grimoire item-card action in selection mode and complete the selection → Forge panel handoff. No new patch/build/runtime success is claimed for this next stage.
+
+
+## Forge elemental/resistance expansion — research started (2026-11-27)
+
+- Research checkpoint: [Forge Elemental Damage & Resistance Java Research](audits/FORGE_ELEMENTAL_RESISTANCE_JAVA_RESEARCH_2026-11-27.md).
+- Workflow is audit-first: reuse existing repository audits, then verify exact claims against the latest user-provided Smali using targeted Python inspection. No blind archive-wide scan.
+- New Forge extensions default to Java module logic. Smali is limited to verified integration hooks/adapters.
+- Existing Forge stable Core, badges/UI, and ItemManager are not to be rewritten for this task.
+- No elemental/resistance formulas, unlock progression, costs, UI contract, or Forge-Level coupling are approved yet.
+- Current source archive has not yet been confirmed/mounted in this dialogue context; no current-source verification or code patch has been performed.
