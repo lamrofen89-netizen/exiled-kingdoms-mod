@@ -133,3 +133,22 @@ Callers found in the exact archive:
 - `ScriptedAction.a()` and `GameData.d()` call `Player.y0()`, which binds Hero owners and calls `ItemStatusManager.clearOwner`.
 
 The inspected caller method declarations are not marked `synchronized`. This does **not** establish their thread: game-loop, load, scripted-action, and lifecycle scheduling still need tracing. Therefore deadlock exposure remains unconfirmed. The inversion is nevertheless real at the monitor-contract level and should be resolved or explicitly justified before introducing additional locking.
+
+
+## Candidate two-phase cleanup design (review only)
+
+The least invasive candidate is to preserve existing public descriptors but remove monitor nesting from the cleanup wrappers:
+
+1. A Registry-only synchronized helper performs the map/binding mutation and returns detached canonical OwnerToken(s). It never calls ItemStatusManager.
+2. The public cleanup wrapper is not synchronized. It calls the helper, allowing the Registry monitor to be released.
+3. The wrapper then calls `ItemStatusManager.clearOwner(token)` for each detached token. That call may acquire M then R through `resolveOwner`, but R is no longer held by the wrapper, so the order is consistent with existing M→R paths.
+
+Operation-specific behavior to preserve:
+
+- `clearOwner(type,id)`: remove only the canonical key; return the exact token removed; no token means no ItemStatusManager cleanup.
+- `unbindItems(object,type,id)`: remove only the exact physical-object binding if it still maps to the expected token. If no other physical object maps to that token, remove the canonical owner key only when it still maps to the same token, and return that detached token for post-lock cleanup. Do not clear shared owner records while another object remains bound.
+- `clearOwnerType(type)`: collect/remove canonical tokens for the type and remove all matching physical bindings in the same Registry-only phase; then clear records for the collected token identities outside Registry monitor.
+
+Race questions for tests: rebind of the same logical owner between phases; same token shared by multiple Items objects; stale unbind request; concurrent resolve/getOwner; cleanup versus validated transfer; owner-token replacement after detachment. Because OwnerToken has no equals/hashCode override, current canonical-token comparisons are identity-based.
+
+This is a design candidate, not a patch. It must be tested against a model of the exact weak maps and existing behavior before implementation.
