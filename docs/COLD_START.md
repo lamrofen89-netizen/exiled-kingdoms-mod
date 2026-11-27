@@ -782,3 +782,10 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Exact source/caller re-read corrected Bundle A cleanup plan. `clearOwner` removes owner map + canonical records but preserves `Items→OwnerToken` bindings; LostInventory onLoseBegin retains old Items references after calling it.
 - `unbindItems` removes only requested binding; canonical records and owner map are removed only if no other binding to exact Token remains. `clearOwnerType` clears owner-map tokens of the type and removes all matching-type bindings, including binding tokens absent from owners map.
 - New audit `audits/ITEMMANAGER_CLEANUP_SOURCE_SEMANTICS_CORRECTION_2026-11-27.md`. Do not unify cleanup APIs into one identical detach behavior. Source-derived correction; no production patch/build/runtime test.
+
+
+## 55. Cleanup semantics model — 2026-11-27
+
+- Model archive: `ItemManager_CleanupSemantics_Model_2026-11-27.zip`; SHA-256 `fba3d015e77ef33ba2d9ad3a02fd430180d0c55868def1b7c266587bb06d98ee`; ZIP integrity PASS; 43 deterministic checks PASS.
+- Tested source-preserving semantics: clearOwner leaves Items bindings; shared unbind preserves canonical state; last unbind clears exact owner; clearOwnerType clears canonical owner-map tokens and detaches all type bindings; delayed old token cleanup preserves fresh same-key owner.
+- Model only. No production Smali/build/runtime tests.
