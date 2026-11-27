@@ -801,7 +801,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 ## Refreshed cold-start archive — 2026-11-27
 
 - Added LifecycleConcurrency model and updated start instructions.
-- ZIP SHA-256 `a615df3588a29673caf27aa06379d0eab150a3dd84267a29c4e83641957464e6`; integrity PASS.
+- ZIP SHA-256 `fee3806a864b20af5b9dd0a8ad433812ff55872fc548a94ba5a2d9ff39b53dcc`; integrity PASS.
 
 
 
@@ -811,3 +811,9 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - GroundLoot merge-construction exception: GameLevelData.D creates fresh destination Loot and constructor merges source list before destination insertion. GameObject assigns uniqueID in constructor. Current-list validation needs an explicit constructor-scoped destination exception; ordinary bind stays list-validated, cleanup does not require membership.
 - Model **32 PASS**, ZIP SHA `b7a8022a64b507f9f3cc41fb6a25dd76fd0965c40607db63146f41164acb8797`, integrity PASS. Research only.
 - No production patch, DEX/APK build or runtime tests. Next: validated bridge API decision and patch callsite plan.
+
+
+## Cold-start package refreshed — 2026-11-27
+
+- Includes owner membership guard model (32 checks) and refreshed lifecycle concurrency model.
+- ZIP SHA-256 `fee3806a864b20af5b9dd0a8ad433812ff55872fc548a94ba5a2d9ff39b53dcc`, integrity PASS.
