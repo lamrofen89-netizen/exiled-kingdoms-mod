@@ -354,3 +354,8 @@ User reported raw trait key displayed in item tooltip (example `+1 trait_enduran
 ## Trait tooltip localization fix v2 (2026-11-27)
 
 User provided extracted localization tables (`strings.zip`), confirming keys `TRAIT_STR`, `TRAIT_END`, `TRAIT_AGI`, `TRAIT_INT`, `TRAIT_AWA`, `TRAIT_PER` with Russian translations. Root cause: `CharacterTraits.c(I)` returns raw/malformed keys (`trait_endurance`, etc.); `CharacterTraits.d(I)` correctly resolves localized labels via GameString and the TRAIT_* keys. Prepared Type B patch `TraitDescriptionFix_v2_TypeB.zip`, SHA-256 `334de30583e34e158d1bec2ad444c3a2a5ea7565f99be44ede24fb3e2ac6c917`. Exactly four display-name call sites in `GrimoireGearV5.smali` changed from `c(I)` to `d(I)`. ZIP integrity verified. APK build and game test pending user.
+
+
+## Trait Description Localization Fix v2 — user confirmed (2026-11-27)
+
+User tested `TraitDescriptionFix_v2_TypeB.zip` in game and confirmed tooltip now correctly displays `+1 Выносливость`. The fix is accepted. Root cause/correction: use `CharacterTraits.d(I)` (localized trait name via TRAIT_* strings) instead of `CharacterTraits.c(I)` (raw malformed/internal key). Patch changed four call sites in `GrimoireGearV5.smali`. User runtime confirmation received; no further fix needed.
