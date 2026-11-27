@@ -71,3 +71,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Bundle A Facade/Monitor Mechanics — 2026-11-27](ITEMMANAGER_BUNDLE_A_FACADE_MONITOR_MECHANICS_2026-11-27.md) — exact source-derived method descriptors/caller counts and Manager facade design to avoid manual monitor-enter/exit; bind, cleanup, migration, seed, persistence, trace and diagnostic routing; design-only.
 
 - [ItemManager Cleanup Source Semantics Correction — 2026-11-27](ITEMMANAGER_CLEANUP_SOURCE_SEMANTICS_CORRECTION_2026-11-27.md) — source re-read corrects generic cleanup plan: clearOwner preserves Items bindings; unbindItems and clearOwnerType have distinct binding semantics.
+
+- [ItemManager TraceDiagnostic Concurrency Audit — 2026-11-27](ITEMMANAGER_TRACE_DIAGNOSTIC_CONCURRENCY_2026-11-27.md) — global operation nesting, T→R, canonical reads/file I/O under T, unsynchronized writer; candidate snapshot/state-only monitor design.
