@@ -349,3 +349,14 @@ Current user-uploaded source: `EK ENB 3.0_src(5).zip`.
 - New audit: [exact API and lock inversion](audits/ITEMMANAGER_LOCK_API_AUDIT_2026-11-27.md). Swap review: [IMJ8 Swap Safety](audits/ITEMMANAGER_IMJ8_SWAP_SAFETY_2026-11-27.md).
 
 **Next:** inspect thread context of GroundLoot reset/destruction, LostInventory cleanup/unbind and Player cleanup; design a two-phase Registry cleanup to avoid R→M nesting; add concurrency tests. No production Smali changes, DEX conversion, APK build, install or runtime test were performed.
+
+
+## 10. Two-phase Registry cleanup model — 2026-11-27
+
+- Research model ZIP: `ItemOwnerRegistry_TwoPhaseCleanup_Model_2026-11-27.zip`, SHA-256 `46d3e01f235ee3e3d1a1329f21724e06ac188d16e8b96359dafe063dd2467547`.
+- Java compile with `javac -Xlint:all`: PASS. Model tests: **16 checks PASS**.
+- Tested canonical token reuse, shared-binding record retention, last-unbind cleanup, same-key rebind with delayed old-token cleanup, `clearOwnerType`, and concurrent bind/resolve/unbind/clear stress.
+- This is a model only, not production code and not proof of real-game threading/deadlock behavior.
+- Detailed audit: [two-phase cleanup model](audits/ITEMMANAGER_TWO_PHASE_CLEANUP_MODEL_2026-11-27.md).
+- Verified source hash: `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`. A wrong hash appended in the earlier checkpoint has been corrected.
+- Next: strengthen race tests and inspect exact lifecycle/reset ordering before implementing Registry changes in Smali. No production edits/build/runtime tests.
