@@ -370,3 +370,16 @@ The user-defined target flow is documented in [Forge Upgrade design](../Кузн
 Use the latest user-supplied `smali.zip` for all implementation work. Preserve ItemManager identity: owner + slot + itemId + InstanceId. Do not use the historical `item_upg_<itemId>` storage because it merges identical item instances. The old EkFeat/EkUpgradeButton source is a historical reference from a different archive; verify all callsites and signatures against the current Smali before porting.
 
 The Forge window's existing layout remains unchanged by explicit user instruction. Next implementation task: hook the Hero Grimoire item-card action in selection mode and complete the selection → Forge panel handoff. No new patch/build/runtime success is claimed for this next stage.
+
+
+## ForgeUpgradeData Java Port v3 — Production Clean accepted (2026-11-27)
+
+- **Status: closed/stable; user built, installed, and runtime-confirmed.** User reports: “Все работает.”
+- Production patch: `ForgeUpgradeData_JavaPort_v3_PRODUCTION_CLEAN.zip`. It removes temporary Runtime Probe logging while preserving the tested Java-backed Forge upgrade facade and adapter.
+- Probe v2 was runtime-tested first: reducing per-call diagnostic writes eliminated Grimoire lag. Probe logging is not part of the accepted production patch.
+- Runtime log `forge_debag_3.txt` confirmed item capture/InstanceId, level reads and writes: item InstanceId 117 upgraded 0→1; InstanceId 204 upgraded 2→3→4→5→6, then correctly stopped at max level 6. Readback confirmed each write.
+- Source baseline supplied 2026-11-27: `EK ENB 3.0_src.zip`, 5,707,203 bytes; 5,001 ZIP entries; 4,778 Smali files; ZIP CRC passed; SHA-256 `7d75ea397fcf3d5a05855361f559d3ee398b056e29569e02b29fb531455bb4ab`.
+- Production patch payload is exact in this source for `ForgeUpgradeData.smali` and `ForgeItemStatusAdapter.smali`; Java Core `ForgeUpgradeState` and its nested `ItemStatusAccess` are already present and probe-free in the source.
+- Patch ZIP SHA-256: `b5a64a180734ba806cb41f9c477e4cbd138a2a0547863b7be5b20f7f9fb1050b`.
+- Runtime confirmation is user-reported. Maintainer static inspection and archive validation are recorded separately; no independent Apktool assembly is claimed.
+- See [ForgeUpgradeData Java Port v3 audit](audits/FORGE_UPGRADE_DATA_JAVA_PORT_V3_2026-11-27.md).
