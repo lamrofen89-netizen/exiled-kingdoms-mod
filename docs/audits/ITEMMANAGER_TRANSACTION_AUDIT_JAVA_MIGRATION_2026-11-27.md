@@ -241,3 +241,53 @@ For Java migration, the transaction API should expose separate operations/polici
 Recommended Java result enum/contract (design only; not implemented): `MOVED`, `SOURCE_MISSING`, `SOURCE_ITEM_MISMATCH`, `DEST_RECORD_CONFLICT`, `DEST_PHYSICAL_MISMATCH`, `OWNER_UNRESOLVED`, `NO_RECORD`, `SWAP_PARTIAL`. Exact names can change after implementation design.
 
 No patch/build/runtime test was performed in this pass.
+
+
+## Java Transfer/Core API draft — operation contracts (research design, not implementation)
+
+The audited paths support a small state core plus caller-owned physical transaction policy:
+
+### Proposed Core surface
+
+- `moveValidated(sourceOwner, sourceSlot, expectedSourceItemId, destOwner, destSlot, expectedDestItemId)`: validate source record itemId; validate destination record/physical occupancy according to adapter evidence; move same record; return result enum. No physical mutation or rollback in Core.
+- `swapValidated(ownerA, slotA, expectedA, ownerB, slotB, expectedB)`: conditional record swap based on caller-supplied post-mutation physical IDs; return explicit result describing which records matched/moved instead of current void.
+- `clearRecord(owner, slot, expectedItemId?)`: optional compare-and-clear; avoid blind clear in transaction paths.
+- `getRecord/readStatus`: read-only; must not allocate Owner map/record/InstanceId.
+- `ensureInstanceId(owner, slot, itemId)`: only explicit creation operation; must reject stackable and verify exact physical slot in Adapter/Bridge before call.
+- `capture/restore`: existing persistence contract v1, no copied parallel state.
+
+### Proposed Adapter responsibilities
+
+- Bind/resolve canonical OwnerToken through existing OwnerRegistry.
+- Resolve actual physical item IDs and exact slots for game objects.
+- Translate Hero/Companion/Container/Ground Loot objects into Owner+slot.
+- Never create identity from tooltip/read-only display.
+- Return explicit `UNAVAILABLE` separate from `EMPTY`.
+
+### Proposed Bridge responsibilities
+
+- Hook game mutation before/after where needed.
+- Capture exact source and destination physical slots.
+- Execute physical add/remove/equip.
+- Commit Core transfer only after expected physical state exists.
+- Perform caller-specific exact rollback.
+- Choose explicit source policy (preserve, clear-if-empty, or legacy).
+- Reset static transaction state on every terminal path.
+
+### Suggested transfer result values
+
+`MOVED`, `NO_SOURCE_RECORD`, `SOURCE_OWNER_UNRESOLVED`, `DEST_OWNER_UNRESOLVED`, `SOURCE_ITEM_MISMATCH`, `DEST_RECORD_CONFLICT`, `DEST_PHYSICAL_MISMATCH`, `DESTINATION_UNAVAILABLE`, `SWAP_PARTIAL`, `INVALID_ARGUMENT`.
+
+The exact enum may be refined; the critical requirement is that callers can distinguish a no-op from a partially matched swap and decide their own recovery policy. Existing APIs that return void hide this information.
+
+### Migration order recommended
+
+1. Preserve existing facade/descriptors and state storage.
+2. Java port validated move operation and static tests.
+3. Java port validated swap and static tests.
+4. Adapter conversion for Owner and physical resolver.
+5. Move one low-risk caller at a time; leave bridge hook/physical mutation Smali initially.
+6. Convert legacy Hero Unequip and Exchange to validated transfer after behavior tests.
+7. Remove legacy transfer only after callsite inventory and runtime acceptance.
+
+No code has been written from this design yet.
