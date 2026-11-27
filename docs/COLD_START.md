@@ -298,3 +298,13 @@ Current archive field census: direct public-field references exist for ItemRecor
 - Prototype archive: `ItemManager_SharedStateAdapter_IMJA2_Prototype.zip` (not installable). GitHub source: `java-migration/prototypes/IMJA2/`.
 - Still not integrated: no production Smali changes, DEX assembly, APK build, install or runtime testing.
 - Next: review the adapter against the exact current facade call paths, then choose one low-risk operation for a real wrapper integration patch. Keep trace/debug logging and owner resolution in Smali unless explicitly migrated and verified.
+
+### IM-JA3 MoveSlot integration candidate (2026-11-27)
+
+- Prepared a narrow integration candidate replacing only `ItemStatusManager.moveSlot(Object,int,int)` with a Java delegate.
+- Existing Smali synchronized facade, trace begin/end, boundary logging, owner resolution, and source/destination diagnostics are retained. Java helper is in the same package as `ItemStatusManager` so it can access the existing package-visible `owners` field.
+- Java adapter mutates the existing map and preserves the exact `ItemRecord` reference; no duplicate map, InstanceId counter, record creation, or status copying.
+- Standalone Java compile/test: **9 checks PASS**. Static source checks: method signature, diagnostics and helper invoke verified. ZIP CRC PASS.
+- Candidate ZIP: `ItemManager_IMJA3_MoveSlot_IntegrationCandidate.zip`; SHA-256 `8e496c0dc64c4b90268d42104b6f589ca408bb1ca3edaf8c764c3867f18673e4`.
+- **Not ready to install:** D8 is unavailable in this environment; classes4.dex not generated; no Smali assembly, APK build, injection, install or runtime test.
+- Next: run the included Windows D8 build script using the Android SDK D8, validate generated DEX and APK dex-name availability, then only proceed to APK integration/build if the candidate remains clean.
