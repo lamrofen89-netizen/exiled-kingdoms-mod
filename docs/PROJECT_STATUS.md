@@ -688,3 +688,11 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Save bridge captures Hero/Party canonical owners and assigns Data to public SaveGameData.itemManagerData before synchronous Json.prettyPrint. Load bridge restores data before Party/Hero/Ground Loot rebinding.
 - RecordData.statuses is a live HashMap reference at capture, but Serializer prettyPrint immediately follows in inspected path; no intervening ItemManager mutation found. Concurrent mutation remains unverified.
 - Detailed sequencing added to [Legacy Load Stale State Audit](audits/ITEMMANAGER_LEGACY_LOAD_STALE_STATE_2026-11-27.md). No production changes.
+
+
+## ItemManager Lifecycle State Matrix — 2026-11-27
+
+- Save/Load/New Game sequence statically reviewed. Valid restore resets canonical owners but leaves Registry token/object-binding caches; null/unknown restore retains canonical owner map/counter. Old object weak bindings can resolve restored canonical owner records if old objects remain live.
+- New Game reset calls M→R→S separately; deterministic interleaving model shows a record can be created between M and R reset and survive after Registry binding clear. Source-supported potential race; runtime exposure unverified.
+- Python lifecycle model: **12 PASS**, ZIP SHA `8cd83b5af32aafdd373923e2bf182634e1e95f1141cc1d1c244e386682cefad`, integrity PASS.
+- Details: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production edits/DEX/APK/runtime tests.
