@@ -69,3 +69,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Bundle A Exact Lock Patch Design — 2026-11-27](ITEMMANAGER_BUNDLE_A_EXACT_LOCK_PATCH_DESIGN_2026-11-27.md) — file-by-file design for M→R, two-phase Registry cleanup, Migration/Seed/Persistence/Trace/diagnostic changes and Bundle A acceptance gates; design-only, no production edits.
 
 - [ItemManager Bundle A Facade/Monitor Mechanics — 2026-11-27](ITEMMANAGER_BUNDLE_A_FACADE_MONITOR_MECHANICS_2026-11-27.md) — exact source-derived method descriptors/caller counts and Manager facade design to avoid manual monitor-enter/exit; bind, cleanup, migration, seed, persistence, trace and diagnostic routing; design-only.
+
+- [ItemManager Cleanup Source Semantics Correction — 2026-11-27](ITEMMANAGER_CLEANUP_SOURCE_SEMANTICS_CORRECTION_2026-11-27.md) — source re-read corrects generic cleanup plan: clearOwner preserves Items bindings; unbindItems and clearOwnerType have distinct binding semantics.
