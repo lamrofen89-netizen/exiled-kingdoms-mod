@@ -302,3 +302,12 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 - TransferCore 102 PASS, StateCore 51 PASS, total 153; JDK 21 compile lint PASS; ZIP PASS.
 - Research-only. No DEX, Smali integration, APK build, or runtime test.
 - Next focus: Android/DEX/toolchain compatibility and reliable Java-to-DEX conversion path.
+
+
+## IMJ8 — integration architecture corrected (2026-11-27)
+- Prototype: `ItemManager_TransactionCore_IMJ8_Prototype.zip`; SHA-256 `858370c9d8cce649ea2921da437e10d121ee867f6f32edce262441a1474abdb4`.
+- Key finding: StateCore prototypes IMJ1–IMJ7 own a second ItemRecord/map/InstanceId counter and cannot be directly integrated. Production canonical state is ItemStatusManager.owners + ItemStatusManager$ItemRecord + ItemOwnerRegistry OwnerToken.
+- IMJ8 is stateless over canonical owners map and record references, synchronizes on ItemStatusManager.class, and never allocates ItemRecord/InstanceId/status objects.
+- Tests 55 PASS (25 functional + 30 concurrency races), JDK21 lint PASS, ZIP PASS.
+- Test stub is compile-only and must not be included in APK.
+- Research only: no DEX/Smali/APK/runtime test. Next: verify exact facade API/callsites and Java-to-DEX route.
