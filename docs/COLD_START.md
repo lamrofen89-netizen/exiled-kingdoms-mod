@@ -420,3 +420,14 @@ A non-synchronized Trace wrapper does not itself release M when invoked from cur
 - Candidate: one reset helper acquires M→R and clears canonical ItemManager + Registry state atomically, then handles ContainerSeedRegistry under a documented order. Do not merely add M acquisition to the existing R reset without addressing the gap/repeated reset semantics.
 - `ContainerIdentitySeed.seed` currently holds S and calls R resolution then M instance-ID operations sequentially; it does not nest R→M, but under a standardized M→R policy should validate/seeding atomically or define stale-owner race handling.
 - Detailed findings in expanded lock graph audit. No production change.
+
+
+## 16. Migration / persistence interleaving audit — 2026-11-27
+
+Exact source confirms migration moves nonconflicting ItemRecord references, but canonical slot-key conflicts always keep canonical record without comparing itemId/InstanceId or physical contents; legacy conflicting Record is discarded after logging. This is a review risk, not yet a bug claim.
+
+Persistence restore holds P, not M, while clearing owners and rebuilding maps/counter. A deterministic model interleaving (restore clear → concurrent transaction writes owner map → restore puts same owner map) loses the concurrent write. Source-supported race window, not runtime reproduction. Capture also aliases Record.statuses HashMap rather than copying; save timing impact remains unverified.
+
+Model ZIP: `ItemManager_Migration_Persistence_Interleaving_Model_2026-11-27.zip`; 21 tests PASS; SHA-256 `bad717ae32cc0d1619cb22ecd6d22b43040005a31ea472171380dccf4077fcbd`. Audit: [Migration/Persistence Interleavings](audits/ITEMMANAGER_MIGRATION_PERSISTENCE_INTERLEAVINGS_2026-11-27.md).
+
+Next: serializer timing, legacy-owner provenance/physical evidence, and deterministic restore/bind/transaction/reset tests. No production Smali changes or APK/runtime tests.
