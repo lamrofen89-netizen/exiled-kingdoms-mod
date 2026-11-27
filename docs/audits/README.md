@@ -84,3 +84,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Bundle A Registry Public/Internal API Split v2 — 2026-11-27](ITEMMANAGER_BUNDLE_A_REGISTRY_API_SPLIT_V2_2026-11-27.md) — exact public descriptors retained, M-first wrapper mapping, R-only internal descriptors, lookup-vs-create semantics, caller counts and lock ordering.
 
 - [ItemManager Bundle A Lifecycle Diagnostic Detached Snapshot Audit — 2026-11-27](ITEMMANAGER_BUNDLE_A_LIFECYCLE_DIAGNOSTIC_SNAPSHOT_2026-11-27.md) — exact direct Registry field access scan, LifecycleDiagnostic output schema, M→R detached snapshot and temporary physical worklist; 12 model checks PASS.
+
+- [ItemManager Bundle A Canonical/Registry Lock Coverage Matrix — 2026-11-27](ITEMMANAGER_BUNDLE_A_LOCK_COVERAGE_MATRIX_2026-11-27.md) — exact 19 owners/6 counter method scans, external canonical/Registry readers, proposed lock domains and acceptance scan.
