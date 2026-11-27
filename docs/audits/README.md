@@ -53,3 +53,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager exact Smali lock/API audit — 2026-11-27](ITEMMANAGER_LOCK_API_AUDIT_2026-11-27.md) — confirmed M/R and M/T/R cycles, shared-state synchronization violations, two-phase cleanup candidate; refined lifecycle contract to M-first with seed S subordinate; graph model 12 PASS, no production changes.
 
 - [ItemManager Java-to-DEX integration readiness — 2026-11-27](ITEMMANAGER_JAVA_TO_DEX_READINESS_2026-11-27.md) — classes2 cross-dex precedent, verified IMJ8 v2 307 tests, toolchain unavailable here; production integration deferred.
+
+- [ItemManager Lifecycle Lock Contract — 2026-11-27](ITEMMANAGER_LIFECYCLE_LOCK_CONTRACT_2026-11-27.md) — exact-source M/R/T/Mi/P/S lock mapping and M-first candidate contract; new Java concurrency model 28 deterministic assertions + 3,000 stress operations, repeated runs PASS.
