@@ -121,3 +121,15 @@ The stub must not be included in APK/DEX output.
 3. Add deterministic concurrency tests for owner cleanup versus resolve/transaction paths.
 4. Re-run exact production descriptors/register constraints after the design is settled.
 5. Only then prepare a narrow Smali patch and test with the user's Apktool M toolchain.
+
+
+## Caller-path follow-up
+
+Callers found in the exact archive:
+
+- `Player.F0()` calls `LostInventoryIdentityBridge.onLoseBegin(Player)`.
+- `GameLevelData.y()` and `LostInventoryIdentityBridge.recoverOverflow(...)` call `GroundLootBridge.onLootDestroyed(Loot)`.
+- `GameLevelData.C()` and `GameLevelData.k()` call `GroundLootBridge.resetAll()`.
+- `ScriptedAction.a()` and `GameData.d()` call `Player.y0()`, which binds Hero owners and calls `ItemStatusManager.clearOwner`.
+
+The inspected caller method declarations are not marked `synchronized`. This does **not** establish their thread: game-loop, load, scripted-action, and lifecycle scheduling still need tracing. Therefore deadlock exposure remains unconfirmed. The inversion is nevertheless real at the monitor-contract level and should be resolved or explicitly justified before introducing additional locking.
