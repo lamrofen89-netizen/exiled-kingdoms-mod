@@ -665,3 +665,11 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 
 - Transfer policy model expanded: **15 tests PASS**. Includes modeled current Lost Inventory copy identity-failure branch and candidate retain-untracked fallback.
 - ZIP SHA `90ada0f6c822c9c6a38bf015906659e46e7258378703ff0314b314e07c4166eb`, integrity PASS. Model only; no runtime reproduction or production changes.
+
+
+## ItemManager Owner Binding/rebind audit — 2026-11-27
+
+- Registry `bindItems` is unconditional after RAW migration. If an object already has canonical token A and is rebound to B, existing records remain under A and object resolves to B. Source semantics/model confirm hazard; no inspected production caller demonstrably changes a live object owner identity.
+- Map/world container binding uses mismatch guard. Hero, Companion, Ground Loot, Lost Inventory and purge binding caller families reviewed. Identity schemes are stable in inspected paths; Ground Loot lifecycle unbinds, Lost Inventory avoids canonical rebind.
+- Python model: **12 PASS**, ZIP SHA `ec9103df5bf0d2dfb661de7a945f6b95274d5c8c21e80392d341f5e0e0ee6c8a`. Static semantics only.
+- Detailed audit: [Owner Binding and Rebind Audit](audits/ITEMMANAGER_OWNER_BINDING_REBIND_2026-11-27.md). No production edits/DEX/APK/runtime testing.
