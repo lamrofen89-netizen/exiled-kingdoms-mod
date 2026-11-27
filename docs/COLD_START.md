@@ -198,7 +198,6 @@ Latest user-uploaded source: `smali.zip`, SHA-256 `7a8cdc2665f29d152de5d28b4c492
 - Runtime confirmation is user-reported. Maintainer static inspection and archive validation are recorded separately; no independent Apktool assembly is claimed.
 - See [ForgeUpgradeData Java Port v3 audit](audits/FORGE_UPGRADE_DATA_JAVA_PORT_V3_2026-11-27.md).
 ## ItemManager transaction audit / Java migration preparation — 2026-11-27
-
 - Latest current-dialogue source: `EK ENB 3.0_src.zip`, SHA-256 `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`; ZIP CRC passed, 5,004 entries, roots `smali/` and `smali_classes2/`. This is the archive used for the current static transaction research.
 - MoveSlot, ClearSlot and SwapSlot quiet behavior are user-confirmed runtime checkpoints carried forward; not independently reproduced in this pass.
 - Validated transfer contract statically reviewed: same ItemRecord reference, source validation, destination occupancy/physical stale validation, no InstanceId regeneration, source preservation on failure.
@@ -397,7 +396,6 @@ New detailed audit: [expanded lock graph](audits/ITEMMANAGER_EXPANDED_LOCK_GRAPH
 ## 14. Trace lock redesign candidate and broader monitor scan
 A scan of synchronized classes in the mod package found ItemStatusManager, ItemOwnerRegistry, Persistence, Migration, VerifyDiagnostic, ContainerIdentitySeed, ItemManagerTraceDiagnostic, ForgeDebugLog, ForgeTooltipDiagnostic, ModRuntime and ModuleRegistry. In the ItemManager graph, no reverse cycle involving ContainerIdentitySeed/VerifyDiagnostic was identified in this pass.
 Candidate Trace refactor: make public logSlot a non-synchronized snapshot wrapper using canonical M→R discipline, gather physical slot data outside locks, then call a short synchronized Trace append helper that never resolves Owners or reads canonical maps. Avoid file/log I/O under M/R. This is design only; transaction callers may already hold M, so exact callsite boundaries and reentrancy need careful implementation.
-
 Detailed report: [expanded lock graph](audits/ITEMMANAGER_EXPANDED_LOCK_GRAPH_2026-11-27.md). Production Smali remains unchanged.
 
 
@@ -598,7 +596,6 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Details: [Exact lock/API audit](audits/ITEMMANAGER_LOCK_API_AUDIT_2026-11-27.md) and [Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCLE_STATE_MATRIX_2026-11-27.md). No production changes.
 **Next:** model the combined M/R/S reset and seed-once behavior together with two-phase Registry cleanup before proposing code.
 
-
 ## 37. Main-menu transition ItemManager reset gap — 2026-11-27
 
 - MainMenuScreen show calls `GameLevelData.E()` then `GameData.N()`. These clear static game/level pointers but do not call ItemStatusManager reset, Registry reset, GroundLoot reset or ContainerSeed clear. Scan of the MainMenuScreen class found no direct ItemManager reset references.
@@ -797,8 +794,7 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 
 ## 58. Direct canonical reader caller verification — 2026-11-27
 
-- Source-wide scan: 19 methods reference canonical owners; 6 reference nextInstanceId. External readers are Persistence, Migration, LifecycleDiagnostic, MigrationDiagnostic, TraceDiagnostic, and classes2 Move/Swap adapters.
-- `getRecord` has 9 callers, all synchronized ItemStatusManager methods. Move/Swap adapters each have one callsite from synchronized Manager transaction methods; already under M. No extra adapter lock injection planned.
+- Source-wide scan: 19 methods reference canonical owners; 6 reference nextInstanceId. External readers are Persistence, Migration, LifecycleDiagnostic, MigrationDiagnostic, TraceDiagnostic, and classes2 Move/Swap adapters.- `getRecord` has 9 callers, all synchronized ItemStatusManager methods. Move/Swap adapters each have one callsite from synchronized Manager transaction methods; already under M. No extra adapter lock injection planned.
 
 
 ## 59. Diagnostic I/O lock scope — 2026-11-27
@@ -825,3 +821,10 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Bind path scope refined: current bind runs Verify probe, owner resolution, Migration diagnostics and binding insertion under R; candidate M facade enters, R binds, R releases, M-only migration then detached diagnostics after M release.
 - Register rules: invoke >5 words requires `/range` or smaller descriptor; high literals not `const/4`; preserve p-register values; wide pairs counted; Python verify descriptors/labels/branches/registers.
 - Design only. No production changes, Smali assembly, DEX/APK build or runtime tests.
+
+## ItemManager Bundle A exception/commit-order review — 2026-11-27
+
+- Exact source ordering preserved in facade design: bind migration before Items binding install; clearOwner canonical clear before owner-key removal and preserves bindings; unbind detaches requested binding before last-token clear; clearOwnerType clears canonical and removes owner key per token, then detaches all type bindings including orphan tokens.
+- Injected-failure model: `ItemManager_BundleA_ExceptionSemantics_Model_2026-11-27.zip`, SHA `e7bca8972859bda37602fa8d5a6df9eee0828d692d97d894323b311868190944`; ZIP PASS; `PASS checks=9`. Abstract model only.
+- Audit: [Exception Semantics Review](audits/ITEMMANAGER_BUNDLE_A_EXCEPTION_SEMANTICS_REVIEW_2026-11-27.md). Bulk detach before canonical clear would change exception/failure states and is rejected.
+- No production changes, Smali assembly, DEX/APK build or runtime test.
