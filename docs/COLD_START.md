@@ -305,6 +305,10 @@ Current archive field census: direct public-field references exist for ItemRecor
 - Existing Smali synchronized facade, trace begin/end, boundary logging, owner resolution, and source/destination diagnostics are retained. Java helper is in the same package as `ItemStatusManager` so it can access the existing package-visible `owners` field.
 - Java adapter mutates the existing map and preserves the exact `ItemRecord` reference; no duplicate map, InstanceId counter, record creation, or status copying.
 - Standalone Java compile/test: **9 checks PASS**. Static source checks: method signature, diagnostics and helper invoke verified. ZIP CRC PASS.
-- Candidate ZIP: `ItemManager_IMJA3_MoveSlot_IntegrationCandidate.zip`; SHA-256 `8e496c0dc64c4b90268d42104b6f589ca408bb1ca3edaf8c764c3867f18673e4`.
-- **Not ready to install:** D8 is unavailable in this environment; classes4.dex not generated; no Smali assembly, APK build, injection, install or runtime test.
-- Next: run the included Windows D8 build script using the Android SDK D8, validate generated DEX and APK dex-name availability, then only proceed to APK integration/build if the candidate remains clean.
+- **DEX slot verified from the current source archive:** only `smali/` and `smali_classes2/` exist, so the next candidate is `classes3.dex`. The APK itself was not included; verify `classes3.dex` is absent before injection.
+- The earlier archive/script naming `classes4.dex` was wrong and has been corrected.
+- Corrected candidate ZIP: `ItemManager_IMJA3_MoveSlot_IntegrationCandidate_classes3.zip`; SHA-256 `70e9d730716de918fde409895fe1a3f1fc5cf060d0ac83a21f9d1e5668b3a468`.
+- Standalone Java compile/test: **9 checks PASS**; static checks and ZIP integrity PASS.
+- **Not ready to install:** D8 unavailable here; classes3.dex not generated; no Smali assembly, APK build/injection, installation or runtime test.
+- Audit: [IM-JA3 DEX slot correction](audits/ITEMMANAGER_IMJA3_MOVESLOT_DEX_SLOT_CORRECTION_2026-11-27.md).
+- Next: use the corrected `build/build_classes3.bat` with Android SDK D8, inspect the target APK to confirm the slot is free, then continue with integration/build checks.
