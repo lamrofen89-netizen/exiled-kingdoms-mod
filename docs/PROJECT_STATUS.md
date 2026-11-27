@@ -453,3 +453,8 @@ Static follow-up completed on Companion Bag→Hero, Hero→Companion STORE, Grou
 - Research prototype only: no DEX/Smali integration, APK build, or runtime test.
 - Detailed audit: `docs/audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md`.
 - Next: compare swap argument derivation with exact Hero Equip callsite, clarify expected-record-ID contract, then edge-case tests before integration design.
+
+
+## IMJ5 callsite contract clarification
+
+Latest exact Hero Equip callsite was re-opened: source expected record ID is newly equipped itemId from current equipment; destination expected record ID is displaced pre-mutation equipment itemId. The Java swap parameters therefore validate/move expected identity records, not post-mutation slot physical IDs. This clarification is recorded in the detailed audit; test setup uses this contract. Prototype remains isolated research-only.
