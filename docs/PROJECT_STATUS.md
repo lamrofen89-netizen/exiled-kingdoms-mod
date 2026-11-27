@@ -613,7 +613,7 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Exact API policies and caller contracts mapped against `EK ENB 3.0_src(5).zip` SHA `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`.
 - `transferSlotIfMatches` is strict and preserves source on failure. Legacy `transferSlot` is source-itemId-unvalidated and overwrites destination records; callers must establish destination empty. Two inspected production callers (Hero Unequip and GrimoireExchangeV5) use physically first-free destinations, but stale destination ItemRecords may be overwritten.
 - Hero Grimoire move/swap and Companion bag swap caller-side physical contracts statically checked. Companion occupied equipment/quickbar record swaps remain unvalidated against expected itemIds, so stale record mismatch is a potential reconciliation risk.
-- Transfer policy model: 12 tests PASS; ZIP SHA `5009a84c019232ee2226fe45540ff8f2879fefeed72bbb5063084a4eb186b2cf`. Detailed audit: [Transfer Primitive and Caller Contract](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md).
+- Transfer policy model: 15 tests PASS; ZIP SHA `90ada0f6c822c9c6a38bf015906659e46e7258378703ff0314b314e07c4166eb`. Detailed audit: [Transfer Primitive and Caller Contract](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md).
 - No production edits, DEX conversion, APK build/install or runtime tests. Next: route-by-route matrix of strict bridge transfer callsites and failure cleanup semantics.
 
 
@@ -659,3 +659,9 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - If strict identity transfer fails after the tracked non-stackable destination add, copy helper rolls back destination physical item and returns false. Caller does not retry untracked copy, so physical item may be lost from Lost Inventory. Static risk only; not reproduced.
 - Candidate: ensure destination physical copy is retained/retried independently from identity transfer, and clear old source only after destination presence is confirmed.
 - Details: [Transfer Primitive and Caller Contract Audit](audits/ITEMMANAGER_TRANSFER_PRIMITIVE_CALLER_AUDIT_2026-11-27.md). No production changes/runtime tests.
+
+
+## ItemManager transfer policy model update — Lost Inventory failure — 2026-11-27
+
+- Transfer policy model expanded: **15 tests PASS**. Includes modeled current Lost Inventory copy identity-failure branch and candidate retain-untracked fallback.
+- ZIP SHA `90ada0f6c822c9c6a38bf015906659e46e7258378703ff0314b314e07c4166eb`, integrity PASS. Model only; no runtime reproduction or production changes.
