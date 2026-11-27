@@ -715,3 +715,12 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 
 - Added offline copies of the Lifecycle Bridge Implementation Plan and Owner Membership Caller Matrix.
 - Archive SHA-256: `99a03f25ee75d49bbef19e1b383b27d6fb08781d74c04a6774f4e744a16847d3`; ZIP integrity PASS.
+
+
+
+## 48. Exact lifecycle patch hook checklist — 2026-11-27
+
+- Created [Lifecycle Patch Hook Checklist](audits/ITEMMANAGER_LIFECYCLE_PATCH_HOOK_CHECKLIST_2026-11-27.md): exact current methods for reset/load/save, Registry cleanup, Migration, Seed, Trace, owner binding and transfer families.
+- Hook order verified for New Game: GameData resets M/R/S separately, then constructs current Hero and later calls GameLevelData.k() Ground Loot cleanup. Keep latter semantics; coordinator reset can make it idempotent but do not remove without caller review.
+- Load: Serializer installs loaded GameData/Level, then afterLoad restores ItemManager and binds Party/Hero/GroundLoot. Candidate clean reset belongs inside restore before version branch; separate pre-JSON reset is not needed and could discard save state.
+- Next: turn checklist into patch sequence, starting with lock-safe Registry cleanup and lifecycle coordinator. No production edits/build/runtime tests.
