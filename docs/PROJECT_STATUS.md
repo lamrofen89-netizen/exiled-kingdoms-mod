@@ -953,3 +953,12 @@ GroundLoot serializer stability question narrowed: custom Json includes inherite
 - Proposed detached snapshot is scalar/string only; no live OwnerToken/Items/ItemRecord/status-map references. Canonical snapshot M→R; Trace operation-state snapshot short T-only; physical reads/format/output outside locks. `logSlot` non-synchronized.
 - Remaining caveat: callers already holding M may retain M through diagnostic output; no T→M/R inversion remains. Global operation grouping is not thread-owned and remains unchanged/unproven.
 - Audit: `audits/ITEMMANAGER_BUNDLE_A_TRACE_SNAPSHOT_API_2026-11-27.md`. No production changes/build/runtime tests.
+
+
+## Public Registry read caller monitor-context scan — 2026-11-27
+
+- `getOwner`: 2 direct callers, both synchronized public wrappers; route to M.
+- `resolveOwner`: 26 direct callers; 12 synchronized Manager M callers, 14 without explicit monitor; no monitor-enter found.
+- Seed and Trace synchronized wrappers will be removed before calling M-first reads. ForgeTooltipDiagnostic is dormant (zero callsites), synchronized F→M potential; redesign before activation.
+- `findBoundObject`: one non-synchronized PhysicalResolver caller.
+- No runtime thread ownership inferred.
