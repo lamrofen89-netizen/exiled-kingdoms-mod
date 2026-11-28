@@ -105,3 +105,8 @@ Module callbacks support initialize, new-game, before-save, after-load, level-lo
 - Summon: `SkillActions.a(Character,String,int,int)V` NPC constructor at 1318, not ordinary map spawn.
 
 Avoid a global NPC(Spawn) replacement hook: current constructor callsites are these distinct spawn/restore/summon flows. Apply evolution only to intended ordinary spawner path. Source callsites are confirmed; no patch/build/runtime test performed.
+
+
+## Eighth audit pass: damage-observation seam candidate
+
+`Character.a(String,int,String)V` action method's ATTACK branch has a successful-hit path around line 7359 where missing-HP delta is computed and existing PassiveSchoolXP hit callbacks run around 7366-7377. Local values include a target-ID candidate and damage delta. Potential Hermes observation seam is after confirmed success, resolve target ID to NPC, and record. Must trace callers/data flow first; do not hook attack start, misses or no-damage branches as confirmed hits. Exact payload semantics remain unverified.
