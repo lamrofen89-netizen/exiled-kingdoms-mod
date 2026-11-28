@@ -1106,3 +1106,21 @@ Candidate v3 prepared:
 - Saves the diagnostic source-record snapshot in v6 before contiguous Core argument setup, and restores it from v6 after Core invocation. v6 is subsequently reused for diagnostic strings.
 
 Static checks: ZIP CRC PASS; 3 entries/no duplicates; method locals=11; explicit registers remain v0..v10; branch targets resolved; snapshot save occurs before Core invoke; restoration reads v6; erroneous `move-object v0,v2` removed; Core remains in DEX2; unique runtime markers remain present. No assembler, Apktool build, APK install, or runtime validation performed. v2 is superseded; use v3 only.
+
+
+## Transfer Core candidate v3 runtime VerifyError and v4 correction — 2026-11-28
+
+User built and launched candidate v3, but runtime still crashed during class verification. Crash report:
+
+`java.lang.VerifyError` in `ItemStatusManager.transferSlotIfMatches`, verifier: at bytecode offset `0x56`, register `v8` has type `ItemRecord` but expected `String`.
+
+Root cause confirmed by inspecting the exact v3 method: `v8` stores the destination-slot ItemRecord snapshot, but six failure branches subsequently pass `v8` to `ItemStatusDebugLog.logText(String)`. The register type is incompatible.
+
+Candidate v4 prepared:
+- Archive: `ItemManagerTransferCore_Smali_JavaMigrationCandidate_v4_RegisterTypeFix_20261128.zip`
+- SHA-256: `1a72f3e6a23f12d1002e37522ca6d29e7d8bfb7807a568c97b0b89b5f5aa1335`
+- Changed-only archive entries: `smali/net/fdgames/mod/ItemStatusManager.smali`, `smali_classes2/net/fdgames/mod/ItemManagerTransferCore.smali`, `README.md`.
+- Corrects all six failure-branch `logText` calls to use `v6`, which each branch assigns a String diagnostic before the call. Destination snapshot remains in `v8` for record-object diagnostics.
+- Source snapshot restoration to `v0` after Core remains intact.
+
+Static checks: ZIP CRC PASS; exactly 3 entries/no duplicates; `.locals 11`; no `logText` call uses `v8`; eight `logText` calls use `v6`; Core still in DEX2. This candidate has **not** been assembled, built, installed, or runtime-tested. v3 is superseded; use v4 for the next test.
