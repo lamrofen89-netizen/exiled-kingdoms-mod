@@ -1022,3 +1022,8 @@ Review of candidate v1 against exact Serializer method boundaries found the per-
 
 ### Candidate v1 status correction
 Candidate v1 is **superseded**: the restore hook was absent from `Serializer.f(String)`, the per-location load path. Do not use v1 for the location-transition regression test. Candidate v2 is the current patch candidate.
+
+
+### Ground Loot level persistence v2 — primary runtime scenario PASS (2026-11-28)
+
+**User-confirmed:** upgraded equipment dropped on the ground retains its upgrade/status after travelling to another location and returning. Candidate v2's per-location restore hook in Serializer.f(String) is validated for this primary scenario. Patch: GroundLoot_LevelPersistence_PATCH_candidate_v2_transition_restore_FIX.zip, SHA-256 c95494e6ecfb186e8c1104b7d7d45c0a8c5aa730dea36ee9a0f935ed0ed7f091. Candidate v1 remains superseded. This runtime confirmation does not yet cover broader Save/Load, multiple containers, pickup/no-resurrection, or preservation of Hero/Companion records in separate scenarios. Audit: [v2 transition restore fix](audits/GROUND_LOOT_LEVEL_PERSISTENCE_CANDIDATE_V2_TRANSITION_FIX_2026-11-28.md).
