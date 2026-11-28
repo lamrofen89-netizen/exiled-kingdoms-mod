@@ -1,9 +1,9 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-27  
-**Current source baseline:** user archive `EK ENB 3.0_src(1).zip` (2026-11-27; latest ItemManager Java migration analysis)
-**Baseline SHA-256:** `7d75ea397fcf3d5a05855361f559d3ee398b056e29569e02b29fb531455bb4ab`
-**Archive:** 5,001 ZIP entries; 4,778 Smali files; ZIP CRC passed.
+**Last updated:** 2026-11-28  
+**Current source baseline:** user archive `EK ENB 3.0_src.zip` (2026-11-28; latest ItemManager Transfer Core runtime checkpoint)
+**Baseline SHA-256:** `76aabc415d62fedff6bd085afd68192f2b1f694719166788318d9d798d3f77fc`
+**Archive:** 5,012 ZIP entries; 4,789 Smali files (4,764 in `smali/`, 25 in `smali_classes2/`); ZIP CRC passed.
 
 This is the first document to read when resuming work. It describes the current accepted state, not a chronological dump of every intermediate patch. Historical findings and patch details remain in their dated audit documents and ledgers.
 
@@ -380,3 +380,16 @@ Prepared `ItemManager_ClearSlot_Diagnostic_TypeB_v1.zip`, SHA-256 `0b47e0168384a
 ## ClearSlot Diagnostic v1 — log analysis result (2026-11-27)
 
 User supplied `item_manager_debug_1.txt` (1,553,311 bytes). Analysis: 656 RECORD_CLEAR_SLOT section headers; 655 occurrences each of `NEW_ADAPTER_CALL`, `NEW_HELPER|REMOVE`, and `AFTER|ABSENT|PASS`; zero `AFTER|PRESENT|FAIL`. Thus new ClearSlot adapter/helper path is confirmed for 655 calls and record removal postcondition passed each time. One section (slot 0 at timestamp 1795773932400) was incomplete/misaligned in the logger stream and cannot be classified; no evidence it ran old inline code. Log has no ERROR/FAIL/CRASH/WARN text. ClearSlot called repeatedly during initialization/rebuild-like operations across slots (especially 0,1,2,3,4,6,10,11,17); this appears diagnostic call volume, not proof of a gameplay issue. Snapshot at end includes owners HERO, COMPANIONs, WORLD_CONTAINER, MAP_CONTAINER and ItemRecord/Forge statuses. Logging formatter concatenates diagnostic marker lines without newline separators, reducing readability; note for later cleanup. ClearSlot new helper path accepted as verified by log, pending user behavioral confirmation if any specific gameplay scenario was intended.
+
+
+## ItemManager Java migration checkpoint — 2026-11-28
+
+EK ENB 3.0_src.zip — SHA-256 `76aabc415d62fedff6bd085afd68192f2b1f694719166788318d9d798d3f77fc`; 5,012 ZIP entries, 4,789 Smali files (4,764 in smali/, 25 in smali_classes2/), ZIP CRC PASS.
+
+Transfer Core V2 is runtime-confirmed from the user's compact log: 11 ENTER operations and 11 TRANSFER_SUCCEEDED results, with no Core failures/mismatch markers. The Lite logging reduction is approximately 99.84% versus the previous 1.417 MB log. Startup/save/load/transitions look normal in the supplied init log; the repeated bounty_solliga quest errors are unrelated and not attributed to ItemManager.
+
+Logger formatting candidate: `ItemManager_Logging_Lite_NewlineFix_v1_20261128.zip`, only ItemStatusDebugLog changed. It normalizes literal escaped newlines and appends missing line endings. Static validation only; runtime pending.
+
+Next Java migration candidate is the mutation portion of `swapSlotsAcrossOwnersValidated`. A pure Java prototype was created and tested: 14 assertions PASS. It snapshots both records, clears prior bindings, and rebinds only itemId-validated records, preserving exact ItemRecord references and same-owner semantics. Prototype ZIP: `ItemManager_ValidatedSwapCore_JavaPrototype_v1_20261128.zip`. It is not integrated; D8/baksmali are unavailable here, and no APK build/runtime test was performed. Existing Smali remains authoritative. See the dated audit for details.
+
+Do not apply the earlier Transfer Core v6 candidate blindly: it was based on `EK ENB 3.0_src(7).zip` SHA `709ad2ebb722535ce730e5b0104181ea1d8b4003f6b5eb65455dc807f78d0d12`; current inspected archive is the newer SHA above.
