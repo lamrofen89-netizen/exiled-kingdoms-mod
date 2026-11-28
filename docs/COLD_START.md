@@ -1055,3 +1055,16 @@ Prepare a bounded D8 integration candidate for `transferSlotIfMatches` only: com
 
 ## Ground Loot runtime checkpoint
 User confirmed upgraded item/status persists after dropping Ground Loot, leaving the location, and returning. Candidate v2 is runtime-confirmed for that primary scenario. Full restart pile disappearance is expected game behavior, not a mod regression.
+
+
+## D8 integration preflight — 2026-11-28 (current session)
+
+The exact uploaded baseline and prototype were re-opened and verified by SHA-256. Baseline: 709ad2ebb722535ce730e5b0104181ea1d8b4003f6b5eb65455dc807f78d0d12; 5,011 entries; CRC PASS; smali/ 4,982 entries; smali_classes2/ 29 entries. Prototype SHA remains b6ab94e5a0b209638e35900619880aa90e66b341427199055bbef39854ec9228; its Java source was extracted and compiled with javac, and its test rerun: PASS 13 assertions.
+
+Verified descriptors from this baseline:
+- ItemStatusManager.owners: WeakHashMap (package-visible static field).
+- ItemStatusManager$ItemRecord.itemId: I; instanceId: J; statuses: HashMap.
+- ItemManagerPhysicalResolver.getPhysicalItemId(Object,int): I.
+- transferSlotIfMatches remains public static synchronized with descriptor (Object; I; I; Object; I)Z. The existing monitor boundary can be retained while invoking the Java core.
+
+Integration preflight remains incomplete: D8/dx/r8 is not installed or discoverable in this analysis environment, and no Android build toolchain is present. No DEX integration or Smali edit was made. Do not treat a source-only candidate as installable. Next action: obtain/use D8, compile the core against exact descriptor stubs or game classes, then continue the single-method candidate and structural checks.
