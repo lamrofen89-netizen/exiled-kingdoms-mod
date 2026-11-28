@@ -30,3 +30,8 @@ No new registers required. Other patch files are carried forward unchanged from 
 
 ## Status
 Candidate v2 is the correct candidate for the location-transition test. It remains unassembled and untested in-game. Candidate v1 should not be used for the reported transition regression test.
+
+
+## Runtime acceptance checkpoint — location transition (2026-11-28)
+
+**User-confirmed in-game PASS:** after dropping an upgraded item on Ground Loot, travelling to another location, and returning, the item's upgrade/status is preserved. The reported regression is resolved for this scenario. This validates the missing per-location restore path corrected in candidate v2. Candidate v2 is now runtime-confirmed for the primary leave/return test; do not mark broader Save/Load, multiple-container, pickup/no-resurrection, or Hero/Companion preservation scenarios as tested unless separately confirmed.
