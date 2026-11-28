@@ -325,3 +325,20 @@ Do not infer that the original `MemoryPersistence` is wired simply because the c
 
 ### Next
 Continue source event-flow tracing and adapter contracts, then map candidate seams against a refreshed active Smali archive. The previously created Hermes patch/results bundle remains missing and must be recovered for comparison.
+
+
+## Sixth audit pass: active classes2 lifecycle framework
+
+The active `EK ENB 3.0_src.zip` confirms existing classes2 framework lifecycle hooks. Exact callsites:
+- Bootstrap `ExiledKingdoms.smali:1140` → `ModBootstrap.initialize()` before main menu.
+- Frame `e/a/b/b.smali:5246` → `ModHooks.onFrame(F)` after level frame update.
+- Save `Serializer.smali:2089` → `beforeSave()` after ItemManager capture, before further serialization.
+- Load `Serializer.smali:667` → `afterLoad()` after level data and ItemManager restore.
+- New game `GameData.smali:1351` → `onNewGame()`.
+- Level init `GameLevel.smali:1497` → `onLevelLoaded()`.
+
+`ModModule` offers initialize, new-game, before-save, after-load, level-loaded, frame and id callbacks. `ModContext` currently only provides log/error, no direct GameData/actor/combat/spawn API. Registry dispatches only initialized modules and isolates callback exceptions by marking the module failed.
+
+**Integration conclusion:** use this framework for lifecycle/bootstrap and periodic maintenance; additional narrow Smali hooks remain necessary for damage, death, spawn replacement, NPC assembly and AI decision/update seams.
+
+Java-to-dex toolchain is still unresolved: cross-dex helper calls are proven in current source, but conversion commands/tool versions are not established. Do not infer D8 availability or reintroduce D8 migration.
