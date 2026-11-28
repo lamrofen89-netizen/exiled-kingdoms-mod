@@ -38,3 +38,13 @@ Status: reconstructed source/test audit started; implementation and active-mod i
 - Red/integration-heavy: lifecycle/event/persistence hooks and original game-facing integrations, e.g. `HermesEvents`, `MemoryPersistence`, `MemorySystemHooks`, `NPCMemoryIntegration`, `SleepPropagation`, `EnemyIntelligence`, `ThreatAssessment`, `DynamicSpawnSystem`.
 
 These are preliminary research buckets, not approved port selections. The separate existing patch/results bundle must still be recovered and audited.
+
+## Updated verification and corrected dependency classification (2026-11-29)
+
+Second arena run: 40 scenarios × 25 seeds = 1,000 fights; 924 wins (92.4%); 0 timeouts; 39/39 families; 777 invariants passed, 0 failed. Raw output: local `hermes_arena_audit_25runs.txt`. This is headless testing, not in-game testing.
+
+Correction: `HermesDoctrineRules` and `MobMemoryRules` are yellow due to dependencies; `HermesTuningRules` and generic-interface `EvolutionRules` are stronger green candidates. `AreaMemoryRules` is a green/yellow boundary. `HermesCore87`, `HermesSpatialGrid`, `SquadCommander`, `NemesisTactics`, `CompanionTactics`, and ecosystem systems are dependency-heavy, red/yellow; direct transplant is not recommended.
+
+Arena summary heading is hard-coded as `2000-BATTLE` while actual TOTAL was 1,000. README still describes 10 scenarios/500 fights, while executable source has 40 scenarios.
+
+**Prior patch remains missing from this session:** must recover and audit it before concluding what Hermes work was already completed.
