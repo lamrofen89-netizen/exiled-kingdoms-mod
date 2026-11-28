@@ -165,3 +165,12 @@ The current supplied Smali archive confirms that Ground Loot already participate
 For read-only Forge display, pass the bound `Items` object from `Loot.h()`, the selected physical slot and the itemId read from that same slot to `ForgeUpgradeData.getLevel()`. Revalidate `items.d(slot) == itemId`. If the owner is not yet bound, display level 0; do not create an owner token or InstanceId from a tooltip read.
 
 This finding is tied to SHA-256 `123481802b6785bb90f4f85cb3bfb62dcb730df90e03dea8920a9db77ea0fa50`. Static source inspection only; no Smali edits or runtime test were performed.
+
+
+## Transfer Core V2 runtime checkpoint — 2026-11-28
+
+The current user-supplied compact log contains 11 `[IM_TRANSFER_CORE_V2] ENTER` operations and 11 `TRANSFER_SUCCEEDED` outcomes. No Core failure, mismatch or transfer-failure markers were found. This confirms runtime use for those logged operations, not completion of the full ItemManager migration.
+
+Logging v2 reduced the log from 1,417,092 bytes to 2,203 bytes (~99.84%). A logger-only newline-normalization candidate is prepared; runtime pending.
+
+Next transaction prototype: `swapSlotsAcrossOwnersValidated` mutation core extracted to pure Java; 14 assertions PASS. Existing synchronized Smali facade/owner resolution/diagnostics remain outside the prototype. No production integration, DEX/APK build or runtime test. See [dated migration checkpoint](audits/ITEMMANAGER_TRANSFER_CORE_RUNTIME_AND_NEXT_SWAP_2026-11-28.md).
