@@ -1,3 +1,11 @@
+# CURRENT MIGRATION DECISION — 2026-11-28
+
+**D8 has been rejected.** Do not use Java→DEX/D8 as the migration path. The accepted approach keeps Java as the core source/test layer and Smali as the integration artifact for the existing Apktool M workflow. Any Java-to-Smali translation approach must be explicitly demonstrated and validated; do not claim an automated pipeline exists merely because Java tests pass. The user builds the APK in Apktool M and performs runtime testing.
+
+Current next prototype: IMJ4 `ItemManagerValidatedSwapCore`; 14 Java assertions pass. It is not integrated. Transfer Core is a no-touch boundary.
+
+---
+
 
 
 ## Current source baseline and Java DEX preparation (2026-11-27)
