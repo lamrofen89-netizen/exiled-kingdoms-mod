@@ -154,3 +154,52 @@ These touch active game entities/world/level or platform-facing lifecycle. They 
 
 ### Architecture observation
 The archive includes both original game-facing AI/memory classes and a large `SimCore` representation of their rules/state/operations. That dual-layer design is the central porting opportunity: isolate the pure behavior and preserve active game state, with adapters/hooks only at boundaries. Exact active-mod mapping remains unverified until the patch and current active Smali/data baselines are available.
+
+
+## Second audit pass: dependency correction and 25-run stability test
+
+### Correction to first-pass portability buckets
+The initial green list was too broad. Dependency inspection shows:
+- `HermesDoctrineRules` is not a standalone rules island: it references `Hermes116`, `HermesEncounter`, `HermesSkillChoice`, `SkillCore101`, persisted memory-state types, `WorldNode54`, and `SwallowedErrors`. Reclassify as **yellow**.
+- `MobMemoryRules` references `MobMemory`, `MobWorld`, and `SwallowedErrors`; it is **yellow**, not green.
+- `HermesTuningRules` has only Java standard-library imports and typed validation logic; it remains a strong **green candidate**.
+- `EvolutionRules` uses generic interfaces and Java collections. It is a strong green candidate at the API boundary, but behavior/data integration still needs review.
+- `AreaMemoryRules` uses generic rule/state/squad interfaces and Java collections. It is a green/yellow boundary candidate: its algorithms are relatively isolated, but must be adapted to active memory records.
+- `HermesCore87` depends on `Catalog107`, `Evolution117`, `EvolutionRules`, `Hermes111`, `HermesSession87`, `Ported109`, state/schema classes and `WorldNode54`; it is **red/yellow integration core**, not a simple portable module.
+- `HermesSpatialGrid`, `SquadCommander`, `NemesisTactics`, `CompanionTactics`, `HermesEcosystem`, and `HermesEcosystemExtended` have broad internal SimCore dependencies. Keep them red for direct transplant; investigate extracting smaller algorithms behind adapters.
+
+### Dependency evidence
+- SimCore compiles with Java 8 target and no Android/LibGDX classpath, but most classes reference many other SimCore abstractions. The absence of platform imports is a compile boundary, not proof of game-independent behavior.
+- Hermes tactics are embedded in a large SimCore package (881 Java source files). The relevant tactical classes reference world, actor, state, level, skill, presentation, faction, companion and memory abstractions.
+- The original game-facing Hermes/memory integration package also exists in the archive; it is not equivalent to the isolated SimCore implementation.
+
+### Expanded arena validation
+A second run was executed with 25 seeds per scenario:
+- 40 scenarios × 25 = **1,000 simulated battles**.
+- **924 wins (92.4%)**, **0 timeouts**.
+- **39/39 enemy families** exercised.
+- **777 invariants passed, 0 failed**.
+- Java 8-target compilation passed; run used OpenJDK 21.
+- Raw console output saved locally as `hermes_arena_audit_25runs.txt`.
+
+Lower win-rate scenario signals in this 25-run sample:
+- NightWerewolves: 52%.
+- GoblinWarchief champion: 40%.
+- RobotOverload + Golems: 40%.
+- WolfPack: 68%.
+- VampireLord + Ghosts: 76%.
+- 4 Elementals (Chaos): 80%.
+- SewerHorror (Traps): 84%.
+- Soldiers (DoorChoke): 88%.
+- BossChamp+Guards: 88%.
+- Archlich Phase4: 96%.
+- BloodMoonGap10: 96%.
+
+These are simulator outputs only; not direct balance conclusions. The lower-rate scenarios should be prioritized for examining scenario assumptions, hero/companion matchup, AI behavior, and simulator fidelity before adjusting mechanics.
+
+The runner's summary label remains hard-coded as `2000-BATTLE BALANCE SUMMARY` even for this 1,000-battle run; TOTAL=1000 is correct. This is a confirmed reporting defect.
+
+### Next audit direction
+1. Obtain and audit the previously created Hermes patch/results/data bundle (still absent from this session's mounted files).
+2. Compare its content and test outputs against this source archive; identify what the patch already implemented and what prior results establish.
+3. Continue a feature-by-feature dependency and hook map. Do not choose a transplant solely based on the green/yellow/red labels.
