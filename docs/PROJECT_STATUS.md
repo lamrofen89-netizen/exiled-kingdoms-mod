@@ -450,3 +450,12 @@ Added prototype `swapSlotsAcrossOwnersValidated` with exact current-source behav
 ### IM-J1 next checkpoint: DTO/facade compatibility
 
 The current-source census confirms direct field access to ItemRecord.itemId/instanceId/statuses and ItemStatus.value/expiresAt from persistence, diagnostics, physical audits and LostInventoryIdentityBridge. These fields/descriptors must remain compatible. Current persistence is version 1 with stable ownerType/ownerId, per-slot records and nextInstanceId; capture physical validation and restore filtering/recomputed counter are documented in the dated audit. Next work is a DTO/facade contract, not production integration yet.
+
+## ItemManager Transfer Core runtime checkpoint — 2026-11-28
+
+- Current inspected source: EK ENB 3.0_src.zip — SHA-256 `76aabc415d62fedff6bd085afd68192f2b1f694719166788318d9d798d3f77fc`; 5,012 ZIP entries, 4,789 Smali files (4,764 in smali/, 25 in smali_classes2/), ZIP CRC PASS.
+- User runtime log: 11 Transfer Core V2 calls, 11 successful; no failure/mismatch markers.
+- Lite logging reduction: about 99.84% compared with the prior 1,417,092-byte full log.
+- Logger newline formatting candidate prepared (logger-only; static checks, runtime pending).
+- Validated cross-owner swap mutation extracted into Java prototype; **14 assertions PASS**. Not integrated, no DEX/APK build or runtime validation. D8/baksmali unavailable in this assistant environment.
+- Do not reapply the old v6 candidate without rechecking its older baseline.
