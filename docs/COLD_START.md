@@ -1018,3 +1018,7 @@ Audit: [Ground Loot Level Persistence Candidate v1](audits/GROUND_LOOT_LEVEL_PER
 ## Ground Loot persistence candidate v2 correction — 2026-11-28
 
 Review of candidate v1 against exact Serializer method boundaries found the per-location restore hook was missing from `Serializer.f(String)`; candidate v1 only restored through global LoadGame paths and therefore was incomplete for the leave/return location regression. Candidate v2 adds the scoped restore call immediately after `GameLevelData.b()` in `Serializer.f(String)`, using existing v0 and no new registers. Candidate v2 ZIP: `GroundLoot_LevelPersistence_PATCH_candidate_v2_transition_restore_FIX.zip`, SHA-256 `c95494e6ecfb186e8c1104b7d7d45c0a8c5aa730dea36ee9a0f935ed0ed7f091`, 6 entries (5 Smali + README), CRC PASS, no duplicate entries. No APK build/runtime test. Candidate v1 is superseded for the transition regression test. Audit: [v2 transition restore fix](audits/GROUND_LOOT_LEVEL_PERSISTENCE_CANDIDATE_V2_TRANSITION_FIX_2026-11-28.md).
+
+
+### Candidate v1 status correction
+Candidate v1 is **superseded**: the restore hook was absent from `Serializer.f(String)`, the per-location load path. Do not use v1 for the location-transition regression test. Candidate v2 is the current patch candidate.
