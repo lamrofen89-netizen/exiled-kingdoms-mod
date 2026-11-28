@@ -1,3 +1,17 @@
+# CURRENT HANDOFF UPDATE — 2026-11-28 (IMJ4 / pipeline correction)
+
+**Important correction:** D8 was rejected. Do not use Java→DEX via D8 in the migration workflow. The accepted direction is **Java source → Smali integration artifact**, with the existing Apktool M Smali workflow. No D8 pipeline is required. The Java core is compiled/tested separately where possible; Smali translation/integration is reviewed and statically validated, and the user builds with Apktool M and performs APK/game tests. Do not imply the Java→Smali conversion is fully automated or tool-validated unless a specific conversion method is demonstrated.
+
+**Current baseline (2026-11-28):** `EK ENB 3.0_src.zip`, SHA-256 `76aabc415d62fedff6bd085afd68192f2b1f694719166788318d9d798d3f77fc`, 5,012 ZIP entries, 4,789 Smali files, CRC PASS. The sibling `EK ENB 3.0_src(7).zip` is an older baseline (SHA `709ad2ebb722535ce730e5b0104181ea1d8b4003f6b5eb65455dc807f78d0d12`) and must not be substituted.
+
+**Transfer Core:** leave unchanged. Latest user log batch shows successful startup/load/map/save, no new VerifyError in the last successful session; the compact logger/filter is functioning. The batch did not include new Transfer Core transactions. Prior checkpoint: 11/11 logged transfer operations succeeded (dated audit; do not extrapolate beyond logged scenarios).
+
+**Next task:** IMJ4 `ItemManagerValidatedSwapCore` prototype. Java tests: 14 assertions PASS. It is source/test-only and not integrated. First validate the accepted Java→Smali approach and exact ItemRecord/facade contract against the baseline; only then consider a narrow Type B Smali patch. Transfer Core is a no-touch boundary.
+
+Historical sections below may contain obsolete D8 workflow wording. This current correction supersedes those statements; preserve history rather than silently rewriting historical records.
+
+---
+
 # Cold-start handoff: Exiled Kingdoms Android mod
 
 **Last updated:** 2026-11-28  
