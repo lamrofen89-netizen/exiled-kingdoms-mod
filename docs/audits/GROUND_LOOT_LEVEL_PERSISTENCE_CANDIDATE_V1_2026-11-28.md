@@ -47,9 +47,9 @@ Hooks in candidate:
 
 ## Candidate artifact
 
-`GroundLoot_LevelPersistence_PATCH_candidate_v1_staticfix3.zip`
+`GroundLoot_LevelPersistence_PATCH_candidate_v1.zip`
 
-SHA-256: `b63f795924e3f82c9a3209242624081e85d627aef30af5a0fb354a43e89178b1`
+SHA-256: `a17fbef89261e73ee970744b672781bdfdb2627e9af2263759c77a7c1b204776`
 
 Contents: README + 5 Smali files (4 modified, 1 new helper):
 - `smali/net/fdgames/mod/GroundLootPersistence.smali` (new)
