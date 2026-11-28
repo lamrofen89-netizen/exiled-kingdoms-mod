@@ -1,3 +1,14 @@
+# CURRENT CHECKPOINT — 2026-11-28: IMJ4 / migration pipeline decision
+
+- **D8 rejected.** Do not route Java migration through Java→DEX/D8. Accepted direction is Java source with Smali as the integration artifact in the existing Apktool M workflow.
+- Current baseline: `EK ENB 3.0_src.zip`, SHA-256 `76aabc415d62fedff6bd085afd68192f2f1f694719166788318d9d798d3f77fc`; 5,012 ZIP entries; 4,789 Smali files; CRC PASS.
+- Transfer Core remains unchanged. Latest successful launch/load/map/save batch showed no new VerifyError; no transfer transaction markers were captured in that batch. Prior runtime checkpoint: 11/11 logged transfer operations succeeded.
+- Next candidate: IMJ4 `ItemManagerValidatedSwapCore`, mutation extracted from `ItemStatusManager.swapSlotsAcrossOwnersValidated`. Java prototype test: 14 assertions PASS. Prototype-only, not production-integrated.
+- Next gate: validate the non-D8 Java→Smali workflow and exact facade/ItemRecord contract, then prepare a narrow Type B patch only if the generated/translated Smali can be statically checked. User performs Apktool M build and runtime tests.
+- Package for transition: current baseline archive + IMJ4 prototype + handoff notes; raw logs/crashes excluded.
+
+---
+
 ## 2026-11-27 Java migration checkpoint
 
 ### IM-JA2 adapter prototype update
