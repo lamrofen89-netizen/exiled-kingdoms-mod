@@ -80,3 +80,16 @@ Persistence source protocol: existing GameVariables; bounded JSON snapshot (area
 Candidate hook seams: new-game/session creation; save before serialization; load after state/NPC restore; level install/unload; rest/sleep; confirmed damage; final NPC death; spawn definition before assembly; NPC construction; AI update. None have yet been matched to current active Smali.
 
 Next: continue source flow/adapter contract audit, then match seams to refreshed active Smali. Existing Hermes patch/results bundle remains missing and must be recovered/re-uploaded.
+
+
+## Sixth audit pass: existing classes2 framework
+
+Current `EK ENB 3.0_src.zip` has confirmed lifecycle hooks through `smali_classes2` Mod framework:
+- Bootstrap at ExiledKingdoms.smali:1140.
+- Per-frame at e/a/b/b.smali:5246.
+- Save at Serializer.smali:2089.
+- Load at Serializer.smali:667.
+- New game at GameData.smali:1351.
+- Level loaded at GameLevel.smali:1497.
+
+Module callbacks support initialize, new-game, before-save, after-load, level-loaded and frame. ModContext only exposes logging/error, not game state. Use this framework for lifecycle, but direct narrow Smali hooks are still needed for combat damage/death, spawn, NPC construction and AI decisions. Java-to-dex conversion pipeline remains unresolved; existing classes2 cross-dex references are precedent, not proof of compiler/toolchain. No D8 plan.
