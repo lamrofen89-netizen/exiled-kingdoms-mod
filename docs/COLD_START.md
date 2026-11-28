@@ -973,3 +973,8 @@ Artifact: `ItemManager_BundleA_COMBINED_scratch_v11_20261128.zip`, 17 changed-on
 ## v11 Capture route/semantics audit — 2026-11-28
 
 Verified direct routes: captureWorkCore only through M-synchronized captureWork facade; finalizeCaptureWorkCore only through M-synchronized finalization facade; finishCaptureWork only from Persistence capture after Phase A returns; logCaptureCandidate only inside finish after finalization. Model: stable 500/500, canonical mutation 300/300, owner removal/empty-owner 100/100. Phase B physical resolver fallback may briefly reacquire M through Registry; HERO/COMPANION bridge paths bypass fallback. Physical remains best-effort and can change between B and C. Audit: `ITEMMANAGER_BUNDLE_A_CAPTURE_V11_CALLSITE_SEMANTICS_2026-11-28.md`.
+
+
+## LifecycleDiagnostic v11 overlay correction and next implementation target — 2026-11-28
+
+The prior audit/model notes describe the intended detached snapshot API, but inspection of the actual combined v11 overlay shows that `ItemManagerLifecycleDiagnostic.dumpCore(String)` still traverses Registry and Manager live maps, reads physical Items slots, formats strings and writes diagnostics inside the synchronized Manager facade. This is coherent under M but can create substantial global lock latency. It is not yet a detached snapshot implementation. The detailed source-backed audit and implementation/validation plan are recorded in `docs/audits/ITEMMANAGER_BUNDLE_A_LIFECYCLE_DIAGNOSTIC_V11_IMPLEMENTATION_AUDIT_2026-11-28.md`. v11 remains scratch-only; no production edit/build/runtime test has been made for this lifecycle split.
