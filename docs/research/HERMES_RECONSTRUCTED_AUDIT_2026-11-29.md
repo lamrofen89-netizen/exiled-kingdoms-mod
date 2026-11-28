@@ -108,3 +108,49 @@ This confirms that the archive is a large hybridized SimCore tree, not a small s
 ## Raw run
 
 The session's raw console output is preserved locally as `hermes_arena_audit_10runs.txt` (not yet committed as a repository artifact).
+
+
+## First-pass portability classification (source-level, not integration-ready)
+
+The standalone Java 8 compile proves the complete `SimCore` package can be compiled without Android or LibGDX classpath dependencies. It does **not** prove individual features are isolated from the active game's APIs: the SimCore tree contains a large internal facade/state/contract layer.
+
+### Green candidate: rule/data logic to isolate first
+Examples:
+- `HermesDoctrineRules`
+- `HermesTuningRules`
+- `MobBalanceBudget`
+- `MobMemoryRules`
+- `AreaMemoryRules`
+- `EvolutionRules`
+- `EvolutionScenariosCore87`
+- state/data records and evolution trigger/variant data classes
+
+These are initial candidates for dependency and behavioral review. “Green” means likely easiest to understand as pure rule/data code; it does not mean ready to transplant.
+
+### Yellow candidate: core logic with adapter contracts
+Examples:
+- `HermesCore87` (evolution/spawn orchestration over `Evo` and `Npc` contracts)
+- `EvolutionTactics`
+- `HermesSpatialGrid` (uses SimCore map/tile/trap abstractions)
+- `SquadCommander`
+- `NemesisTactics`
+- `CompanionTactics`
+- `HermesEcosystem` / `HermesEcosystemExtended`
+
+These are Java-only in the SimCore build but operate on internal world/node/component abstractions. Porting requires mapping those contracts to the active game, not copying classes blindly.
+
+### Red / integration-heavy: game lifecycle, persistence, event plumbing
+Examples in the original package layer:
+- `HermesEvents`
+- `MemoryPersistence`
+- `MemorySystemHooks`
+- `NPCMemoryIntegration`
+- `SleepPropagation`
+- `EnemyIntelligence`
+- `ThreatAssessment`
+- `DynamicSpawnSystem`
+
+These touch active game entities/world/level or platform-facing lifecycle. They should be studied for behavior and hook points, not treated as drop-in portable classes.
+
+### Architecture observation
+The archive includes both original game-facing AI/memory classes and a large `SimCore` representation of their rules/state/operations. That dual-layer design is the central porting opportunity: isolate the pure behavior and preserve active game state, with adapters/hooks only at boundaries. Exact active-mod mapping remains unverified until the patch and current active Smali/data baselines are available.
