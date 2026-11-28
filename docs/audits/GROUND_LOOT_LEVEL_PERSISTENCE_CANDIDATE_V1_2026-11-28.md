@@ -81,4 +81,4 @@ Contents: README + 5 Smali files (4 modified, 1 new helper):
 
 ## Status
 
-Candidate prepared; awaiting user build/runtime confirmation. Do not mark defect resolved or integrate as accepted until runtime evidence is reported.
+**Superseded by candidate v2.** Focused review found candidate v1 lacked the per-location restore hook in `Serializer.f(String)`. It must not be used for the reported leave/return location test. See [candidate v2 transition fix](GROUND_LOOT_LEVEL_PERSISTENCE_CANDIDATE_V2_TRANSITION_FIX_2026-11-28.md).
