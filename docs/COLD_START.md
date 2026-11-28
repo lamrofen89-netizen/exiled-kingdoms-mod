@@ -1013,3 +1013,8 @@ Candidate prepared: `GroundLoot_LevelPersistence_PATCH_candidate_v1.zip`, SHA-25
 Static checks: ZIP CRC PASS; register bounds PASS; duplicate labels 0; branch-target errors 0; exact net/fdgames method/field references 0 unresolved. No assembler/Apktool available and no APK build/install/runtime tests. This remains a candidate, not an accepted fix. User runtime tests are required for transitions, Save/Load, multiple Loot containers, pickup/no-resurrection, and Hero/Companion preservation.
 
 Audit: [Ground Loot Level Persistence Candidate v1](audits/GROUND_LOOT_LEVEL_PERSISTENCE_CANDIDATE_V1_2026-11-28.md).
+
+
+## Ground Loot persistence candidate v2 correction — 2026-11-28
+
+Review of candidate v1 against exact Serializer method boundaries found the per-location restore hook was missing from `Serializer.f(String)`; candidate v1 only restored through global LoadGame paths and therefore was incomplete for the leave/return location regression. Candidate v2 adds the scoped restore call immediately after `GameLevelData.b()` in `Serializer.f(String)`, using existing v0 and no new registers. Candidate v2 ZIP: `GroundLoot_LevelPersistence_PATCH_candidate_v2_transition_restore_FIX.zip`, SHA-256 `c95494e6ecfb186e8c1104b7d7d45c0a8c5aa730dea36ee9a0f935ed0ed7f091`, 6 entries (5 Smali + README), CRC PASS, no duplicate entries. No APK build/runtime test. Candidate v1 is superseded for the transition regression test. Audit: [v2 transition restore fix](audits/GROUND_LOOT_LEVEL_PERSISTENCE_CANDIDATE_V2_TRANSITION_FIX_2026-11-28.md).
