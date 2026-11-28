@@ -30,3 +30,11 @@ Status: reconstructed source/test audit started; implementation and active-mod i
 2. Compare patch contents with this SimCore archive and document provenance.
 3. Continue package/dependency classification and identify isolated portable modules.
 4. Compare selected candidate features against current active Smali/data only after the source baseline is refreshed.
+
+## First-pass module classification
+
+- Green candidates: pure rule/data classes such as `HermesDoctrineRules`, `HermesTuningRules`, `MobBalanceBudget`, `MobMemoryRules`, `AreaMemoryRules`, `EvolutionRules`, `EvolutionScenariosCore87` (still require individual behavior/dependency audit).
+- Yellow candidates: orchestration over SimCore contracts/adapters, e.g. `HermesCore87`, `EvolutionTactics`, `HermesSpatialGrid`, `SquadCommander`, `NemesisTactics`, `CompanionTactics`, `HermesEcosystem*`.
+- Red/integration-heavy: lifecycle/event/persistence hooks and original game-facing integrations, e.g. `HermesEvents`, `MemoryPersistence`, `MemorySystemHooks`, `NPCMemoryIntegration`, `SleepPropagation`, `EnemyIntelligence`, `ThreatAssessment`, `DynamicSpawnSystem`.
+
+These are preliminary research buckets, not approved port selections. The separate existing patch/results bundle must still be recovered and audited.
