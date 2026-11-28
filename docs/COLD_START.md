@@ -393,3 +393,8 @@ Logger formatting candidate: `ItemManager_Logging_Lite_NewlineFix_v1_20261128.zi
 Next Java migration candidate is the mutation portion of `swapSlotsAcrossOwnersValidated`. A pure Java prototype was created and tested: 14 assertions PASS. It snapshots both records, clears prior bindings, and rebinds only itemId-validated records, preserving exact ItemRecord references and same-owner semantics. Prototype ZIP: `ItemManager_ValidatedSwapCore_JavaPrototype_v1_20261128.zip`. It is not integrated; D8/baksmali are unavailable here, and no APK build/runtime test was performed. Existing Smali remains authoritative. See the dated audit for details.
 
 Do not apply the earlier Transfer Core v6 candidate blindly: it was based on `EK ENB 3.0_src(7).zip` SHA `709ad2ebb722535ce730e5b0104181ea1d8b4003f6b5eb65455dc807f78d0d12`; current inspected archive is the newer SHA above.
+
+
+## Logger newline patch runtime regression — 2026-11-28
+
+NewlineFix v1 runtime correctly separated lines but regressed Lite filtering: `item_manager_debug_3.txt` was 1,123,032 bytes / 18,149 lines and contained 4,588 STATUS_VALUE_READ, 972 PHYSICAL_AUDIT and other verbose records. Transfer Core still passed: 10 ENTER / 10 SUCCESS, no failure or mismatch markers. Init log had no crash/fatal/exception markers; recurring bounty_solliga quest initialization errors remain unrelated. Corrected candidate is `ItemManager_Logging_Lite_NewlineFix_FilterPreserved_v2_20261128.zip`, SHA `b66cf974eb8d6e24aa7522e5cbe3623c8087888eaab9ce735956fca1ce2e2aac`; static checks only, runtime pending. See audit `docs/audits/ITEMMANAGER_LOGGER_NEWLINE_REGRESSION_2026-11-28.md`.
