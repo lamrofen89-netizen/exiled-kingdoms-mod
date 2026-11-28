@@ -276,3 +276,52 @@ The stateless formulas are a strong green extraction candidate. Entity classific
 
 ### Porting caution
 A green helper is only a candidate when its exact active inputs, time units, persistence behavior and caller semantics are established. Source-level isolation is not approval to transplant.
+
+
+## Fifth audit pass: Java + dex2 target and lifecycle seams
+
+### Confirmed target architecture (user clarification)
+Port Hermes directly into Java classes packaged in `smali_classes2` / `classes2.dex`. Original Smali is only a thin integration layer of narrow hooks. D8 migration is abandoned. This supersedes any reading of earlier “red” labels as “must implement in Smali”: red means direct transplant has broad dependencies, so extract behavior into Java Core and provide EK adapters.
+
+Feature audit checklist: pure algorithm; active EK dependencies; adapter contract; hook point; Java entry; dex2 packaging; standalone tests; in-game verification.
+
+### Source lifecycle and integration seams
+The source archive exposes the following intended lifecycle surfaces:
+- New game: `MemorySystemHooks.onNewGame()` resets runtime state; the SimCore session flow documents it alongside simulation initialization.
+- Load: `onLoadGame()` resets old runtime tables. The later SimCore workflow separately restores Hermes memory and adaptation.
+- Save: original game-facing `onSaveGame()` is a placeholder/no-op. A separate `MemoryPersistence.saveAreaMemory` exists; later SimCore's save workflow calls its equivalent `SaveLoad117.saveMemory` before adaptation, simulation and personal-memory metadata/main serialization.
+- Level lifecycle: `onLevelLoaded(areaId, gameData)` ticks area memory; `onLevelUnloaded(areaId)` leaves area memory persistent and transient squad knowledge to runtime cleanup.
+- Sleep/rest: `onPlayerSleep(gameData, hoursSlept)` is the propagation seam.
+- Confirmed damage: `recordDamage(observer, attackerId, amount)` validates hero identity/actor resolution and records observation.
+- Death: `recordDeath(npc)` routes memory and evolution records. The SimCore death flow invokes memory/evolution before the normal reward/loot flow continues.
+- Spawn: evolved replacement is chosen before creature assembly. The replacement copy preserves original faction, loot table, death actions/conditions and conversation; modifiers are applied on ordinary NPC construction and refreshed after memory restoration.
+
+### Memory persistence protocol (source-level)
+- Existing GameVariables, no separate save file.
+- Bounded snapshot: area memory, faction memory, evolution progress.
+- JSON maximum 65,536 bytes; packed into integer variables `GL_ai_mem_b_N`, with length, CRC and version metadata.
+- Current area prioritized, remaining area/faction records sorted and bounded.
+- Restore clears runtime memory first; v3 validates length/CRC/version, legacy v1/v2 paths exist. Invalid optional memory must not abort main-save loading.
+- Loaded NPC dynamic modifiers are refreshed after restore.
+
+The later SimCore save/load workflow establishes ordering: save memory before adaptation/simulation/personal metadata and main encoding; restore memory after actors/items/tiles/queue/presentation, then adaptation and cleanup/effects/personal memory. Active Smali callsites and exact current-game ordering remain unverified.
+
+### Hook map (candidate seams; not yet matched to active Smali)
+| Event | Java entry candidate | Active Smali seam to find |
+|---|---|---|
+| New game | reset Hermes session | game/session creation |
+| Save | snapshot memory | save transaction before serialization |
+| Load | clear + restore memory | after game variables/session/NPC restoration |
+| Area load/unload | tick area memory / cleanup transient squad | level install/unload |
+| Rest | sleep propagation | rest/sleep action |
+| Hero damage | observation record | confirmed damage result |
+| NPC death | memory/evolution record | final death path |
+| Spawn | evolved spawn selection | spawn definition selection before assembly |
+| NPC construction | attach memory/apply modifiers | NPC assembly/constructor |
+| AI tick | memory/tactics decisions | brain update/decision loop |
+
+### Persistence wiring warning
+Do not infer that the original `MemoryPersistence` is wired simply because the class exists. Its old `onSaveGame` hook is explicitly empty; the later SimCore save/load workflow is what connects the snapshot operations. Verify real save/load callsites in active Smali before porting.
+
+### Next
+Continue source event-flow tracing and adapter contracts, then map candidate seams against a refreshed active Smali archive. The previously created Hermes patch/results bundle remains missing and must be recovered for comparison.
