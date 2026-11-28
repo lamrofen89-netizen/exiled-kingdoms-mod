@@ -66,3 +66,8 @@ User build gate: apply to exact baseline, assemble with Apktool M, then focused 
 8. save/load and transfer callers regression spot checks.
 
 Do not expand migration to other transaction primitives before this gate is accepted.
+
+
+## Build failure correction
+
+User-reported Apktool M build failed with `Invalid register: v16`. Root cause: `.locals 12` caused p4 to map to v16. Candidate v1 is superseded and must not be used. See the v2 correction audit.
