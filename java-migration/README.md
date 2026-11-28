@@ -32,3 +32,10 @@ User workflow preference: assistant performs Java compile/tests and static valid
 ## Locked handoff protocol
 
 Assistant completes all feasible source work, Java compile/tests, static Smali validation and patch packaging, and delivers only Type B ZIPs. User applies the ZIP to Apktool M, builds the APK, installs it, and performs all subsequent in-game testing. Those APK-build/game-test steps are the user's responsibility. Reports must distinguish assistant-verified checks from user-side build/runtime checks. If conversion/tooling cannot be verified, disclose that; do not present unverified artifacts as fully tested. Patches contain only changed/new files plus README and use the existing smali_classes2 root for new mod classes by default; no new DEX root without evidence.
+
+
+## IM-J4 prototype — validated cross-owner swap mutation (2026-11-28)
+
+Created `ItemManagerValidatedSwapCore` source/test prototype extracting the mutation semantics of `ItemStatusManager.swapSlotsAcrossOwnersValidated`: snapshot both records, clear both bindings, then rebind only records matching expected itemIds. Exact record references are preserved; same-owner swap/same-slot behavior is covered. Java compile and **14 assertions PASS**.
+
+Prototype archive: `ItemManager_ValidatedSwapCore_JavaPrototype_v1_20261128.zip`. This is not production-integrated. D8/baksmali unavailable in the assistant environment; no Java-to-Smali conversion, APK build, install or runtime test. Existing Smali remains authoritative. Next: verify the Java-to-Smali pipeline and DTO/facade compatibility before integration.
