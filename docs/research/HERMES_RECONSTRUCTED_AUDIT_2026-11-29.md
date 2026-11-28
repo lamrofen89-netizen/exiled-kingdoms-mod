@@ -372,3 +372,10 @@ The existing classes2 module framework handles lifecycle. Existing `MobBrain` br
 
 ### Status
 Source-level candidate callsites confirmed in the active archive; no code changed, no build or runtime test performed. Exact signatures/data available at each seam still need focused extraction and validation before any patch.
+
+
+## Eighth audit pass: confirmed-hit observation candidate
+
+In the current active Smali baseline, `Character.a(String,int,String)V` is the action-processing method. The `ATTACK` branch starts after actor/dead/destroy checks, and its successful-hit path around 7359-7377 computes missing-HP delta and invokes existing PassiveSchoolXP successful-hit callbacks. Local variables include a target ID (`v0` sourced from the int argument) and the computed hit/damage delta (`v13`), plus `receivedDamage` data when present.
+
+This is a strong candidate for Hermes confirmed-hit observation: resolve target ID to actor/NPC and record only after the success/damage branch, not at attack initiation. Exact target-ID/damage semantics and call flow still need validation by tracing the method's callers and data-flow; do not implement from this candidate alone. Avoid treating misses, blocked/no-damage attacks or unrelated skill branches as confirmed observations.
