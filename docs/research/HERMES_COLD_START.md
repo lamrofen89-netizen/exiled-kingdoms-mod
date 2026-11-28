@@ -48,3 +48,9 @@ Correction: `HermesDoctrineRules` and `MobMemoryRules` are yellow due to depende
 Arena summary heading is hard-coded as `2000-BATTLE` while actual TOTAL was 1,000. README still describes 10 scenarios/500 fights, while executable source has 40 scenarios.
 
 **Prior patch remains missing from this session:** must recover and audit it before concluding what Hermes work was already completed.
+
+## Test coverage map added
+
+The arena has dedicated blocks for doctrine, family combat styles, companion AI, boss phases/counters/evolution, core regressions, spatial tactics, squad commander/corpse discovery, Nemesis 3.0, evolution tactics, companion 3.0, Hermes Omega six stages, and Hermes Omega II. This is source-level regression coverage over fake/proxy game contracts, not proof of active-game hook behavior.
+
+Strong isolated candidates after dependency correction: `HermesTuningRules`, `EvolutionRules`, and generic-interface `AreaMemoryRules`. `HermesDoctrineRules` and `MobMemoryRules` are yellow. Large orchestration/tactics systems remain direct-port red.
