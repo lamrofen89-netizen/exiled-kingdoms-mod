@@ -1000,3 +1000,16 @@ The integrated candidate now combines the 17 changed Smali files from combined v
 User-built APK assembled and launched, but location transition/save crashes during ItemManager persistence capture with `NoSuchFieldError: CaptureWork.traceActive:Z`. Exact cause: Persistence accesses `traceActive:Z`, but the v12 DTO declared only data/candidates/ownerTokens. Hotfix ZIP `ItemManager_BundleA_v12_traceActive_FIELD_FIX_20261128.zip`, SHA-256 `271514739a5cb27bd40afb47ed9baea3ab0ae0edbc76e74ec017ca109eb85186`, replaces only `smali/net/fdgames/mod/ItemManagerPersistence$CaptureWork.smali` and adds `.field public traceActive:Z`. ZIP CRC PASS; all CaptureWork field references now declared. User must apply hotfix, rebuild, and retest location transition/save. No hotfix APK build/runtime confirmation yet. Audit: `audits/ITEMMANAGER_BUNDLE_A_V12_TRACEACTIVE_FIELD_RUNTIME_HOTFIX_2026-11-28.md`.
 
 Process gate added: future static candidate checks must cross-validate field references against declarations for changed/new DTO classes, in addition to registers, labels, invoke resolution and duplicate methods. The prior v12 static gate missed this runtime field mismatch.
+
+
+## Ground Loot level persistence candidate v1 — 2026-11-28
+
+Concrete regression: upgraded equipment dropped into Ground Loot loses its upgrade/status after leaving and returning to the location. Exact current source upload `EK ENB 3.0_src.zip`: SHA-256 `6c867ae6d95747346aa01798785e96d91b4603cfb6eed4decef8a340395ad237`; 5,010 ZIP entries; CRC passed. Bundle A v12 and traceActive hotfix are present.
+
+Static source confirms Ground Loot owner IDs are `CurrentLevel:Loot.uniqueID`; level JSON is serialized separately by `Serializer.f()`; global SaveGame captures ItemManager data in `ItemManagerSaveBridge.beforeSave()`; global LoadGame restores/binds through `afterLoad()`. Existing Persistence DTOs already carry identity/status fields.
+
+Candidate prepared: `GroundLoot_LevelPersistence_PATCH_candidate_v1_staticfix3.zip`, SHA-256 `b63f795924e3f82c9a3209242624081e85d627aef30af5a0fb354a43e89178b1`, README + 5 Smali files (new `GroundLootPersistence`, modified `GameLevelData`, `ItemStatusManager`, `ItemManagerSaveBridge`, `Serializer`). Design: location-local authoritative Ground Loot snapshot embedded in GameLevelData; scoped physical validation/merge only for current location; empty snapshot clears only current-location Ground Loot records; null field in old saves skips local restore for compatibility; nextInstanceId never decreases.
+
+Static checks: ZIP CRC PASS; register bounds PASS; duplicate labels 0; branch-target errors 0; exact net/fdgames method/field references 0 unresolved. No assembler/Apktool available and no APK build/install/runtime tests. This remains a candidate, not an accepted fix. User runtime tests are required for transitions, Save/Load, multiple Loot containers, pickup/no-resurrection, and Hero/Companion preservation.
+
+Audit: [Ground Loot Level Persistence Candidate v1](audits/GROUND_LOOT_LEVEL_PERSISTENCE_CANDIDATE_V1_2026-11-28.md).
