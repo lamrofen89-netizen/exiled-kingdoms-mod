@@ -1068,3 +1068,10 @@ Verified descriptors from this baseline:
 - transferSlotIfMatches remains public static synchronized with descriptor (Object; I; I; Object; I)Z. The existing monitor boundary can be retained while invoking the Java core.
 
 Integration preflight remains incomplete: D8/dx/r8 is not installed or discoverable in this analysis environment, and no Android build toolchain is present. No DEX integration or Smali edit was made. Do not treat a source-only candidate as installable. Next action: obtain/use D8, compile the core against exact descriptor stubs or game classes, then continue the single-method candidate and structural checks.
+
+
+## Transfer Core Smali candidate v1 — 2026-11-28
+
+Prepared changed-only patch candidate from the exact current baseline, translating the Java prototype semantics directly into Smali text (no D8/Java-to-DEX pipeline). Candidate: `ItemManagerTransferCore_Smali_JavaMigrationCandidate_v1_20261128.zip`, SHA-256 `7dcc71251189be704c5657b4e8e899e386f7eb9f1264eefefea75f4740c8053b`. Files: new `ItemManagerTransferCore.smali`, replacement of only synchronized `ItemStatusManager.transferSlotIfMatches`, README.
+
+Static gate: exact field/method descriptors verified against baseline; ZIP CRC PASS; changed/new labels, branch targets, register bounds and facade Core invoke descriptor/range checked; independent Python comparison of original transfer behavior vs Core model 20,000 randomized cases PASS (outcome/state/metadata/reference move). Existing physical resolver remains unchanged and is called by Core only after source checks and only for stale-destination proof, preserving conditional call order. Existing synchronized facade/monitor remains unchanged. No Smali assembler/Apktool build, APK install or runtime test performed. Candidate is static-only and awaits user Apktool M build + focused transfer tests. Detailed audit: `docs/audits/ITEMMANAGER_TRANSFER_CORE_SMALI_CANDIDATE_V1_2026-11-28.md`.
