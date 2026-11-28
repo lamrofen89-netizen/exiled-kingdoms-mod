@@ -63,3 +63,20 @@ Strong isolated candidates after dependency correction: `HermesTuningRules`, `Ev
 - `MobBalanceBudget`: stateless formula helpers are green extraction candidates; entity tier/classification inputs require an active-game adapter. Caps: HP 100/180/250%, offense .55/.95/1.25, defense remaining damage floor .35/.30/.25, attack-speed max 1.35/1.50/1.60, adapted elements 1/2.
 
 No transplant selection is approved. Recover the old patch and results before concluding prior work.
+
+
+## Fifth audit pass: target architecture and lifecycle map (2026-11-29)
+
+**Port target confirmed by user:** Hermes implementation should be Java directly, packaged in `smali_classes2` / `classes2.dex`. Original Smali is only thin, narrow hooks calling Java entry points. D8 migration is abandoned. Earlier “red” classification means direct transplant has broad dependencies, not that implementation must be Smali: extract Java Core and adapt game-facing contracts.
+
+Per-feature audit checklist: algorithm; EK dependency; adapter contract; Smali hook; Java entry; dex2 packaging; headless tests; in-game verification.
+
+Source lifecycle surfaces: new game reset; load reset + separate memory restore; save snapshot; level load tick/unload transient cleanup; sleep propagation; confirmed hero damage observation; NPC death memory/evolution; spawn replacement before NPC assembly; NPC modifiers on construction and after restore; AI tick/decision seam.
+
+Persistence source protocol: existing GameVariables; bounded JSON snapshot (areas/factions/evolution); 65,536-byte max; packed integer keys `GL_ai_mem_b_N` plus length/CRC/version; current area prioritized; v3 validation plus legacy v1/v2; invalid optional memory should not break main save; refresh loaded NPC modifiers after restore. Later SimCore save/load ordering connects these operations, but active Smali callsites are not yet verified.
+
+**Important gap:** original game-facing `MemorySystemHooks.onSaveGame` is a placeholder/no-op; the separate MemoryPersistence implementation is not proof of wiring. Verify actual save/load hooks and order in active Smali.
+
+Candidate hook seams: new-game/session creation; save before serialization; load after state/NPC restore; level install/unload; rest/sleep; confirmed damage; final NPC death; spawn definition before assembly; NPC construction; AI update. None have yet been matched to current active Smali.
+
+Next: continue source flow/adapter contract audit, then match seams to refreshed active Smali. Existing Hermes patch/results bundle remains missing and must be recovered/re-uploaded.
