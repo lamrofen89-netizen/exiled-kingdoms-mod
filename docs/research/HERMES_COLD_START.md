@@ -54,3 +54,12 @@ Arena summary heading is hard-coded as `2000-BATTLE` while actual TOTAL was 1,00
 The arena has dedicated blocks for doctrine, family combat styles, companion AI, boss phases/counters/evolution, core regressions, spatial tactics, squad commander/corpse discovery, Nemesis 3.0, evolution tactics, companion 3.0, Hermes Omega six stages, and Hermes Omega II. This is source-level regression coverage over fake/proxy game contracts, not proof of active-game hook behavior.
 
 Strong isolated candidates after dependency correction: `HermesTuningRules`, `EvolutionRules`, and generic-interface `AreaMemoryRules`. `HermesDoctrineRules` and `MobMemoryRules` are yellow. Large orchestration/tactics systems remain direct-port red.
+
+## Fourth audit pass: candidate APIs
+
+- `HermesTuningRules`: strongest parser/validator candidate. TSV/BOM/comments handling, duplicate/unknown key rejection, finite/range/integral validation, retreat cooldown-duration constraint; adapter owns legacy loading/cache timing.
+- `EvolutionRules`: pure generic algorithm boundary. 128-row catalog parser validation, ordered sequential chance selection, trigger thresholds and bounded event observations. Catalog/event persistence/spawn hook remain integration.
+- `AreaMemoryRules`: generic rumor/area algorithm. Casualty alert increase, observation confidence, rumor dedupe/replace weakest, decay, propagation confidence and awareness windows. Validate clock units and persistence against active game.
+- `MobBalanceBudget`: stateless formula helpers are green extraction candidates; entity tier/classification inputs require an active-game adapter. Caps: HP 100/180/250%, offense .55/.95/1.25, defense remaining damage floor .35/.30/.25, attack-speed max 1.35/1.50/1.60, adapted elements 1/2.
+
+No transplant selection is approved. Recover the old patch and results before concluding prior work.
