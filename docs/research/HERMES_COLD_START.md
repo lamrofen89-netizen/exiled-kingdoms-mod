@@ -1,0 +1,32 @@
+# Hermes research cold start
+
+Last updated: 2026-11-29.
+Status: reconstructed source/test audit started; implementation and active-mod integration have NOT started.
+
+## Start here
+
+1. Read `HERMES_RECONSTRUCTED_AUDIT_2026-11-29.md`.
+2. The local source archive audited is `EK_HERMES_OMEGA_SimCore.zip`, SHA-256:
+   `66dce390b5d0b122ee9c14ea94e9d5242004fcfcece352d70d4fce49eec55817`.
+3. The user reports an existing Hermes patch with accumulated results/data. That separate patch bundle is not currently mounted in this session and Hermes-specific searches did not find it in this repository. **Recover/re-upload and audit that patch before treating the reconstruction as complete.**
+4. Current verified arena run: 677 invariants passed, 0 failed; 400 simulated fights, 368 wins (92.0%), 0 timeouts, 39/39 families exercised. This is headless Java testing, not APK/game testing.
+5. README is stale: it describes 10 arena scenarios, but source currently has 40. The run's summary header also says “2000-BATTLE” despite TOTAL=400.
+6. Candidate APK build is not self-contained in this archive: required tooling, base skeleton APK, kit script and signing materials are absent.
+
+## Project constraints
+
+- Use Python for Smali/archive auditing.
+- Verify signatures against current active source; do not invent.
+- Prefer helper classes and narrow hooks.
+- Preserve existing game behavior.
+- Patch archives contain only changed/new files.
+- No D8 migration.
+- Research-only: no Hermes implementation or APK build has been started/claimed.
+- Label findings confirmed / interpretation / unresolved.
+
+## Next actions
+
+1. Recover and inspect the existing Hermes patch and its data/results.
+2. Compare patch contents with this SimCore archive and document provenance.
+3. Continue package/dependency classification and identify isolated portable modules.
+4. Compare selected candidate features against current active Smali/data only after the source baseline is refreshed.
