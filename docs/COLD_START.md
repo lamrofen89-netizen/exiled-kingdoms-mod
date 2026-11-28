@@ -1027,3 +1027,31 @@ Candidate v1 is **superseded**: the restore hook was absent from `Serializer.f(S
 ### Ground Loot level persistence v2 — primary runtime scenario PASS (2026-11-28)
 
 **User-confirmed:** upgraded equipment dropped on the ground retains its upgrade/status after travelling to another location and returning. Candidate v2's per-location restore hook in Serializer.f(String) is validated for this primary scenario. Patch: GroundLoot_LevelPersistence_PATCH_candidate_v2_transition_restore_FIX.zip, SHA-256 c95494e6ecfb186e8c1104b7d7d45c0a8c5aa730dea36ee9a0f935ed0ed7f091. Candidate v1 remains superseded. This runtime confirmation does not yet cover broader Save/Load, multiple containers, pickup/no-resurrection, or preservation of Hero/Companion records in separate scenarios. Audit: [v2 transition restore fix](audits/GROUND_LOOT_LEVEL_PERSISTENCE_CANDIDATE_V2_TRANSITION_FIX_2026-11-28.md).
+
+
+# COLD START UPDATE — 2026-11-28: ItemManager Java Transfer Core
+
+## Current exact Smali baseline
+User supplied `EK ENB 3.0_src.zip` for this continuation. SHA-256: `709ad2ebb722535ce730e5b0104181ea1d8b4003f6b5eb65455dc807f78d0d12`. ZIP has 5,011 entries; CRC passed; `smali_classes2/` exists with 24 entries. This exact archive is now the current baseline for further migration work. Do not silently reuse older source hashes.
+
+## Ground Loot Persistence workstream — CLOSED
+User confirmed tests 1–4 work without restarting the game: location transitions, multiple piles, pickup, and no resurrection scenarios were reported as correct. Full game restart makes Ground Loot piles disappear, which is original game behavior. Decision: do not implement persistent Ground Loot pile recreation. Ground Loot status persistence across location transitions remains accepted and closed.
+
+## Migration work started: strict transfer primitive
+Current source method selected: `ItemStatusManager.transferSlotIfMatches(Object,int,int,Object,int):boolean`. Python source scan found direct callers in GroundLootBridge, GroundLootPickupBridge, CompanionBagTransferBridge, HeroToCompanionTransferBridge, ContainerItemIdentityTransfer, ContainerToHeroTransferBridge, TakeAllIdentityTransfer, LostInventoryIdentityBridge (4 call sites), and DropIdentityDiagnostic.
+
+Java source-only prototype:
+- `ItemManagerTransferCore_JavaPrototype_20261128.zip`
+- SHA-256: `b6ab94e5a0b209638e35900619880aa90e66b341427199055bbef39854ec9228`
+- 13 assertions PASS.
+- Preserves source/destination null checks, source map/record/itemId validation, destination occupied policy, physical proof for stale destination replacement, source-preservation on failure, and same-record-reference transfer on success.
+- Owner resolution, physical probe, diagnostics, and Manager synchronization are intentionally left to Smali.
+- Prototype uses a minimal ItemStatusManager test stub. No D8 integration, Smali hook, APK build, install, or runtime test yet.
+
+Audit committed: `docs/audits/ITEMMANAGER_TRANSFER_CORE_JAVA_PROTOTYPE_2026-11-28.md`.
+
+## Immediate next task
+Prepare a bounded D8 integration candidate for `transferSlotIfMatches` only: compile the Java core against verified descriptors, add its DEX class in classes2, replace only the mutation logic in the existing synchronized Smali facade with a Java-core call, retain Owner resolution and diagnostics, and verify exact success/failure semantics plus static structural checks. Do not migrate other transaction primitives or broad caller behavior yet. User must build the APK and run focused runtime tests after the candidate is prepared.
+
+## Ground Loot runtime checkpoint
+User confirmed upgraded item/status persists after dropping Ground Loot, leaving the location, and returning. Candidate v2 is runtime-confirmed for that primary scenario. Full restart pile disappearance is expected game behavior, not a mod regression.
