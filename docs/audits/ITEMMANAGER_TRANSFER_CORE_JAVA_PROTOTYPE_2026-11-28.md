@@ -75,3 +75,12 @@ This is a source prototype only. It does not yet prove Java-to-DEX compatibility
 ## Next
 
 The next bounded task is to prepare a D8 integration candidate for this one primitive only: add the Java core into classes2, replace the mutation body inside the existing synchronized Smali facade with a call to the core, keep Owner resolution and diagnostics in Smali, then statically compare all success/failure semantics and build-gate the changed dex. No broad transaction rewrites yet.
+
+
+## Integration preflight update — 2026-11-28
+
+Exact baseline re-opened: SHA-256 `709ad2ebb722535ce730e5b0104181ea1d8b4003f6b5eb65455dc807f78d0d12`, 5,011 entries, CRC PASS. Prototype archive hash revalidated; source extracted and javac compiled; tests rerun: `PASS 13 assertions`.
+
+Real Smali descriptors confirmed: package-visible static `ItemStatusManager.owners: WeakHashMap`; inner `ItemRecord.itemId:I`, `instanceId:J`, `statuses:HashMap`; `ItemManagerPhysicalResolver.getPhysicalItemId(Object,int):I`. Existing facade is `public static synchronized transferSlotIfMatches(Object,int,int,Object,int):boolean`, so the existing Manager monitor can remain around the Java core call.
+
+**Toolchain blocker:** no `d8`, `dx`, or `r8.jar` was found in PATH or searched common system locations. No DEX was generated; no Smali integration edit was made. Therefore this is preflight only, not an integration candidate or installable patch. The next gate is to obtain/use D8, compile against exact descriptors, then validate DEX/class/member resolution and lock/diagnostic/success/failure semantics before creating a changed-only patch.
