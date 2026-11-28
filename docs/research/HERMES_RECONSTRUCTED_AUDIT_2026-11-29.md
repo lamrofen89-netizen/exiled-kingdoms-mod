@@ -203,3 +203,34 @@ The runner's summary label remains hard-coded as `2000-BATTLE BALANCE SUMMARY` e
 1. Obtain and audit the previously created Hermes patch/results/data bundle (still absent from this session's mounted files).
 2. Compare its content and test outputs against this source archive; identify what the patch already implemented and what prior results establish.
 3. Continue a feature-by-feature dependency and hook map. Do not choose a transplant solely based on the green/yellow/red labels.
+
+
+## Third audit pass: test coverage map
+
+The headless arena is not a single opaque test. The source contains dedicated regression blocks:
+- `testBlock1Doctrines`: doctrine/profile inference, faction/area memory synchronization, coordinated flank and guard behavior.
+- `testBlock2FamilyCombatStyles`: family combat styles and tactical behavior (Phalanx rotation, ally prioritization, backline healing, ambusher web/leap, skirmisher disengage).
+- `testBlock3Companions2`: skill windup detection, companion responses, Griss taunt, Hirge skill selection, hazard movement/dodge.
+- `testBlock4BossPhasesCombosAndEvolution`: boss phases/cooldowns/logging, counter anti-duplication, squad synergy, evolution triggers.
+- `testCoreRegressions`: boss caps, null safety, enemy/companion relationship regressions, counter throttle, state initialization, damage edge cases.
+- `testApexPillar1Spatial`: actual line-of-fire-breaking cover, trap avoidance, doorway geometry, spread spots.
+- `testApexPillar2CommanderAndCorpses`: HOLD_CHOKE, SCATTER_AOE, split/press, feigned retreat, honest corpse discovery.
+- `testApexPillar3Nemesis3`: persistent combat styles, counters, archetype selection, escort scaling, localization.
+- `testApexPillar4Evolution2`: mutation flags, stealth detection radii, faction propagation, anti-summon counter.
+- `testApexPillar5Companions3`: shield arc, cover, flank warning, anti-spam and Nemesis warning.
+- `testHermesOmegaAll6Stages`: family registry, mutations, champions, boss phase scripts, 210 tactical scenarios, companion tandem matrices, room-noise ecosystem relay.
+- `testHermesOmegaII`: expanded family archetypes, mutation branches/synergies, elite-boss registry/scripts, phase IV, tactical scenario categories, crisis tandems and summon profiles.
+
+This is meaningful **source-level regression coverage**. However, the test harness uses proxy/fake actor, map, state and game contracts. Its assertions validate SimCore behavior against those contracts; they do not establish that the same hook/state conditions occur in the active EK runtime.
+
+## Current strongest isolated candidates (refined)
+- `HermesTuningRules`: typed configuration validation; Java-only.
+- `EvolutionRules`: generic catalog/selection/variant interfaces and ordered replacement/observation algorithms; Java-only.
+- `AreaMemoryRules`: generic rumor/state/squad interfaces and aggregation/decay/propagation logic; Java-only algorithmic boundary.
+- `MobBalanceBudget`: inspect separately for exact dependencies and behavior before green classification.
+- `HermesDoctrineRules`: yellow due to persisted memory and encounter/skill dependencies.
+- `MobMemoryRules`: yellow due to MobMemory/MobWorld dependencies.
+- Large orchestration/tactics modules: direct-port red; investigate extraction/adaptation of specific algorithms only.
+
+## Scenario test interpretation
+The 1,000-battle run produced the following notable lower win-rate signals: NightWerewolves 52%, GoblinWarchief champion 40%, RobotOverload+Golems 40%, WolfPack 68%, VampireLord+Ghosts 76%, 4 Elementals 80%, SewerHorror 84%, DoorChoke Soldiers 88%, BossChamp+Guards 88%, Archlich Phase4 96%, BloodMoonGap10 96%. These rates are simulator-specific and must not be treated as live-game balance outcomes.
