@@ -1,0 +1,110 @@
+# Hermes SimCore reconstructed audit — 2026-11-29
+
+## Scope and recovered artifacts
+
+This audit reconstructs the Hermes research after a lost conversation. It is based only on the artifacts currently available in the working environment and repository search.
+
+Available local archive:
+- `EK_HERMES_OMEGA_SimCore.zip`
+- Size: 3,340,213 bytes
+- SHA-256: `66dce390b5d0b122ee9c14ea94e9d5242004fcfcece352d70d4fce49eec55817`
+- 1,542 archive entries; 1,525 Java files; 0 Smali files.
+- Main source tree: `source/`; tools: `tools/`; includes `ASSET_MANIFEST.json`, `build.sh`.
+
+**Important limitation:** the separate previously-created Hermes patch/artifact bundle referred to by the project owner is not currently mounted in this session and was not found by the Hermes-specific repository searches. Do not treat this audit as a replacement for auditing that patch. When it is re-uploaded, compare its files, data, changes, test claims and outputs against this source archive before making decisions.
+
+## Reproducible test performed in this session
+
+The included headless arena was compiled and run directly:
+1. Extracted all `source/net/fdgames/SimCore/*.java` and `tools/ai_arena/AiBattleArena.java`.
+2. Compiled SimCore using `javac --release 8 -encoding UTF-8`.
+3. Compiled the arena against the SimCore classes.
+4. Executed `AiBattleArena 10`.
+
+Environment: OpenJDK 21.0.12.1, using Java 8 target compatibility.
+
+Results:
+- Part A invariants: **677 passed, 0 failed**.
+- Part B: **400 simulated battles**, **368 wins (92.0%)**, **0 timeouts**.
+- **39/39 enemy families** exercised.
+- Compilation and execution completed successfully.
+- Full raw output was saved locally as `hermes_arena_audit_10runs.txt` during this session.
+
+This is a headless SimCore test, not an APK build or in-game runtime test.
+
+## Scenario signals from 10 seeds per scenario
+
+The arena is currently 40 scenarios, not 10. Selected lower win-rate scenarios in this run:
+- RobotOverload + Golems: 30%.
+- GoblinWarchief champion: 40%.
+- NightWerewolves: 40%.
+- WolfPack: 70%.
+- 4 Elementals (Chaos): 70%.
+- Soldiers (DoorChoke): 80%.
+- VampireLord + Ghosts: 80%.
+- Archlich Phase 4: 90%.
+- Sewer Horror (Traps): 90%.
+- Stealth Rogue solo vs Paranoid Bandits: 90%.
+
+These percentages are test-scenario outcomes, not direct difficulty/balance ratings: party composition, scenario assumptions, seeded behavior and test adapters affect them. Treat low rates as targets for further investigation, not automatic balance defects.
+
+## Stale or inconsistent test documentation
+
+The current `tools/ai_arena/README.md` describes 10 scenarios and 500 battles for 50 runs. The actual included `AiBattleArena.java` runs 40 scenarios, and with 10 runs the output reports 400 battles. The README is stale relative to the executable source.
+
+The runner's final summary label also prints `2000-BATTLE BALANCE SUMMARY` for a 400-battle run. The numeric TOTAL is correct for the executed run, but this heading is misleading/hard-coded and should be corrected in a later test-tooling cleanup.
+
+## Archive/build packaging caveats
+
+The archive's `build.sh` delegates to `tools/build_simcore_candidate.py`. That script references files not present in this archive:
+- `tooling/javac`
+- `tooling/javap`
+- `base/base_skeleton_1159.apk`
+- `kit/ekmod.py`
+- signing keystore material
+
+Therefore the included candidate APK build is not reproducible from this archive alone. The standalone arena test is reproducible from the included SimCore Java sources and test harness, and was verified here.
+
+## Architecture inventory (first pass)
+
+Java source count by package:
+- `net/fdgames/SimCore`: 881
+- `net/fdgames/UI`: 93
+- `net/fdgames/GameBridge`: 80
+- `net/fdgames/Rules`: 78
+- `net/fdgames/UI/Windows`: 60
+- `net/fdgames/GameWorld`: 39
+- `net/fdgames/Helpers`: 35
+- `net/fdgames/UI/MainMenu`: 32
+- `net/fdgames/assets`: 27
+- `net/fdgames/AI/memory`: 19
+- Remaining packages are smaller.
+
+Import counts across Java files (counted per import statement):
+- Internal `net.fdgames`: 2,608
+- LibGDX: 1,633
+- Java/JDK: 1,116
+- Other: 54
+- Android: 48
+
+This confirms that the archive is a large hybridized SimCore tree, not a small standalone Hermes library. A later portability audit must distinguish isolated SimCore rules from game-facing adapters and Android/LibGDX-bound code.
+
+## Initial research priorities
+
+1. Audit the existing patch and prior test/data artifacts (pending re-upload or recovery).
+2. Establish source-to-active-mod provenance: which classes are genuinely new, copied, generated, or adapted.
+3. Map pure-Java SimCore modules versus LibGDX/Android/game dependencies.
+4. Identify Hermes entry points, bootstrap/service-provider mechanics, persistence boundaries, and hook/adapters.
+5. Reconcile the 40-scenario arena and README/test report.
+6. Build a compatibility matrix against the current active Smali and data archive before proposing porting.
+7. No integration, APK patch, or code migration is authorized by this research report.
+
+## Confidence labels
+
+- **Confirmed:** archive inventory, test compilation, 677 invariant results, 400-battle run, scenario outputs, packaging gaps, stale README mismatch.
+- **Interpretation:** scenario win rates can help identify candidate cases for investigation but are not by themselves balance verdicts.
+- **Unresolved:** the separate existing Hermes patch and its accumulated results/data; exact patch provenance and prior selection/rejection decisions; active-mod compatibility of individual Hermes systems.
+
+## Raw run
+
+The session's raw console output is preserved locally as `hermes_arena_audit_10runs.txt` (not yet committed as a repository artifact).
