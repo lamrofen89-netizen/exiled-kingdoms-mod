@@ -93,3 +93,15 @@ Current `EK ENB 3.0_src.zip` has confirmed lifecycle hooks through `smali_classe
 - Level loaded at GameLevel.smali:1497.
 
 Module callbacks support initialize, new-game, before-save, after-load, level-loaded and frame. ModContext only exposes logging/error, not game state. Use this framework for lifecycle, but direct narrow Smali hooks are still needed for combat damage/death, spawn, NPC construction and AI decisions. Java-to-dex conversion pipeline remains unresolved; existing classes2 cross-dex references are precedent, not proof of compiler/toolchain. No D8 plan.
+
+
+## Seventh audit pass: active AI/death/spawn seams
+
+- Existing AI bridge: `MobBrain.smali`, called from `PatrollerAI.a(I)V` (AI update) and `PatrollerAI.a(AI$NPCState)V` (state transition). Hooks: aggro, combat tick (boolean may short-circuit vanilla), attack, target-lost, idle tick (boolean may short-circuit). Currently used partly for Fury PassiveSchoolXP; placeholder callbacks exist.
+- Death candidate: `MapActor.a(ActorState)V` sets state, invokes `W()`, then has existing DEAD+NPC hook for Fury death observation. Potential Hermes event seam; ensure duplicate guard.
+- Regular spawn candidate: `MonsterSpawn.y()V`, Spawn copy around line 1233 and NPC constructor at 1344.
+- Separate construction path in same method at 1505 must be classified.
+- Follower restore: `GameLevelData.m()V` NPC constructor at 3488, not ordinary evolution spawn.
+- Summon: `SkillActions.a(Character,String,int,int)V` NPC constructor at 1318, not ordinary map spawn.
+
+Avoid a global NPC(Spawn) replacement hook: current constructor callsites are these distinct spawn/restore/summon flows. Apply evolution only to intended ordinary spawner path. Source callsites are confirmed; no patch/build/runtime test performed.
