@@ -234,3 +234,45 @@ This is meaningful **source-level regression coverage**. However, the test harne
 
 ## Scenario test interpretation
 The 1,000-battle run produced the following notable lower win-rate signals: NightWerewolves 52%, GoblinWarchief champion 40%, RobotOverload+Golems 40%, WolfPack 68%, VampireLord+Ghosts 76%, 4 Elementals 80%, SewerHorror 84%, DoorChoke Soldiers 88%, BossChamp+Guards 88%, Archlich Phase4 96%, BloodMoonGap10 96%. These rates are simulator-specific and must not be treated as live-game balance outcomes.
+
+
+## Fourth audit pass: exact candidate contracts and algorithm behavior
+
+### HermesTuningRules — strongest isolated parser/validator candidate
+Observed API:
+- `defaults(schema)`: creates ordered key/value defaults from schema first elements.
+- `parse(text, schema)`: BOM removal; blank/comment skip; tab-delimited two-column rows; unknown/duplicate keys rejected; float parse; NaN/infinity/range rejected; designated integral settings reject fractional values; validates retreat cooldown >= retreat duration.
+- Legacy file loading and cache timing are deliberately outside this class (adapter responsibility).
+Dependency: Java collections only. This is the clearest green candidate for a small Java helper if selected.
+
+### EvolutionRules — isolated rule boundary, not a complete evolution feature
+Observed API:
+- `parse(text, catalog)`: max 128 rows; five TSV columns; unique base:variant pair; catalog existence; same-faction restriction; disallows self-variant, boss/miniboss variant and variants with conversation; chance 0..1; boost 0..2.
+- `select(faction, base, rng, world)`: iterates available unlocked variants in list order, tests each with chance × scale capped at 1, returns first passing variant; otherwise null. This is ordered sequential probability, not a normalized weighted roll.
+- `required(trigger)`: maps trigger names to thresholds.
+- `observe(...)`: suppresses duplicate same-time observations; bounds last-observed map; counts melee/ranged styles and emits dominant-style trigger at 20+ observations and >80%.
+Dependency: Java standard collections and generic interfaces. Green for the algorithm/API; active catalog, event persistence and spawn hooks remain adapter/integration work.
+
+### AreaMemoryRules — generic state/rumor algorithm
+Observed API:
+- `update`: expires rumors, adds casualty delta to area casualties and alert (+0.1 per casualty capped 1), updates sighting, adds observations at confidence >=0.3, sets doctrine when squad threat >0.7.
+- `add`: merges similar rumors by confidence upgrade; otherwise bounded retention and replaces the weakest rumor when full.
+- `tick`: alert decay after 12 game-hours since sighting; rumor expiration/decay; resets doctrine to standard below alert 0.2.
+- `propagation`: creates degraded copies of rumors at confidence >=0.4 and marked propagatable.
+- `aware`: alert >=0.2 and sighting less than 24 game-hours old.
+- `validDoctrine`: defensive/cautious/investigate/aggressive; fallback standard.
+The algorithms are generic, but their semantics and time units must be validated against active game clock and memory records before porting.
+
+### MobBalanceBudget — extractable formulas, entity adapter required
+Stateless formulas:
+- difficulty mapping; threat HP and damage bonuses; hero-power/creature-level gap steps; WorldAnswer HP/damage additions.
+Entity-dependent cap helpers read mob tier/champion/nemesis/affix:
+- HP additive caps: ordinary 100%, veteran/elite 180%, champion/nemesis/boss 250%.
+- offense additive caps: 0.55 / 0.95 / 1.25.
+- defense floors: 0.35 / 0.30 / 0.25 remaining damage fraction.
+- attack-speed bounds: 0.50 minimum; maximum 1.35 / 1.50 / 1.60.
+- adapted-element cap: 1 ordinary/veteran; 2 champion/nemesis/boss.
+The stateless formulas are a strong green extraction candidate. Entity classification methods are yellow and should be implemented through an adapter over active mob fields, not by copying SimCore state classes.
+
+### Porting caution
+A green helper is only a candidate when its exact active inputs, time units, persistence behavior and caller semantics are established. Source-level isolation is not approval to transplant.
