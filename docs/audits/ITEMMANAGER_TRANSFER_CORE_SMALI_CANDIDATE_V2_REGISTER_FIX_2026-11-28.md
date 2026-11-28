@@ -50,3 +50,8 @@ No Smali assembler or Apktool assembly was run. No APK build, installation, or r
 4. Exercise source-validation failures and stale destination physical-proof positive/negative cases; capture corresponding Core markers.
 5. Check InstanceId, Forge status, source preservation on failure, same-owner/separate-owner routes, and save/load regression spot checks.
 
+
+
+## Runtime VerifyError correction
+
+User runtime crash: `VerifyError` in `ItemStatusManager.transferSlotIfMatches`, message `copy-reference v0<-v2 type=Integer`. Candidate v2 restored the source-record reference from v2 after v2 had been reused as an integer source-slot argument. v2 is superseded; see the v3 correction audit.
