@@ -342,3 +342,33 @@ The active `EK ENB 3.0_src.zip` confirms existing classes2 framework lifecycle h
 **Integration conclusion:** use this framework for lifecycle/bootstrap and periodic maintenance; additional narrow Smali hooks remain necessary for damage, death, spawn replacement, NPC assembly and AI decision/update seams.
 
 Java-to-dex toolchain is still unresolved: cross-dex helper calls are proven in current source, but conversion commands/tool versions are not established. Do not infer D8 availability or reintroduce D8 migration.
+
+
+## Seventh audit pass: active Smali hook candidates for AI, death and spawn
+
+### AI hook bridge already present
+The current active baseline has `net/fdgames/mod/MobBrain.smali`, called from `PatrollerAI`'s main update/state-transition method (`a(I)V` and `a(AI$NPCState)V`). Existing callbacks:
+- `onAggro(NPC,int)` at PatrollerAI state transition.
+- `onCombatTick(NPC)` in combat loop, boolean can short-circuit vanilla AI.
+- `onAttack(NPC,int)` immediately before attack/attack action branches.
+- `onTargetLost(NPC)` at target-loss transitions.
+- `onIdleTick(NPC)` in idle branch, boolean can short-circuit.
+
+The existing bridge currently routes aggro/target-loss to PassiveSchoolXP (Fury); other methods are placeholders or return false. This is an existing integration seam, but callbacks must not casually return true because that suppresses the original AI flow.
+
+### Death-state hook candidate
+`MapActor.smali`, method `a(ActorState)V`, writes actor state and calls `W()`. The current mod already checks for state `DEAD` and NPC type, then calls `PassiveSchoolXP.onFuryNpcDeathObserved(NPC)`. Hermes memory/evolution death observation can be attached at this confirmed final-state seam, with duplicate-death protection in Java. Active behavior semantics and timing should be rechecked before implementation.
+
+### Spawn/NPC assembly candidates
+- Regular map spawn path: `MonsterSpawn.smali`, method `y()V`, constructs a copied `Rules.Spawn` around line 1233, then NPC at 1344. This is a candidate replacement seam before NPC constructor, after map-spawner-specific fields are applied to the spawn copy.
+- Another NPC construction in the same `MonsterSpawn.y()V` at 1505 is a separate path; must classify before enabling evolution replacement.
+- Saved follower restoration: `GameLevelData.m()V` constructs NPC at 3488 from follower serialized data; should not be treated as ordinary spawn replacement.
+- Summon/skill creation: `Rules/SkillActions.a(Character,String,int,int)V` constructs NPC at 1318; should not automatically enter ordinary evolved-spawn selection.
+
+All constructor callsites in the inspected baseline: MonsterSpawn.y() (2), GameLevelData.m() (follower restore), SkillActions.a(...) (summon). This suggests spawn replacement should be applied only to the intended ordinary map-spawner path, not globally to `NPC(Spawn)`.
+
+### Integration design implication
+The existing classes2 module framework handles lifecycle. Existing `MobBrain` bridge handles AI decision points. `MapActor` death-state seam and `MonsterSpawn` ordinary spawn seam are separate narrow hooks. Java Hermes can expose static entry points, with Smali forwarding only validated event payloads; use adapters for game objects and keep per-NPC state in Java-owned weak/identity structures unless persistence requires stable IDs.
+
+### Status
+Source-level candidate callsites confirmed in the active archive; no code changed, no build or runtime test performed. Exact signatures/data available at each seam still need focused extraction and validation before any patch.
