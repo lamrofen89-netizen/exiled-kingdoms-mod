@@ -1093,3 +1093,16 @@ Candidate v2:
 - Added unique execution markers directly inside Core through existing ItemStatusDebugLog: `[IM_TRANSFER_CORE_V2] ENTER`, `SUCCESS`, and categorized `FAIL_*`. Seeing ENTER in the runtime log proves the new Core entry point executed for that transfer attempt.
 
 Python static validation: ZIP CRC PASS; exactly 3 entries/no duplicates; method-only overlay check PASS; register/local boundary check PASS; Core markers present. No Smali assembler, Apktool assembly, APK build/install, or runtime test has been performed for v2. User should build this candidate and run focused transfer checks. v1 must not be used.
+
+
+## Transfer Core v2 VerifyError and v3 correction — 2026-11-28
+
+User runtime report for candidate v2: game startup crashed with `java.lang.VerifyError` in `ItemStatusManager.transferSlotIfMatches`, verifier message `copy-reference v0<-v2 type=Integer`. Exact defect: v2 reused v2 as the integer source-slot argument in the Core invoke, then attempted `move-object v0, v2` to restore the source-record snapshot. v2 was therefore an integer at that point, not the ItemRecord reference.
+
+Candidate v3 prepared:
+- `ItemManagerTransferCore_Smali_JavaMigrationCandidate_v3_VerifyErrorFix_20261128.zip`
+- SHA-256: `92b477c2cbe5a7425aaa02ab35da060154327e35dfc90c56baa1fe82cb52bac3`
+- Exactly 3 entries: replacement `ItemStatusManager.smali`, Core in `smali_classes2`, README.
+- Saves the diagnostic source-record snapshot in v6 before contiguous Core argument setup, and restores it from v6 after Core invocation. v6 is subsequently reused for diagnostic strings.
+
+Static checks: ZIP CRC PASS; 3 entries/no duplicates; method locals=11; explicit registers remain v0..v10; branch targets resolved; snapshot save occurs before Core invoke; restoration reads v6; erroneous `move-object v0,v2` removed; Core remains in DEX2; unique runtime markers remain present. No assembler, Apktool build, APK install, or runtime validation performed. v2 is superseded; use v3 only.
