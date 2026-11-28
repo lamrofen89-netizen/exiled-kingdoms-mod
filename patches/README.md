@@ -278,3 +278,14 @@ These are the hashes of the current cumulative source, not claims that every his
 The patch ZIPs were supplied by the project owner in the current conversation; GitHub does not host their binaries here. See [Camera subsystem status and continuation plan](../docs/camera/README.md) for hashes, current source inventory, and the open camera/render visibility task.
 
 **Current inspected source (2026-11-26):** `smali.zip`, SHA-256 `667667ee2147d11895c771d87472844435d4bf0f0ea0216c164738796c4f77ad`; 4,979 entries; 4,761 Smali files; CRC/read validation passed. This is the latest inspected source for camera work, not a general claim that every subsystem has been re-audited.
+
+
+## ItemManager Lite Logger Newline Fix v1 — 2026-11-28
+
+| Patch | Status | Notes |
+|---|---|---|
+| `ItemManager_Logging_Lite_NewlineFix_v1_20261128.zip` | Prepared candidate; static validation only; runtime pending | Logger-only formatting fix. [Patch notes](ItemManager_Logging_Lite_NewlineFix_v1.md) |
+
+- ZIP SHA-256: `b7bf9483a576eb5f887dc3476caa84850772a7e1fde9bdb83e60cc6e87243fcf`.
+- Base archive SHA-256: `76aabc415d62fedff6bd085afd68192f2b1f694719166788318d9d798d3f77fc`.
+- Only `ItemStatusDebugLog.smali` is replaced; Transfer Core/ItemManager mutation logic is unchanged.
