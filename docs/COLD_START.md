@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-27  
+**Last updated:** 2026-11-28  
 **Current audit source:** `EK ENB 3.0_src(5).zip` (2026-11-27; ItemManager Java migration research)
 **Source SHA-256:** `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`
 **Archive:** 5,004 ZIP entries; 4,781 Smali files; ZIP CRC passed. This is the exact source inspected for the latest transfer/lock/lifecycle audits; it should not be described as byte-identical to the prior `smali.zip` baseline.
@@ -1075,3 +1075,21 @@ Integration preflight remains incomplete: D8/dx/r8 is not installed or discovera
 Prepared changed-only patch candidate from the exact current baseline, translating the Java prototype semantics directly into Smali text (no D8/Java-to-DEX pipeline). Candidate: `ItemManagerTransferCore_Smali_JavaMigrationCandidate_v1_20261128.zip`, SHA-256 `7dcc71251189be704c5657b4e8e899e386f7eb9f1264eefefea75f4740c8053b`. Files: new `ItemManagerTransferCore.smali`, replacement of only synchronized `ItemStatusManager.transferSlotIfMatches`, README.
 
 Static gate: exact field/method descriptors verified against baseline; ZIP CRC PASS; changed/new labels, branch targets, register bounds and facade Core invoke descriptor/range checked; independent Python comparison of original transfer behavior vs Core model 20,000 randomized cases PASS (outcome/state/metadata/reference move). Existing physical resolver remains unchanged and is called by Core only after source checks and only for stale-destination proof, preserving conditional call order. Existing synchronized facade/monitor remains unchanged. No Smali assembler/Apktool build, APK install or runtime test performed. Candidate is static-only and awaits user Apktool M build + focused transfer tests. Detailed audit: `docs/audits/ITEMMANAGER_TRANSFER_CORE_SMALI_CANDIDATE_V1_2026-11-28.md`.
+
+
+## Transfer Core Smali candidate v1 build failure and v2 correction — 2026-11-28
+
+User attempted Apktool M build of v1 and reported:
+`Invalid register: v16. Must be between v0 and v15, inclusive.` in `ItemStatusManager.smali`.
+
+Root cause: facade declared `.locals 12`; with five parameter registers, p4 mapped to v16, which is not encodable in the affected instruction/register format. This was a static candidate defect; v1 is superseded.
+
+Candidate v2:
+- `ItemManagerTransferCore_Smali_JavaMigrationCandidate_v2_20261128.zip`
+- SHA-256: `78456c42d07629209a7c28bef9d103c241fbd8307ef2562adb41d2933e50c3a8`
+- Changed-only entries: `smali/net/fdgames/mod/ItemStatusManager.smali`, `smali_classes2/net/fdgames/mod/ItemManagerTransferCore.smali`, `README.md`.
+- Facade locals reduced to 11, so p4 maps to v15. Source-record snapshot is retained in v0 only after Core invocation, when the owners map register is no longer needed.
+- New Core is deliberately placed in classes2.dex.
+- Added unique execution markers directly inside Core through existing ItemStatusDebugLog: `[IM_TRANSFER_CORE_V2] ENTER`, `SUCCESS`, and categorized `FAIL_*`. Seeing ENTER in the runtime log proves the new Core entry point executed for that transfer attempt.
+
+Python static validation: ZIP CRC PASS; exactly 3 entries/no duplicates; method-only overlay check PASS; register/local boundary check PASS; Core markers present. No Smali assembler, Apktool assembly, APK build/install, or runtime test has been performed for v2. User should build this candidate and run focused transfer checks. v1 must not be used.
