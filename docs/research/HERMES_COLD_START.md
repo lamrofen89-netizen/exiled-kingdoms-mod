@@ -458,3 +458,12 @@ Archive-wide Python scan confirms 4 direct NPC constructors: MonsterSpawn.y() pr
 ## Pass 55: inactive roster IDs are not live actor IDs
 
 Party.companions stores NPC objects; nonactive roster entries can retain old area-local uniqueIDs and are not current-level actors. GameLevelData.m() active-companion relocation moves Party.c() object to Player, clears spawner link and GameObject.o() assigns fresh current-level ID before init/register. Hermes must separate persistent companion profile/roster from live actor binding; exclude inactive roster from current-level ID indexes and rebind on activation. No patch/build/game test.
+
+
+## Pass 56: lifecycle identity synthesis and verification matrix
+
+Architecture: Persistent Profile (logical identity/evolution/origin/death history) separate from Party/world membership (roster/active companion/follower snapshot/hidden/summon) separate from Runtime Actor Binding (area + runtime ID + lifecycle generation).
+
+Origin classes: MARKER_BOUND, EVENT_CHILD, SUMMON, PARTY_RECONSTRUCTED, ACTIVE_COMPANION_RELOCATED, JSON_RESTORED; STATIC_NPC separate hierarchy. Events: SPAWNED, OBSERVED, DEATH, RECOVERED, MARKER_CONDITION_REMOVED, AREA_RESET, LEVEL_STATE_EXPIRED, PARTY_HIDDEN, PARTY_RESTORED, STOP_FOLLOWING, SUMMON_DISMISSED, PARTY_DISBANDED, RUNTIME_ID_REALLOCATED. Never collapse removal/suppression/reset/dismiss/disband/death.
+
+Required test matrix: same-area save/load rebind; area transition; expired level reset; unique_tag death flag separate; follower conversion/reconstruction preserves Hermes origin; downed follower captured before vanilla cleanup; active companion re-ID; hide/unhide; DisbandAll membership vs roster; summon expiry; event-child; duplicate ID repair; same spawn_id roster collision; empty-tag marker reset risk; follower reconstruction loses unique_tag. These are test-plan items, not game results. Synthetic tests cover policy/invariants; random tag/marker activation/save-load behavior needs in-game verification. No patch/build/runtime test.
