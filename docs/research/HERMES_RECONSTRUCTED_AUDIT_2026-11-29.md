@@ -1694,3 +1694,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Since the root survives normal transitions (pass88/99), the cadence is global to the current HERMES session/root, not per-area. Leaving a high-alert area shortly after a decay tick and entering another area can delay that area's first natural decay until the prior 30-unit window expires. Area alert itself is area-persistent; this is a cooldown scheduling effect, not alert data contamination.
 - WorldSleep has a separate `onWorldSleep(hours,now)` path that iterates all stored areas and cools quiet distant areas; this does not reset nextDecayAt.
 - Whether global cadence is intended for GC/performance throttling or decay fairness is unclear from source. Required test: area A tick at t=0, transition to B with alert and at t=10/29/30; verify desired decay cadence. If per-area semantics intended, store next-decay timestamp per area or reset timer on CurrentLevel change. Source audit only; no patch/build/game test.
+
+
+### 108. Exact actor-ID cooldown durations in HermesEcosystemExtended
+
+- `scarScanAt`: 4 game-time units before a scan; after discovering a scar, the actor gets 18 units. Key is observer runtime ID. Reused ID in a new area can suppress scar scan for the remainder of that cooldown; old scars themselves are fixed-ring entries with 45-unit expiry.
+- `rallyCallAt`: 10 units keyed by survivor runtime ID. Reused ID can suppress a new area's survivor rally call.
+- `ambushStageAt`: 14 units keyed by guard runtime ID. Reused ID can suppress doorway-ambush staging in a new area.
+- All three tables are capped by clearing wholesale once size >128, but this is not an area reset. Game time is continuous, so cooldowns do not automatically invalidate on transition. Source audit only; no patch/build/game test.
