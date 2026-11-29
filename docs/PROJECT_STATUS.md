@@ -1,3 +1,16 @@
+# CURRENT CHECKPOINT — 2026-11-30 (Quiet logging accepted; restore fallback audit)
+
+- Latest user source `EK ENB 3.0_src.zip`: SHA-256 `2490d16f53463284a9688dda85259d3f4c56a3467b73264b825474d08c39327c`; 5,018 ZIP entries / 4,795 Smali files; ZIP integrity PASS.
+- User confirmed ItemManager inventory performance is now fast after Quiet Default Logging v2. Keep detailed logging disabled by default.
+- Logs #5: sampled Transfer Core V2 operations SUCCESS; Forge sample capture/read/upgrade/readback succeeded, level 0→1. No new runtime failure identified.
+- Create/Replace Core static review: same-item reuse preserves exact record/IID/status; create-enabled missing/mismatch allocates a new shared IID and replaces; read-only missing/mismatch returns null. No core logic defect found in this pass.
+- IMJ5 diagnostic debt: BYPASS_EMPTY_ITEM marker is emitted at method entry (not a true empty-item branch); legacy CREATE marker conflates create and replace; OWNER_MAP_CREATE is a pre-allocation marker, not postcondition.
+- Static risk: null/unknown-version ItemManager persistence restore does not clear existing records or reset nextInstanceId, so stale state can survive loading a save without compatible sidecar data in the same process. Candidate `ItemManager_LegacyRestore_Reset_v1.zip` prepared (one Smali file + README); ZIP integrity PASS. No assembler/APK/runtime validation.
+- Audit: `docs/audits/ITEMMANAGER_RESTORE_FALLBACK_AND_IMJ5_REVIEW_2026-11-30.md`.
+- Next: focused legacy/unknown restore reset runtime check if a suitable save exists; otherwise continue static persistence/OwnerRegistry audit. No accepted MoveSlot/SwapSlot/Hero Equip or previous IMJ5 scenarios need repeating.
+
+---
+
 
 
 ## IMJ4 revalidation and next module — 2026-11-29
