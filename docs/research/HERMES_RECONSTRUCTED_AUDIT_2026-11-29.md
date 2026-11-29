@@ -971,3 +971,12 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - spawnerID is a private non-transient field and is included by bundled Json reflection. Saved NPC/marker IDs and their link are retained inside the same level snapshot; fresh map/reset creates new marker IDs and fresh marker-bound NPC links.
 - Lifecycle/source classification: MARKER_BOUND (positive spawnerID) vs PARTY_RECONSTRUCTED / SUMMON / EVENT_CHILD / INDEPENDENT (zero/no marker link). Do not infer profile identity solely from spawnerID; it is a saved-level association and can be area-local.
 - Source evidence: NPC.H0()/v(I), MonsterSpawn.y(), GameLevelData.m() follower restore, GameScreen companion relocation, JSON reflection. Source audit only; no patch/build/in-game test.
+
+
+### 43. Party hiddenFollowers / hiddenCompanion is scripted suppression
+
+- Party.k() sets hiddenFollowers=true, copies activeCompanion to hiddenCompanion when active companion exists, then clears activeCompanion. If no active companion it clears hiddenCompanion.
+- Party.p() clears hiddenFollowers, restores activeCompanion from hiddenCompanion when non-empty, then clears hiddenCompanion. Party.l() returns hiddenFollowers.
+- GameLevelData.m() normal follower restore is skipped when hiddenFollowers=true; active-companion restore only runs if Party.h() is true, but hidden flow clears activeCompanion. Thus Party-hidden actors are not restored into live level collection by this method during hidden state.
+- Party.k()/p() are called from ScriptedAction dispatcher. Treat as scripted Party suppression/visibility lifecycle, not death, despawn, or profile deletion. Rebind/re-observe when hidden state clears and actors are reconstructed/relocated.
+- Source evidence: Party.k()/p()/l(), GameLevelData.m(), ScriptedAction call sites. Source audit only; no patch/build/in-game test.
