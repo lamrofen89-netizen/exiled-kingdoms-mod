@@ -1350,3 +1350,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Current HERMES save sections use `GL_ai_mem_*` (area/faction/evolution memory), `GL_simcore35_personal_*` (current-map personal memories), and `GL_simcore34_*` (HermesAdaptation).
 - The supplied `rules(10).zip` `rules/cleanvariables.txt` contains quest/gameplay cleanup rows only; no HERMES/GL_simcore34/GL_simcore35/GL_ai_mem prefix appears. `Ported114.cleanVariables()` therefore does not remove these HERMES sections using the supplied rules file.
 - Evidence is limited to the supplied rules archive, whose version/date is not established in this turn. Recheck the installed rules file if the user later supplies a newer APK/rules baseline. Source/rules audit only; no patch/build/game test.
+
+
+### 84. HermesAdaptation persists lastWitness runtime actor ID across load/duplicate-ID repair
+
+- HermesAdaptation.save() serializes each cohort History.lastWitness integer. load() restores it unchanged. The value is used in History.record() to look up `LevelCore100.characterNode(lastWitness)` and determine whether the prior witness is still alive when classifying a new encounter.
+- Full load order restores adaptation before `Ported114.fixIds()`. Duplicate-ID repair can reassign a later NPC's runtime ID after the persisted lastWitness has been restored. If lastWitness referenced that repaired actor, subsequent lookup can resolve null or a different actor; the `previousAlive` input to encounter-boundary logic can be wrong.
+- Map change normally forces new encounter by area mismatch and updates lastWitness, so cross-area stale IDs are less impactful; same-area load with ID repair is the narrow risk. `lastWitness` is a runtime handle, not persistent identity. Potential fix/test: reset lastWitness on adaptation load or persist a stable witness descriptor/profile binding instead; synthetic save with duplicate IDs, adaptation lastWitness on later duplicate, load/repair, then record action.
+- Source evidence: HermesAdaptation.History.record(), save/load, SaveLoad117.loadAdaptation order, LoadWorkflowRules and Ported114.fixIds. Source audit only; no patch/build/game test.
