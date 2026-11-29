@@ -130,7 +130,7 @@ Implementation design must be checked against current helper conventions and ver
 ## Candidate implementation prepared — Type B v1
 
 Candidate ZIP: `ItemManager_RecordCreateReplace_JavaCore_TypeB_v1.zip`
-- SHA-256: `78b02157e94653bf876fcbffbe806c5b49d08be0a3d8021b9eeeb70ae571e43a`
+- SHA-256: `812d449213d36a411ab182fae491dec63849f40198854f0c21f18629bd2ceb77`
 - Contains exactly two Smali files and README; ZIP integrity PASS.
 - Changed facade: `smali/net/fdgames/mod/ItemStatusManager.smali` (only private `getRecord` body changed).
 - New helper: `smali_classes2/net/fdgames/mod/ItemManagerRecordCreateReplaceCore.smali`.
@@ -158,3 +158,5 @@ Candidate ZIP: `ItemManager_RecordCreateReplace_JavaCore_TypeB_v1.zip`
 Test only new create/replace scenarios. Do not repeat accepted MoveSlot, SwapSlot or Hero Equip tests. Enable existing ItemStatusDebugLog for targeted evidence and verify actual production-path BEGIN/RETURN plus before/after snapshots for: eligible empty-slot create; matching read/reuse; stale mismatch read (must not replace); stale mismatch create (must replace); identity-ineligible clear-on-read; non-positive itemId no-clear; owner-map read-only versus create policy. The full scenario list is in the patch README.
 
 **Disposition:** candidate is statically validated and synthetic-tested, but not assembled, APK-built, installed or runtime accepted. User build/runtime gate remains open.
+
+Runtime diagnostic detail: boundary markers require both `ItemStatusDebugLog.enabled` and `verboseEnabled`; record snapshots require `enabled`. Use the existing forced-log diagnostic patch or enable both switches temporarily.
