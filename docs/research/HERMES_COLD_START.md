@@ -609,3 +609,8 @@ Current prefixes: `GL_ai_mem_*`, `GL_simcore35_personal_*`, `GL_simcore34_*`. Su
 ## Pass 84: persisted HermesAdaptation lastWitness runtime ID risk
 
 HermesAdaptation saves/restores History.lastWitness (runtime uniqueID), used by History.record() to resolve prior witness and classify encounter boundary. Load restores adaptation before Ported114.fixIds(), which can reassign duplicate actor IDs. If lastWitness points to repaired actor, lookup can become null/wrong actor and `previousAlive` may be incorrect. Area mismatch normally forces new encounter, so narrow same-area duplicate-ID repair case. Test duplicate IDs with lastWitness on later duplicate; possible reset lastWitness on load or stable profile binding. No patch/build/game test.
+
+
+## Pass 85: existing test coverage gaps
+
+Current archive has AiBattleArena + README/runner, no separate unit-test suite/save-load lifecycle harness. Arena 40 scenarios/1,000 battles/invariants cover combat, tactics, evolution, corpse discovery and S39 two-room transient reset. Not covered by arena: per-spawn memory intelligence; spawn-origin load refresh; area-cache refresh; main-load refresh overwritten by personal restore; duplicate-ID repair + adaptation lastWitness; groupKey map/spawnerID0 collisions; stale squad ID sets after same-area reset; strong-set retention across many transitions; StaticNPC unique_tag/conditions/despawn; level-cache/personal-memory roundtrip. These are test gaps, not failures of existing run. Next layer: pure Java focused lifecycle/save-load contract tests, then targeted game tests. No patch/build/game test.
