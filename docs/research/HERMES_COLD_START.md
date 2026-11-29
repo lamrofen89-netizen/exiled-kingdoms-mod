@@ -572,3 +572,10 @@ SquadKnowledge.memberIds/deathIds are integer runtime uniqueID sets. registerMem
 ## Pass 77: personal memory restore overwrites load-time modifier refresh
 
 Load order: SaveLoad117.loadMemory restores area/faction/evolution and refreshes current NPCs; later after heal/effects and fixDuplicateIds, restorePersonal decodes full EnemyMemory (including intelligence level) and replaces memory nodes for matched runtime ID+spawn records. Thus refresh result is overwritten for matched records; unmatched/omitted records retain refreshed/default state. Usually saved snapshot values should match if settings/catalog unchanged, but changed tuning/variant boosts between save/load won't be recalculated for matched NPCs. Source audit only; no patch/build/game test.
+
+
+## Pass 78: observation event coverage
+
+Production wired: HERO_SPOTTED/HERO_WOUNDED (witness propagation), HERO_ATTACKING/FIRE/POISON/MELEE/RANGED (damage), HERO_DEFENDING (damage/cast), HERO_CASTING, HERO_HEALING, HERO_USING_SUMMON, HERO_RETREATING (player-pattern inference), ALLY_KILLED/LEADER_KILLED/SHAMAN_KILLED (real death/group), CORPSES_FOUND. Corpse discovery requires same primary faction dead/disabled, not destroy, unseen runtime ID, Manhattan≤192 and LOS; records personal observation if memory, area alert +0.18 capped, standard doctrine→investigate, STRONG area rumor at corpse coords.
+
+Declared but no production Hermes116 observation creation callsites found: BLOOD_TRAIL, SUSPICIOUS_NOISE, PATROL_MISSING, COMPANION_SPOTTED/CASTING/HEALING, ALLY_FLEEING, AMBUSH_FAILED, TRAP_TRIGGERED (trap skill events exist but do not create Hermes memory). Inventory, not automatically a bug. No patch/build/game test.
