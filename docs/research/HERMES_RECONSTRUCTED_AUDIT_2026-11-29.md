@@ -1561,3 +1561,13 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Proposed Hermes memory/profile contract: persistent profile key is origin-specific (marker: area + explicit unique_tag collision check or marker descriptor fingerprint; recruited follower: mod-side stable recruitment/profile ID stored in Party sidecar/snapshot; active companion: same profile ID carried by roster object). unique_tag remains a supporting source signal, not universal UUID.
 - PersonalMemory snapshot should store profileKey + memory schema + memory bytes; runtime binding stores `(area, levelGeneration, uniqueID)` separately. Restore profile memory after follower/companion reconstruction and ID repair by profile key, then bind the current actor. If no stable origin/profile key exists, treat memory as ephemeral actor-generation memory rather than merging by spawn_ID/tag guess.
 - This design closes both area-transition follower memory loss and full-save runtime-ID mismatch without modifying original NPC identity fields broadly. Design audit only; no patch/build/game test.
+
+
+### 110. Personal-memory intelligence assignment matrix by NPC origin
+
+- Ordinary primary marker spawn: pre-construction evolution selection and post-construction `applyModifiers` can assign spawn-derived memory intelligence plus alert/variant boost (subject to fixed/companion/catalog eligibility).
+- Scripted/quest/event/unique/rewarded/tagged/faction-overridden primary spawn: ordinary gate excludes it; constructor default is level2 unless another explicit memory assignment occurs. No source call to attachMemoryToNPC.
+- Secondary event child and independent summon: constructor default level2; direct ordinary spawn modifier path excluded. Full-load refresh can bypass origin eligibility (pass71) and apply memory intelligence if catalog/fixed checks pass.
+- Non-active Party follower reconstruction: new constructor level2; snapshot has no memory/intelligence; may be overwritten by default/refresh depending tag/fixed, but prior profile memory is lost (passes106/108). Active companion: roster object retains memory and is skipped by companion guard.
+- JSON/level-cache restored actor: memory node preserved; full main load refreshes before personal memory restore (pass77), while per-area cache restore has no refresh (pass74). Thus different restore paths produce different intelligence recalculation semantics.
+- Required contract: assign intelligence once by origin class at construction/reconstruction, refresh only explicitly eligible origins, and keep saved profile memory authoritative or define recalculation order. Test matrix must assert memory level/cap/TTL across all origin/restore classes. Source audit only; no patch/build/game test.
