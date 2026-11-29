@@ -520,3 +520,12 @@ This narrows the Java adapter contract, but does not yet authorize implementatio
 - A target resolver may return `targetCandidateId` plus a source enum (NPC_DETECTED, PATROLLER_AI, COMPANION_AI), then adapter validates ID lookup, actor alive/state and relationship.
 - Companion private AI target is not directly available via ordinary public fields; narrow accessor hook or existing AI callback data may be needed. Do not reflection-copy or modify private field without explicit design.
 - Confirmed target resolution across additional AI subclasses and the frame delta scaling remains open.
+
+
+## Fourteenth audit pass: frame delta source and ModHooks ordering
+
+- `e/a/b/b.a(F)V` is the game frame update. It performs a reciprocal-delta check (`1/p1 >= 4`, equivalent to p1 <= 0.25) before advancing the active level.
+- Within the accepted frame path it calls `GameLevel.a(F)` first, then `ModHooks.onFrame(F)`. `GameLevel.a(F)` adds p1 to `GameData.realTime` at its tail.
+- This establishes `realTime` as frame-delta accumulated runtime time. Given the standard frame-delta contract and the reciprocal threshold, p1 is seconds-like (with accepted update frames <=0.25s); `realTime/60` is minutes. The source doesn't explicitly label p1 as seconds, so retain a small semantic caveat, but this is strong confirmation.
+- Hermes `onFrame` runs after level update and after realTime accumulation. It is a main game frame integration seam; snapshotting primitive actor data there is preferable to retaining live objects. Still guard level/player/NPC/list references and avoid mutating game collections.
+- `ModHooks.onFrame(F)` is already installed in active source. No new hook is required for observational Hermes sampling. This is confirmed source wiring, not a runtime test.
