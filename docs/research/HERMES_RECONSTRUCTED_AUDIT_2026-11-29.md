@@ -715,3 +715,17 @@ Current Smali source inspected with Python from `EK ENB 3.0_src.zip`; no patch/b
 
 ### Hermes implication
 Do not assume dead NPCs are immediately removed from GameLevelData.npcs at death or every frame. The only direct cleanup call found is the save path; exact e actors may remain in the live registry between death and save/other lifecycle operations. Candidate final-death observation must be separated from registry removal. The e+RECOVER follower path may therefore be less endangered by immediate cleanup than previously assumed, but scheduler and other indirect cleanup paths still require tracing. No runtime conclusion.
+
+
+## Twenty-fourth audit pass: main frame ordering (partial)
+
+Source baseline: active `EK ENB 3.0_src.zip`; Smali source inspection.
+
+- Main screen frame `e/a/b/b.a(F)` calls `GameLevel.a(F)` then `ModHooks.onFrame(F)`.
+- Active gameplay `GameLevel.a(F)` prepares cached lists, updates GameConsole, advances GameData game time by frame delta, dispatches due messages through `MessageRouter.c()`, then explicitly iterates `GameLevel.d` and invokes `MapSprite.a(F)` on each. It later updates realTime.
+- `MessageRouter.c()` repeatedly dispatches earliest queued messages while deliveryTime <= current game time; each message is removed before receiver resolution/delivery.
+- List preparation clears cached lists, copies GameLevelData.npcs into `GameLevel.c`, appends Player, and separately obtains the MapSprite list into `GameLevel.d`. Thus the explicit MapSprite update loop operates on d, not the NPC snapshot c.
+- Hermes onFrame is after game-time advance, due-message dispatch and explicit MapSprite update. The NPC actor update/AI iteration is not yet completely traced; do not infer it from the d loop.
+- `GameLevelData.i()` exact-e cleanup is located in the screen initialization/area-transition save path before serializer capture, not established as per-frame cleanup.
+
+No patch/build/runtime test. Next trace NPC list c consumers and actor update call sites, including whether recoverable e-state can persist until RECOVER delivery.
