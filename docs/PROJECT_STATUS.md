@@ -515,3 +515,7 @@ The first candidate failed Apktool M smali assembly because equipment sheet-inde
 New rule: every new patch immediately gets a diagnostic coverage review. Confirm actual call-path invocation, not just diagnostic helper availability. Add markers and before/after snapshots where needed; static-check reachability, descriptors, register/label safety and ZIP integrity before delivery. This was triggered by missing diagnostics in the installed SwapSlot and MoveSlot facade paths.
 
 Candidate diagnostic patch: IMJ4_SwapSlot_MoveSlot_DiagnosticCoverage_v1.zip, SHA-256 e29ce30ef17a1d37912bef2bbedfe4b068b23098c7b90b37159fb5338b537265. One modified Smali file; mutation cores unchanged; static validation and ZIP CRC PASS. User APK build/runtime pending. See audit docs/audits/DIAGNOSTIC_COVERAGE_SWAP_MOVE_2026-11-29.md.
+
+
+## Diagnostic patch VerifyError correction (2026-11-29)
+User runtime reported VerifyError in moveAdapterSlotRecord and swapAdapterSlotRecords: generic Object from HashMap.get passed to typed ItemRecord snapshot helper. Original diagnostic patch is invalid; corrected patch adds explicit check-cast to ItemRecord after all object reads in both facades. Corrected ZIP SHA-256: 379204e3d9597d31a196516d3ff1847563d8bc411128d38688f423ebe23db33a. ZIP/static checks PASS, runtime pending. See docs/audits/DIAGNOSTIC_COVERAGE_VERIFYERROR_FIX_2026-11-29.md.
