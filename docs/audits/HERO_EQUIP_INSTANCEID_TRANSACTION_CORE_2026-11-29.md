@@ -1,0 +1,56 @@
+# Hero Grimoire Equip Regression: InstanceId Transaction Core Prototype — 2026-11-29
+
+## Source baseline inspected
+- `EK ENB 3.0_src.zip`
+- SHA-256: `da7c04f0344751c4c542a480e0626dea2e4b0bbfd378c31d30abff0800cc6854`
+- 5,014 ZIP entries; 4,791 Smali files; ZIP CRC PASS.
+- Source files inspected: `HeroEquipmentItemBridge.smali`, `HeroItemManagerBridge.smali`, `ItemStatusManager.smali`, `ItemManagerValidatedSwapCore.smali`, `CharacterInventory.smali`.
+
+## Confirmed regression mechanism
+Current `HeroEquipmentItemBridge.onEquip()` uses `findChanged()`, which compares the 12 equipment fields by numeric itemId. When the selected pack item and target equipment item have the same itemId but distinct ItemRecord/InstanceId, vanilla physical equip can exchange the instances while the numeric fields remain equal. `findChanged()` returns -1, so ItemManager swap is skipped.
+
+Current log batch corroborates a no-change detection case: source and target physical IDs are both 502, bridge's changed-slot detection does not enter the IMJ4 transaction path. This does not establish that the Java validated-swap mutation itself is defective.
+
+## Companion comparison
+Companion gear logic is explicit-slot transaction flow: it already knows source bag slot and destination gear slot, performs physical exchange, then calls ItemManager using those slot coordinates. It does not depend on a post-hoc numeric itemId diff to discover the transaction.
+
+## Vanilla Hero destination routing
+The exact `CharacterInventory.a(I)Z` branch establishes target slot before mutation:
+- weapon/mainhand: UI sheet index 6
+- head 0, body 1, hands 2, legs 3, feet 4
+- shield/offhand 7
+- ring: index 5 when ring1 empty; index 10 when ring1 occupied and ring2 empty; otherwise index 5
+- cloak 8, necklace 9, belt 11
+
+The target must be captured from the vanilla branch (or resolved from source item type plus pre-equip snapshot). Do not infer it after equip from itemId equality. Canonical ItemManager mapping is verified against `HeroItemManagerBridge.sheetIndexToSlotCode()`; equipment slots use code +100.
+
+## Java prototype
+Artifact: `HeroEquip_InstanceId_JavaCore_Prototype_v1.zip`
+SHA-256: `3ec42dd1ff4e38e6c200f3964c4ac0aab49b916e5f2efd40c70f5c74ee721d88`.
+
+Prototype provides:
+- deterministic target resolver from stable bridge type codes and pre-equip snapshot, including ring selection;
+- validated transaction core using explicit source/destination slots;
+- source/destination IID preconditions, validated facade swap, and IID postcondition checks;
+- runtime entry-point source using inspected `ItemStatusManager.getInstanceIdIfExists(Object,int,int)` and `swapSlotsAcrossOwnersValidated(Object,int,int,Object,int,int)` signatures.
+
+Java compile/test: **PASS 26 assertions**, including duplicate itemIds with different IIDs, occupied and empty destinations, source/destination mismatch rejection, missing destination records, runtime facade contract using a test stand-in, and exact destination routing/ring cases.
+
+## Integration design
+- Smali remains a narrow adapter: capture source itemId and exact target sheet index from the vanilla equip branch, bind owners, map target index to canonical ItemManager slot, and invoke Java Core.
+- Java Core commits ItemManager transaction by explicit slot coordinates and validates IID pre/post.
+- Keep vanilla physical equip unchanged.
+- Do not change Transfer Core or validated swap mutation.
+- Preserve current fallback reconciliation/diagnostics if source record is absent; behavior needs explicit design before integration.
+
+## Not done
+- Prototype only. No production Smali hook/helper translated or integrated.
+- Java runtime method compiled against a test facade stand-in matching the inspected signatures, not the actual game classes.
+- Automated Java-to-Smali workflow remains unestablished; D8 remains rejected.
+- No APK build/install/runtime test. User testing is required after a static-validated patch.
+
+## Next
+1. Implement exact target-index capture in `CharacterInventory.a(I)Z` from its existing branches, without changing physical equip semantics.
+2. Replace post-hoc `findChanged(itemId)` gate in Hero bridge with explicit source/destination transaction context.
+3. Translate Java Core into Smali under the current workflow; verify descriptors, register bounds, branches, and invoke forms with Python/static checks.
+4. Prepare ZIP containing only changed/new Smali and documentation.
