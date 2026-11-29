@@ -450,3 +450,19 @@ The current active archive confirms adapter access points at class/signature lev
 - `PatrollerAI` exposes only constructor and obfuscated update/state-transition methods in this descriptor inventory; `MobBrain` bridge methods have explicit descriptors for aggro/attack/combat/idle/target loss.
 
 This is a descriptor inventory only. Do not map obfuscated method names to semantics without tracing their bodies and callsites. It supports adapter design (GameData/Level/Actor/NPC) but not yet an implementation-ready adapter. Next pass: trace ID, position, HP, faction, target, game-clock and actor-collection semantics from active bytecode, and verify which calls are safe in hooks.
+
+
+## Eleventh audit pass: active adapter fields and identity semantics
+
+Verified directly against current `EK ENB 3.0_src.zip` bytecode:
+
+- **Actor ID:** `GameObject.m()I` returns `uniqueID`. This is the ID used by active `GameLevel.a(I)Character` and `GameLevel.b(I)MapActor` lookup loops; NPCs are iterated through `GameLevelData.w()`.
+- **NPC collection:** `GameLevelData.w()` returns the active NPC ArrayList (confirmed from lookup callsites). Do not treat all map actors as NPCs or use collection index as identity.
+- **Position:** `MapObject` has public integer `x` and `y`, and `q()Coords` returns its private coordinate object. `MapActor.G()Coords` returns `destination`, not necessarily the actor's current position; do not use it as current coordinates without state-specific validation.
+- **Current/max HP:** `Character.sheet.stats` is public. `CharacterStats.h()I` returns `missingHP`; `f()I` returns cached/calculated max HP plus `modBonusHP`. Current HP can be derived as max HP minus missing HP, subject to validation of edge states and cache timing. 
+- **Target:** NPC public `detectedEnemyID` is a target candidate, but it is not yet proven to be the universal current-combat target field. `Character.lastTargetHit_id` is a hit-history field and must not be confused with target selection.
+- **Faction:** `GameObject` has public `worldfactions` array and accessor `n()[I`; faction semantics, ordering, and null/default behavior still need callsite tracing. NPC also has public `spawn_id`, `ai_type`, and `attackStrategy`.
+- **Clock/area:** `GameData.CurrentLevel` and `currentMapName` are public; `q()D` returns private `gameTime`; `realTime` is public. Their units/relationship (game hours vs elapsed real time) still need callsite tracing before memory decay/cooldowns use them.
+- **Actor state:** `MapActor.J()ActorState` returns the private state enum. Public `stateRelativeTime`, `speedX`, `speedY`, and `facing` are available. The current coordinate pair and movement state should be read in a consistent state-aware way.
+
+This narrows the Java adapter contract, but does not yet authorize implementation: faction meaning/order, clock units, position correctness during movement, target semantics, and hook-time safety remain unresolved. Next pass will trace those semantics and test candidate read paths against caller/callee bytecode before any hook is added.
