@@ -659,3 +659,8 @@ HermesEcosystem stores coordinate sector/corner cooldowns, factionScanAt actor-I
 ## Pass 94: CompanionTactics runtime-ID/reset mismatch
 
 CompanionTactics root is map-node-bound and persists across normal transitions (pass88). VoiceState keyed by integer companionID contains nextCallAt (14), nextGuardArcAt (2.6), lastTag, lastBossPhaseAnnounced, nemesisAnnounced. IDs are area-local/reallocated. Reused IDs can inherit stale cooldowns/announcement flags and suppress/alter callouts/guard arcs; old states accumulate. Reset/key by CurrentLevel area or lifecycle generation. No patch/build/game test.
+
+
+## Pass 95: SquadCommander stale orders cross area
+
+Order stores plan/scenario, decidedAt, calloutAt, choke/rally coords, vip/interceptor/harass target IDs. orderOf returns directly without area/age check; evaluate returns old order while now<decidedAt+1.6. SquadCommander root survives transitions (pass88), and groupKey lacks area (pass75), so new map same group key can inherit old order/coordinates/target IDs; quick transition may retain for 1.6 game-time units. calloutAt 11.5 can suppress callouts. Test map A plan/IDs→quick map B colliding groupKey. Area-qualified keys/reset and current-area target validation. No patch/build/game test.
