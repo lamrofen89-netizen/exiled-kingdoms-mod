@@ -729,3 +729,13 @@ Source baseline: active `EK ENB 3.0_src.zip`; Smali source inspection.
 - `GameLevelData.i()` exact-e cleanup is located in the screen initialization/area-transition save path before serializer capture, not established as per-frame cleanup.
 
 No patch/build/runtime test. Next trace NPC list c consumers and actor update call sites, including whether recoverable e-state can persist until RECOVER delivery.
+
+
+## Twenty-fifth audit pass: GameLevel.c consumers (partial)
+
+- The cached `GameLevel.c` actor list contains GameLevelData NPCs plus Player, while `GameLevel.d` is a separate MapSprite list.
+- Audited consumers of `GameLevel.c` in the rendering/visibility/world interaction code include faction-intersection checks, actor-state `N()` checks, position/range checks, visible NPC selection, and actor spatial/collision queries.
+- These consumers establish `c` as an actor snapshot/cache used by visibility and interaction systems, but do not establish that it is a per-frame AI/update loop.
+- No full caller of NPC's frame/update method has yet been established. Do not hook Hermes AI/tick to the `c` list or assume its contents are updated at the same point as `GameLevel.d` MapSprites.
+
+Source inspection only. Continue tracing NPC update call sites and lifecycle timing. No patch/build/runtime test.
