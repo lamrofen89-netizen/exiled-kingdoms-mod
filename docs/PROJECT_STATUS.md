@@ -480,4 +480,8 @@ Prototype `HeroEquip_InstanceId_JavaCore_Prototype_v1.zip`: 30 Java assertions P
 
 
 ## Hero Equip InstanceId Smali candidate — 2026-11-29
-Candidate `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1.zip` SHA-256 `4d1b2966ccd7f4976eb2b07667ce9879e89d8b1869ad0109114e72413790559f`. Three Smali files only. Explicit target index captured from vanilla equip branch; Java helper transaction by IID replaces post-hoc itemId diff gate. Python static validation PASS; Java source tests 30 assertions PASS; ZIP CRC PASS. Not assembled or APK-built, not installed/runtime-tested. D8 rejected. See dated audit.
+Candidate `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1.zip` SHA-256 `1bfabc871db921e933399198dfcea6eb4130f4f153344c01af32f9eb21831151`. Three Smali files only. Explicit target index captured from vanilla equip branch; Java helper transaction by IID replaces post-hoc itemId diff gate. Python static validation PASS; Java source tests 30 assertions PASS; ZIP CRC PASS. Not assembled or APK-built, not installed/runtime-tested. D8 rejected. See dated audit.
+
+
+## Smali const literal assembler correction — 2026-11-29
+The first candidate failed Apktool M smali assembly because equipment sheet-index literals 8 and 9 were encoded with `const/4`, whose signed 4-bit literal range is -8..7. Corrected both to `const/16`. Corrected candidate SHA-256 `1bfabc871db921e933399198dfcea6eb4130f4f153344c01af32f9eb21831151`; ZIP CRC PASS; Python scan reports no out-of-range `const/4` literals. This is a static correction only; user rebuild/runtime remains pending.
