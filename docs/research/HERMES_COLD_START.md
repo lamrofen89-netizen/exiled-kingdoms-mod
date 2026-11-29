@@ -311,3 +311,8 @@ Destroy cleanup resets destroy=false then removes the NPC from registry, so dest
 ## Twenty-eighth audit pass: ScriptedAction despawn
 
 Verified enum mapping and switch: ScriptedAction `NPCDespawn` marks matching tagged MapActor entries in GameLevel.e() destroy=true and tagged StaticNPC entries in GameLevel.k() destroy=true. Exact trimmed tag match; Player.numActivables reset. It is scripted tag-based removal, not combat death. The `Detect` branch calls MapSprite.y() on matching tags; it is not a destroy branch. NPC.F0() dismissal, marker-condition cleanup, NPCDespawn, save-time exact-e cleanup and reset/unload are separate lifecycle causes. Archive-wide destroy writes on Loot/effects/plants/player/projectiles/traps are unrelated to NPC lifecycle. No patch/build/runtime test.
+
+
+## Twenty-ninth audit pass: dismiss/despawn details
+
+NPC.F0() shows DISMISSED, calls Party follower cleanup, sets destroy=true, and schedules delayed dismissal action after 1.4 game-time units. ScriptedAction NPCDespawn (ordinal 25, verified switch branch) matches trimmed tags in MapActor and StaticNPC lists, marks destroy=true, and resets Player.numActivables; can affect multiple same-tag objects. Detect (ordinal 58) calls MapSprite.y() on matching objects without destroy. NPCTryToDespawn ordinal 59 is unresolved against its switch implementation; don't use as evidence yet. NPC destroy causes confirmed: dismiss and marker-condition cleanup; GameLevelData.y() performs destroy removal and resets flag. Save-time exact-e cleanup remains distinct. No patch/build/runtime test.
