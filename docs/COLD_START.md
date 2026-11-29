@@ -1,16 +1,14 @@
-# CURRENT HANDOFF UPDATE — 2026-11-29 (Java-Core migration runtime success)
+# CURRENT HANDOFF UPDATE — 2026-11-29 (SwapSlot Java-Core candidate; IMJ4 validated swap rechecked)
 
-**Hero Equip InstanceId transaction Core: USER-CONFIRMED RUNTIME PASS.** The user reports the corrected ConstFix3 patch works in game: Hero Grimoire equipment selection and actual equip/swap now work. This resolves the duplicate-numeric-itemId regression by using explicit source and destination slot context and InstanceId pre/post validation in the transaction Core. Vanilla physical equip behavior remains unchanged.
+**Hero Equip Java-Core: USER-CONFIRMED RUNTIME PASS.** Accepted tested ConstFix3 artifact SHA `9fe7c94112c6652ae628f6567c386bc7eda3d73f80ceba12b820841b59086155`.
 
-**Latest inspected baseline (2026-11-29):** uploaded `EK ENB 3.0_src.zip`, SHA-256 `846828400fb4e9bb4f3bc653c154461b3fd0190747306534142479844e701e49`, 5,016 ZIP entries, 4,793 Smali files total (4,767 in `smali/`, 26 in `smali_classes2/`), CRC PASS. This baseline contains `HeroEquipTransactionCore.smali` in `smali_classes2`.
+**Current baseline:** `EK ENB 3.0_src.zip`, SHA-256 `846828400fb4e9bb4f3bc653c154461b3fd0190747306534142479844e701e49`, 5,016 ZIP entries, CRC PASS.
 
-**Hero Equip patch accepted:** `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1_ConstFix3.zip`, SHA-256 `9fe7c94112c6652ae628f6567c386bc7eda3d73f80ceba12b820841b59086155`. Apktool M assembly succeeded and the user confirmed in-game behavior. ConstFix3 corrected high parameter moves in the new helper. ConstFix4 was uploaded after the runtime confirmation; treat it as a follow-up artifact only after inspecting its contents and reason, not as the accepted tested version.
+**ValidatedSwapCore correction:** The helper `ItemManagerValidatedSwapCore.smali` and facade call are already in the current baseline. Do not install old IMJ4 v5: its helper is identical to baseline, and its facade replacement removes diagnostic logging. Current logs `item_manager_debug_4.txt` and `item_manager_debug_6.txt` show 12 calls, all without mismatch/invalid-owner flags. Expanded Java-equivalent tests: 21 checks PASS.
 
-**Migration approach proven:** Java logic is implemented as a separately testable Java Core, then manually represented/integrated as Smali under `smali_classes2`; thin Smali hooks capture vanilla context and invoke the Core. D8 is rejected and must not be reintroduced. This is not automated Java-to-Smali conversion; the production integration artifact is Smali.
+**Next Type B candidate:** `IMJ4_SwapSlot_JavaCore_TypeB_v1.zip`, SHA-256 `00dad0baf199e5d5dccb31cd3f755b393e70e089ba4b502233cc5f5a1b9623f0`. It migrates only the same-owner slot-record swap mutation behind the existing adapter. Changed/new Smali: `ItemManagerSwapSlotAdapter.smali` delegation and `ItemManagerSwapSlotCore.smali` helper in `smali_classes2`. Java compile/test: 10 checks PASS; Python static checks PASS. Apktool M build and game runtime test are pending user.
 
-**Next migration candidate:** `ItemManagerValidatedSwapCore` mutation logic, already present as a Smali helper and previously prototyped in Java with 14 assertions PASS. Plan a narrow migration of its mutation body behind the existing synchronized `ItemStatusManager.swapSlotsAcrossOwnersValidated` facade. Keep owner resolution, synchronization, diagnostics and public API unchanged initially; preserve the existing owners map and exact ItemRecord references. Transfer Core is a no-touch boundary.
-
-Historical sections below may contain obsolete D8 workflow wording. This current correction supersedes those statements; preserve history rather than silently rewriting historical records.
+**Migration approach:** Java logic is separately tested, with manually authored Smali integration. D8 is rejected. Transfer Core and the accepted Hero Equip implementation are no-touch boundaries.
 
 ---
 
