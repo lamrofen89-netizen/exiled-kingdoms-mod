@@ -1505,3 +1505,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - The flags are state-root/static projections, not serialized in SaveLoad117 memory/adaptation sections or GameVariables. In current source they cannot be changed through a discovered user-facing path and are not durable across process restart. In-process full load may preserve them because hermesReset does not change the flag, while a new WorldState/default projection may restore true.
 - This is capability/configuration inventory, not a runtime bug unless a user toggle is intended. If a toggle is required, add an explicit setting surface and persistence key, and define whether disabling memory also disables evolution or only memory observations (currently the gates are separate).
 - Source evidence: archive-wide Python setter callsite scan, MemorySystemHooks/DynamicSpawnSystem fields/setters, Hermes116.enabled/Evolution117.systemOn, SaveLoad117 persistence schemas. Source audit only; no patch/build/game test.
+
+
+### 103. AreaRuntime reset module contract is now source-validated
+
+- Existing `ModHooks.onLevelLoaded()` runs every GameLevel.InitializeLevel, after GameScreen sets GameData.CurrentLevel and loads the map, but before saved level cache/follower restore (passes 89–91). It is therefore suitable for unconditional area-runtime root reset at each level-load generation.
+- The reset call can be `HermesEncounter.reset()` (verified cascade to all map-runtime roots). This is idempotent and already used by full-save reset. Do not reset global AreaMemory/FactionMemory/Evolution/PlayerPatterns/HermesAdaptation or SquadKnowledge in this callback.
+- A small Java module can track `lastAreaId`/`generation` for diagnostics and actor-binding registry, but current callback has no args; read GameData.CurrentLevel through a verified bridge or add area to ModContext. Because callback occurs on each load, reset should happen even when area ID is unchanged (same-area reload/reset).
+- Post-restore actor refresh is separate and should be hooked after GameLevelData.p() (pass91). No implementation patch yet.
