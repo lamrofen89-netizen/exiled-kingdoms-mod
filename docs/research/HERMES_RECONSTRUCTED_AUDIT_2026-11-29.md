@@ -1686,3 +1686,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
   - Other lingering visuals/counters are mostly owner/target-bound and harmless, but list entries can retain old actor nodes until their release.
 - This is a source-confirmed stale transient list plus conditional gameplay cross-area effects. `registered()` mitigation only applies to acting/airborne and selected WOLF_VOICE/Aegis paths, not generic lingering hazards/tripline/wave. Priority: add explicit area-generation/CurrentLevel binding to MobSkillCombat and clear all transient lists at transition, or validate every lingering effect's owner against current actor registry before it can affect actors.
 - Required regression: start a TRIPLINE, deathBurst zone, and WOLF_WAVE near area-A coordinates; transition with overlapping coordinates before release; ensure no Room-B slow/damage/wolf listener effects. Source audit only; no patch/build/game test.
+
+
+### 107. Ecosystem alert-decay cadence is session-rooted and not area-qualified
+
+- HermesEcosystem stores one `nextDecayAt` float for the active runtime root. `tickAreaDecay(now)` returns while `now < nextDecayAt`; otherwise advances it by `DECAY_INTERVAL=30.0` and decays only the current area’s AreaMemory.
+- Since the root survives normal transitions (pass88/99), the cadence is global to the current HERMES session/root, not per-area. Leaving a high-alert area shortly after a decay tick and entering another area can delay that area's first natural decay until the prior 30-unit window expires. Area alert itself is area-persistent; this is a cooldown scheduling effect, not alert data contamination.
+- WorldSleep has a separate `onWorldSleep(hours,now)` path that iterates all stored areas and cools quiet distant areas; this does not reset nextDecayAt.
+- Whether global cadence is intended for GC/performance throttling or decay fairness is unclear from source. Required test: area A tick at t=0, transition to B with alert and at t=10/29/30; verify desired decay cadence. If per-area semantics intended, store next-decay timestamp per area or reset timer on CurrentLevel change. Source audit only; no patch/build/game test.
