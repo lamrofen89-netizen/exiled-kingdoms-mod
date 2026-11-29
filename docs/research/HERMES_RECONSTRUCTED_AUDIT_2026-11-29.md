@@ -609,3 +609,11 @@ Combined with the earlier allocator trace: marker IDs are assigned by GameObject
 Persistent identity must therefore be decoupled from marker runtime ID. Prefer an explicit marker unique_tag where data provides one. For untagged markers, form a deterministic descriptor from map ID, spawn definition ID, marker coordinates and relevant marker configuration, and detect collisions. Keep spawnerID only as a current-map lookup/link.
 
 Confirmed: constructor callsites, coordinate/config arguments, insertion into level spawns list, ID allocator source. Unresolved: exact parser ordering across all map object types, whether load order remains stable after content/mod changes, and collision rates of fallback descriptors. No patch/build/runtime test.
+
+## Nineteenth audit pass: death-state hook ordering and duplicate guard
+
+MapActor.a(ActorState) writes the new state first, then calls virtual W(), then executes the existing PassiveSchoolXP death-observation callback when the new state is DEAD and the object is NPC. Thus the current observation seam is after state assignment and W(), but before the setter returns. This source ordering is confirmed.
+
+Hermes should observe, not replace, this setter or W(). The callback may be reached more than once for an already-DEAD NPC or through repeated state assignments; deduplicate by runtime actor key and lifecycle generation (area + uniqueID, with respawn/reconstruction treated as a new instance). Ensure no event is emitted for non-NPC MapActors. If an actor can be revived/reused, clear/rearm the guard only on a confirmed transition out of DEAD; that reuse path remains untraced.
+
+Candidate payload at this seam: actor runtime key, source state, area, primitive current position, definition/spawner descriptors, and a bounded copied death context. Do not invoke tactical logic or modify NPC lists from the state setter. No patch/build/runtime test.
