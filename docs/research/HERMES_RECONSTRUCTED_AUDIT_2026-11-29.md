@@ -1400,3 +1400,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Current reconstructed Java source archive has no ModHooks/ModModule framework classes or callsites, while the active Smali baseline does. Hermes Java integration must either port the framework surface to the Java/classes2 module or use narrow verified Smali hooks; source-only direct hooks cannot be assumed active in APK.
 - Pass88 fix can use onLevelLoaded as a boundary to compare GameData.CurrentLevel and reset area-bound roots, but transition hook must obtain area ID. No unload callback means cleanup can happen at the next level-loaded event or explicit hook.
 - Source evidence: active EK ENB 3.0_src.zip ModHooks/ModModule/ModBootstrap and callsites, GameLevel.a(Transition), GameData new-game, source archive call-site scan. Source audit only; no patch/build/game test.
+
+
+### 90. ModHooks.onLevelLoaded is area-aware by CurrentLevel, but fires before saved-level restore/reconciliation
+
+- GameScreen transition sequence: captures old CurrentLevel and saves old area (GameLevelData.i → Serializer.f → follower snapshot), clears GameLevelData, then sets GameData.CurrentLevel to transition.area_id, loads the map through existing GameMap singleton, constructs GameLevel and calls GameLevel.InitializeLevel. The ModHooks.onLevelLoaded callback is at the end of GameLevel.InitializeLevel.
+- After that callback returns, GameScreen calls Serializer.e(CurrentLevel) to install saved level cache, then GameLevelData.a() saved-data conditions reconciliation, m() follower reconstruction/companion restore, and p() map-item processing. Therefore the callback is before saved-level cache restoration and Party/follower reconciliation, despite its name.
+- CurrentLevel is set before map load and callback, so a module can obtain the area ID via an explicit GameData bridge/static read. For resetting area-bound runtime caches, this is a usable pre-restore boundary. For observing final restored actor collection or refreshing modifiers against restored actors, it is too early; a second post-restore hook is required.
+- Source evidence: GameScreen transition method (CurrentLevel set, GameMap.load, GameLevel ctor/initialize, Serializer.e, GameLevelData.a/m/p), GameLevel.InitializeLevel callback location. Source audit only; no patch/build/game test.
