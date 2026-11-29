@@ -492,3 +492,8 @@ Parser evaluates conditions before creating StaticNPC. Saved-area restore invoke
 ## Pass 61: possible StaticNPC unique_tag suppression gap on saved-area restore (hypothesis)
 
 Fresh map parser checks StaticNPC unique_tag against GameData.deadNPCs before construction. Saved-area restore GameLevelData.a(savedData) rechecks only ConditionsSet; instance does not retain unique_tag. If tag becomes dead after area snapshot, saved restore may retain StaticNPC while fresh parse would suppress it, provided Conditions still pass. Map data and scenario not available; unconfirmed. Required test: save resident area, add tag to deadNPCs, restore area and compare fresh parse/restore. No patch/build/game test.
+
+
+## Pass 62: StaticNPC script-tag removal scope
+
+NPCDespawn trims requested and StaticNPC MapObject.tag then exact case-sensitive compares; invokes StaticNPC.y() (no-op override), then explicitly destroy-marks every matching instance. No unique_tag/runtime ID/name/coordinates used; duplicate script tags can remove multiple StaticNPCs in current area. Cleanup deferred to composite-list rebuild. Classify as SCRIPT_TAG_REMOVAL, not individual death/profile deletion. No patch/build/game test.
