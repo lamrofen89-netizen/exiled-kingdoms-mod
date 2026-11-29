@@ -12,7 +12,8 @@
 
 **Owner lifecycle follow-up audit:** OwnerRegistry bind/unbind/clear/reset and legacy record migration were statically reviewed. Ground Loot persistence is scoped by level-prefix and validates serialized owner IDs against actual Loot objects before scoped merge. No new confirmed defect. One diagnostic-only issue: load-guard `removedIndex` reports processed count, not true raw list index. See [Owner Lifecycle Follow-up](audits/ITEMMANAGER_PERSISTENCE_OWNER_LIFECYCLE_FOLLOWUP_2026-11-30.md).
 
-**Next:** continue owner-specific bridges and cleanup-hook audit (container/map owners, lost inventory generation, companion binding). Keep verbose logging off. If a suitable legacy save is available, test null restore after another save's records exist. Do not repeat accepted cores. D8 remains rejected; Java migration stays in smali_classes2 and narrow facade hooks.
+**Owner-specific bridges:** Static key review: Hero `HERO:PLAYER`, Companion `COMPANION:spawn_id`, Ground Loot `GROUND_LOOT:level:uniqueID`, Map Container `MAP_CONTAINER:level:x:y`, World Container `WORLD_CONTAINER:id`, Lost Backpack/Equipment `LOST_*:PLAYER`. No key collision found. Container binding refuses cross-token reassignment (fail-closed); potential object-reuse lifecycle risk is unproven and not patched. Lost Inventory generation hooks reviewed without confirmed defect. See [Owner-specific Bridges audit](audits/ITEMMANAGER_OWNER_SPECIFIC_BRIDGES_2026-11-30.md).
+**Next:** continue Companion roster replacement and container lifecycle call-path review. Keep verbose logging off. If a suitable legacy save is available, test null restore after another save's records exist. Do not repeat accepted cores. D8 remains rejected; Java migration stays in smali_classes2 and narrow facade hooks.
 
 ---
 
