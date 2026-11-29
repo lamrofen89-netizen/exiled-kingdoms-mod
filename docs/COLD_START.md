@@ -484,3 +484,16 @@ Targeted source audit selected the next design seam: **ItemRecord create/replace
 Exact semantics and synthetic test matrix are in [ItemManager Record Create/Replace Seam Audit](audits/ITEMMANAGER_RECORD_CREATE_REPLACE_SEAM_2026-11-29.md). Other candidate boundaries (Forge status CRUD, owner migration, persistence restore/ground-loot merge) were compared and deferred; lifecycle/persistence remain high-risk.
 
 Next: design counter ownership/result signaling and core contract; then implement in `smali_classes2`, Python static checks, synthetic tests and production-path diagnostic coverage. D8 remains rejected. No runtime tests or patches were performed in this audit.
+
+
+## CURRENT HANDOFF — IMJ5 Record Create/Replace candidate (2026-11-29)
+
+Baseline: `EK ENB 3.0_src(20261129-164135).zip`, SHA-256 `56eec2264c15632d7443298ea55dce56f97c23b592b612078a977aebf7205703`, 5,017 entries / 4,794 Smali files / CRC PASS.
+
+Next migration seam selected and candidate prepared: `ItemStatusManager.getRecord(Object,int,int,boolean)` create/replace mutation. Patch ZIP `ItemManager_RecordCreateReplace_JavaCore_TypeB_v1.zip`, SHA-256 `78b02157e94653bf876fcbffbe806c5b49d08be0a3d8021b9eeeb70ae571e43a`. It contains only the modified `ItemStatusManager.smali`, new `ItemManagerRecordCreateReplaceCore.smali` under `smali_classes2`, and README. The facade keeps rules/eligibility, owner resolution/map creation policy, synchronization, mismatch/create diagnostics and public descriptors. The core reuses the shared `nextInstanceId` and existing ItemRecord.
+
+Validation: Python static scan of 52 methods across facade/helper (register and p-register bounds, branch labels, invoke word limits, method balance): PASS, 0 errors. Exact helper/logger/field/constructor descriptors verified. Java semantic models: 53 checks PASS (26 helper + 27 facade). No Smali assembly/Apktool build, install or runtime test.
+
+Runtime gate: test only create/reuse, read-only missing/mismatch, mismatch replacement, positive ineligible clear-on-read, non-positive itemId no-clear, and owner-map read-only/create behavior. Verify actual production-path diagnostic BEGIN/RETURN and before/after snapshots with ItemStatusDebugLog enabled. Do not repeat accepted MoveSlot (10 PASS), SwapSlot (8 PASS), or Hero Equip (2 PASS). Transfer Core and Hero Equip Core remain NO-TOUCH. D8 remains rejected.
+
+Audit: [Record Create/Replace seam audit](audits/ITEMMANAGER_RECORD_CREATE_REPLACE_SEAM_2026-11-29.md).
