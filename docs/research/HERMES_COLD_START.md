@@ -398,3 +398,8 @@ NPC.H0() getter and v(int) setter expose spawnerID. Positive ID resolves map obj
 ## Pass 43: Party hidden state
 
 Party.k() sets hiddenFollowers=true, saves activeCompanion into hiddenCompanion if present, then clears activeCompanion. Party.p() clears hiddenFollowers, restores activeCompanion from hiddenCompanion, then clears hiddenCompanion. GameLevelData.m() skips normal follower restore while hiddenFollowers=true; active companion restore also skipped because activeCompanion is blank. Both Party hide/unhide methods are ScriptedAction-driven. This is scripted suppression, not death/despawn/profile removal; retain profiles and rebind after unhide/reconstruction. No patch/build/game test.
+
+
+## Pass 44: spawnPos lifecycle
+
+NPC.v(markerID>0) resolves marker and copies marker coordinates to spawnPos. NPC.v(0) refreshes NPC coords and uses its own position. Follower reconstruction and active-companion relocation place NPC near Player then clear marker link with v(0), making spawnPos their restored/player position. Private spawnPos is JSON-persisted in level snapshots but overwritten in these reconstruction paths. It is behavioral leash/reset state, not logical profile identity. No patch/build/game test.
