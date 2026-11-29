@@ -928,3 +928,11 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - Descriptor fingerprint fallback should include area/map ID, marker coordinates, explicit unique_tag if present, marker type, base/variant spawn fields, quest/event location/spawn context, and collision-resolution ordinal only if deterministic ordering is proven. Tag/name/faction are mutable or overrideable and should be supporting fields rather than sole identity.
 - NPC.unique_tag and runtime tag are copied differently: explicit marker unique_tag is persistent-data property; tag is matching/despawn/party-facing map field and may be randomized. Do not conflate them.
 - Source evidence: GameScreen map parser property branches, MonsterSpawn constructor/setter/dynamic quest/event/rare selection/y() spawn. Source audit only; no patch/build/in-game test.
+
+
+### 38. Saved-level NPC reconciliation filters are Party restoration, not death
+
+- GameLevelData.a(savedData) validates saved level/spawn state, installs the saved leveldata singleton, then filters NPC collection before normal initialization. In ordinary save/load mode (Serializer.e=false), it removes saved NPCs if Party recognizes them by spawn_id+tag OR NPC.I0() returns true. NPC.I0() is specifically AI instanceof CompanionAI. These removals prevent Party follower/companion representations from duplicating level NPCs; they are not combat death/despawn evidence.
+- During loading mode (Serializer.e=true), if Party has active companion, it removes saved NPC records whose spawn_id matches active companion spawn_id, then resets/rebinds current companion runtime ID and runs companion/faction/AI/register/init/recovery setup. Matching is spawn_id-only in this branch.
+- Hermes lifecycle classification must include SAVED_LEVEL_RECONCILIATION / PARTY_RESTORATION. A saved NPC absent after load may have been intentionally filtered for reconstruction from Party; do not mark its persistent profile dead or absent without following the corresponding Party restore/rebind path.
+- Source evidence: GameLevelData.a(savedData) complete method, NPC.I0(), Party matching helpers and Serializer load flag. Source audit only; no patch/build/in-game test.
