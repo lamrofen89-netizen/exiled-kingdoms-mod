@@ -306,3 +306,8 @@ NPCs in state e may remain in registry and tick through frame list while renderi
 NPC destroy writes traced: dismiss flow `NPC.F0()` and marker/condition cleanup `GameLevelData.a()`. F0 displays DISMISSED, removes follower from Party, sets destroy=true, and schedules later dismissal action. Registry removal is performed by `GameLevelData.y()` composite-list cleanup. `GameLevelData.a()` marks an NPC destroy when its linked marker ID matches and MonsterSpawn.v() reports inactive; also conditionally removes StaticNPC when spawn conditions fail. ScriptedAction contains generic tagged MapActor and StaticNPC destroy writes; branch-specific action taxonomy remains to be audited.
 
 Destroy cleanup resets destroy=false then removes the NPC from registry, so destroy cause must be captured before cleanup if Hermes needs it. Never treat this as a combat kill. Distinguish death e, down/recover j, dismiss, marker/condition cleanup, scripted tagged destruction, save cleanup and reset/unload. No patch/build/runtime test.
+
+
+## Twenty-eighth audit pass: ScriptedAction despawn
+
+Verified enum mapping and switch: ScriptedAction `NPCDespawn` marks matching tagged MapActor entries in GameLevel.e() destroy=true and tagged StaticNPC entries in GameLevel.k() destroy=true. Exact trimmed tag match; Player.numActivables reset. It is scripted tag-based removal, not combat death. The `Detect` branch calls MapSprite.y() on matching tags; it is not a destroy branch. NPC.F0() dismissal, marker-condition cleanup, NPCDespawn, save-time exact-e cleanup and reset/unload are separate lifecycle causes. Archive-wide destroy writes on Loot/effects/plants/player/projectiles/traps are unrelated to NPC lifecycle. No patch/build/runtime test.
