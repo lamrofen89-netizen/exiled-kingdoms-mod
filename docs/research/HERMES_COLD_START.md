@@ -709,3 +709,8 @@ Existing ModHooks.onLevelLoaded fires each GameLevel.InitializeLevel after Curre
 ## Pass 104: HermesAdaptation not reset on new game
 
 HermesAdaptation is world-rooted, saved per slot. Full load calls HermesAdaptation.load(null) then restores current slot. NewGame path calls SimulationPersistence.newGame + MemorySystemHooks.onNewGame; resetRuntimeState clears area/faction/squad/player/evolution memory but does not reset HermesAdaptation. WorldExtensions58.install doesn't clear WorldRoots; StateBindings54 uses current WorldState. GameMap.clearInstance only resets map-bound roots. Thus starting a new game in same process may carry previous character's adaptation history. Test save A with adaptation→new game→check empty before actions; likely fix call load(null)/reset in onNewGame. No patch/build/game test.
+
+
+## Pass 105: new-game reset coverage matrix
+
+MemorySystemHooks.onNewGame resets CombatHistory, AreaMemory, SquadKnowledge, FactionMemory, GroupCoordination→Tactics112 packs, PlayerPatterns, DynamicSpawnSystem→Evolution/HermesSession. GameDataCore91.newGame clears GameMap singleton, so map-node roots recreate. HermesAdaptation is the sole confirmed omitted persistent learning root (pass104). NemesisTactics live tracking weak actor nodes releases after actors/roots; full-load cascade resets explicitly. Test new game empties all learning including adaptation, settings policy separately. No patch/build/game test.
