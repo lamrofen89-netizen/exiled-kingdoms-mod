@@ -239,3 +239,14 @@ Evolution should conceptually select the replacement **after eligibility/final d
 Event-location secondary actors are directly constructed from separate Spawn copies, offset around primary actor, inserted/initialized and then inherit the primary actor's faction slots. They do not receive primary spawnerID/tag/unique_tag in the observed path. Treat as event children/ephemeral actors, not primary persistent spawn profiles, unless a deterministic event identity is explicitly designed.
 
 No patch/build/runtime test.
+
+
+## Twenty-second audit pass: HP=0 is not final death
+
+Current source audit confirmed that MapActor.N() merges states e and j; only exact e is removed by GameLevelData.i(). MapActor.E() sets e only if N() is false. State assignment calls W() and the existing Fury observer when state e is assigned to an NPC, so repeated assignments need Hermes dedupe.
+
+NPC.E() has recoverable branches: regeneration condition, immortal effect, or companionSpawn sets state j, AI state e, schedules RECOVER after 8 game-time units and returns. Ordinary branch proceeds with reward processing and superclass MapActor.E(). NPC.a(F) has a party-follower HP=0 branch that assigns e and schedules RECOVER after 1 game-time unit; this special e-state recover path is an exception that requires scheduler-order verification. RECOVER can reschedule after 5 game-time units if position is blocked, otherwise restores state b and AI b; party recovery restores half HP, another branch restores full HP.
+
+GameLevelData.i() removes exact-e NPCs, calling Fury removal observer before iterator removal. State j survives. GameLevelData.k() bulk reset/unload is not death; marker-condition removal is also separate.
+
+Hermes rule: never infer final death from HP=0 or MapActor.N(); distinguish e, j, recover, removal, condition cleanup, reset/unload, respawn and actor reuse. No patch/build/runtime test.
