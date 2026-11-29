@@ -1,3 +1,19 @@
+# CURRENT HANDOFF — 2026-11-30 (ItemManager logging performance fixed; restore fallback audit)
+
+**Current user source:** `EK ENB 3.0_src.zip`
+**SHA-256:** `2490d16f53463284a9688dda85259d3f4c56a3467b73264b825474d08c39327c`
+**Archive:** 5,018 entries; 4,795 Smali files; ZIP integrity PASS.
+
+**Runtime update:** User confirmed inventory UI is now fast after Quiet Default Logging v2. Keep ItemStatusDebugLog disabled by default; never re-enable global verbose logging just to collect routine coverage. Logs #5 show sampled Transfer Core V2 operations SUCCESS and Forge capture/read/upgrade/readback level 0→1. Do not repeat accepted MoveSlot, SwapSlot, Hero Equip or the previous IMJ5 five gameplay scenarios absent a new defect.
+
+**Current audit:** Create/Replace Core static review found correct same-item reuse, create-enabled replacement/allocation, and read-only missing/mismatch behavior; no core mutation defect found. Diagnostic marker debt remains: BYPASS_EMPTY_ITEM is emitted at entry, legacy CREATE conflates create/replace, and OWNER_MAP_CREATE is emitted before map allocation. Full current audit: [ItemManager Restore Fallback and IMJ5 Review](audits/ITEMMANAGER_RESTORE_FALLBACK_AND_IMJ5_REVIEW_2026-11-30.md).
+
+**Static risk + candidate:** Null/unknown-version persistence restore currently leaves in-memory owner records and nextInstanceId intact. This could retain stale records when loading a save without compatible sidecar data after another save in the same process. Candidate patch `ItemManager_LegacyRestore_Reset_v1.zip` (only ItemManagerPersistence.smali + README), SHA-256 `73906582185aba1a9ce1c3c4a160bdc32e671c5937c0e0080d2b12f9a81e1753`. ZIP/static content checks PASS. No Smali assembler, APK build, install, or runtime test performed. Focused runtime check is pending user-side availability of a legacy/null-sidecar save.
+
+**Next:** continue persistence capture/restore and OwnerRegistry lifecycle audit. If a suitable legacy save is available, test null restore after another save's records exist. Do not repeat accepted cores. D8 remains rejected; Java migration stays in smali_classes2 and narrow facade hooks.
+
+---
+
 # CURRENT HANDOFF UPDATE — 2026-11-29 (SwapSlot Java-Core candidate; IMJ4 validated swap rechecked)
 
 **Hero Equip Java-Core: USER-CONFIRMED RUNTIME PASS.** Accepted tested ConstFix3 artifact SHA `9fe7c94112c6652ae628f6567c386bc7eda3d73f80ceba12b820841b59086155`.
