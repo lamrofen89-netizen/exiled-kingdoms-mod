@@ -373,3 +373,8 @@ Fallback profile fingerprint: area/map ID + coordinates + marker type + original
 ## Pass 38: load reconciliation removals are not deaths
 
 GameLevelData.a(savedData) installs saved level data then filters NPCs. In normal load mode it removes records matching Party followers by spawn_id+tag OR NPC.I0() (AI instanceof CompanionAI). In Serializer loading mode, active companion saved duplicate is removed by spawn_id, then current Party companion is re-IDed/rebound and initialized. These are Party restoration/reconciliation filters, not death/despawn. Hermes needs a PARTY_RESTORATION/SAVED_LEVEL_RECONCILIATION lifecycle class and must not infer death from saved NPC absence until Party reconstruction is accounted for. Source audit only; no patch/build/game test.
+
+
+## Pass 39: saved-area validity and reset
+
+Ordinary transition restoration (Serializer.e=false) checks NPC lastTick range: max lastTick must not be ahead of current gameTime; oldest positive lastTick + 1080 game-time units must not be strictly less than current gameTime (24 game-hours on verified 45 units/hour scale). Empty spawn list can also be invalid when map loader reports expected spawn markers. Invalid state sets GameLevelData.c and transition resets/reconstructs the area. Full save/load (Serializer.e=true) bypasses this age check and follows active-Party companion reconciliation. Treat area-state expiration/reset as LEVEL_RESET/AREA_SAVED_STATE_EXPIRED, not death or profile deletion. Source audit only; no patch/build/game test.
