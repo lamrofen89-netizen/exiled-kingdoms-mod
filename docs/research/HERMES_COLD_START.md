@@ -378,3 +378,8 @@ GameLevelData.a(savedData) installs saved level data then filters NPCs. In norma
 ## Pass 39: saved-area validity and reset
 
 Ordinary transition restoration (Serializer.e=false) checks NPC lastTick range: max lastTick must not be ahead of current gameTime; oldest positive lastTick + 1080 game-time units must not be strictly less than current gameTime (24 game-hours on verified 45 units/hour scale). Empty spawn list can also be invalid when map loader reports expected spawn markers. Invalid state sets GameLevelData.c and transition resets/reconstructs the area. Full save/load (Serializer.e=true) bypasses this age check and follows active-Party companion reconciliation. Treat area-state expiration/reset as LEVEL_RESET/AREA_SAVED_STATE_EXPIRED, not death or profile deletion. Source audit only; no patch/build/game test.
+
+
+## Pass 40: downed follower snapshot ordering
+
+Transition runs GameLevelData.i() before level serialization and later GameLevelData.o() captures Party follower snapshots. i() removes exact ActorState.e NPCs; o() resets missingHP and dismissTime to 0 before matching live NPCs by spawn_id+tag, but does not reset lastLevel. If a downed follower was removed first, snapshot fields remain zero and lastLevel may remain stale. Restore applies missingHP/dismissTime only when >0. Source suggests downed followers can be reconstructed without prior HP deficit/dismiss timer; runtime behavior not tested. Hermes should observe/capture before vanilla cleanup, not trust post-cleanup Party snapshot. No patch/build/game test.
