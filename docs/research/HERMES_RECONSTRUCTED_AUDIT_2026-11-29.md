@@ -899,3 +899,12 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - Follower helper operations use tag-only lookup in several paths; summon cleanup/expiry checks tag containing the literal substring "summon" and then finds the live NPC by tag. Do not reuse these broad game checks as Hermes identity policy.
 - Party follower/companion records are mutable and may be cleared/dismissed, hidden, relocated, or reconstructed. Hermes profiles should separate logical identity from membership in Party and current runtime actor instance.
 - Source evidence: NPC.z0(), Party.a(NPC), Party.a(String,FollowerData), Party.b(String), Party.c(), Party.c(String), Party helpers for tag/summon handling. Source audit only; no patch/build/in-game test.
+
+
+### 35. SaveGameData confirms two-layer persistence (GameData/Party and level objects)
+
+- Serializer.SaveGame constructs SaveGameData with gamedata=GameData singleton, leveldata=GameLevelData singleton, queue=MessageRouter queue, and version. JSON serialization writes the combined envelope. Therefore Party.followers/companions live in the GameData layer while live NPC objects live in leveldata; they are distinct persisted structures in one save envelope.
+- Serializer.LoadGame parses SaveGameData, restores GameData first, then initializes a transition to saved CurrentLevel and applies saved leveldata via GameLevelData.a(leveldata). It subsequently calls level-data revalidation/initialization methods and world faction restoration. Loading can therefore encounter follower snapshot plus matching NPC object and performs reconciliation through existing GameLevelData logic.
+- Level-only save (`Serializer.f()`) serializes GameLevelData separately to per-area save path. Transition handler saves the current level, updates Player remembered area, updates Party follower snapshots through GameLevelData.o(), then unloads/clears and changes CurrentLevel. Full GameData/Party save is a separate SaveGame operation; do not assume level-only serialization commits Party follower snapshots into the main save envelope.
+- Persistence model for Hermes: level NPC state and Party follower/companion state are independent sources. Reconciliation must be explicit and idempotent, with precedence/source metadata and no blind duplicate-profile creation. Save/load restoration may produce new runtime objects and IDs.
+- Source evidence: Serializer.d(II) SaveGame, Serializer.a(II) LoadGame, Serializer.f() save-level, transition handler, SaveGameData fields. Source audit only; no patch/build/in-game test.
