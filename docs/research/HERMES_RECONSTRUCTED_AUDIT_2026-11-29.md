@@ -658,3 +658,33 @@ Candidate payload at this seam: actor runtime key, source state, area, primitive
 - The original MonsterSpawn.y() must continue to own all construction, insertion, initialization and marker overrides. A separate post-construction observational hook can register actor runtime key and actual final data.
 - Track secondary event actors as child/ephemeral instances under a spawn-event context; avoid attaching them to the primary persistent spawn identity.
 - Confirmed source analysis only; no patch/build/runtime test.
+
+
+## Twenty-second audit pass: lethal HP, downed states, recovery, and removal
+
+Source baseline: current `EK ENB 3.0_src.zip` (2026-11-29). Source inspection only.
+
+### State semantics confirmed
+- `MapActor.N()` is true for exactly states `ActorState.e` and `ActorState.j`. It is a generic down/dead/recovering predicate, not final-death predicate.
+- `ActorState.e` is used by `GameLevelData.i()` for NPC removal from the live NPC collection. `ActorState.j` is not removed by that method.
+- `MapActor.E()` sets `e` only when `N()` is false, then sets movementBlocked. Repeated calls while in either e/j do not transition through this method.
+- State setter writes state first, calls `W()`, then the existing Fury death observer when state e is assigned to an NPC. Hermes hooks should dedupe repeated state assignments and distinguish transition from assignment.
+
+### NPC recoverable branches
+- `NPC.E()` checks regeneration (when receivedDamage is not the qualifying damage case), immortal, and companionSpawn. If applicable, assigns state j, sets AI state e, schedules `RECOVER` after 8 game-time units, and returns before ordinary reward/death processing.
+- Otherwise, it may register a party follower through `NPC.P()`, then ordinary death/reward logic invokes superclass `MapActor.E()` in the ordinary branch.
+- In `NPC.a(F)`, an NPC in state b with HP 0 and `P()` true is assigned state e and receives `RECOVER` after 1 game-time unit. This special follower pathway uses the removal state, so verify scheduler ordering before assuming recovery precedes removal.
+- `RECOVER`: when `N()` is true and AI.b() is true, it checks blocked position against NPC and player. If blocked, reschedules after 5 game-time units. If unblocked, restores state b, AI state b, calls `MapActor.U()`, and restores HP to half in the party branch; another branch restores full HP. Skill actions are reapplied.
+- `Character.l(I)` does not heal while state e or destroy=true. This is a guard, not a universal death definition.
+
+### Removal/lifecycle boundary
+- `GameLevelData.i()` removes NPCs whose state is exactly e, calling Fury removed observer immediately before iterator removal. State j survives.
+- `GameLevelData.k()` bulk reset/unload clears collections; not a death signal.
+- Marker/condition cleanup marks linked NPC destroy when marker becomes inactive. Separate from combat death and dead-list cleanup.
+
+### Hermes implications
+- Do not infer death from HP=0, `N()`, or state j. `N()` merges e+j and is unsuitable as a death predicate.
+- Candidate final-death observation is exact state e assignment, with dedupe/revival lifecycle handling and area-scoped actor identity. Party-follower e+RECOVER is a special exception; verify scheduler order before treating it as durable death/removal.
+- State j should be a separate downed/recovering event, not death/evolution/nemesis kill.
+- Reset/unload, condition removal, respawn and actor reuse remain separate. Snapshotting only final-state NPC lists loses transient lifecycle distinctions.
+- No patch/build/runtime test.
