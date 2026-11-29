@@ -418,3 +418,8 @@ NPC death appends non-empty unique_tag to GameData.deadNPCs via GameData.l(Strin
 ## Pass 47: deadNPCs save scope
 
 GameData constructor initializes deadNPCs. Singleton reset/new game creates a fresh GameData, resetting list. SaveGameData serializes GameData, so deadNPCs persists save/load and transitions. GameData.l(tag) appends without dedup; g(tag) contains-check. Scope is save/game-global, not map. Treat vanilla persistent death suppression as separate signal from Hermes profile lifecycle/death/revival; never delete profile solely because vanilla suppresses spawn. No patch/build/game test.
+
+
+## Pass 48: follower snapshot loses marker unique_tag
+
+NPC.z0() builds follower spawn data from conversationTag/name/portrait/tag and other fields, but NPCSerializedSpawnData contains no unique_tag or spawnerID. Follower reconstruction uses this snapshot and explicitly sets spawnerID=0; original marker unique_tag/provenance are not restored. A recruited marker NPC with explicit unique_tag may therefore reconstruct without that tag, potentially changing vanilla permanent-death flag behavior if it dies after reconstruction (source hypothesis, not runtime-tested). Hermes should preserve origin metadata in its own profile before Party conversion and rebind separately. No patch/build/game test.
