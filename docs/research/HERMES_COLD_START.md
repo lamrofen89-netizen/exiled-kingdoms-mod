@@ -428,3 +428,8 @@ NPC.z0() builds follower spawn data from conversationTag/name/portrait/tag and o
 ## Pass 49: follower snapshot field audit
 
 GameLevelData.m() reconstructs Spawn from Rules.Spawn, applies follower conversation_id, wander_range, optional name, portrait and tag, then places NPC near Player, sets spawnerID=0, player faction, registers/initializes, calls NPC.z0(), applies missingHP if >0, dismiss/temporary flags if dismissTime>0, and lastLevel if >0. NPC.z0() follower snapshot uses conversationTag/name/portrait/tag with fixed empty values for other data fields. Marker conditions/shop/faction overrides, unique_tag, spawnerID and original marker origin are not preserved in follower snapshot. Existing NPC reconciliation is spawn_id+tag only. Hermes should retain its own provenance/profile snapshot across Party conversion. No patch/build/game test.
+
+
+## Pass 50: Party follower records are not refreshed/merged
+
+Party.a(spawn_id, spawnData) deduplicates by spawn_id + tag + name and returns without updating existing snapshot; otherwise appends a new Follower. GameLevelData.o() refreshes only missingHP/dismissTime/lastLevel. Name changes may fail the dedup key and create another record instead of update. Party records are partial reconstruction data, not a profile DB. Hermes needs its own identity merge/version policy. No patch/build/game test.
