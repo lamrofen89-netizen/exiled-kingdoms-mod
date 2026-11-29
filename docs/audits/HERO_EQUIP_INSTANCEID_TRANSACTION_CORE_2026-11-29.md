@@ -72,3 +72,16 @@ Target test after user build: identical-itemId equip into occupied slot; empty s
 
 ## Smali const literal assembler correction — 2026-11-29
 The first candidate failed Apktool M smali assembly because equipment sheet-index literals 8 and 9 were encoded with `const/4`, whose signed 4-bit literal range is -8..7. Corrected both to `const/16`. Corrected candidate SHA-256 `1bfabc871db921e933399198dfcea6eb4130f4f153344c01af32f9eb21831151`; ZIP CRC PASS; Python scan reports no out-of-range `const/4` literals. This is a static correction only; user rebuild/runtime remains pending.
+
+
+## Runtime acceptance — 2026-11-29
+
+User reports the corrected ConstFix3 build works in game. Hero Grimoire equip selection and equipment exchange are now functioning, confirming the duplicate-itemId regression is resolved in the tested scenario. This is user-reported runtime confirmation; do not infer untested ring routing or all equipment edge cases.
+
+Accepted artifact: `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1_ConstFix3.zip`, SHA-256 `9fe7c94112c6652ae628f6567c386bc7eda3d73f80ceba12b820841b59086155`. Apktool M build and in-game test succeeded per user report. ConstFix3 is the accepted tested artifact; ConstFix4 was subsequently uploaded but has not been inspected in this checkpoint.
+
+## Migration milestone and next module
+
+This is the first user-confirmed runtime success for the project's Java-Core + thin Smali integration approach. Java logic is separately testable; the integration is manually represented in Smali. D8 remains rejected and no automated Java-to-Smali conversion is claimed.
+
+Next migration candidate: `ItemManagerValidatedSwapCore` mutation logic. A Java prototype previously passed 14 assertions. Migrate the mutation body only, behind the existing synchronized facade, preserving signatures, locking, owner resolution, diagnostics, the existing owners map, exact ItemRecord references, and Transfer Core as a no-touch boundary. See `JAVA_CORE_MIGRATION_MILESTONE_HERO_EQUIP_AND_NEXT_MODULE_2026-11-29.md` for the plan. Fresh baseline/prototype review is required before preparing the next patch.
