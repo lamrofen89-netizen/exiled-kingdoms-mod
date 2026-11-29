@@ -734,3 +734,8 @@ Personal-memory save records current NPCs by old runtime ID+spawn_id; restore ma
 ## Pass 109: follower memory identity design
 
 Vanilla follower snapshot only spawn_id/tag/name, omits unique_tag/spawnerID/EnemyMemory; runtime IDs change on reconstruction/active relocation. Hermes profile key should be origin-specific: marker (area+explicit unique_tag collision-check or descriptor fingerprint), recruited follower (mod-side stable recruitment/profile ID in Party sidecar), active companion (same profile carried by roster object). unique_tag is supporting signal, not UUID. PersonalMemory records profileKey+schema+bytes; actor binding separate `(area,generation,ID)`. Restore by profile key after reconstruction/ID repair. Unknown-origin actors remain generation-ephemeral. No patch/build/game test.
+
+
+## Pass 110: memory intelligence by origin matrix
+
+Ordinary primary marker: evolution pre-construction + applyModifiers post-construction, spawn-derived level + alert/variant. Scripted/quest/event/unique/reward/tag/faction override: excluded, constructor default2 absent explicit assignment. Secondary event child/independent summon: default2; load refresh can bypass origin filter (pass71). Non-active follower reconstruction: default2, snapshot no memory; personal memory lost (passes106/108), possible load refresh depends tag/fixed. Active companion: roster object retains memory and companion guard skips. JSON/core restored: memory node preserved; full load refresh before personal restore (pass77), area cache no refresh (pass74). Required test and explicit origin assignment/refresh policy. No patch/build/game test.
