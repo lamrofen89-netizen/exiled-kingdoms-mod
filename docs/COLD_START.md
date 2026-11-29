@@ -497,3 +497,12 @@ Validation: Python static scan of 52 methods across facade/helper (register and 
 Runtime gate: test only create/reuse, read-only missing/mismatch, mismatch replacement, positive ineligible clear-on-read, non-positive itemId no-clear, and owner-map read-only/create behavior. Verify actual production-path diagnostic BEGIN/RETURN and before/after snapshots with ItemStatusDebugLog enabled. Do not repeat accepted MoveSlot (10 PASS), SwapSlot (8 PASS), or Hero Equip (2 PASS). Transfer Core and Hero Equip Core remain NO-TOUCH. D8 remains rejected.
 
 Audit: [Record Create/Replace seam audit](audits/ITEMMANAGER_RECORD_CREATE_REPLACE_SEAM_2026-11-29.md).
+
+
+## IMJ5 Diagnostic Coverage Follow-up — 2026-11-29
+
+Audit of the v1 candidate against the seven real gameplay scenarios found that scenarios 1–4 enter the Java core, but three facade guard paths did not produce explicit diagnostic evidence: empty/non-positive itemId (test 6), identity-ineligible item cleared through legacy clearSlot (test 5), and owner-map missing read-only (test 7A). These paths intentionally bypass the mutation core.
+
+Prepared diagnostic-coverage patch v2: `ItemManager_RecordCreateReplace_JavaCore_TypeB_v2_DiagnosticCoverage.zip`, SHA-256 `267c167ac331fd4e1bee6f35a57ad78d43b95477e90d379c8a10afee72ca3a0f`. It adds facade guard markers `RECORD_CREATE_REPLACE_CORE_BYPASS_EMPTY_ITEM`, `...BYPASS_SKIP_IDENTITY_CLEAR`, `...BYPASS_OWNER_MAP_READONLY`, and `...OWNER_MAP_CREATE`. Bypass markers explicitly mean the facade observed the case but the new core was not invoked; create-path owner-map marker is followed by core BEGIN/RETURN.
+
+Static scan of 52 methods across facade/helper: register bounds and branch labels PASS, 0 errors; ZIP CRC PASS. No assembly/build/install/runtime performed. For boundary and guard markers, enable both `ItemStatusDebugLog.enabled` and `verboseEnabled`. Patch v2 is the recommended test package; v1 remains superseded for diagnostic coverage.
