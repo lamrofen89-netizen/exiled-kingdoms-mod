@@ -594,3 +594,8 @@ Active `MemorySystemHooks.onNewGame()` is called from Presentation107Sink.newGam
 ## Pass 81: evolution trigger semantics
 
 EvolutionRules.observe dedups same faction/type at identical game-time float; melee/ranged styles count only HERO_USING_MELEE/RANGED and trigger after ≥20 samples with >80% dominance. HERO_USES_FIRE/POISON increments from Hermes116.damage only when hero source and damage type exactly Fire/Toxic: witnessed successful damage/time-deduplicated, not casts/attempts. HERO_CASTING alone does not count elemental use; immune/no-damage casts won't count, same-time multi-hit/actions dedup. Melee/ranged style observations only for Normal damage type, so elemental hits are excluded despite projectile flag. Summon trigger is actual summon creation; retreat inferred from movement/distance/HP; defending from hero evasion/guard absorption or defensive cast; spotted/wounded from witness propagation. Source audit only; no patch/build/game test.
+
+
+## Pass 82: PlayerPatterns vs HermesAdaptation persistence
+
+PlayerPatterns core state (areaProfiles/witnesses/current area/range/action counts/predictability/movement samples) is reset on full load/new game and is not in SaveLoad117 memory snapshot. HermesAdaptation is a separate persisted GameVariables section; it saves bounded recent action history per family/faction (20 samples, up to128 cohorts) and restores confidence. Some tactical learning persists while detailed per-area PlayerPatterns resets. Split may be intentional; persistent PlayerPatterns would need its own schema. No patch/build/game test.
