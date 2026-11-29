@@ -500,3 +500,23 @@ This narrows the Java adapter contract, but does not yet authorize implementatio
 - q() returns a mutable cached Coords object synchronized from x/y; adapter should read x and y immediately and copy primitives.
 - Actor collection GameLevelData.w() is live mutable ArrayList. Do not retain it across callbacks; iterate defensively or snapshot IDs on the main-thread hook.
 - Clock unit is now known; realTime accumulation and all target variants remain open audit items.
+
+
+## Thirteenth audit pass: real-time accumulation and AI target variants
+
+### realTime accumulation — confirmed
+- `GameLevel.a(F)V` is the active level update method. At its tail it adds the supplied frame delta `p1` directly to `GameData.realTime` (`realTime += p1`).
+- The update path advances map sprites and performs a one-time duplicate-ID check, then accumulates realTime. This shows `realTime` is frame-delta accumulated, distinct from gameTime. `GameData.C()` rounds `realTime/60` to minutes; the exact frame-delta unit remains dependent on caller's `F` argument and must be traced at the game frame callsite.
+- `GameLevel.a(F)` is called from the game frame update. Do not infer real seconds until the caller's delta scaling is confirmed.
+
+### Target variants — confirmed distinctions
+- `PatrollerAI` uses inherited `AI.targetActorID` as its active AI target and reconciles it with `NPC.detectedEnemyID` when both are positive and differ.
+- `CompanionAI` has its own private `targetActorID`, distinct from inherited AI target field and NPC `detectedEnemyID`. In combat/target states it resolves this private target through `GameLevel.b(id)` and transitions away when unresolved/invalid. In some state transitions it copies NPC detected target into the companion AI's target.
+- Companion AI may use detectedEnemyID to reacquire, but this is state/attackStrategy dependent. A universal snapshot target should therefore be represented as a candidate with source/type, not blindly taken from one field. For non-companions, Patroller AI target is the primary candidate; for companions, inspect AI class/state or use detectedEnemyID only as fallback.
+- `CivilianAI` reads `detectedEnemyID` in a state branch and performs proximity/detection behavior, but this is not evidence that all civilian states have a stable combat target. Target meaning remains state-dependent.
+
+### Snapshot design implications
+- Keep separate snapshot fields: `detectedEnemyId`, `aiTargetId` (when accessible), and `lastHitTargetId`; do not collapse them.
+- A target resolver may return `targetCandidateId` plus a source enum (NPC_DETECTED, PATROLLER_AI, COMPANION_AI), then adapter validates ID lookup, actor alive/state and relationship.
+- Companion private AI target is not directly available via ordinary public fields; narrow accessor hook or existing AI callback data may be needed. Do not reflection-copy or modify private field without explicit design.
+- Confirmed target resolution across additional AI subclasses and the frame delta scaling remains open.
