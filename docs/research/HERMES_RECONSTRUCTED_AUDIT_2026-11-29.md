@@ -1167,3 +1167,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - No unique_tag, runtime ID, name or coordinates are used in this removal match. A repeated script tag can remove multiple StaticNPCs in the current map. This is scripted tag-group removal, not individual identity/death.
 - Hermes source event should record SCRIPT_TAG_REMOVAL with map/area and matched profile bindings, not permanently mark every matching profile dead. If map-data tags are not unique, preserve group semantics but do not merge profiles.
 - Source evidence: ScriptedAction NPCDespawn branch, StaticNPC.y() override, GameLevelData destroy cleanup. Source audit only; no patch/build/game test.
+
+
+### 63. StaticNPC runtime ID and saved snapshot behavior
+
+- StaticNPC inherits GameObject through MapObject; constructor allocates uniqueID through GameLevel.d(). That ID is used by activable/dialogue UI to address the resident. It is map/level allocator scoped, not a persistent identity key.
+- Bundled Json reflection serializes non-static/non-synthetic/non-transient fields through the class hierarchy, so StaticNPC uniqueID and instance fields are included in saved GameLevelData. Saved-area snapshot can preserve the old StaticNPC runtime ID, while fresh map parse allocates IDs in construction order. Reconciliation/load path is responsible for installing snapshot data; do not assume fresh-parse ID equivalence.
+- StaticNPC identity profile should be independent of runtime ID and serialized instance. Prefer parser-captured unique_tag if available (collision-checked); otherwise descriptor fallback. Runtime binding is `(area/map ID, uniqueID, lifecycle generation)` and should be refreshed after fresh map construction/ID repair.
+- Source evidence: GameObject constructor/m(), GameLevel allocator d(), StaticNPC inheritance, bundled Json reflection, GameLevelData serialization/load. Source audit only; no patch/build/game test.
