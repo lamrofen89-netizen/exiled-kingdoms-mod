@@ -162,3 +162,11 @@ Remaining: realTime accumulation source, complete target semantics across AI typ
 - Snapshot must keep detected target, AI target and last-hit target separate. A candidate resolver should carry source (NPC_DETECTED/PATROLLER_AI/COMPANION_AI), validate lookup/state/alive/relationship, and avoid direct access to CompanionAI private field absent a narrow accessor hook.
 
 Remaining: trace frame delta scale, complete AI target variants, hook timing/read safety.
+
+
+## Fourteenth audit pass: frame timing and hook order
+
+- Active frame method `e/a/b/b.a(F)V` accepts frame delta p1 and gates update by `1/p1 >= 4` (p1 <= 0.25). It calls `GameLevel.a(F)` then `ModHooks.onFrame(F)`.
+- `GameLevel.a(F)` increments `GameData.realTime` by p1. Thus realTime is frame-delta accumulated runtime elapsed; likely seconds-like under the frame delta contract, and `C()` divides by 60. The method itself doesn't label units, so keep this caveat until external caller contract or instrumentation confirms.
+- Existing `ModHooks.onFrame` is after level update/realTime accumulation. This is a suitable observational snapshot seam. Guard nulls and snapshot primitive data; don't mutate live actor lists.
+- No new hook needed for observational sampling; source wiring confirmed, not runtime tested.
