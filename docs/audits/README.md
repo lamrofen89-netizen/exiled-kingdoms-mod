@@ -61,3 +61,6 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Java Migration Audit — 2026-11-27](ITEMMANAGER_JAVA_MIGRATION_AUDIT_2026-11-27.md) — current-source architecture, public API footprint, migration phases and invariants. Static audit complete; Java implementation not started.
 - [ItemManager Java Transfer/Owner Adapter Contract — 2026-11-27](ITEMMANAGER_JAVA_TRANSFER_OWNER_CONTRACT_2026-11-27.md) — exact-slot transfer rules, stable-owner boundary, failure semantics and next prototype test matrix.
 - [ItemManager Transfer Core Runtime + Next Swap Prototype — 2026-11-28](ITEMMANAGER_TRANSFER_CORE_RUNTIME_AND_NEXT_SWAP_2026-11-28.md)
+
+
+- [Diagnostic coverage rule and SwapSlot/MoveSlot patch — 2026-11-29](DIAGNOSTIC_COVERAGE_SWAP_MOVE_2026-11-29.md) — establishes mandatory diagnostic review for every new patch; adds actual facade-path markers and before/after snapshots for SwapSlot and MoveSlot. Static validation passed; user build/runtime pending.
