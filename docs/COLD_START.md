@@ -1,12 +1,14 @@
-# CURRENT HANDOFF UPDATE — 2026-11-28 (IMJ4 / pipeline correction)
+# CURRENT HANDOFF UPDATE — 2026-11-29 (Java-Core migration runtime success)
 
-**Important correction:** D8 was rejected. Do not use Java→DEX via D8 in the migration workflow. The accepted direction is **Java source → Smali integration artifact**, with the existing Apktool M Smali workflow. No D8 pipeline is required. The Java core is compiled/tested separately where possible; Smali translation/integration is reviewed and statically validated, and the user builds with Apktool M and performs APK/game tests. Do not imply the Java→Smali conversion is fully automated or tool-validated unless a specific conversion method is demonstrated.
+**Hero Equip InstanceId transaction Core: USER-CONFIRMED RUNTIME PASS.** The user reports the corrected ConstFix3 patch works in game: Hero Grimoire equipment selection and actual equip/swap now work. This resolves the duplicate-numeric-itemId regression by using explicit source and destination slot context and InstanceId pre/post validation in the transaction Core. Vanilla physical equip behavior remains unchanged.
 
-**Current baseline (2026-11-28):** `EK ENB 3.0_src.zip`, SHA-256 `76aabc415d62fedff6bd085afd68192f2b1f694719166788318d9d798d3f77fc`, 5,012 ZIP entries, 4,789 Smali files, CRC PASS. The sibling `EK ENB 3.0_src(7).zip` is an older baseline (SHA `709ad2ebb722535ce730e5b0104181ea1d8b4003f6b5eb65455dc807f78d0d12`) and must not be substituted.
+**Latest inspected baseline (2026-11-29):** uploaded `EK ENB 3.0_src.zip`, SHA-256 `846828400fb4e9bb4f3bc653c154461b3fd0190747306534142479844e701e49`, 5,016 ZIP entries, 4,791 Smali files total (4,765 in `smali/`, 26 in `smali_classes2/`), CRC PASS. This baseline contains `HeroEquipTransactionCore.smali` in `smali_classes2`.
 
-**Transfer Core:** leave unchanged. Latest user log batch shows successful startup/load/map/save, no new VerifyError in the last successful session; the compact logger/filter is functioning. The batch did not include new Transfer Core transactions. Prior checkpoint: 11/11 logged transfer operations succeeded (dated audit; do not extrapolate beyond logged scenarios).
+**Hero Equip patch accepted:** `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1_ConstFix3.zip`, SHA-256 `9fe7c94112c6652ae628f6567c386bc7eda3d73f80ceba12b820841b59086155`. Apktool M assembly succeeded and the user confirmed in-game behavior. ConstFix3 corrected high parameter moves in the new helper. ConstFix4 was uploaded after the runtime confirmation; treat it as a follow-up artifact only after inspecting its contents and reason, not as the accepted tested version.
 
-**Next task:** IMJ4 `ItemManagerValidatedSwapCore` prototype. Java tests: 14 assertions PASS. It is source/test-only and not integrated. First validate the accepted Java→Smali approach and exact ItemRecord/facade contract against the baseline; only then consider a narrow Type B Smali patch. Transfer Core is a no-touch boundary.
+**Migration approach proven:** Java logic is implemented as a separately testable Java Core, then manually represented/integrated as Smali under `smali_classes2`; thin Smali hooks capture vanilla context and invoke the Core. D8 is rejected and must not be reintroduced. This is not automated Java-to-Smali conversion; the production integration artifact is Smali.
+
+**Next migration candidate:** `ItemManagerValidatedSwapCore` mutation logic, already present as a Smali helper and previously prototyped in Java with 14 assertions PASS. Plan a narrow migration of its mutation body behind the existing synchronized `ItemStatusManager.swapSlotsAcrossOwnersValidated` facade. Keep owner resolution, synchronization, diagnostics and public API unchanged initially; preserve the existing owners map and exact ItemRecord references. Transfer Core is a no-touch boundary.
 
 Historical sections below may contain obsolete D8 workflow wording. This current correction supersedes those statements; preserve history rather than silently rewriting historical records.
 
@@ -14,10 +16,10 @@ Historical sections below may contain obsolete D8 workflow wording. This current
 
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-28  
-**Current source baseline:** user archive `EK ENB 3.0_src.zip` (2026-11-28; latest ItemManager Transfer Core runtime checkpoint)
-**Baseline SHA-256:** `76aabc415d62fedff6bd085afd68192f2b1f694719166788318d9d798d3f77fc`
-**Archive:** 5,012 ZIP entries; 4,789 Smali files (4,764 in `smali/`, 25 in `smali_classes2/`); ZIP CRC passed.
+**Last updated:** 2026-11-29  
+**Current source baseline:** user archive `EK ENB 3.0_src.zip` (2026-11-29; Hero Equip Java-Core runtime-confirmed checkpoint)
+**Baseline SHA-256:** `846828400fb4e9bb4f3bc653c154461b3fd0190747306534142479844e701e49`
+**Archive:** 5,016 ZIP entries; 4,791 Smali files (4,765 in `smali/`, 26 in `smali_classes2/`); ZIP CRC passed.
 
 This is the first document to read when resuming work. It describes the current accepted state, not a chronological dump of every intermediate patch. Historical findings and patch details remain in their dated audit documents and ledgers.
 
