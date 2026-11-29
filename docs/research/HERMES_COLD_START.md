@@ -110,3 +110,18 @@ Avoid a global NPC(Spawn) replacement hook: current constructor callsites are th
 ## Eighth audit pass: damage-observation seam candidate
 
 `Character.a(String,int,String)V` action method's ATTACK branch has a successful-hit path around line 7359 where missing-HP delta is computed and existing PassiveSchoolXP hit callbacks run around 7366-7377. Local values include a target-ID candidate and damage delta. Potential Hermes observation seam is after confirmed success, resolve target ID to NPC, and record. Must trace callers/data flow first; do not hook attack start, misses or no-damage branches as confirmed hits. Exact payload semantics remain unverified.
+
+
+## Ninth audit pass: Core/Adapter architecture
+
+Dependency inspection confirms SimCore Hermes is built on large internal world/state contracts (`WorldNode54`, state components, `WorldRoots`, `Handles97`, actor/level/skill/presentation cores). Do not port this schema graph wholesale. Extract behavior into Java Core and map active EK fields/events via adapters.
+
+**Layer A rule candidates:** HermesTuningRules; EvolutionRules; AreaMemoryRules; stateless MobBalanceBudget formulas; DynamicSpawnRules eligibility; MobMemoryRules reset/health helpers. MobMemoryRules reset deliberately preserves leashReturning and nextDecisionAt.
+
+**Layer B Java state:** area/faction memory, rumors/observations/squad knowledge, personal memory, evolution progress, Nemesis profile, adaptation history. Define ephemeral identity state vs save-backed stable state explicitly.
+
+**Layer C adapters:** actor/NPC fields and identity; world/level (area/time/geometry/traps/LOS/navigation); event payloads; presentation/localization; persistence/GameVariables with version, bounds and failure handling.
+
+Port complexity: rules/config low; evolution and area memory medium; Mob AI, encounter/squad/spatial, Nemesis, companion, ecosystem and adaptation high due to game-world adapters and event hooks.
+
+Suggested implementation order (still research only): Java foundation/config/diagnostics; persistence lifecycle; memory; evolution + ordinary spawn; Mob policy + AI bridge initially observational; tactical spatial/encounter; Nemesis and companions. Existing SimCore classes are behavior references, not drop-in classes. Current active descriptors/payloads and recovered prior patch are prerequisites. No code/build/test performed.
