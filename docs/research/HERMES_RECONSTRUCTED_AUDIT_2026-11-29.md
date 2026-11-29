@@ -1433,3 +1433,10 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - HermesEcosystemExtended stores an 8-slot battle-scar ring (x/y/expiry only), scarScanAt keyed by actor ID, rallyCallAt and ambushStageAt. It does not store area ID. The ring expires after 45 game-time units and is reset only when map node changes/session reset. New-area patrols can investigate an old-area scar if coordinates overlap and TTL remains; reused actor IDs can inherit cooldown suppression.
 - Scar records are triggered by death/combat paths and scan checks current map LOS/geometry, so this is cross-area coordinate/cache contamination, not live-coordinate wall-hack. Source-confirmed state keys; runtime effect conditional on map coordinate overlap/transition timing.
 - Required test: create scar/sector/faction scan on map A, transition quickly to map B with overlapping coordinates and reused IDs, verify all area runtime caches reset. No patch/build/game test.
+
+
+### 94. CompanionTactics VoiceState is keyed by area-local companion runtime ID and survives map transitions
+
+- CompanionTactics session root stores `VoiceState` by integer companionID. Fields are nextCallAt (14-unit callout cooldown), nextGuardArcAt (2.6-unit guard arc cooldown), lastTag, lastBossPhaseAnnounced, nemesisAnnounced. The root resets only when GameMap node changes, which normal area transitions do not do (pass88).
+- GameLevelData IDs are area-local and active companion relocation/reconstruction assigns new IDs. If a new area reuses a companion ID, it inherits old VoiceState: callouts/guard arc can be suppressed by stale timestamps; lastTag/boss-phase/nemesis flags can suppress or misclassify new-area announcements. Even without ID reuse, stale entries accumulate in map-root states.
+- This is source-confirmed state-key/reset mismatch. Required test: active companion ID in area A, transition to B with same ID assigned to active companion/actor, assert new VoiceState; transition without reuse and check old entry cleanup. Fix area-root reset/key with CurrentLevel or stable companion identity + area generation. No patch/build/game test.
