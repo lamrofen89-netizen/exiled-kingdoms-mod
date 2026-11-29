@@ -744,3 +744,8 @@ Ordinary primary marker: evolution pre-construction + applyModifiers post-constr
 ## Pass 111: NPC death entrypoint
 
 Active path: ComponentRules49.resolve death branch → ComponentExecution67.die → Ported114.die → NpcDeathRules50.die for NPC. NPC.java direct die() facade also emits death and calls NpcDeathRules50, but source callsite scan found no direct npc.die() use. Core evolution and squad casualty have their own dedup sets; HermesEncounter.casualty and battle-scar record have no top-level death latch. Duplicate service call could double morale/scar. Test double invocation. No patch/build/game test.
+
+
+## Pass 112: companionSpawn ≠ Party follower
+
+Smali writes companionSpawn false in NPC constructors; only true write found is special Adaon constructor when Party has not recruited him. NPC.z0() sets ai_type companion/faction but does not set companionSpawn; follower reconstruction does not restore it. NPC.E() recovery checks companionSpawn OR regen OR immortal; otherwise normal death path removes Party follower record by spawn_id+tag+name and proceeds DEAD/reward. Party follower status alone is not recover flag; normal followers can die permanently. Hermes memoryDeath records nonrecovering follower deaths. No patch/build/game test.
