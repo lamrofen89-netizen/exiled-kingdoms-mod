@@ -1264,3 +1264,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Thus personal memory for NPCs in an area can persist through that area's level cache across transitions. Main-save current-map personal-memory section is an additional snapshot/restore path, not the only persistence route. Core cache decode applies runtime defaults only when memory node is absent/null, so retained memory is not replaced by level-2 defaults.
 - Legacy/fallback data lacking the core memory component may receive default level-2 memory. Current core cache uses CoreSave83 encode/decode; actual cache tests/source are available, but no live-game transition test has been performed here.
 - Source evidence: Serializer.saveCurrentLevel(), GameLevelData.resetNpcAi(), GameLevelDataCore91.resetNpcAi(), CoreSave83.encodeLevel/decodeLevel/applyRuntimeDefaults, State54_GameEntities_Final_NPC.enemyMemory. Source audit only; no patch/build/game test.
+
+
+### 74. Per-area core-cache restore does not refresh HERMES memory modifiers
+
+- Serializer.loadLevelData() reads a CoreSave83 level payload, CoreSave83.decodeLevel(), installs the level data, then GameLevelData.fixDuplicateIds(). No Hermes refresh call occurs in this method/path.
+- The only current production call to Hermes116.refreshModifiers across the source archive is SaveLoad117.loadMemory() on full save-game load. That path refreshes NPCs in the currently restored level after area/faction/evolution memory load. Per-area transition/cache restoration bypasses it.
+- `applyModifiers` currently adjusts EnemyMemory intelligence from spawn intelligence + area alert + unlocked variant boost, not combat stats. Because per-area core cache preserves the NPC's EnemyMemory node, returning to an area retains the previous memory level, while newly spawned actors receive current spawn-time modifier. If area alert/evolution state changed while away, existing cached actors can remain stale until full game load or another refresh.
+- Required test: save area cache with existing NPC memory level; change area alert/evolution progress while elsewhere; return via cached level; compare old actor memory level to new ordinary spawn and full-load refreshed actor. Determine whether stale-on-return is intentional one-time spawn semantics or missing refresh. Source audit only; no patch/build/game test.
