@@ -558,3 +558,15 @@ Next: continue the next Java migration seam without repeating accepted runtime t
 - Status CRUD (3 callsites) deferred as narrow/Forge-specific. Owner migration and persistence/ground-loot merge deferred as high-risk lifecycle operations. Transfer Core, Hero Equip, MoveSlot and SwapSlot accepted/no-touch.
 - Audit document: `docs/audits/ITEMMANAGER_RECORD_CREATE_REPLACE_SEAM_2026-11-29.md`.
 - **Status:** audit/source census PASS; design selected; implementation/tests/runtime not started.
+
+
+## IMJ5 ItemRecord Create/Replace Java-Core candidate — 2026-11-29
+
+- Baseline verified from latest user archive: `EK ENB 3.0_src(20261129-164135).zip`, SHA-256 `56eec2264c15632d7443298ea55dce56f97c23b592b612078a977aebf7205703`; 5,017 entries, 4,794 Smali, CRC PASS.
+- Candidate: `ItemManager_RecordCreateReplace_JavaCore_TypeB_v1.zip`, SHA-256 `78b02157e94653bf876fcbffbe806c5b49d08be0a3d8021b9eeeb70ae571e43a`. Two Smali files + README: private `ItemStatusManager.getRecord` mutation delegation and new helper in `smali_classes2`.
+- Facade retains eligibility/rules, owner resolution, owner map create policy, synchronization, mismatch and CREATE logs, and public API descriptors. Core uses shared `nextInstanceId` and exact existing ItemRecord DTO/reference semantics.
+- Static validation: 52 methods scanned; register/p-register bounds, labels, invoke word counts, method balance and descriptors PASS, zero errors.
+- Synthetic Java semantic checks: 53 PASS. These model behavior; they do not execute assembled Smali.
+- Production-path diagnostic markers/snapshots added around core call. Runtime acceptance requires targeted create/reuse/mismatch/eligibility/owner-map scenarios.
+- Smali assembler/Apktool M build, APK install/runtime: NOT performed. Candidate is not accepted yet.
+- Audit: `docs/audits/ITEMMANAGER_RECORD_CREATE_REPLACE_SEAM_2026-11-29.md`.
