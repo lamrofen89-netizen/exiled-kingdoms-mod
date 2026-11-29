@@ -64,3 +64,6 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 
 
 - [Diagnostic coverage rule and SwapSlot/MoveSlot patch — 2026-11-29](DIAGNOSTIC_COVERAGE_SWAP_MOVE_2026-11-29.md) — establishes mandatory diagnostic review for every new patch; adds actual facade-path markers and before/after snapshots for SwapSlot and MoveSlot. Static validation passed; user build/runtime pending.
+
+
+- [Diagnostic VerifyError correction — 2026-11-29](DIAGNOSTIC_COVERAGE_VERIFYERROR_FIX_2026-11-29.md) — fixes missing ItemRecord casts in the diagnostic facades; original diagnostic ZIP must not be used.
