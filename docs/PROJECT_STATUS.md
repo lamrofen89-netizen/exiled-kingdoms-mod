@@ -578,3 +578,11 @@ Next: continue the next Java migration seam without repeating accepted runtime t
 - Diagnostic patch v2: `ItemManager_RecordCreateReplace_JavaCore_TypeB_v2_DiagnosticCoverage.zip`, SHA-256 `267c167ac331fd4e1bee6f35a57ad78d43b95477e90d379c8a10afee72ca3a0f`. Added empty-item, identity-ineligible-clear, owner-map-readonly bypass markers and owner-map-create marker. Bypass markers are not claimed as core execution.
 - Static validation: 52 methods scanned, register/branch validation PASS, 0 errors; ZIP CRC PASS. Assembly/build/install/runtime NOT performed. Enable ItemStatusDebugLog enabled+verbose for markers.
 - V2 diagnostic package supersedes v1 for gameplay testing. Runtime acceptance still pending.
+
+
+## Startup crash hotfix checkpoint — 2026-11-29
+
+- Crash: `ClassCastException: com.badlogic.gdx.utils.r cannot be cast to Loot` in GroundLootBridge.bindLevel during saved GameLevelData load.
+- Audited chain: bindLevel, GameLevelData loots typed loops, GroundLootPersistence restore. Guard alone is insufficient; sanitize the shared loots list at earliest post-load binding hook.
+- Combined hotfix `ItemManager_IMJ5_v2_GroundLoot_LoadGuard_Combined_Hotfix.zip`, SHA-256 `f6488299912380feeb9f4cfa51f142831b8f0b6cda8849e3a379f41bb4c8fb97`. Valid Loot entries retained; non-Loot entries removed and logged.
+- Static checks PASS (CRC, instance-of-before-cast, iterator removal, logging call, branch/register validation). No Smali assembly/APK build/install/runtime validation. Root cause of serialized unexpected object still unknown.
