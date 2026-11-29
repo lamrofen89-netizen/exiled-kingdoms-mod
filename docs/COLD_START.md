@@ -2,7 +2,7 @@
 
 **Hero Equip InstanceId transaction Core: USER-CONFIRMED RUNTIME PASS.** The user reports the corrected ConstFix3 patch works in game: Hero Grimoire equipment selection and actual equip/swap now work. This resolves the duplicate-numeric-itemId regression by using explicit source and destination slot context and InstanceId pre/post validation in the transaction Core. Vanilla physical equip behavior remains unchanged.
 
-**Latest inspected baseline (2026-11-29):** uploaded `EK ENB 3.0_src.zip`, SHA-256 `846828400fb4e9bb4f3bc653c154461b3fd0190747306534142479844e701e49`, 5,016 ZIP entries, 4,791 Smali files total (4,765 in `smali/`, 26 in `smali_classes2/`), CRC PASS. This baseline contains `HeroEquipTransactionCore.smali` in `smali_classes2`.
+**Latest inspected baseline (2026-11-29):** uploaded `EK ENB 3.0_src.zip`, SHA-256 `846828400fb4e9bb4f3bc653c154461b3fd0190747306534142479844e701e49`, 5,016 ZIP entries, 4,793 Smali files total (4,767 in `smali/`, 26 in `smali_classes2/`), CRC PASS. This baseline contains `HeroEquipTransactionCore.smali` in `smali_classes2`.
 
 **Hero Equip patch accepted:** `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1_ConstFix3.zip`, SHA-256 `9fe7c94112c6652ae628f6567c386bc7eda3d73f80ceba12b820841b59086155`. Apktool M assembly succeeded and the user confirmed in-game behavior. ConstFix3 corrected high parameter moves in the new helper. ConstFix4 was uploaded after the runtime confirmation; treat it as a follow-up artifact only after inspecting its contents and reason, not as the accepted tested version.
 
