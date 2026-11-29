@@ -432,3 +432,10 @@ Candidate `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1.zip`, SHA-256 `1bfab
 
 ## Smali const literal assembler correction — 2026-11-29
 The first candidate failed Apktool M smali assembly because equipment sheet-index literals 8 and 9 were encoded with `const/4`, whose signed 4-bit literal range is -8..7. Corrected both to `const/16`. Corrected candidate SHA-256 `1bfabc871db921e933399198dfcea6eb4130f4f153344c01af32f9eb21831151`; ZIP CRC PASS; Python scan reports no out-of-range `const/4` literals. This is a static correction only; user rebuild/runtime remains pending.
+
+
+## Mandatory diagnostic coverage rule — 2026-11-29
+
+Every patch must immediately include a diagnostic-coverage check. Verify that diagnostic calls are actually connected to the production path, not merely that logger/helper classes exist. If coverage is missing, add markers and before/after snapshots; statically check reachability, descriptors, registers, labels and ZIP integrity before delivery. This rule was added after SwapSlot and MoveSlot facades were found to call their cores without diagnostic logging.
+
+Current diagnostic patch: IMJ4_SwapSlot_MoveSlot_DiagnosticCoverage_v1.zip (SHA-256 e29ce30ef17a1d37912bef2bbedfe4b068b23098c7b90b37159fb5338b537265). It instruments the synchronized SwapSlot/MoveSlot facades with BEGIN, CORE_CALL/RETURN, owner/map status and before/after slot snapshots. One Smali file only; mutation cores unchanged. Static checks/ZIP CRC PASS; APK build/runtime pending. See docs/audits/DIAGNOSTIC_COVERAGE_SWAP_MOVE_2026-11-29.md.
