@@ -1047,3 +1047,11 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - Party.a(tag) removes follower records by tag alone. Observed call sites include map-level special follower handling and version patching; no spawn_id/name scope in this removal method.
 - Hermes lifecycle taxonomy: PARTY_DISBANDED/STOP_FOLLOWING, TEMP_SUMMON_DISMISSED, SCRIPTED_TAG_REMOVAL, DESTROY_CLEANUP distinct from combat death. Preserve profile and origin unless explicit policy says otherwise.
 - Source evidence: NPC.O0(), NPC.F0(), Party.a(spawn_id,tag,name), Party.a(tag), Party.b(), GameLevelData.m(), Patching. Source audit only; no patch/build/in-game test.
+
+
+### 52. DisbandAll clears membership/live actors but retains companions roster
+
+- Party.a() (ScriptedAction DisbandAll) marks current active companion destroy if Party.h() is true, clears activeCompanion, scans current GameLevelData.npcs and marks each NPC with P() true destroy, then clears Party.followers. It does not clear Party.companions ArrayList.
+- Thus current membership/live actors and follower reconstruction records are removed, but registered companion roster remains. Roster objects can persist in GameData even when not active/currently following. This is a separate state layer, not profile deletion.
+- Hermes data model should separate known profile, companion roster membership, active-companion designation, Party follower snapshot, and live actor instance. DisbandAll should be observed as membership/destroy transition, not permanent death.
+- Source evidence: Party.a() no-arg, Party.a(NPC), ScriptedAction DisbandAll. Source audit only; no patch/build/in-game test.
