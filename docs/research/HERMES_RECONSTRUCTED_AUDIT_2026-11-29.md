@@ -1425,3 +1425,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Preserve world/session/persistent roots across areas: AreaMemory/FactionMemory/EvolutionManager, PlayerPatterns per-area profiles, HermesAdaptation cohorts, NemesisTactics world tracking. SquadKnowledge needs area-qualified group identity or an explicit per-area cache; clearing all squads at every transition would erase intended cross-area group memory and should not be the default fix.
 - Existing onLevelLoaded callback runs pre-area-cache restore (pass 90/91), making it a viable reset boundary if it reads currentLevel. Post-restore callback is separately required for final actor binding/refresh.
 - Source audit/design contract only; no patch/build/game test.
+
+
+### 93. Living-ecosystem caches carry coordinates/runtime IDs across map transitions
+
+- HermesEcosystem stores sectorPulseAt/cornerCheckAt keyed by coordinate sector and factionScanAt keyed by actor runtime ID, plus nextDecayAt. Its current() reset uses GameMap node identity only (pass88); the reused singleton therefore keeps these caches when CurrentLevel changes. Same sector coordinates can suppress vigilance/corner checks in a new area, reused NPC IDs can suppress faction scans, and nextDecayAt can delay new-area decay processing.
+- HermesEcosystemExtended stores an 8-slot battle-scar ring (x/y/expiry only), scarScanAt keyed by actor ID, rallyCallAt and ambushStageAt. It does not store area ID. The ring expires after 45 game-time units and is reset only when map node changes/session reset. New-area patrols can investigate an old-area scar if coordinates overlap and TTL remains; reused actor IDs can inherit cooldown suppression.
+- Scar records are triggered by death/combat paths and scan checks current map LOS/geometry, so this is cross-area coordinate/cache contamination, not live-coordinate wall-hack. Source-confirmed state keys; runtime effect conditional on map coordinate overlap/transition timing.
+- Required test: create scar/sector/faction scan on map A, transition quickly to map B with overlapping coordinates and reused IDs, verify all area runtime caches reset. No patch/build/game test.
