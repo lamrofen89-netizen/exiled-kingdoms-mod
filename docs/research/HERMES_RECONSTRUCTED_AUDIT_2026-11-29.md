@@ -1702,3 +1702,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - `rallyCallAt`: 10 units keyed by survivor runtime ID. Reused ID can suppress a new area's survivor rally call.
 - `ambushStageAt`: 14 units keyed by guard runtime ID. Reused ID can suppress doorway-ambush staging in a new area.
 - All three tables are capped by clearing wholesale once size >128, but this is not an area reset. Game time is continuous, so cooldowns do not automatically invalidate on transition. Source audit only; no patch/build/game test.
+
+
+### 109. SquadCommander stale order fields are consumed directly by live tactical branches
+
+- Cross-area stale Order risk from pass95 is not limited to callouts: live consumers read `interceptorId`, `harassTargetId`, `vipId`, `rallyX/Y`, and `chokeX/Y` without an order-area/generation field.
+- HermesEncounter branches use interceptor/harass IDs to decide whether this NPC is the interceptor, resolve healer via `LevelCore100.characterNode(harassTargetId)`, and use rally/choke coordinates in navigation (`NpcNavigation.follow`) after range/inside checks. CompanionTactics and CompanionTandemMatrix also compare self/enemy IDs against stale interceptor/harass/VIP IDs; SummonTactics consumes interceptor ID.
+- Therefore, if a group-key collision reuses an order in a new area before its 1.6-unit replan deadline, runtime actor-ID reuse can make unrelated new actors satisfy role comparisons or resolve as healer, while stale rally/choke coordinates may be navigated if they pass current-map `inside` checks. These checks mitigate out-of-map coordinates but do not establish order provenance.
+- Required regression: area A creates SCREEN_AND_KITE/SPLIT_AND_PRESS/HOLD_CHOKE order with IDs/coords; transition to B reusing group key and IDs; verify no new actor adopts old roles and no old coordinate is used. Source audit only; no patch/build/game test.
