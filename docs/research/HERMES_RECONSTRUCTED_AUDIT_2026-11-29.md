@@ -1579,3 +1579,12 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - NPC.java has a direct `die()` facade method that also emits actor.death and calls NpcDeathRules50.die(), but archive-wide source callsite scan found no direct `npc.die()` invocation. Treat it as a legacy duplicate entry surface unless another external caller exists.
 - NpcDeathRules50 real-death branch calls Hermes116.memoryDeath. Evolution/HermesCore death node set and SquadKnowledge deathIds provide dedup at their own layers; HermesEncounter.casualty() and HermesEcosystemExtended.recordBattleScar() do not have a top-level actor-death latch. Normal active call path appears single-entry, but synthetic duplicate-die invocation could double morale/loss and scar events. Required test: invoke death service twice for same actor; define whether caller state guard or a central lifecycle latch should suppress second event.
 - Source evidence: ComponentRules49 resolve death branches, ComponentExecution67.die, Ported114.die, NPC.java direct die callsite scan, NpcDeathRules50 and Hermes116.memoryDeath. Source audit only; no patch/build/game test.
+
+
+### 112. Vanilla companionSpawn flag is not equivalent to Party follower membership
+
+- Smali write inventory: companionSpawn is initialized false in NPC constructors; only observed true write is the special Adaon constructor branch when Party has not recruited Adaon. No write in NPC.z0() follower conversion, GameLevelData.m() follower reconstruction, Party or other classes.
+- NPC.z0() sets ai_type=companion and faction/AI setup, but does not set companionSpawn. Normal follower reconstruction uses Spawn + NPCSerializedSpawnData and does not restore this flag.
+- NPC.E() recovery branch checks companionSpawn OR regeneration OR immortal; otherwise it takes ordinary death path. If P() identifies Party membership, that path removes follower record by spawn_id+tag+name, then proceeds to DEAD/reward handling. Thus Party follower status alone is not a recover/revive flag; normal followers can be permanently killed by vanilla logic.
+- Hermes116.memoryDeath is called for non-companionSpawn/non-regen/non-immortal real deaths, so normal follower deaths are included as permanent-death events. This is source-confirmed semantics, not an assumed bug. Runtime tests should distinguish active companion/follower/special Adaon/regen/immortal.
+- Source evidence: NPC constructors, NPC.z0(), NPC.E() death branches, GameLevelData.m(), archive-wide companionSpawn write scan. Source audit only; no patch/build/game test.
