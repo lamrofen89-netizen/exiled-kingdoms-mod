@@ -1159,3 +1159,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Source-derived possibility: if a StaticNPC with a parser unique_tag is already present in saved level data and that tag is added to GameData.deadNPCs after the area snapshot, restoring the saved area may retain the StaticNPC when its ConditionsSet still passes, bypassing the fresh-parser permanent-death gate. Map assets/data and triggering sequence unavailable, so this is not a confirmed vanilla bug.
 - Test case required: area with StaticNPC unique_tag; save area snapshot while resident present; cause tag to enter deadNPCs while away/through event; restore saved area; compare fresh map parse vs saved-area restore. Track whether conditions independently suppress it.
 - Hermes must not fix or alter vanilla gate behavior without confirming affected data; its own resident profile should record suppression source separately.
+
+
+### 62. StaticNPC script removal is tag-scoped and can affect multiple residents
+
+- ScriptedAction NPCDespawn trims the requested tag and compares against trimmed MapObject.tag for matching StaticNPCs. Matching is exact and case-sensitive. The branch invokes StaticNPC.y() (no-op override) and then explicitly sets destroy=true for matching static residents; collection removal is deferred to composite-list cleanup.
+- No unique_tag, runtime ID, name or coordinates are used in this removal match. A repeated script tag can remove multiple StaticNPCs in the current map. This is scripted tag-group removal, not individual identity/death.
+- Hermes source event should record SCRIPT_TAG_REMOVAL with map/area and matched profile bindings, not permanently mark every matching profile dead. If map-data tags are not unique, preserve group semantics but do not merge profiles.
+- Source evidence: ScriptedAction NPCDespawn branch, StaticNPC.y() override, GameLevelData destroy cleanup. Source audit only; no patch/build/game test.
