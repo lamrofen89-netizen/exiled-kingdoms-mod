@@ -519,3 +519,30 @@ Candidate diagnostic patch: IMJ4_SwapSlot_MoveSlot_DiagnosticCoverage_v1.zip, SH
 
 ## Diagnostic patch VerifyError correction (2026-11-29)
 User runtime reported VerifyError in moveAdapterSlotRecord and swapAdapterSlotRecords: generic Object from HashMap.get passed to typed ItemRecord snapshot helper. Original diagnostic patch is invalid; corrected patch adds explicit check-cast to ItemRecord after all object reads in both facades. Corrected ZIP SHA-256: 379204e3d9597d31a196516d3ff1847563d8bc411128d38688f423ebe23db33a. ZIP/static checks PASS, runtime pending. See docs/audits/DIAGNOSTIC_COVERAGE_VERIFYERROR_FIX_2026-11-29.md.
+
+
+## Runtime acceptance checkpoint — MoveSlot / SwapSlot / Hero Equip (2026-11-29)
+
+**Accepted runtime checkpoint.** User installed corrected diagnostic coverage and forced-log patches, then supplied fresh runtime logs. The intentionally injected `framework-fault-test` exception is expected diagnostic-isolation behavior from the Java research branch and is not a gameplay/mod regression.
+
+- MoveSlot: **10 operations PASS**; each has BEGIN → BEFORE snapshot → CORE_CALL/RETURN → AFTER snapshot → END. Exact ItemRecord/InstanceId moved; source cleared.
+- SwapSlot: **8 operations PASS**; occupied/occupied and empty/occupied examples verified; records and InstanceIds preserved.
+- Hero Equip Java Core: **2 operations PASS**; flags=3, source/destination preconditions match, no mismatch/invalid-owner markers. Equal itemId/different InstanceId case correctly swaps physical identities.
+- Diagnostic summary: mismatch=0; invalidOwner=0; all observed calls returned normally.
+- `framework-fault-test` is EXPECTED/TEST PASS (isolation test), not ERROR.
+- No additional user test run is needed for accepted paths unless a new regression appears.
+
+### Current source baseline at checkpoint
+- Uploaded source: `EK ENB 3.0_src.zip`
+- SHA-256: `56eec2264c15632d7443298ea55dce56f97c23b592b612078a977aebf7205703`
+- ZIP entries: 5,017; Smali files: 4,794; ZIP CRC: PASS.
+
+### Accepted artifacts / boundaries
+- Accepted Hero Equip Java-Core candidate: `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1_ConstFix3.zip`, SHA-256 `9fe7c94112c6652ae628f6567c386bc7eda3d73f80ceba12b820841b59086155`. User runtime PASS; do not modify without regression.
+- SwapSlot Java-Core Type B candidate: `IMJ4_SwapSlot_JavaCore_TypeB_v1.zip`, SHA-256 `1e8130272b89e0adbe01f38c3baba71c97c97c8342d5bbebcaa237f9222ec184`. Java tests/static checks PASS; now runtime-validated with current diagnostic evidence.
+- Corrected diagnostic coverage ZIP: `IMJ4_SwapSlot_MoveSlot_DiagnosticCoverage_v1_VerifierFix.zip`, SHA-256 `379204e3d9597d31a196516d3ff1847563d8bc411128d38688f423ebe23db33a`.
+- Forced-log Lite filter fix: `IMJ4_DiagnosticForcedLog_LiteFilterFix_v1.zip`, SHA-256 `46f9720391f5706c132180aec89be66430b09f62437dd8535d4c9583f68c77d5`.
+- ValidatedSwapCore baseline is accepted; old v5 candidate remains withdrawn/redundant and must not be installed.
+- Transfer Core is no-touch. D8 remains rejected.
+
+Next: continue the next Java migration seam without repeating accepted runtime tests.
