@@ -170,3 +170,11 @@ Remaining: trace frame delta scale, complete AI target variants, hook timing/rea
 - `GameLevel.a(F)` increments `GameData.realTime` by p1. Thus realTime is frame-delta accumulated runtime elapsed; likely seconds-like under the frame delta contract, and `C()` divides by 60. The method itself doesn't label units, so keep this caveat until external caller contract or instrumentation confirms.
 - Existing `ModHooks.onFrame` is after level update/realTime accumulation. This is a suitable observational snapshot seam. Guard nulls and snapshot primitive data; don't mutate live actor lists.
 - No new hook needed for observational sampling; source wiring confirmed, not runtime tested.
+
+
+## Fifteenth audit pass: actor identity scope
+
+- GameObject constructor assigns uniqueID from `GameLevel.d()`. `GameObject.o()` also reallocates ID.
+- `GameLevel.d()` increments current `GameLevelData.lastID`; counter is level-data scoped and loaded/restored with the area data.
+- Therefore uniqueID is not a global process-wide identity. Use `(area/map ID, uniqueID)` for runtime Hermes actor keys. Persistent personal profiles should use stable spawn/definition identity and explicit respawn/rebind rules, not actor ID alone.
+- GameLevel initialization performs duplicate-ID validation across NPCs and map sprites and can regenerate duplicate IDs. Runtime IDs may therefore be repaired; do not assume immutable without a lifecycle policy.
