@@ -466,3 +466,37 @@ Verified directly against current `EK ENB 3.0_src.zip` bytecode:
 - **Actor state:** `MapActor.J()ActorState` returns the private state enum. Public `stateRelativeTime`, `speedX`, `speedY`, and `facing` are available. The current coordinate pair and movement state should be read in a consistent state-aware way.
 
 This narrows the Java adapter contract, but does not yet authorize implementation: faction meaning/order, clock units, position correctness during movement, target semantics, and hook-time safety remain unresolved. Next pass will trace those semantics and test candidate read paths against caller/callee bytecode before any hook is added.
+
+
+## Twelfth audit pass: faction, clock, position, target semantics
+
+### Factions — confirmed behavior
+- GameObject.worldfaction is the primary single faction field; worldfactions is a two-slot array (lazy-initialized).
+- GameObject.n() returns the mutable two-slot array; it is not a defensive copy. Treat it as read-only in Hermes adapters.
+- GameObject.a([I)Z checks whether the object's two faction slots intersect the provided two-slot input, with nonzero entries. This is a membership/intersection helper, not hostility.
+- GameObject.b([I)V copies the first slot and copies second slot only when input length >1.
+- WorldFaction.hostileFactions is a set of faction codes; WorldFaction.a(int) checks hostility. WorldFactions.c(String) resolves faction text to code(s), supports #civilian#, #guard#, and comma-separated dual factions. Unknown faction IDs map to fallback code 105 (0x69).
+- WorldFaction.g() returns true for codes below 100; code >=100 is excluded from that classification. This is a specific category predicate, not a universal NPC faction test.
+
+### Game clock — confirmed units from thresholds/rest
+- GameData.a(float) advances gameTime by the supplied float. It checks elapsed gameTime thresholds of 45.0 for hourly processing and 1080.0 for daily processing. Thus active game-time scale is 45 units per game hour (1080 per 24-hour day), confirmed by the threshold relationship.
+- New-game initialization sets gameTime=810.0 (18 game-hours on this scale) and realTime=0.0.
+- Rest/sleep advances gameTime by 270 units (6 hours) or 540 units (12 hours), matching the 45-unit/hour scale.
+- GameData.q()D exposes gameTime; s()F converts it to float. Hermes time-based rules should use gameTime in this scale and convert hours as ×45, not raw hours.
+- realTime is a separate clock; GameData.C()J rounds realTime/60 to minutes. The exact frame accumulation/update source is not yet traced, so do not assume it is monotonic across load or suitable for gameplay cooldowns without further verification.
+
+### Position — confirmed current coordinate path
+- MapObject.q() synchronizes its cached Coords.x/y from the object's public x/y on every call and returns that cache. This is the current object position coordinate path.
+- MapActor.G() returns destination. Current position is MapObject.q(), not destination.
+- Active AI itself compares G() and q() to determine arrival, confirming they are distinct while moving.
+
+### Target — partial semantics confirmed
+- NPC.g(int) is an aggro/target acquisition path: validates state, actor ID/self, strategy and other conditions; if detectedEnemyID is zero, sets it to the passed ID, then proceeds into AI state transition logic. It is not a general setter that blindly replaces the target.
+- PatrollerAI.a(int) reconciles detectedEnemyID with AI.targetActorID in a limited branch and validates the target state. Target-lost callback occurs on the no-target path. Thus detectedEnemyID is a combat/detection target candidate with lifecycle semantics, but still requires checking other AI types (civilian/companion) before treating as universal.
+- Character.lastTargetHit_id is used separately for hit-history/target cleanup; keep it distinct from detected target and AI targetActorID.
+
+### Adapter safety notes
+- worldfactions array returned by n() is mutable; adapter should copy two values into an immutable/small snapshot.
+- q() returns a mutable cached Coords object synchronized from x/y; adapter should read x and y immediately and copy primitives.
+- Actor collection GameLevelData.w() is live mutable ArrayList. Do not retain it across callbacks; iterate defensively or snapshot IDs on the main-thread hook.
+- Clock unit is now known; realTime accumulation and all target variants remain open audit items.
