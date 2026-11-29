@@ -749,3 +749,8 @@ Active path: ComponentRules49.resolve death branch → ComponentExecution67.die 
 ## Pass 112: companionSpawn ≠ Party follower
 
 Smali writes companionSpawn false in NPC constructors; only true write found is special Adaon constructor when Party has not recruited him. NPC.z0() sets ai_type companion/faction but does not set companionSpawn; follower reconstruction does not restore it. NPC.E() recovery checks companionSpawn OR regen OR immortal; otherwise normal death path removes Party follower record by spawn_id+tag+name and proceeds DEAD/reward. Party follower status alone is not recover flag; normal followers can die permanently. Hermes memoryDeath records nonrecovering follower deaths. No patch/build/game test.
+
+
+## Pass 96: SquadCommander corpse and target IDs cross-area risk
+
+`discoveredCorpses` stores area-local runtime IDs and root persists across transitions due GameMap node reuse. Reused IDs may suppress discovery for a new corpse or alias old discovery state. Orders retain VIP/interceptor/harass IDs and tactical targetId, all area-local; no order retrieval/target validation equivalent to Encounter Mind prune found. Risk conditional on ID reuse, not guaranteed cross-map targeting. Test map A IDs/corpse→map B reused IDs/overlap. Reset area root and validate targets in CurrentLevel. No patch/build/game test.
