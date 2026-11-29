@@ -71,3 +71,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Record Create/Replace seam audit — 2026-11-29](ITEMMANAGER_RECORD_CREATE_REPLACE_SEAM_2026-11-29.md) — targeted mutation census and Type B v1 candidate; static validation and 53 synthetic checks PASS, runtime acceptance pending.
 
 - [ItemManager Record Create/Replace diagnostic coverage follow-up — 2026-11-29](ITEMMANAGER_RECORD_CREATE_REPLACE_SEAM_2026-11-29.md) — seven gameplay scenarios mapped; v2 adds explicit guard-bypass and owner-map-create markers; static validation PASS, runtime pending.
+
+- [ItemManager Record Create/Replace + Ground Loot startup crash guard — 2026-11-29](ITEMMANAGER_RECORD_CREATE_REPLACE_SEAM_2026-11-29.md) — startup ClassCastException chain audited; combined load guard patch prepared; static PASS, runtime pending.
