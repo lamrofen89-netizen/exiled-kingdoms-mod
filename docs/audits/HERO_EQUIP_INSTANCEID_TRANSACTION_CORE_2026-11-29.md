@@ -54,3 +54,17 @@ Java compile/test: **PASS 30 assertions**, including duplicate itemIds with diff
 2. Replace post-hoc `findChanged(itemId)` gate in Hero bridge with explicit source/destination transaction context.
 3. Translate Java Core into Smali under the current workflow; verify descriptors, register bounds, branches, and invoke forms with Python/static checks.
 4. Prepare ZIP containing only changed/new Smali and documentation.
+
+## Smali integration candidate — static checkpoint
+
+Candidate archive: `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1.zip`, SHA-256 `4d1b2966ccd7f4976eb2b07667ce9879e89d8b1869ad0109114e72413790559f`.
+Only three Smali files are included:
+- `CharacterInventory.smali`: captures original source itemId and exact target sheet index from the vanilla equip branches; no physical equip mutation changed.
+- `HeroEquipmentItemBridge.smali`: replaces the post-hoc `findChanged(itemId)` equip gate with an explicit source/destination transaction; emits `HERO_EQUIP_JAVA_RESULT`.
+- new `smali_classes2/net/fdgames/mod/HeroEquipTransactionCore.smali`: canonical slot mapping, source/destination IID prechecks, existing validated swap call, and IID postcondition checks.
+
+Python static validation: PASS — local register bounds, conditional/35c high-register limits, branch/switch labels, hook/helper descriptors, and canonical slot mapping. Java prototype tests: **30 assertions PASS**. Candidate ZIP CRC PASS.
+
+No Smali assembler or Apktool M build was available here; no APK build, install, or runtime test. Candidate is not runtime-confirmed. D8 remains rejected.
+
+Target test after user build: identical-itemId equip into occupied slot; empty slot; ring1 empty, ring2 empty with ring1 occupied, both rings occupied; inspect `HERO_EQUIP_JAVA_RESULT=0` and IID movement.
