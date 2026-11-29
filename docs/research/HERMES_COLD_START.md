@@ -299,3 +299,10 @@ Resolved the update loop: GameLevel.a() rebuilds GameLevel.c (NPCs + player) and
 GameLevelData.y() performs destroy-flag cleanup while composing the MapSprite list, including removing destroy=true NPCs from the registry. This is per-frame ordinary cleanup. State e alone is not removed by this path. GameLevelData.i() is a separate save cleanup that removes exact-e NPCs. Pass 24 was incomplete: it missed destroy-flag removal in y(); corrected here.
 
 NPCs in state e may remain in registry and tick through frame list while rendering filters e/j. Distinguish state e death observation, state j down/recovery, destroy-flag removal, save cleanup, render filtering and reset/unload. Follower e+RECOVER is plausible before save cleanup when destroy is not set, but exact scheduler order still needs full trace/test. No patch/build/runtime test.
+
+
+## Twenty-seventh audit pass: destroy-flag cause taxonomy
+
+NPC destroy writes traced: dismiss flow `NPC.F0()` and marker/condition cleanup `GameLevelData.a()`. F0 displays DISMISSED, removes follower from Party, sets destroy=true, and schedules later dismissal action. Registry removal is performed by `GameLevelData.y()` composite-list cleanup. `GameLevelData.a()` marks an NPC destroy when its linked marker ID matches and MonsterSpawn.v() reports inactive; also conditionally removes StaticNPC when spawn conditions fail. ScriptedAction contains generic tagged MapActor and StaticNPC destroy writes; branch-specific action taxonomy remains to be audited.
+
+Destroy cleanup resets destroy=false then removes the NPC from registry, so destroy cause must be captured before cleanup if Hermes needs it. Never treat this as a combat kill. Distinguish death e, down/recover j, dismiss, marker/condition cleanup, scripted tagged destruction, save cleanup and reset/unload. No patch/build/runtime test.
