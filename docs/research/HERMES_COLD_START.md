@@ -413,3 +413,8 @@ Direct MonsterSpawn.y() paths confirmed: SPAWN/RESPAWN message handling, Scripte
 ## Pass 46: unique_tag semantics correction
 
 NPC death appends non-empty unique_tag to GameData.deadNPCs via GameData.l(String); GameData.g(String) checks contains. Map parser and Conditions use this global GameData list to suppress/recreate static NPC and spawn markers based on persistent death flags. Append is not deduplicated. unique_tag is explicit map property but assets unavailable to assess uniqueness; duplicate tags can couple vanilla death suppression. Hermes may use it as strong supporting identity evidence after area collision-check, but not as UUID; vanilla deadNPCs and Hermes lifecycle/death must remain separate. No patch/build/game test.
+
+
+## Pass 47: deadNPCs save scope
+
+GameData constructor initializes deadNPCs. Singleton reset/new game creates a fresh GameData, resetting list. SaveGameData serializes GameData, so deadNPCs persists save/load and transitions. GameData.l(tag) appends without dedup; g(tag) contains-check. Scope is save/game-global, not map. Treat vanilla persistent death suppression as separate signal from Hermes profile lifecycle/death/revival; never delete profile solely because vanilla suppresses spawn. No patch/build/game test.
