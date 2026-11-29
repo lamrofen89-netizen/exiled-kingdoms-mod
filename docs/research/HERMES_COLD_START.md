@@ -639,3 +639,8 @@ Active Smali baseline has ModHooks/ModModule in smali_classes2: callbacks initia
 ## Pass 90: onLevelLoaded timing relative to area cache restore
 
 GameScreen transition: save old area (i→Serializer.f→follower snapshot), clear GameLevelData, set CurrentLevel=transition.area_id, load through existing GameMap, construct/initialize GameLevel; ModHooks.onLevelLoaded fires at end of InitializeLevel. Only after callback does GameScreen call Serializer.e(CurrentLevel), GameLevelData.a() saved-state conditions, m() follower/active-companion reconstruction, p() map items. Thus CurrentLevel is available to callback, but it is pre-cache-restore/pre-Party-reconciliation. Good boundary for resetting area runtime roots; too early to inspect restored actors or refresh their modifiers. Need post-restore hook for that. No patch/build/game test.
+
+
+## Pass 91: post-area-cache restore hook placement
+
+Transition order: GameLevel.InitializeLevel (existing onLevelLoaded callback) → Serializer.f(area) loads level-cache `.sav` → GameLevelData.a() conditions → m() follower/companion reconstruction → p() map-item restore → Serializer.e(CurrentLevel) tile cache → UI. Existing onLevelLoaded is pre-cache restore. Proposed thin hook after p() as `onLevelRestored(areaId)` for final actor binding/modifier refresh. Optional unload hook after old-area cache save Serializer.f(area), before GameLevelData.k() clears data. No patch/build/game test.
