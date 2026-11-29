@@ -290,3 +290,12 @@ GameLevel.c is a MapActor list distinct from GameLevel.d, the MapSprite list upd
 ## Twenty-sixth audit pass: RECOVER dispatch and removal
 
 MessageRouter.c() resolves the receiver by GameLevel.c(receiverId) and calls generic GameObject.a(name, sender, data, DamageData) dispatch. RECOVER is thus handled through the object's action handler after queue removal, not by scheduler mutation. Exact-e NPC cleanup method GameLevelData.i() is only located in screen initialization/area-transition save flow before serializer capture; no per-frame invocation is found so far. This narrows the e-state follower RECOVER path because immediate cleanup between state assignment and delayed delivery is not established. Message delivery occurs after game-time advance and before Hermes onFrame in the main screen frame, so a due RECOVER may restore state before frame sampling. Observe state assignment and restoration separately. Source audit only, no patch/build/runtime test.
+
+
+## Twenty-sixth audit pass: NPC frame tick and cleanup correction
+
+Resolved the update loop: GameLevel.a() rebuilds GameLevel.c (NPCs + player) and GameLevel.d from GameLevelData.y() composite MapSprite list. GameLevel.a(F) advances game time, dispatches MessageRouter, then iterates d and calls virtual MapSprite.a(F). NPC overrides a(F), so NPC tick runs through d. NPC.a(F) handles down-state N() branches, then calls Character.a(F); Character.a(F) updates skills and MapActor.a(F).
+
+GameLevelData.y() performs destroy-flag cleanup while composing the MapSprite list, including removing destroy=true NPCs from the registry. This is per-frame ordinary cleanup. State e alone is not removed by this path. GameLevelData.i() is a separate save cleanup that removes exact-e NPCs. Pass 24 was incomplete: it missed destroy-flag removal in y(); corrected here.
+
+NPCs in state e may remain in registry and tick through frame list while rendering filters e/j. Distinguish state e death observation, state j down/recovery, destroy-flag removal, save cleanup, render filtering and reset/unload. Follower e+RECOVER is plausible before save cleanup when destroy is not set, but exact scheduler order still needs full trace/test. No patch/build/runtime test.
