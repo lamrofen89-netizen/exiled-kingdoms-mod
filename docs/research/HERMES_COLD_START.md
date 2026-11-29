@@ -275,3 +275,8 @@ Main screen frame `e/a/b/b.a(F)` invokes `GameLevel.a(F)` then `ModHooks.onFrame
 List preparation copies GameLevelData.npcs into GameLevel.c, appends Player, and separately obtains MapSprite list into GameLevel.d. The explicit MapSprite update loop is d, not NPC snapshot c. Hermes frame hook is after time advance, due-message dispatch, and explicit MapSprite update. NPC actor update/AI cadence/order remains unverified.
 
 GameLevelData.i() exact-e cleanup is in screen initialization/area-transition save path before serializer capture, not proven per-frame. No patch/build/runtime test.
+
+
+## Twenty-fifth audit pass: actor-cache consumers
+
+GameLevel.c is a cached actor list containing NPCs and Player; GameLevel.d is a separate MapSprite list. Audited GameLevel.c consumers in rendering/visibility/world interaction use faction checks, state N(), position/range, visible-NPC selection, and spatial/collision queries. These findings do not establish c as a per-frame AI/update loop. NPC frame/update caller remains unverified; do not hook Hermes AI/tick to c or assume it is updated at the same point as d. No patch/build/runtime test.
