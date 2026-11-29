@@ -669,3 +669,8 @@ Order stores plan/scenario, decidedAt, calloutAt, choke/rally coords, vip/interc
 ## Pass 96: runtime binding tuple
 
 GameMap singleton persists across transitions; GameLevelData local IDs reset on level init and can reuse within same area reset. Use mod-side runtime tuple `(area/map ID, level-load generation, uniqueID)`; increment generation each verified GameLevel init/onLevelLoaded including same-map reload. Persistent profile identity remains marker descriptor/unique_tag/companion profile. Squad member/death dedup should use generation-qualified actor keys or reset/rebase on generation. Reset area-runtime roots each generation; preserve area/faction/evolution/player/adaptation. Bind after post-restore reconstruction. No patch/build/game test.
+
+
+## Pass 97: MutationEngine and SummonTactics also area-reset roots
+
+Map-node-bound root inventory expands to MutationEngine and SummonTactics. MutationEngine.cache key `groupKey|family|rankBucket`, 8-unit TTL, ActivePack depends on area alert/evolution/adaptation/rank; same GameMap node + groupKey collision can reuse old-area mutation pack up to8 units. SummonTactics.nextDoorStep keyed area-local summon ID, cooldown1.6, can carry across maps and suppress new summon doorway clear. Reset both on CurrentLevel generation alongside other area runtime roots, or area-key cache. No patch/build/game test.
