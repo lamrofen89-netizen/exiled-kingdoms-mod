@@ -634,3 +634,8 @@ GameMap.clearInstance() is called only on new game and app disposal in current s
 ## Pass 89: ModHooks lifecycle capability and source/Smali mismatch
 
 Active Smali baseline has ModHooks/ModModule in smali_classes2: callbacks initialize, onFrame, onLevelLoaded, onNewGame, beforeSave, afterLoad. GameLevel.a(Transition) calls onLevelLoaded after level init; GameData new-game calls onNewGame. No onLevelUnloaded callback/call found. onLevelLoaded has no map argument; ModContext is logging/error only, so area ID needs explicit bridge/API or direct verified GameData read. Reconstructed Java source archive lacks ModHooks/ModModule classes/calls while active Smali has them. For Hermes area-reset fix, use onLevelLoaded to compare CurrentLevel if area bridge exists; port framework or narrow Smali hook, not assume source hook is active. No patch/build/game test.
+
+
+## Pass 90: onLevelLoaded timing relative to area cache restore
+
+GameScreen transition: save old area (i→Serializer.f→follower snapshot), clear GameLevelData, set CurrentLevel=transition.area_id, load through existing GameMap, construct/initialize GameLevel; ModHooks.onLevelLoaded fires at end of InitializeLevel. Only after callback does GameScreen call Serializer.e(CurrentLevel), GameLevelData.a() saved-state conditions, m() follower/active-companion reconstruction, p() map items. Thus CurrentLevel is available to callback, but it is pre-cache-restore/pre-Party-reconciliation. Good boundary for resetting area runtime roots; too early to inspect restored actors or refresh their modifiers. Need post-restore hook for that. No patch/build/game test.
