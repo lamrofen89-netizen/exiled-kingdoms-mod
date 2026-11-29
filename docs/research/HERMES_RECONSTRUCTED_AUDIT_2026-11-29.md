@@ -1366,3 +1366,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Source scan of arena test blocks shows no assertions for: per-spawn EnemyMemory intelligence levels; ordinary-spawn provenance versus event-child/summon load refresh; area-cache load modifier refresh; main-save load order refresh overwritten by personal-memory restore; duplicate runtime ID repair with adaptation lastWitness; squad groupKey area/spawnerID0 collisions; stale SquadKnowledge member/death IDs after same-area reset; strong-set heap retention across many area transitions; StaticNPC parser unique_tag/conditions/script removal; or full level-cache/personal-memory persistence roundtrip.
 - These are test gaps, not failures in the existing 1,000-battle run. Existing arena results remain valid for scenarios/invariants actually covered; they do not establish APK lifecycle/persistence behavior.
 - Suggested next test layer: pure Java focused lifecycle/persistence contract tests (no game UI), then targeted in-game validation for marker/tag/area reconstruction paths. Source audit only; no patch/build/game test.
+
+
+### 86. Squad table capacity eviction is first-iteration-key, not least-recently-used
+
+- Hermes116.squad() caps SquadKnowledge at 64 entries and, before creating a new key, removes `firstKey(d)` (first entry yielded by the dictionary iterator). It does not track last-use time or prefer inactive/old groups.
+- Production legacy SquadKnowledge static view is initialized with StateMapView54() default `HASH`; the arena manually uses `LINKED`, so arena eviction order is not the production map iteration policy. `firstKey` therefore removes the first HashMap iteration key in production, not necessarily oldest or least active. The table is bounded, but active group memory can be discarded when a new group appears.
+- Shared observations per group are capped at 32; memberIds/deathIds are not capped. This is bounded-group-count but potentially unbounded integer-set growth within a retained group, compounded by pass75/76 identity collisions.
+- Required synthetic test: fill 64 groups, keep one actively updated, insert 65th and inspect eviction; separately stress member/death ID sets. Design options: explicit LRU/lastObserved eviction, map-scoped identity, bounded member/death tracking. Source audit only; no patch/build/game test.
