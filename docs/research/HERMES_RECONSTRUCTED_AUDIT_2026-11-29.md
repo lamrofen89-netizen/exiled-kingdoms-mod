@@ -547,3 +547,41 @@ This narrows the Java adapter contract, but does not yet authorize implementatio
 - `GameLevelData.lastID` is initialized in its constructor and restored/set during GameLevelData loading. Therefore the stable Hermes key must be area/map identity + actor uniqueID; uniqueID alone is not global across areas or guaranteed across transient reconstruction.
 - Active `GameLevel` performs a one-time duplicate-ID validation after initialization, iterating NPCs and map sprites; duplicate IDs trigger object ID regeneration/cleanup. This is a safety repair, not proof of IDs being immutable forever.
 - Hermes should not persist NPC memory keyed solely by actor ID. Use area + ID for runtime identity; use spawn/definition/faction and other stable descriptors for long-term entity profiles, with explicit rebind/reset policy when actors respawn.
+
+
+## Sixteenth audit pass: NPC lifecycle and persistent spawn identity (2026-11-29)
+
+### Ordinary MonsterSpawn lifecycle and identity
+- MonsterSpawn.y() is the ordinary spawn routine. It copies the selected Rules.Spawn definition, constructs the NPC, transfers the marker's map-object ID through NPC.v(int), copies marker tag/coordinates, adds NPC to GameLevelData, and initializes its AI.
+- NPC.v(int) stores that integer as spawnerID. For a positive value it resolves the marker MapObject and copies its position to spawnPos. This is a link to the concrete map spawner object, not the spawn definition ID.
+- NPC.spawn_id is copied from Rules.Spawn.spawn_ID in the NPC constructor. This is a definition identifier and can repeat across map placements.
+- MonsterSpawn.unique_tag is copied to NPC only when the marker unique_tag is non-empty. It is a useful additional identity descriptor, but uniqueness rules are data-defined and not proven globally.
+- MonsterSpawn.tag is copied to NPC. If the marker tag is empty, the spawn routine generates a random hexadecimal tag. This is not dependable as a persistent key when generated at runtime.
+- Respawn configuration is copied via MonsterSpawn.respawn -> NPC.respawnTime. On NPC death, NPC.E() schedules a RESPAWN action using spawnerID and configured delay. The marker's MonsterSpawn action handler checks party/spawn conditions and calls the spawn routine. The flow links the dead instance back to its originating marker.
+
+### Identity recommendation (confirmed fields, policy still to design)
+- Runtime identity: (area/map ID, uniqueID).
+- Ordinary map-spawn persistent profile candidate: (area/map ID, spawnerID, spawn_id); enrich with unique_tag when present. spawnerID is the map marker object ID and is area-scoped. Verify save/load stability before treating it as a permanent key.
+- Do not use spawn_id alone: the same definition can be placed multiple times.
+- Do not use random MapObject.tag as durable identity when empty tags are generated.
+- For profile binding, handle multiple NPC instances from a single spawn marker and respawn replacement explicitly; actor IDs are new instance identities.
+
+### Separate NPC origins
+- Ordinary map spawn: MonsterSpawn.y(); spawnerID assigned, respawn delay may be configured, and marker path can respawn.
+- Event-location secondary NPCs: another construction path inside MonsterSpawn.y() creates NPCs around the primary spawn, using separate Spawn definitions and offset coordinates. This path does not show the primary marker's spawnerID assignment. Treat as event/secondary actors unless further tracing proves their own origin/respawn semantics.
+- Summons: SkillActions construction path explicitly sets NPC.summoned=true; do not merge into ordinary map-spawn profiles.
+- Follower restoration: GameLevelData restores NPCs from follower records and marks dismiss-time followers respawned=true and summoned=true; this is a distinct restore path, not an ordinary spawn marker.
+- Constructors initialize summoned=false and respawned=false; explicit callsites above alter these flags.
+
+### Hook and snapshot implications
+- Avoid global NPC(Spawn) hooks: they conflate ordinary spawns, event secondary actors, follower restore and summons.
+- Spawn/evolution hook candidate remains ordinary MonsterSpawn.y(), preferably after spawn definition selection but before NPC construction/assembly. A separate marker-instance context should carry area, marker ID, spawn definition, unique tag and location.
+- Death observation can use the already traced MapActor DEAD-state path, but duplicate/event timing guards are mandatory. NPC.E() is game-side death/reward/quest/respawn handling and should not be replaced.
+- Runtime snapshots should sample primitive identity/position/faction/HP/target/state fields on the main thread and avoid retaining live NPC/Coords/faction arrays.
+
+### Confidence and unresolved
+- Confirmed source: NPC.spawn_id, spawnerID, respawnTime, summoned, respawned; MonsterSpawn.y() ordinary construction and marker ID assignment; NPC death respawn action scheduling; follower restore and summon flag assignments; secondary event-location construction.
+- Interpretation: (area, spawnerID, spawn_id[, unique_tag]) is the strongest persistent identity candidate for ordinary map-spawned actors.
+- Unresolved: map marker ID stability across save/load/reconstruction and maps; whether a marker can spawn multiple concurrent instances; full despawn/removal semantics; event-secondary actor identity/respawn; precise timing of death observation relative to rewards and onDie actions. No patch/build/runtime test performed.
+
+Next audit: trace map marker ID serialization/stability, actor removal/despawn paths and spawn conditions, and confirm whether ordinary spawn marker object identity survives save/load. Continue distinguishing confirmed source from inference.
