@@ -567,3 +567,8 @@ Hermes116.groupKey is only `f<primaryFaction>_s<spawnerID>`; no map, spawn_ID, t
 ## Pass 76: stale squad ID sets after same-area reset
 
 SquadKnowledge.memberIds/deathIds are integer runtime uniqueID sets. registerMember increments only when add succeeds; recordCasualty returns false for duplicate ID. GameLevelData IDs reset to 1 on fresh area reset/reconstruction, while Hermes116.squads session table is not cleared by area unload/reset (only load/new-game reset). If same groupKey is reused, actor IDs may repeat and old membership/death IDs suppress events for new lifecycle. Marker IDs may differ by construction order, so conditional. Test same-area reset/reconstruct; generation-qualified IDs, clear/rebase group sets on reset, or lifecycle-aware membership. No patch/build/game test.
+
+
+## Pass 77: personal memory restore overwrites load-time modifier refresh
+
+Load order: SaveLoad117.loadMemory restores area/faction/evolution and refreshes current NPCs; later after heal/effects and fixDuplicateIds, restorePersonal decodes full EnemyMemory (including intelligence level) and replaces memory nodes for matched runtime ID+spawn records. Thus refresh result is overwritten for matched records; unmatched/omitted records retain refreshed/default state. Usually saved snapshot values should match if settings/catalog unchanged, but changed tuning/variant boosts between save/load won't be recalculated for matched NPCs. Source audit only; no patch/build/game test.
