@@ -285,3 +285,8 @@ GameLevel.c is a cached actor list containing NPCs and Player; GameLevel.d is a 
 ## Twenty-fifth audit pass: actor render-list filtering
 
 GameLevel.c is a MapActor list distinct from GameLevel.d, the MapSprite list updated directly in GameLevel.a(F). Renderer e/a/a/a scans GameLevel.c for NPCs, filtering actors for MapActor.N() (state e or j), invisible actors, and party NPCs (NPC.P()); eligible NPCs enter a render list. This confirms down/dead states suppress NPC rendering but does not mean registry removal or that AI/update stops. The actor update loop is still being traced. Keep visual suppression, death observation, list removal and reset/unload as separate events. No patch/build/runtime test.
+
+
+## Twenty-sixth audit pass: RECOVER dispatch and removal
+
+MessageRouter.c() resolves the receiver by GameLevel.c(receiverId) and calls generic GameObject.a(name, sender, data, DamageData) dispatch. RECOVER is thus handled through the object's action handler after queue removal, not by scheduler mutation. Exact-e NPC cleanup method GameLevelData.i() is only located in screen initialization/area-transition save flow before serializer capture; no per-frame invocation is found so far. This narrows the e-state follower RECOVER path because immediate cleanup between state assignment and delayed delivery is not established. Message delivery occurs after game-time advance and before Hermes onFrame in the main screen frame, so a due RECOVER may restore state before frame sampling. Observe state assignment and restoration separately. Source audit only, no patch/build/runtime test.
