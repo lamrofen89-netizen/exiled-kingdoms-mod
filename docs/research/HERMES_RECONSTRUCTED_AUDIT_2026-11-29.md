@@ -1055,3 +1055,11 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - Thus current membership/live actors and follower reconstruction records are removed, but registered companion roster remains. Roster objects can persist in GameData even when not active/currently following. This is a separate state layer, not profile deletion.
 - Hermes data model should separate known profile, companion roster membership, active-companion designation, Party follower snapshot, and live actor instance. DisbandAll should be observed as membership/destroy transition, not permanent death.
 - Source evidence: Party.a() no-arg, Party.a(NPC), ScriptedAction DisbandAll. Source audit only; no patch/build/in-game test.
+
+
+### 53. Companion roster stores full NPC objects and deduplicates spawn_id only
+
+- Party.a(NPC) sets activeCompanion=NPC.spawn_id. It scans companions roster and compares spawn_id only. If a roster entry matches, it does not replace that existing NPC object with the incoming instance; it calls Party.n() (existing companion upkeep) and UI update, then returns. Otherwise it adds the incoming full NPC object to roster.
+- GameData/Party serializes roster NPC objects. During level restoration, saved level NPC duplicates matching active companion spawn_id are filtered, and Party.c() roster object is relocated/re-IDed/reinitialized for current area.
+- This is a vanilla roster constraint: different logical NPC instances sharing spawn_id cannot be independently represented in companion roster, and a new incoming instance with same ID does not refresh/replace roster object. Hermes profiles should not inherit this spawn_id-only identity restriction.
+- Source evidence: Party.a(NPC), Party.c(), GameLevelData.a(savedData) active companion filter and GameLevelData.m() relocation. Source audit only; no patch/build/in-game test.
