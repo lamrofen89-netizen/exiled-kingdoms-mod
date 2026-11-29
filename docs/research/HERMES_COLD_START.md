@@ -584,3 +584,8 @@ Declared but no production Hermes116 observation creation callsites found: BLOOD
 ## Pass 79: SquadKnowledge persistence boundary
 
 SaveLoad117 memory snapshot saves AreaMemory, FactionMemory and evolution progress only; no SquadKnowledge records/member/death IDs/shared observations/doctrine/threat/leader flags. hermesReset clears squads on full load; loadMemory restores only area/faction/evolution. CoreSave83 level cache root is level.data, not static SquadKnowledge. Thus squad memory is session-only and resets on save/load, while area/faction/evolution persist. Likely intentional tactical-session memory but should be explicit; reload resets casualty/death triggers and group knowledge. No patch/build/game test.
+
+
+## Pass 80: legacy facade vs production call paths
+
+Active `MemorySystemHooks.onNewGame()` is called from Presentation107Sink.newGameSession116; `isEnabled` state is read by core gates. No production callsites found for facade onPlayerSleep, recordDamage, recordDeath, onLevelLoaded, onLevelUnloaded, onLoadGame, onSaveGame (save hook is stub). NPCMemoryIntegration methods are only referenced by legacy HermesEvents/MemorySystemHooks; no production callsites found. DynamicSpawnSystem/MemoryPersistence/PersonalMemoryPersistence facade bodies are parallel legacy implementations; production spawn/death/modifiers/save-load use Hermes116/HermesCore87/Evolution117/SaveLoad117. Some facade enums/types remain shared; classify active/core, compatibility projection, or legacy body before modifying. Source audit only; no patch/build/game test.
