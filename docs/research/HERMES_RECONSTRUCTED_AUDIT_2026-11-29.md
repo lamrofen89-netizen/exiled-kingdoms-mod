@@ -954,3 +954,11 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - Follower restore applies missingHP only when >0; dismissTime is applied only when >0 (and then marks respawned/summoned/outsider). Thus source suggests downed followers removed during transition can reconstruct without preserved HP deficit/dismiss timer, while lastLevel may be stale. This is a source-derived behavior hypothesis, not runtime-confirmed.
 - Hermes should capture lifecycle and HP/level/dismiss fields before vanilla cleanup or use a carefully timed observational hook; do not rely on Party follower snapshot after state-e removal to represent the last NPC state.
 - Source evidence: GameLevelData.i(), transition handler ordering, GameLevelData.o(), follower reconstruction in m(). No patch/build/in-game test.
+
+
+### 41. Random marker tag versus follower restore: unresolved duplicate scenario
+
+- Source confirms ordinary spawn suppression checks Party by spawn_id+marker tag, and follower reconstruction in GameLevelData.m() matches existing NPC by spawn_id+tag. Empty marker tag is randomized by MonsterSpawn.y() and written to marker/NPC. Follower snapshots retain the prior tag.
+- On a fresh map/reset, an originally empty marker can generate a different random tag than a follower snapshot from an earlier instance. If a marker NPC is activated before/after follower restoration with that new tag, the Party suppression/matching checks may fail to recognize the same logical NPC and duplicate instances are possible.
+- Exact initial marker activation order relative to follower restore is not yet proven for fresh map/reset. Treat as a high-priority synthetic/runtime test case, not a confirmed vanilla bug. Test: recruited NPC from empty-tag marker; transition; force area saved-state reset/fresh reconstruction; verify count and tags before/after follower restore and spawn activation.
+- Source evidence: MonsterSpawn.y() random-tag write, MonsterSpawn SPAWN action Party spawn_id+tag check, GameLevelData.m() existing-NPC match, Party follower snapshot tag. Source audit only; no patch/build/game test.
