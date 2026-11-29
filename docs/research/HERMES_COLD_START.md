@@ -699,3 +699,8 @@ HermesEncounter.reset() cascade clears HermesEncounter, SquadCommander, Companio
 ## Pass 102: enable flags are not user-wired or persisted
 
 MemorySystemHooks.setEnabled and DynamicSpawnSystem.setEnabled have no production callsites/UI/console path found. Core gates read flags; defaults true. Flags are static/root state and absent from SaveLoad117/ GameVariables persistence. In-process load may preserve because hermesReset doesn't change toggles; process restart defaults. Configuration gap only if user toggle is required; separate gates mean define whether disabling memory also disables evolution. No patch/build/game test.
+
+
+## Pass 103: AreaRuntime reset module contract
+
+Existing ModHooks.onLevelLoaded fires each GameLevel.InitializeLevel after CurrentLevel set/map load but before saved cache/follower restore. It can reset area-runtime roots every load using HermesEncounter.reset() cascade; this is idempotent and already full-load reset. Preserve global Area/Faction/Evolution/PlayerPatterns/HermesAdaptation and SquadKnowledge. Module may track area/generation, but callback has no args; read CurrentLevel via verified bridge or add ModContext field. Reset on same-area reload too. Post-restore refresh hook after GameLevelData.p() separate. No patch/build/game test.
