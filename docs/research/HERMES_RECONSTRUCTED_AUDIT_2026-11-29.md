@@ -826,3 +826,17 @@ Source inspected from current archive with Python; no patch/build/runtime test.
 
 ### Hermes event design
 Capture a cause-specific removal event before destroy cleanup: dismiss; scripted tag despawn; marker/condition cleanup; plus bulk reset/unload. Death/e and down/j are state observations, not removal causes. Do not grant kill/evolution/nemesis credit for any scripted or condition removal. No runtime validation.
+
+
+## Thirtieth audit pass: NPCTryToDespawn is distance-based, not shop UI
+
+Correction to pass 29: enum ordinal mapping was rechecked against constructor ordinals and the actual packed-switch table. `NPCTryToDespawn` ordinal 59 maps to `:pswitch_2b`, not `:pswitch_2a`; `:pswitch_2a` is a shop-opening branch. The correct branch is confirmed below.
+
+- `NPCTryToDespawn` scans GameLevel.e() MapActors and exact trimmed tag matches; calls `MapSprite.y()` on each.
+- It scans GameLevel.k() StaticNPCs and calls `StaticNPC.y()` on exact trimmed tag matches, then performs a separate pass over matching StaticNPCs setting destroy=true. This duplicate/extra behavior is present in source and should be preserved/treated cautiously; its exact intent is not inferred.
+- `MapSprite.y()` checks absolute x/y separation from Player against 0xE0 (224 map units) on both axes. If either coordinate difference is >=224, it sets destroy=true. If both are <224, it schedules `TRY_TO_DESPAWN` on itself after 2 game-time units.
+- Character message handler for `TRY_TO_DESPAWN` calls MapSprite.y() again. Thus nearby tagged actors defer the destroy decision and re-check later; distant actors are marked destroy. This is an area-distance cleanup mechanism, not death.
+- `Detect` ordinal 58 maps to a different branch: it emits DETECTION player feedback, with no matching-tag despawn logic. Earlier pass 28/29 interpretation of Detect tag-based y() calls was wrong due to packed-switch ordinal misalignment; corrected.
+- `NPCDespawn` ordinal25 maps correctly to tag destroy branch. `NPCTryToDespawn` is ordinal59 and `Detect` ordinal58. Packed-switch mapping has a nontrivial exception around ordinal34, so names must be verified against enum ordinal and switch table, not label arithmetic.
+
+Hermes must classify NPCTryToDespawn and `MapSprite.y()` destroy as proximity/area cleanup; no kill credit. No patch/build/runtime test.
