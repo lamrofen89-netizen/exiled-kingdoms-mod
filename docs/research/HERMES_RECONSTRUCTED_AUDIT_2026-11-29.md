@@ -980,3 +980,11 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - GameLevelData.m() normal follower restore is skipped when hiddenFollowers=true; active-companion restore only runs if Party.h() is true, but hidden flow clears activeCompanion. Thus Party-hidden actors are not restored into live level collection by this method during hidden state.
 - Party.k()/p() are called from ScriptedAction dispatcher. Treat as scripted Party suppression/visibility lifecycle, not death, despawn, or profile deletion. Rebind/re-observe when hidden state clears and actors are reconstructed/relocated.
 - Source evidence: Party.k()/p()/l(), GameLevelData.m(), ScriptedAction call sites. Source audit only; no patch/build/in-game test.
+
+
+### 44. spawnPos is mutable behavioral state, not profile identity
+
+- NPC.v(markerID>0) resolves marker and copies marker coordinates into private spawnPos. NPC.v(0) refreshes own MapObject coords and copies them into spawnPos, while clearing marker association.
+- Follower reconstruction sets NPC coordinates to Player, then NPC.v(0), so spawnPos is the follower's restored position near Player, not original marker. Active companion relocation similarly moves to Player and clears marker association before reinitialization. Ordinary marker spawn sets positive markerID and retains marker origin.
+- spawnPos is private, non-transient and JSON-serialized in saved-level state, but explicitly overwritten in follower/active-companion reconstruction. It is behavioral leash/reset state, not a stable profile key. Hermes may capture it as a snapshot feature but must not identify logical NPC from it.
+- Source evidence: NPC.v(I), GameLevelData.m(), active-companion relocation branch, MonsterSpawn.y(). Source audit only; no patch/build/in-game test.
