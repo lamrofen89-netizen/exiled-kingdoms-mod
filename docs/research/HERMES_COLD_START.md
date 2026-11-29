@@ -403,3 +403,8 @@ Party.k() sets hiddenFollowers=true, saves activeCompanion into hiddenCompanion 
 ## Pass 44: spawnPos lifecycle
 
 NPC.v(markerID>0) resolves marker and copies marker coordinates to spawnPos. NPC.v(0) refreshes NPC coords and uses its own position. Follower reconstruction and active-companion relocation place NPC near Player then clear marker link with v(0), making spawnPos their restored/player position. Private spawnPos is JSON-persisted in level snapshots but overwritten in these reconstruction paths. It is behavioral leash/reset state, not logical profile identity. No patch/build/game test.
+
+
+## Pass 45: initial spawn marker activation order is a source gap
+
+Direct MonsterSpawn.y() paths confirmed: SPAWN/RESPAWN message handling, ScriptedAction NPCSpawn, and GameLevelData.q() on day/night transition when cycle/conditions allow and no linked NPC exists. Map parser adds markers but inspected code has no direct y() call; MapItem.E() only updates collision grids. Map assets/trigger scripts are absent from current source archive, so initial spawn activation order relative to follower reconstruction is unknown. Random-tag duplicate remains a possible test case, not a confirmed bug. No patch/build/game test.
