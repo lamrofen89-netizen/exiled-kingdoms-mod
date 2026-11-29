@@ -527,3 +527,8 @@ Production SaveWorkflowRules → SaveLoad117. Save sequence: prepare/record root
 ## Pass 68: EnemyMemory intelligence initialization gap
 
 NPC constructor initializes enemyMemory with `new EnemyMemory(2)` for every NPC. CoreSave83 defaults also use level2 if memory missing. Spawn-specific intelligence (`EnemyIntelligence.getIntelligenceLevel`/`Hermes116.intelligence`) exists and is used for tactical decisions, but production call-site scan found no calls to legacy `NPCMemoryIntegration.attachMemoryToNPC()` or `HermesEvents.observe()`; Hermes116.observe() only creates memory if null, which normal NPC constructor prevents. Thus personal-memory intelligence/observation TTL/retention remain level2 for normal NPCs unless explicit mutation/restore changes it (none found). Tactical intelligence remains spawn-specific separately. Required synthetic test per spawn family. No patch/build/game test.
+
+
+## Pass 69: real-death event wiring
+
+NpcDeathRules50.die() invokes Hermes116.memoryDeath only in real-death branch (`!companionSpawn && !regenTriggered && !immortal`), after AI-dead/follower unlink/conversation clear and before rewards/baseDie. Recovery branch sets DISABLED and schedules RECOVER, with no Hermes death event. Production memoryDeath: HermesEncounter.casualty, group/area recordDeath, HermesCore87 evolution death record. Legacy MemorySystemHooks.recordDeath is not production callsite. Group casualty has death-ID dedup; memoryDeath itself lacks explicit top-level latch, so duplicate invocation guard still needs lifecycle verification. No patch/build/game test.
