@@ -1114,3 +1114,14 @@ SPAWNED, OBSERVED, DEATH, RECOVERED, MARKER_CONDITION_REMOVED, AREA_RESET, LEVEL
 15. unique_tag loss after follower restore: Hermes metadata survives.
 
 Synthetic SimCore tests can cover identity/rebind policy and state-machine invariants. Random tag, marker activation ordering, follower cleanup and save/load reconciliation require separate in-game validation. Source audit only; no patch/build/runtime test.
+
+
+### 57. StaticNPC lifecycle is conditional map-object presence, not mobile-NPC lifecycle
+
+- StaticNPC is `MapSprite` (not `MapActor`/NPC), with no AI, combat state, actor-state death/recovery, or frame update (`a(F)` is empty). It renders from region/sprite/facing and holds name, portrait, gender, shop, conversationTag, script tag, and `spawnConditions`.
+- Map parser constructs StaticNPC only when its ConditionsSet evaluates true and the parser's separate persistent-death-tag gate (GameData.deadNPCs contains check) does not suppress it. The persistent-death tag is checked before construction; it is not stored on StaticNPC instance. The constructor's tag field is the script-matching tag, not the permanent-death tag.
+- `GameLevelData.a()` checks saved StaticNPC spawnConditions and marks `destroy=true` when false. The method is called from the area-restoration branch after loading saved GameLevelData. It is not a per-frame conditions reevaluation; direct source search finds one caller in GameScreen initialization. Fresh map parse evaluates conditions at construction.
+- Scripted NPCDespawn path first invokes StaticNPC.y(), which is an override no-op, then explicitly marks matching tagged StaticNPCs destroy=true. `GameLevelData.y()` composite-list rebuild clears destroy and removes marked StaticNPCs from staticNPCs. Thus script removal is explicit cleanup, not death.
+- `GameLevelData.k()` bulk-clears staticNPCs during level-data reset/unload. JSON reflection includes the list in saved level data. StaticNPC runtime uniqueID is allocated by GameObject constructor from current GameLevel ID allocator; area-local only and not persistent profile identity.
+- Hermes should not apply mobile NPC tactics/evolution/HP/death recovery to StaticNPC. If tracking static residents, use separate profile/lifecycle class (conditional presence, permanent-death suppression gate, script removal, area reset) and a separate identity descriptor from mobile Spawn profiles.
+- Source evidence: StaticNPC.smali, GameObject/MapObject/MapSprite constructors and lifecycle, map parser StaticNPC branch, GameLevelData.a()/y()/k(), ScriptedAction NPCDespawn. Source audit only; no patch/build/game test.
