@@ -644,3 +644,8 @@ GameScreen transition: save old area (i→Serializer.f→follower snapshot), cle
 ## Pass 91: post-area-cache restore hook placement
 
 Transition order: GameLevel.InitializeLevel (existing onLevelLoaded callback) → Serializer.f(area) loads level-cache `.sav` → GameLevelData.a() conditions → m() follower/companion reconstruction → p() map-item restore → Serializer.e(CurrentLevel) tile cache → UI. Existing onLevelLoaded is pre-cache restore. Proposed thin hook after p() as `onLevelRestored(areaId)` for final actor binding/modifier refresh. Optional unload hook after old-area cache save Serializer.f(area), before GameLevelData.k() clears data. No patch/build/game test.
+
+
+## Pass 92: area-runtime reset contract
+
+Area-runtime roots currently keyed by reused GameMap node: HermesEncounter, SquadCommander, CompanionTactics, HermesEcosystem, HermesEcosystemExtended. Reset on CurrentLevel change, not GameMap identity. Clear tactical Minds/cadence, squad orders/corpse IDs, companion callout cooldown state, ecosystem scan caches/scars. Preserve global/persistent AreaMemory/FactionMemory/EvolutionManager, PlayerPatterns area profiles, HermesAdaptation, NemesisTactics. SquadKnowledge requires area-qualified group identity or per-area cache; do not blindly clear all cross-area knowledge. Pre-restore onLevelLoaded can reset; post-restore hook needed for final actor binding. No patch/build/game test.
