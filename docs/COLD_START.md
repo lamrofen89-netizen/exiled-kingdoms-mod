@@ -10,7 +10,9 @@
 
 **Static risk + candidate:** Null/unknown-version persistence restore currently leaves in-memory owner records and nextInstanceId intact. This could retain stale records when loading a save without compatible sidecar data after another save in the same process. Candidate patch `ItemManager_LegacyRestore_Reset_v1.zip` (only ItemManagerPersistence.smali + README), SHA-256 `73906582185aba1a9ce1c3c4a160bdc32e671c5937c0e0080d2b12f9a81e1753`. ZIP/static content checks PASS. No Smali assembler, APK build, install, or runtime test performed. Focused runtime check is pending user-side availability of a legacy/null-sidecar save.
 
-**Next:** continue persistence capture/restore and OwnerRegistry lifecycle audit. If a suitable legacy save is available, test null restore after another save's records exist. Do not repeat accepted cores. D8 remains rejected; Java migration stays in smali_classes2 and narrow facade hooks.
+**Owner lifecycle follow-up audit:** OwnerRegistry bind/unbind/clear/reset and legacy record migration were statically reviewed. Ground Loot persistence is scoped by level-prefix and validates serialized owner IDs against actual Loot objects before scoped merge. No new confirmed defect. One diagnostic-only issue: load-guard `removedIndex` reports processed count, not true raw list index. See [Owner Lifecycle Follow-up](audits/ITEMMANAGER_PERSISTENCE_OWNER_LIFECYCLE_FOLLOWUP_2026-11-30.md).
+
+**Next:** continue owner-specific bridges and cleanup-hook audit (container/map owners, lost inventory generation, companion binding). Keep verbose logging off. If a suitable legacy save is available, test null restore after another save's records exist. Do not repeat accepted cores. D8 remains rejected; Java migration stays in smali_classes2 and narrow facade hooks.
 
 ---
 
