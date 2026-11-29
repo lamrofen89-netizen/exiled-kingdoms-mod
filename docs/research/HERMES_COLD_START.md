@@ -794,3 +794,8 @@ ProductionSession80.fork creates fresh WorldState/kernel but carries roots not c
 ## Pass 104: adaptation root carryover is explicitly cleared on load
 
 ProductionSession80.fork carries ai.hermes roots, but SaveLoad117.loadAdaptation always calls HermesAdaptation.load; load starts `WorldRoots.set(ROOT,null)` and only installs a restored state if validated records exist. Missing/empty/invalid section therefore does not retain previous-session profiles. PlayerPatterns reset separately. PropThrottle remains the notable carried root without explicit reset; MobSkillCombat self-clears on map mismatch. Test absent/empty/malformed/valid adaptation sections after populated session. No patch/build/game test.
+
+
+## Pass 105: Arena S39 reset scope
+
+S39 room1-clear branch calls HermesEncounter.reset (resets Encounter, Commander, CompanionTactics, SummonTactics, MutationEngine, BossPhaseRules, Nemesis live, Ecosystem/Extended), then redundantly resets BossPhaseRules/MutationEngine/Nemesis and changes CurrentLevel to room2, adding actors in same arena world. It does NOT execute GameScreen transition, GameLevel.InitializeLevel/WorldEntryRules50, GameLevelData.clearAll, runtime ID reset, area cache save/restore, follower restore, map-node reuse/load, lifecycle callbacks, SquadKnowledge.clearAll callback or PropThrottle reset. S39 is tactical continuity with selected roots reset, not production area-transition test; valid for modeled scenario. No patch/build/game test.
