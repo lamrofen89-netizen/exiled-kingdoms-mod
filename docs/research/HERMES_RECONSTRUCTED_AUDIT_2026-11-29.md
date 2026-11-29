@@ -1623,3 +1623,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - These reset callbacks do not clear Hermes-specific WorldRoots: HermesEncounter, SquadCommander, CompanionTactics, SummonTactics, MutationEngine, BossPhaseRules, HermesEcosystem, HermesEcosystemExtended, NemesisTactics live state, MobSkillCombat. Their separate root/session lifetimes therefore remain as documented in passes 88/93/94/95/96/97.
 - NewArea is cleared and GameLevelData lastID resets at entry. Runtime ID reuse is therefore expected across area transitions; all unreset caches keyed by actor ID/group string need area qualification, lifecycle generation, or explicit validation.
 - Source evidence: WorldEntryRules50.initialize order, GameLevel.EntryPort50 callback mapping, GroupCoordination.reset/Tactics112.resetPacks, CombatHistory.reset, SquadKnowledge.clearAll, WorldRoots-based Hermes classes. Source audit only; no patch/build/game test.
+
+
+### 100. Hermes116 PropThrottle retains unqualified squad propagation cooldown across level entry
+
+- PropThrottle is a separate WorldRoots session root with WeakHashMap `npcAt` (actor-node identity), HashMap `squadAt` keyed by `groupKey`, and HashMap `factionAt` keyed by `faction@areaId`. It has no area-reset callback.
+- Level entry clears the shared SquadKnowledge dictionary (pass98/99), but does not clear PropThrottle. `propagate()` checks squadAt and skips `squadTick`/`updateFromSquad` for the same group key until `time-lastSq >= 2` (or immediate/backward-time path). Since groupKey is faction+area-local spawnerID and game-time is not reset on normal transition, a new-area group that reuses a key can briefly inherit the previous area's propagation cooldown, even though its SquadKnowledge record is fresh.
+- Faction throttle is area-qualified (`faction@areaId`) and avoids this specific cross-area collision; npcAt uses weak actor-node identity. The identified scope is the squad throttle only, a short 2-time-unit suppression window, not persistent group knowledge leakage.
+- Required regression: trigger propagate for group key in area A, transition to area B with same key within 2 game-time units, assert new squad propagation occurs immediately or is intentionally delayed. Fix by keying squadAt with areaId+groupKey or clearing it at area entry. Source audit only; no patch/build/game test.
