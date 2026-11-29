@@ -228,3 +228,14 @@ MonsterSpawn action handler handles SPAWN and RESPAWN. Both check Party spawn/un
 GameLevelData.a() condition-checks marker/NPC links and marks NPC destroy when its matching marker becomes inactive. GameLevelData.i() removes DEAD-state NPCs from the live list. GameLevelData.k() bulk-clears level collections during reset/unload and resets existing mod hooks. These are distinct lifecycle paths, not equivalent death events.
 
 Hermes lifecycle taxonomy: death, condition/marker removal, reset/unload, party-NPC reuse/relocation, summon/follower restore, and ordinary respawn must be separate. Hook spawn decision after eligibility gates and final definition selection, before NPC assembly; special party-NPC reuse needs separate policy. No patch/build/runtime test.
+
+
+## Twenty-first audit pass: construction boundary
+
+MonsterSpawn.y() selects/adjusts the Spawn definition, copies the Spawn record, applies marker overrides (conversation/wander/name/portrait and others), loads animation, then constructs the primary NPC. After construction it copies marker tag, assigns marker ID through NPC.v(int), sets coordinates, inserts into GameLevelData and initializes; further marker overrides/flags are then applied (facing, visibility, faction, unique_tag, reward, conversation trigger, skills, respawned, cycle).
+
+Evolution should conceptually select the replacement **after eligibility/final definition selection but before NPC construction**, while preserving original downstream override order. Early replacement may be overwritten by quest/marker logic; late mutation risks bypassing constructor-derived stats. Keep MonsterSpawn.y() as owner of assembly and add narrow selection bridge plus post-construction observation hook.
+
+Event-location secondary actors are directly constructed from separate Spawn copies, offset around primary actor, inserted/initialized and then inherit the primary actor's faction slots. They do not receive primary spawnerID/tag/unique_tag in the observed path. Treat as event children/ephemeral actors, not primary persistent spawn profiles, unless a deterministic event identity is explicitly designed.
+
+No patch/build/runtime test.
