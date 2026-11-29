@@ -1488,3 +1488,12 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Therefore pass99's conclusion that full-save load omits the other map-runtime roots was incorrect. They are all reset during full-load via HermesEncounter.reset() cascade. SaveLoad117.hermesReset callsite is sufficient; no separate calls in SaveLoad117 are required.
 - The confirmed defect remains normal area transitions: GameMap node is reused and no HermesEncounter.reset()/area-runtime reset cascade is invoked there. Full-load/new-game reset coverage is verified.
 - Source evidence: HermesEncounter.reset() exact cascade, SaveLoad117.hermesReset() call at line110, GameScreen area transition call-site scan. Source audit only; no patch/build/game test.
+
+
+### 101. Existing HermesEncounter.reset() is a reusable area-runtime reset cascade for the transition hook
+
+- After pass100 correction, `HermesEncounter.reset()` is verified to clear all seven area-bound roots plus BossPhaseRules and Nemesis live tracking, while preserving saved Nemesis progression. It is already used by full-load reset.
+- This same cascade is the narrowest existing reset surface for normal area transitions: invoke it from a Java module's onLevelLoaded callback (after CurrentLevel is set, pre-area-cache restore) on every level-load generation. This resets actor-ID/coordinate/cooldown caches without clearing AreaMemory/FactionMemory/Evolution/PlayerPatterns/HermesAdaptation.
+- Do not clear SquadKnowledge globally at transition: group memory is session state, but its key/member/death identity must be area/generation-qualified (passes75/76). Avoid resetting persistent area/faction/profile roots.
+- Actor binding/recalculation should occur in a separate post-restore callback after GameLevelData.a/m/p, not during the existing pre-restore onLevelLoaded callback (passes90/91).
+- Design/source audit only; no patch/build/game test.
