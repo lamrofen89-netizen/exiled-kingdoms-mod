@@ -507,3 +507,8 @@ StaticNPC inherits GameObject; constructor allocates area-local uniqueID through
 ## Pass 64: deadNPCs writer call-site inventory
 
 Python archive scan found one GameData.l(String) writer call: NPC.E() death/reward method. ScriptedAction/map object branches inspected do not write deadNPCs. StaticNPC unique_tag parser gate is thus driven by a prior mobile NPC death tag (or external/save data, not found). Pass 61 hypothesis refined: saved StaticNPC snapshot may survive restore after a mobile NPC death adds a matching global tag because restore rechecks ConditionsSet only. Actual map-data coupling unknown; test affected map only, no patch/build/game test.
+
+
+## Pass 65: StaticNPC destroy cleanup timing
+
+GameLevelData.y() composite sprite-list builder removes destroy=true StaticNPC entries from staticNPCs before appending remaining entries. GameLevel frame rebuild uses this composite list. StaticNPC.a(F) and StaticNPC.y() are no-ops; removal is by list cleanup. GameLevelData.a() condition prune only marks destroy; restore sequence p() only processes mapItems, so resident removal waits until composite rebuild. A save before rebuild may serialize destroy=true; restored rebuild should remove it. Source audit only; no patch/build/game test.
