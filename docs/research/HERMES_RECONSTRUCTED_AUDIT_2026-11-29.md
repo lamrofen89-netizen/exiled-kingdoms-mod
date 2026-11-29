@@ -739,3 +739,13 @@ No patch/build/runtime test. Next trace NPC list c consumers and actor update ca
 - No full caller of NPC's frame/update method has yet been established. Do not hook Hermes AI/tick to the `c` list or assume its contents are updated at the same point as `GameLevel.d` MapSprites.
 
 Source inspection only. Continue tracing NPC update call sites and lifecycle timing. No patch/build/runtime test.
+
+
+## Twenty-fifth audit pass: actor render-list semantics
+
+Current source inspected with Python. No patch/build/runtime test.
+
+- `GameLevel.c` and `GameLevel.d` are initialized as distinct ArrayLists. Getter `GameLevel.e()` exposes c typed `MapActor`; frame method `GameLevel.a(F)` updates d typed `MapSprite`.
+- Renderer in `e/a/a/a.smali` scans `GameLevel.c` for NPCs and excludes NPCs when `MapActor.N()` is true (states e or j), `visibleToPlayer` is false, or `NPC.P()` indicates party member. Eligible actors are collected in a render list. This confirms state e/j actors are omitted from this NPC rendering collection, even though they can remain in GameLevelData.npcs.
+- This render filtering is not registry removal and is not evidence of actor update cessation. The actor update loop still requires tracing through rendering/AI manager paths.
+- `GameLevelData.i()` remains a save-path exact-e cleanup, the only direct invocation found. Keep death observation, visual/render suppression, registry removal, and reset/unload separate in Hermes lifecycle model.
