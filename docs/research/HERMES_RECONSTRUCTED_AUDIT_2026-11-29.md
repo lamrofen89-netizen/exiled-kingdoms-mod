@@ -1005,3 +1005,11 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - unique_tag is an explicit map-data property copied to NPC, but current map assets are unavailable, so uniqueness/collision frequency cannot be verified. Duplicate values could couple multiple markers/NPCs to the same persistent death flag in vanilla.
 - Hermes identity design: unique_tag is a strong supporting key when present and collision-checked within source map/area, but never treat it as guaranteed UUID or merge profile state with vanilla deadNPCs. Keep vanilla death flag and Hermes lifecycle/death state separate.
 - Source evidence: NPC.E(), GameData.l(String)/g(String), GameScreen parser branches for static NPC/spawn marker suppression, Condition checks. Source audit only; no patch/build/in-game test.
+
+
+### 47. deadNPCs scope and reset boundary
+
+- GameData constructor initializes deadNPCs as a new ArrayList. GameData singleton reset clears the singleton; subsequent new-game setup constructs a fresh GameData/Party and therefore fresh deadNPCs. New-game flow does not explicitly clear deadNPCs on an existing instance; reset/new singleton boundary is what clears it.
+- SaveGameData serializes GameData, so deadNPCs persists across ordinary save/load and area transitions. GameData.g(tag) is contains-based; GameData.l(tag) appends without dedup.
+- Scope is current save/game globally, not area. Vanilla permanent-death suppression state is distinct from Hermes profile lifecycle, evolution history, death/revival and map absence. Hermes may read the vanilla flag as a source signal, but must not delete profile solely because vanilla suppresses marker creation.
+- Source evidence: GameData constructor, singleton N()/O(), new-game setup, SaveGameData serialization, g()/l(). Source audit only; no patch/build/in-game test.
