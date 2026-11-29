@@ -840,3 +840,21 @@ Correction to pass 29: enum ordinal mapping was rechecked against constructor or
 - `NPCDespawn` ordinal25 maps correctly to tag destroy branch. `NPCTryToDespawn` is ordinal59 and `Detect` ordinal58. Packed-switch mapping has a nontrivial exception around ordinal34, so names must be verified against enum ordinal and switch table, not label arithmetic.
 
 Hermes must classify NPCTryToDespawn and `MapSprite.y()` destroy as proximity/area cleanup; no kill credit. No patch/build/runtime test.
+
+
+## Thirty-first audit pass: scripted NPC movement, faction, AI and follower transitions
+
+Source inspected from current archive using Python; no patch/build/runtime test.
+
+### Tag-directed commands (exact trimmed tag matching)
+- `NPCGoTo`: split payload tag + map-object name; for every matching MapActor tag, resolves destination Coords and calls MapActor.d(Coords) and MapActor.b(Coords). This changes movement destination/route; no destroy or spawn identity write observed.
+- `NPCSpawn`: iterates MonsterSpawn markers and calls y() for every matching marker tag; existing spawn gates/selection/creation logic remains authoritative.
+- `NPCHostile`: casts matching MapActors to NPC and calls B0(); B0 refuses exact state e and sets patroller AI/faction, creates PatrollerAI and initializes it. Scripted AI/faction transition, not death/removal.
+- `NPCFollow`: if payload tag nonempty, all matching MapActors cast NPC, call z0(), then x/y set to player coordinates. z0() sets companion AI type and faction, initializes AI/spot-check timing; companionSpawn NPC is added to Party, otherwise if P() false a companion candidate record is added to Party using spawn_ID and NPC details. This is conversion/party bookkeeping and relocation, not object replacement or death. If payload is empty, command acts on current companion ID in UI context and also copies player coordinates.
+- `NPCAttack`: only when Party.h() indicates companion context; updates current companion attackStrategy for strings never/defend/close/all. No NPC creation/removal.
+- `NPCWait`/`NPCDontWait`: set wait boolean on current Party companion.
+- `NPCStopFollowing` and `Disband` resolve target companion/current NPC and call O0(), restoring AI_type/faction from spawn definition and reinitializing; no direct destroy write in method.
+- `NPCMoveRandom`: current companion NPC K0() saves its current coordinates to spawnPos, sets wanderDistanceMapPoints=128, calls A0(), disables AI and queues ENABLE_AI after 4 game-time units. Temporary AI/movement state change.
+
+### Identity and event implications
+These commands can mutate AI type, faction, position, target destination, wait/attack strategy and Party companion/candidate status without constructing a new NPC. Runtime actor key remains area+uniqueID unless actor is later reset/reallocated. Hermes must observe these as state transitions/commands, not spawn/death; stable persistent profile may need spawn identity plus explicit actor rebind. Tag matches can affect multiple NPCs; command payload/tag is not guaranteed unique.
