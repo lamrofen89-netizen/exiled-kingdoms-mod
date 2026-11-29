@@ -344,3 +344,10 @@ Follower restore (GameLevelData.m()) either matches an existing NPC by spawn_id+
 Active Party companion is relocated during level setup, gets NPC.v(0) and GameObject.o() (new runtime ID), then faction/AI/register/init/recovery setup. Other observed o() callers: Party NPC reuse/relocation in MonsterSpawn.y(), duplicate-ID repair in GameLevelData.b(), duplicate-ID repair in GameLevel.a(F). Runtime IDs are therefore mutable and level-local, not durable identity.
 
 Identity policy: profiles must distinguish ordinary marker spawn, Party follower reconstruction, active companion relocation, summons, event-child NPCs. Stable marker identity is map/area + marker identity/descriptor with collision handling and final definition/context. Follower requires separate persistent Party/follower identity. Runtime key remains area + uniqueID + lifecycle generation and must be rebound after restore/reallocation. Source audit only; no patch/build/game test.
+
+
+## Pass 34: Party registration identity keys
+
+NPC.z0() sets companion AI/faction and timing. If companionSpawn is true it registers in Party companions; otherwise, if NPC.P() is false, it creates a Party follower snapshot from spawn_id and NPCSerializedSpawnData (conversation/name/portrait/tag etc.). Party active-companion registry and lookups/dedup use spawn_id only. Party follower snapshot dedup uses spawn_id + tag + name (with permissive null/name handling). These are vanilla Party bookkeeping keys, not robust Hermes identity IDs.
+
+Follower fields are reconstruction data and not guaranteed unique: tag can be empty/randomized on ordinary marker spawn; name may be localized/overridden. Several Party helper paths use tag-only matching, and summon cleanup/expiry checks tag contains "summon" then looks up by tag. Hermes must not inherit these broad lookup semantics as profile identity. Keep logical profile separate from Party membership and runtime actor binding. Source audit only; no patch/build/game test.
