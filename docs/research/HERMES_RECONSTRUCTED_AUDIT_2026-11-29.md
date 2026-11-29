@@ -988,3 +988,11 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - Follower reconstruction sets NPC coordinates to Player, then NPC.v(0), so spawnPos is the follower's restored position near Player, not original marker. Active companion relocation similarly moves to Player and clears marker association before reinitialization. Ordinary marker spawn sets positive markerID and retains marker origin.
 - spawnPos is private, non-transient and JSON-serialized in saved-level state, but explicitly overwritten in follower/active-companion reconstruction. It is behavioral leash/reset state, not a stable profile key. Hermes may capture it as a snapshot feature but must not identify logical NPC from it.
 - Source evidence: NPC.v(I), GameLevelData.m(), active-companion relocation branch, MonsterSpawn.y(). Source audit only; no patch/build/in-game test.
+
+
+### 45. Initial marker spawn activation order remains unproven (map assets absent)
+
+- Static call tracing confirms direct MonsterSpawn.y() activation paths: marker SPAWN/RESPAWN message handling, ScriptedAction NPCSpawn, and GameLevelData.q() during day/night transition when marker cycle/conditions permit and no NPC is linked to that marker ID.
+- Current source archive's map parser constructs/adds MonsterSpawn markers but has no direct y() call in the inspected parsing path. MapItem.E() only updates collision/visibility grids. Map/Tiled assets and trigger scripts are not present in this source archive, so the exact initial activation path/order relative to GameLevelData.m() follower reconstruction cannot be proven here.
+- Random-tag/follower duplicate scenario remains a source-supported possibility but not confirmed. Require map-trigger or runtime trace before treating it as a bug.
+- Source evidence: MonsterSpawn.a(message), MonsterSpawn.y(), GameLevelData.q(), ScriptedAction NPCSpawn, map parser, MapItem.E(). No patch/build/game test.
