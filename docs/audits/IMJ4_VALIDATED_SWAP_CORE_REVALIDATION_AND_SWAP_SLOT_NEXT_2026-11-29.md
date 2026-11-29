@@ -29,7 +29,7 @@ The mutation body operates on the existing owner map, reads both slot record ref
 ## Candidate patch
 
 `IMJ4_SwapSlot_JavaCore_TypeB_v1.zip`
-SHA-256: `00dad0baf199e5d5dccb31cd3f755b393e70e089ba4b502233cc5f5a1b9623f0`
+SHA-256: `1e8130272b89e0adbe01f38c3baba71c97c97c8342d5bbebcaa237f9222ec184`
 
 Only two Smali files plus README:
 - `smali_classes2/net/fdgames/mod/ItemManagerSwapSlotAdapter.smali`: core method delegates to the new helper.
