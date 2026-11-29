@@ -470,3 +470,17 @@ The initial SwapSlot/MoveSlot diagnostic patch crashed on class verification bec
 - Transfer Core is no-touch. D8 remains rejected.
 
 Next: continue the next Java migration seam without repeating accepted runtime tests.
+
+
+
+## CURRENT HANDOFF — Next ItemManager migration seam selected (2026-11-29)
+
+Baseline re-verified from user upload `EK ENB 3.0_src(20261129-164135).zip`: SHA-256 `56eec2264c15632d7443298ea55dce56f97c23b592b612078a977aebf7205703`, 5,017 ZIP entries, 4,794 Smali files, ZIP integrity PASS. This matches the baseline hash recorded at the accepted runtime checkpoint.
+
+MoveSlot (10 PASS), SwapSlot (8 PASS), Hero Equip (2 PASS) are accepted. Transfer Core and Hero Equip Core remain NO-TOUCH. Do not repeat their tests absent a specific defect.
+
+Targeted source audit selected the next design seam: **ItemRecord create/replace mutation inside `ItemStatusManager.getRecord(Object,int,int,boolean)`**. This is a central production path used by create-enabled `getInstanceId` callers (16 references in 13 Smali files) and is distinct from read-only APIs. Facade must retain eligibility rules, owner resolution, map-create policy, logging, synchronized/public API compatibility and current behavior. Proposed core owns only deterministic slot-record lookup/create/replace and InstanceId allocation. No implementation has started.
+
+Exact semantics and synthetic test matrix are in [ItemManager Record Create/Replace Seam Audit](audits/ITEMMANAGER_RECORD_CREATE_REPLACE_SEAM_2026-11-29.md). Other candidate boundaries (Forge status CRUD, owner migration, persistence restore/ground-loot merge) were compared and deferred; lifecycle/persistence remain high-risk.
+
+Next: design counter ownership/result signaling and core contract; then implement in `smali_classes2`, Python static checks, synthetic tests and production-path diagnostic coverage. D8 remains rejected. No runtime tests or patches were performed in this audit.
