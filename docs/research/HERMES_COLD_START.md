@@ -542,3 +542,8 @@ MonsterSpawnCore89 completes quest/event/rare-uncommon/direct-champion selection
 ## Pass 71: load-time memory modifier provenance gap
 
 SaveLoad117.loadMemory refreshes modifiers on every current-level NPC. HermesCore87.applyModifiers checks catalog eligibility, companion and Npc.fixed. fixed rejects non-auto tag, unique_tag, eventSpawnLocation, alwaysReward, and only checks marker eligibility when spawnerID resolves to a MonsterSpawn. spawnerID=0 therefore bypasses marker eligibility. Secondary event children created by New109.creature do not inherit primary marker spawner/tag/eventSpawnLocation/unique_tag; independent temporary summons use short hex auto-tags, spawnerID=0, and are not CompanionAI. They may receive memory-intelligence modifier during save-load refresh despite being excluded from ordinary primary spawn path. Consequence is memory-intelligence only: applyModifiers currently adjusts EnemyMemory level; evolution replacement and alert armor are pre-spawn-only. Required synthetic regression by origin class. No patch/build/game test.
+
+
+## Pass 72: session actor-node retention risk
+
+Core State54_HermesSession87 stores `deaths` and `applied` as strong HashSet<WorldNode54> under session root; only resetSession clears them, no area-unload pruning found. applyModifiers adds every eligible actor node; recordDeath adds before hostility check. Nodes removed from area can remain strongly reachable with their components, potentially growing over long sessions. Legacy DynamicSpawnSystem facade uses weak-backed sets, so this is a retention change. Required multi-area spawn/death/transition heap test; potential weak identity sets or pruning. No patch/build/game test.
