@@ -824,3 +824,8 @@ Order fields are directly consumed: HermesEncounter uses interceptor/harass IDs 
 ## Pass 110: same-area spawnerID0 group collision
 
 After pass98, normal area transition clears core SquadKnowledge, so cross-area group persistence is corrected. But groupKey remains `f<primaryFaction>_s<spawnerID>`; within one area, all same-faction spawnerID0 actors (secondary event children, independent summons, followers/unbound NPCs) merge into one group. Shared doctrine/observations/threat/member/death IDs; totalMembers/casualties may aggregate unrelated actors and structurally misrepresent PATROL_WIPED evolution. Test distinct origins with same faction/spawner0; group by origin/stable definition or explicit group token. No patch/build/game test.
+
+
+## Pass 111: stale transient strike contact-ID suppression
+
+TRIPLINE and WOLF_WAVE contacts sets store runtime integer IDs. Level entry resets IDs, but MobSkillCombat root remains because map node reused. New-area actor may reuse ID already in old strike contacts: TRIPLINE/wolf-wave skips it, while actors with other IDs may still be affected by stale effect. Secondary to pass106; reset whole MobSkillCombat transient root/lists at area boundary, not just owner-validation. No patch/build/game test.
