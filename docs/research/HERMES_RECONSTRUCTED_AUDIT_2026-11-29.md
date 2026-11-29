@@ -1416,3 +1416,12 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - A narrow `onLevelRestored(areaId)` callback after GameLevelData.p() is the first reliable boundary for Hermes to inspect final NPC/StaticNPC/Party-restored level collections and apply post-restore actor binding/modifier refresh. The existing onLevelLoaded callback is pre-restore and should only reset area-bound state or record current area, not assume actor list is final.
 - A separate area-unload callback could be inserted after old-area cache save (Serializer.f(area)) and before GameLevelData.k() clears collections, but no existing ModHooks callback is wired there. Current area transition has clear old-data/save/clear boundary in GameScreen.
 - Source evidence: GameScreen transition sequence lines 475-610, Serializer.f(String)/e(String) definitions, GameLevelData.a/m/p/k, GameLevel.InitializeLevel ModHooks call. Source audit only; no patch/build/game test.
+
+
+### 92. Area-reset contract for map-node-bound HERMES runtime roots
+
+- Confirmed area-scoped runtime roots currently use the reused GameMap node as their reset identity: HermesEncounter, SquadCommander, CompanionTactics, HermesEcosystem and HermesEcosystemExtended. Pass 88 shows this is insufficient across normal CurrentLevel transitions.
+- Correct reset policy: compare/store `CurrentLevel` (area/map ID) alongside map node or invoke an explicit area-loaded reset after GameScreen changes CurrentLevel. Clear only area-runtime roots: tactical Mind bindings/cadence, SquadCommander orders/corpse IDs, CompanionTactics callout/cooldown state, ecosystem sector/corner/faction scan caches, ecosystem scar/rally/ambush cache.
+- Preserve world/session/persistent roots across areas: AreaMemory/FactionMemory/EvolutionManager, PlayerPatterns per-area profiles, HermesAdaptation cohorts, NemesisTactics world tracking. SquadKnowledge needs area-qualified group identity or an explicit per-area cache; clearing all squads at every transition would erase intended cross-area group memory and should not be the default fix.
+- Existing onLevelLoaded callback runs pre-area-cache restore (pass 90/91), making it a viable reset boundary if it reads currentLevel. Post-restore callback is separately required for final actor binding/refresh.
+- Source audit/design contract only; no patch/build/game test.
