@@ -546,3 +546,15 @@ User runtime reported VerifyError in moveAdapterSlotRecord and swapAdapterSlotRe
 - Transfer Core is no-touch. D8 remains rejected.
 
 Next: continue the next Java migration seam without repeating accepted runtime tests.
+
+
+
+## Next ItemManager migration seam — source audit (2026-11-29)
+
+- Baseline reverified from user upload: `EK ENB 3.0_src(20261129-164135).zip`, SHA-256 `56eec2264c15632d7443298ea55dce56f97c23b592b612078a977aebf7205703`; 5,017 ZIP entries; 4,794 Smali files; CRC PASS.
+- Targeted census of direct ItemRecord/map mutation selected the create/replace boundary in private `ItemStatusManager.getRecord(Object,int,int,boolean)` as the next design seam. This method is the central production creation path; create-enabled `getInstanceId` has 16 references in 13 Smali files.
+- Proposed core is mutation-only: matching record returns exact reference; read-only missing/mismatch does not mutate; create path allocates current InstanceId, increments the counter and inserts/replaces slot binding. Facade retains owner resolution, eligibility, map policy, diagnostics, lock, and public descriptors.
+- Current semantics with edge cases are documented, including non-positive itemId no-clear and positive identity-ineligible clear even on read-only lookup.
+- Status CRUD (3 callsites) deferred as narrow/Forge-specific. Owner migration and persistence/ground-loot merge deferred as high-risk lifecycle operations. Transfer Core, Hero Equip, MoveSlot and SwapSlot accepted/no-touch.
+- Audit document: `docs/audits/ITEMMANAGER_RECORD_CREATE_REPLACE_SEAM_2026-11-29.md`.
+- **Status:** audit/source census PASS; design selected; implementation/tests/runtime not started.
