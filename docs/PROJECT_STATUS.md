@@ -563,7 +563,7 @@ Next: continue the next Java migration seam without repeating accepted runtime t
 ## IMJ5 ItemRecord Create/Replace Java-Core candidate — 2026-11-29
 
 - Baseline verified from latest user archive: `EK ENB 3.0_src(20261129-164135).zip`, SHA-256 `56eec2264c15632d7443298ea55dce56f97c23b592b612078a977aebf7205703`; 5,017 entries, 4,794 Smali, CRC PASS.
-- Candidate: `ItemManager_RecordCreateReplace_JavaCore_TypeB_v1.zip`, SHA-256 `78b02157e94653bf876fcbffbe806c5b49d08be0a3d8021b9eeeb70ae571e43a`. Two Smali files + README: private `ItemStatusManager.getRecord` mutation delegation and new helper in `smali_classes2`.
+- Candidate: `ItemManager_RecordCreateReplace_JavaCore_TypeB_v1.zip`, SHA-256 `812d449213d36a411ab182fae491dec63849f40198854f0c21f18629bd2ceb77`. Two Smali files + README: private `ItemStatusManager.getRecord` mutation delegation and new helper in `smali_classes2`.
 - Facade retains eligibility/rules, owner resolution, owner map create policy, synchronization, mismatch and CREATE logs, and public API descriptors. Core uses shared `nextInstanceId` and exact existing ItemRecord DTO/reference semantics.
 - Static validation: 52 methods scanned; register/p-register bounds, labels, invoke word counts, method balance and descriptors PASS, zero errors.
 - Synthetic Java semantic checks: 53 PASS. These model behavior; they do not execute assembled Smali.
