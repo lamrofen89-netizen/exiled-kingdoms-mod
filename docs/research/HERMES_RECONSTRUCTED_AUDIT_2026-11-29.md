@@ -1343,3 +1343,10 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - HermesAdaptation is separate: SaveLoad117.saveAdaptation/loadAdaptation stores its binary cohort histories in a GameVariables section. It records up to 20 recent action samples per family/faction cohort (max 128 cohorts; bounded save bytes) and restores confidence scores. This persistence channel survives load independently of PlayerPatterns.
 - Therefore some learned tactical adaptation is persistent while PlayerPatterns' detailed per-area counters are session-only. Whether that split is intentional should be explicit; if persistent PlayerPatterns are required, they need a schema/persistence section rather than relying on legacy facade save hooks.
 - Source evidence: Hermes116 PlayerPatterns root/profile methods, SaveLoad117.playerPatternsReset/hermesReset, SaveLoad117.saveAdaptation/loadAdaptation, HermesAdaptation save/load, SaveLoad117 memory snapshot. Source audit only; no patch/build/game test.
+
+
+### 83. HERMES persistence variable prefixes are not removed by supplied cleanvariables rules
+
+- Current HERMES save sections use `GL_ai_mem_*` (area/faction/evolution memory), `GL_simcore35_personal_*` (current-map personal memories), and `GL_simcore34_*` (HermesAdaptation).
+- The supplied `rules(10).zip` `rules/cleanvariables.txt` contains quest/gameplay cleanup rows only; no HERMES/GL_simcore34/GL_simcore35/GL_ai_mem prefix appears. `Ported114.cleanVariables()` therefore does not remove these HERMES sections using the supplied rules file.
+- Evidence is limited to the supplied rules archive, whose version/date is not established in this turn. Recheck the installed rules file if the user later supplies a newer APK/rules baseline. Source/rules audit only; no patch/build/game test.
