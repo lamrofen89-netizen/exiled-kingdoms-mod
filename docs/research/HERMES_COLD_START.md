@@ -754,3 +754,8 @@ Smali writes companionSpawn false in NPC constructors; only true write found is 
 ## Pass 96: SquadCommander corpse and target IDs cross-area risk
 
 `discoveredCorpses` stores area-local runtime IDs and root persists across transitions due GameMap node reuse. Reused IDs may suppress discovery for a new corpse or alias old discovery state. Orders retain VIP/interceptor/harass IDs and tactical targetId, all area-local; no order retrieval/target validation equivalent to Encounter Mind prune found. Risk conditional on ID reuse, not guaranteed cross-map targeting. Test map A IDs/corpse→map B reused IDs/overlap. Reset area root and validate targets in CurrentLevel. No patch/build/game test.
+
+
+## Pass 97: other area-local cache/reset risks
+
+SummonTactics `nextDoorStep` keyed by summon runtime ID, root map-node-bound; reused IDs can suppress doorway-clear for 1.6 units. MutationEngine cache key `groupKey|family|rankBucket`, refresh 8 units; groupKey lacks area, root survives transitions, so same group/family/rank may reuse old mutations until refresh. BossPhaseRules phases are weak actor-node keyed, but `squadCounterAt` group-string cooldown persists and can suppress combos across areas. MobSkillCombat transient strike lists are map-node-rooted and not transition-cleared; exact owner registration checks `characterNode(id)==owner` mitigate stale hits, but nodes may be retained until tick. Test fast transition with reused IDs/groupKey; reset/area-qualify. No patch/build/game test.
