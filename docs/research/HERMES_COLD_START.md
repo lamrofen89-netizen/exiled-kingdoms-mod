@@ -532,3 +532,8 @@ NPC constructor initializes enemyMemory with `new EnemyMemory(2)` for every NPC.
 ## Pass 69: real-death event wiring
 
 NpcDeathRules50.die() invokes Hermes116.memoryDeath only in real-death branch (`!companionSpawn && !regenTriggered && !immortal`), after AI-dead/follower unlink/conversation clear and before rewards/baseDie. Recovery branch sets DISABLED and schedules RECOVER, with no Hermes death event. Production memoryDeath: HermesEncounter.casualty, group/area recordDeath, HermesCore87 evolution death record. Legacy MemorySystemHooks.recordDeath is not production callsite. Group casualty has death-ID dedup; memoryDeath itself lacks explicit top-level latch, so duplicate invocation guard still needs lifecycle verification. No patch/build/game test.
+
+
+## Pass 70: evolution spawn eligibility and hook timing
+
+MonsterSpawnCore89 completes quest/event/rare-uncommon/direct-champion selection then computes `ordinary`; direct champion replacement disables it. allowsHermes requires no conversation, marker tag empty or auto-tag, no unique_tag, no quest/event location, alwaysReward=false, and natural faction (no override or exact definition faction). Hermes116.prepareSpawn(base, ordinary) is pre-NPC-constructor and may replace copied Spawn only for ordinary eligible evolution; marker identity stays base/selected variant. applyModifiers occurs post-construction after spawn-level override, before later assembly. Secondary event children use New109.creature and skip evolution/modifiers; Party companion restore is separate. Source audit only; no patch/build/game test.
