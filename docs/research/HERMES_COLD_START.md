@@ -517,3 +517,8 @@ GameLevelData.y() composite sprite-list builder removes destroy=true StaticNPC e
 ## Pass 66: NPCTryToDespawn StaticNPC behavior
 
 Ordinal 59 NPCTryToDespawn maps pswitch_2b (verified in pass 30). MapActors receive MapSprite.y() distance logic. StaticNPC.y() is a no-op, then a second exact trimmed tag scan marks every matching StaticNPC destroy=true unconditionally. Thus NPCTryToDespawn's distance behavior does not apply to StaticNPCs; duplicate tags are group removed. Source-confirmed, runtime untested. Classify SCRIPT_TAG_REMOVAL, not death/profile deletion. No patch/build/game test.
+
+
+## Pass 67: production SimCore save/load wiring
+
+Production SaveWorkflowRules → SaveLoad117. Save sequence: prepare/record roots; bounded area/faction/evolution memory (version 4 core payload, CRC/length, 64KB max, current area prioritized); adaptation; simulation metadata; personal NPC memory; encode/write. MemorySystemHooks.onSaveGame facade is a stale stub, not the production persistence path. Load: validate; install/reset HERMES; install simulation metadata; activate saved area; install level/respawn if needed; restore actors/items/tiles/presentation; load HERMES memory (v3 JSON or v4 core; malformed optional memory clears it but main save continues); adaptation; clean variables/heal/effects; duplicate NPC ID repair; then restore personal memories (or clear on migration/invalid). Personal memory stores current-map NPC records by runtime ID+spawn_id and map schema. Duplicate ID repair keeps first NPC list entry and reallocates only later duplicates; save dedup also keeps first. Source audit only; no patch/build/game test.
