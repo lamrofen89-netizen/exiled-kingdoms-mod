@@ -1,3 +1,15 @@
+
+
+## IMJ4 revalidation and next module — 2026-11-29
+
+- `ItemManagerValidatedSwapCore` was already present in the current baseline and called from the synchronized facade. The previously prepared v5 candidate is redundant and removes diagnostics; **do not install v5**.
+- Current runtime logs `item_manager_debug_4.txt` and `item_manager_debug_6.txt`: 12 IMJ4 calls, no mismatch/invalid-owner flags. This validates the existing helper path in the reported session.
+- Expanded Java-equivalent standalone validation: 21 checks PASS for validated swap behavior and edge cases.
+- **Next module: unvalidated same-owner SwapSlot mutation**. New Type B candidate `IMJ4_SwapSlot_JavaCore_TypeB_v1.zip`, SHA-256 `00dad0baf199e5d5dccb31cd3f755b393e70e089ba4b502233cc5f5a1b9623f0`. Changes only `ItemManagerSwapSlotAdapter.smali` delegation and new `ItemManagerSwapSlotCore.smali` under `smali_classes2`, plus README. Java compile/tests: 10 checks PASS. Static register/label/invoke/signature and ZIP checks PASS.
+- User build/runtime gate pending. No Apktool M assembly, APK build, install or runtime test performed by assistant.
+- Audit: `docs/audits/IMJ4_VALIDATED_SWAP_CORE_REVALIDATION_AND_SWAP_SLOT_NEXT_2026-11-29.md`.
+
+---
 # CURRENT CHECKPOINT — 2026-11-29: Hero Equip Java-Core migration accepted; next module planned
 
 - **Hero Equip Java-Core: USER-CONFIRMED RUNTIME PASS.** ConstFix3 built with Apktool M and user reports equipment selection/equip swap works in game. Duplicate itemId/different InstanceId regression resolved using explicit source/destination context; vanilla physical equip unchanged.
