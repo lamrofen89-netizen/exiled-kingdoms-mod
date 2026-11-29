@@ -26,15 +26,15 @@ The target must be captured from the vanilla branch (or resolved from source ite
 
 ## Java prototype
 Artifact: `HeroEquip_InstanceId_JavaCore_Prototype_v1.zip`
-SHA-256: `3ec42dd1ff4e38e6c200f3964c4ac0aab49b916e5f2efd40c70f5c74ee721d88`.
+SHA-256: `ee9093ecae5ce27aa6f3f431b626ba221d51c99bef3af74ab3bfdb26ee327934`.
 
 Prototype provides:
-- deterministic target resolver from stable bridge type codes and pre-equip snapshot, including ring selection;
+- deterministic target resolver from stable bridge type codes and pre-equip snapshot, including ring selection, plus captured sheet-index to canonical slot conversion;
 - validated transaction core using explicit source/destination slots;
 - source/destination IID preconditions, validated facade swap, and IID postcondition checks;
 - runtime entry-point source using inspected `ItemStatusManager.getInstanceIdIfExists(Object,int,int)` and `swapSlotsAcrossOwnersValidated(Object,int,int,Object,int,int)` signatures.
 
-Java compile/test: **PASS 26 assertions**, including duplicate itemIds with different IIDs, occupied and empty destinations, source/destination mismatch rejection, missing destination records, runtime facade contract using a test stand-in, and exact destination routing/ring cases.
+Java compile/test: **PASS 30 assertions**, including duplicate itemIds with different IIDs, occupied and empty destinations, source/destination mismatch rejection, missing destination records, runtime facade contract using a test stand-in, and exact destination routing/ring cases.
 
 ## Integration design
 - Smali remains a narrow adapter: capture source itemId and exact target sheet index from the vanilla equip branch, bind owners, map target index to canonical ItemManager slot, and invoke Java Core.
