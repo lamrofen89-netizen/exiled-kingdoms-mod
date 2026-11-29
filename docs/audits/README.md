@@ -8,6 +8,8 @@ Current audits and historical records for the Exiled Kingdoms Android/Smali proj
 
 ## Current
 
+- [ItemManager Restore Fallback and IMJ5 diagnostic review — 2026-11-30](ITEMMANAGER_RESTORE_FALLBACK_AND_IMJ5_REVIEW_2026-11-30.md) — current source audit: Create/Replace Core static review, IMJ5 marker semantics, and a static stale-state risk in null/unknown-version restore; focused reset patch prepared, runtime pending.
+
 - [IMJ4 ValidatedSwapCore revalidation and SwapSlot Java-Core candidate — 2026-11-29](IMJ4_VALIDATED_SWAP_CORE_REVALIDATION_AND_SWAP_SLOT_NEXT_2026-11-29.md) — confirms ValidatedSwapCore was already in baseline/runtime exercised; records the next same-owner SwapSlot Java-Core Type B candidate and validation.
 
 - [Forge Upgrade UI Display Audit — 2026-11-25](FORGE_UPGRADE_UI_DISPLAY_2026-11-25.md) — Forge UI audit; runtime TEST 01 Hero card PASS, TEST 02 Companion card PASS, TEST 03 transfer preservation PASS/CLOSED, TEST 04 Shop Sale grouping + selected quantity PASS/CLOSED, TEST 05 containers/ground items PASS/CLOSED, TEST 06 Hero equipped tooltip + elemental icons PASS/CLOSED. Remaining runtime checklist: Hero/Companion badges, Quickbar, CharacterWindow tooltip contexts, ForgeWindow, custom Exchange display.
