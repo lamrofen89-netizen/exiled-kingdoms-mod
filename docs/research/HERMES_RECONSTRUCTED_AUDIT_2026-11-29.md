@@ -1480,3 +1480,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - SessionStatics80.reset() also does not reset these seven area roots. SimulationPersistenceRules.load() starts/restores the kernel clock but does not clear WorldState54 root registry. GameMap.clearInstance() is not called on full save load (call-site scan: new game and application disposal only), so GameMap node identity can remain the same.
 - Therefore loading a different save/current area in the same process can inherit stale state from these omitted roots: commander orders/corpse IDs; companion callout flags/cooldowns; ecosystem sector/scar/faction scan caches; mutation cache; summon doorway cooldowns. New-game path is safer because GameDataCore91.newGame explicitly clears GameMap singleton, causing map-node-bound roots to recreate.
 - This is source-confirmed reset coverage gap, subject to runtime test of the exact save-load process. Required test: populate omitted roots in save/session A, load save B without process restart, verify all area-runtime state empty/current-area. Fix: include all area-runtime root reset methods in hermesReset/AreaRuntimeState reset.
+
+
+### 100. Correction to pass 99: HermesEncounter.reset() cascades through all area-runtime roots
+
+- Direct reset-call scan found `HermesEncounter.reset()` in SaveLoad117.hermesReset(). The reset method itself is a cascade: clears HermesEncounter root and calls SquadCommander.reset(), CompanionTactics.reset(), SummonTactics.reset(), MutationEngine.reset(), BossPhaseRules.reset(), NemesisTactics.resetLive(), HermesEcosystem.reset(), HermesEcosystemExtended.reset().
+- Therefore pass99's conclusion that full-save load omits the other map-runtime roots was incorrect. They are all reset during full-load via HermesEncounter.reset() cascade. SaveLoad117.hermesReset callsite is sufficient; no separate calls in SaveLoad117 are required.
+- The confirmed defect remains normal area transitions: GameMap node is reused and no HermesEncounter.reset()/area-runtime reset cascade is invoked there. Full-load/new-game reset coverage is verified.
+- Source evidence: HermesEncounter.reset() exact cascade, SaveLoad117.hermesReset() call at line110, GameScreen area transition call-site scan. Source audit only; no patch/build/game test.
