@@ -3,7 +3,7 @@
 ## Source baseline inspected
 - `EK ENB 3.0_src.zip`
 - SHA-256: `da7c04f0344751c4c542a480e0626dea2e4b0bbfd378c31d30abff0800cc6854`
-- 5,014 ZIP entries; 4,791 Smali files; ZIP CRC PASS.
+- 5,014 ZIP entries; 4,793 Smali files; ZIP CRC PASS.
 - Source files inspected: `HeroEquipmentItemBridge.smali`, `HeroItemManagerBridge.smali`, `ItemStatusManager.smali`, `ItemManagerValidatedSwapCore.smali`, `CharacterInventory.smali`.
 
 ## Confirmed regression mechanism
