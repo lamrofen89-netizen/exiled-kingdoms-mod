@@ -421,3 +421,7 @@ Current source audit confirms the Hero bridge discovers the destination using po
 A Java prototype was created: `HeroEquip_InstanceId_JavaCore_Prototype_v1.zip`, SHA-256 `ee9093ecae5ce27aa6f3f431b626ba221d51c99bef3af74ab3bfdb26ee327934`; **30 assertions PASS**. It resolves destination routing (including vanilla ring rules), validates source/destination InstanceIds, calls the existing validated swap facade, and checks IID postconditions. This is prototype-only: no production Smali integration, no APK build/install/runtime test. D8 remains rejected and Java-to-Smali conversion is not yet an established pipeline.
 
 Next: capture the exact target sheet index from the vanilla `CharacterInventory.a(I)Z` equip branches, then replace the bridge's itemId-diff gate with explicit slot transaction context. See `docs/audits/HERO_EQUIP_INSTANCEID_TRANSACTION_CORE_2026-11-29.md`.
+
+
+### Hero Equip Smali candidate — 2026-11-29
+Candidate `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1.zip`, SHA-256 `4d1b2966ccd7f4976eb2b07667ce9879e89d8b1869ad0109114e72413790559f`. Three Smali files only: exact target index/source itemId capture in vanilla equip method; explicit bridge transaction replacing `findChanged(itemId)`; new helper in `smali_classes2` performing IID pre/post checks around the existing validated swap. Python static checks PASS (register bounds/encoding limits/labels/descriptors/mapping). Java prototype 30 assertions PASS. No assembler, APK build/install/runtime test. Build/test is the next gate; D8 remains rejected. See dated audit.
