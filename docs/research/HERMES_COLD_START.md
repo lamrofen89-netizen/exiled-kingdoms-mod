@@ -259,3 +259,10 @@ GameObject delay scheduling routes through MessageRouter. The queue stores deliv
 GameLevelData.i() exact-e removal was found on the screen/level save-state path before Serializer capture, not established as a per-frame cleanup. Therefore e-state+RECOVER after 1 unit might recover before removal depending on timing, but this is not yet proven across every lifecycle path.
 
 Hermes event model should separately record e assignment, j/downed, recovery scheduling, successful recovery to b, list removal, condition cleanup, reset/unload. No patch/build/runtime test.
+
+
+## Twenty-fourth audit pass: dead-NPC cleanup cadence
+
+Archive-wide search found only one direct `GameLevelData.i()` call, in the save flow immediately before `Serializer.f()`. That method removes exact state-e NPCs, calls the Fury removal observer, and leaves state-j NPCs in the collection. NPC add path is `GameLevel.a(NPC)` -> `GameLevelData.a(NPC)` append -> `NPC.M0()` initialization. `GameLevelData.k()` is bulk reset/load/new-game collection clear and MessageRouter clear, separate from death.
+
+`GameLevel.a(F)` advances game time and dispatches MessageRouter, then visibly updates MapSprite list, not NPC list. The frame loop then calls mod hooks and other rendering/visibility systems. The actor frame/update loop is still being traced; do not assume exact-e actors are removed immediately or per frame. Candidate death observation and registry removal must remain separate events. No patch/build/runtime test.
