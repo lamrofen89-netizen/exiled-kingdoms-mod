@@ -1308,3 +1308,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Source scan found declared observation enum types without production Hermes116 creation callsites: BLOOD_TRAIL, SUSPICIOUS_NOISE, PATROL_MISSING, COMPANION_SPOTTED, COMPANION_CASTING, COMPANION_HEALING, ALLY_FLEEING, AMBUSH_FAILED, TRAP_TRIGGERED. Some similarly named systems exist elsewhere (e.g. trap skill-event handling) but do not create these Hermes observations in current core event wiring.
 - This is event-coverage inventory, not necessarily a bug: those event types may be planned, legacy-only or intentionally unused. Required synthetic coverage should assert wired event provenance and avoid treating declared enum presence as implementation.
 - Source evidence: EnemyObservation.Type enum, Hermes116 observation creation/call sites, ComponentExecution67, CharacterRecoveryRules, AbilityTransactionRules/CharacterCore95, SkillSummonRules50, NpcLifecycleRules50, SquadCommander corpse discovery. Source audit only; no patch/build/game test.
+
+
+### 79. SquadKnowledge is runtime-session state and is not saved in the main/level-cache persistence payloads
+
+- SaveLoad117.saveMemory() serializes AreaMemory snapshots, FactionMemory snapshots, and EvolutionManager progress. It does not include Hermes116.squads()/SquadKnowledge records, member/death IDs, shared observations, doctrine, group threat or leader/shaman flags.
+- Full save load's hermesReset() clears squads before installing the new session; loadMemory restores only area/faction/evolution. CoreSave83 level-cache roots are level.data only and do not include static SquadKnowledge roots. Therefore squad shared knowledge resets on full save/load and is not persisted in per-area level cache.
+- This may be intentional tactical/session memory rather than persistent world memory, but it must be explicit in design: area/faction rumor/alert and evolution persist; squad-local shared observations, casualties, member IDs and tactical knowledge do not. Repeated reload can reset group casualty/death triggers and learned group state.
+- Source evidence: SaveLoad117 saveMemory/loadMemory/ hermesReset, MemoryState schema, CoreSave83 session/level roots, Hermes116.squads static root. Source audit only; no patch/build/game test.
