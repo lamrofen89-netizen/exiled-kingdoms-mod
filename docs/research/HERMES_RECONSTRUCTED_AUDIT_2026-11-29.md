@@ -796,3 +796,19 @@ Source inspected with Python from active archive; no patch/build/runtime test.
 
 ### Lifecycle classification
 Combat state e, down state j, dismiss timeout, marker-condition removal, scripted tag destruction, save-time exact-e cleanup, and reset/unload are distinct causes. Hermes should avoid counting destroy-flag removals as kills and should capture cause when available. No runtime validation.
+
+
+## Twenty-eighth audit pass: ScriptedAction destroy branches and NPC removal causes
+
+Source inspected from active archive using Python. No patch/build/runtime test.
+
+- ScriptedAction enum ordinal-to-switch mapping was verified from the enum and packed-switch payload.
+- `NPCDespawn` (ordinal 25) is the branch that marks tagged objects in `GameLevel.e()` (MapActor list) destroy=true, and also tagged StaticNPC objects in the `GameLevel.k()` list. It resets Player.numActivables afterward. The branch uses exact trimmed tag equality. This is scripted tag-based despawn, not a kill.
+- The other destroy write in ScriptedAction is in the `Detect` (ordinal 58) branch, but inspection shows this branch calls `MapSprite.y()` on matching tagged actors and StaticNPCs rather than setting destroy. Earlier generic destroy-write scan had attributed surrounding lines too broadly; this is corrected.
+- `NPC.F0()` is the direct NPC dismiss path: Party cleanup, destroy=true, and delayed dismissal action. This is separate from ScriptedAction NPCDespawn.
+- `GameLevelData.a()` marker-condition cleanup is another NPC destroy cause: matching spawnerID + marker inactive.
+- Archive-wide GameObject.destroy=true writes show other entities (Loot, effects, plants, player, projectile, traps) and are not NPC lifecycle signals. NPC-specific confirmed causes currently: dismiss, scripted NPCDespawn by tag, marker-condition removal, plus reset/unload bulk clear and save exact-e cleanup.
+- Exact-e save cleanup does not set destroy; it directly removes NPCs. Capture death observation separately.
+
+### Hermes event categories
+Kill/death state e; down/recover j; dismiss; scripted tag NPCDespawn; marker-condition removal; save-time dead cleanup; reset/unload; ordinary respawn; party relocation/reuse; summons/follower restoration. Do not collapse these into a generic actor-removal event or award kill/evolution credit for scripted/condition removal.
