@@ -724,3 +724,8 @@ History.record uses area + time gap + lastWitness runtime ID to classify new enc
 ## Pass 106: normal Party follower reconstruction drops personal memory
 
 Area cache load reconciliation removes saved NPC records matching Party followers (spawn_id+tag/CompanionAI), then GameLevelData.m() reconstructs non-active followers from Spawn + NPCSerializedSpawnData (conversation/wander/name/portrait/tag) and new NPC constructor default EnemyMemory(2). Snapshot has no EnemyMemory; no attach/restore call in normal transition. Saved follower memory node is discarded. Full save load later restores current-map personal memory by ID+spawn; ordinary area transition does not call restorePersonal. Active companion is different: Party.companions roster full NPC object retains memory through relocation. Test follower with observations→transition→return. Fix via follower profile registry or snapshot memory bridge. No patch/build/game test.
+
+
+## Pass 108: full-save follower personal-memory ID mismatch
+
+Personal-memory save records current NPCs by old runtime ID+spawn_id; restore matches only ID+spawn after fixIds. Full load reconciliation removes Party follower NPC records, then GameLevelData.m() reconstructs non-active followers as new NPCs with IDs allocated from retained saved-level lastID. IDs can differ, so personal-memory record won't bind and follower memory defaults/reconstructs. Active companion differs: roster NPC object retains EnemyMemory through relocation despite new ID. Test normal follower observations→full save/load. Fix stable follower key/profile bridge, not runtime ID-only. No patch/build/game test.
