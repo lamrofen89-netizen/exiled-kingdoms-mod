@@ -497,3 +497,8 @@ Fresh map parser checks StaticNPC unique_tag against GameData.deadNPCs before co
 ## Pass 62: StaticNPC script-tag removal scope
 
 NPCDespawn trims requested and StaticNPC MapObject.tag then exact case-sensitive compares; invokes StaticNPC.y() (no-op override), then explicitly destroy-marks every matching instance. No unique_tag/runtime ID/name/coordinates used; duplicate script tags can remove multiple StaticNPCs in current area. Cleanup deferred to composite-list rebuild. Classify as SCRIPT_TAG_REMOVAL, not individual death/profile deletion. No patch/build/game test.
+
+
+## Pass 63: StaticNPC runtime IDs and persistence
+
+StaticNPC inherits GameObject; constructor allocates area-local uniqueID through GameLevel.d(). ID is used by activable/dialogue UI. Bundled Json reflection serializes non-static/non-synthetic/non-transient inherited fields, so StaticNPC uniqueID and fields are in saved GameLevelData. Saved-area snapshot can preserve old IDs; fresh map parse allocates in construction order. Do not treat ID as profile identity; binding is area+ID+generation and rebind after fresh parse/repair. Profile key: parser-captured unique_tag (if available, collision checked), else descriptor. No patch/build/game test.
