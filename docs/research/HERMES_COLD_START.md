@@ -769,3 +769,8 @@ GameLevel.InitializeLevel calls resetSquad → legacy `SquadKnowledge.clearAll()
 ## Pass 99: exact level-entry reset inventory
 
 WorldEntryRules50.initialize calls resetIntro, resetCompanion, resetPack, resetGroups, resetSquad, resetHistory before clearNewArea/pathfinder/ID reset/hero placement. EntryPort maps to MobIntro.reset, CompanionBrain.reset, PackBoard.clear, GroupCoordination.reset (delegates Tactics112.resetPacks clearing activePacks + lastUpdate), SquadKnowledge.clearAll (shared core dictionary), CombatHistory.reset. These shared core caches do reset. Separate Hermes WorldRoots do NOT: HermesEncounter, SquadCommander, CompanionTactics, SummonTactics, MutationEngine, BossPhaseRules, HermesEcosystem/Extended, NemesisTactics live, MobSkillCombat. CurrentLevel IDs reset at entry, so unreset ID/group-key caches need area/lifecycle qualification. No patch/build/game test.
+
+
+## Pass 100: PropThrottle squad cooldown cross-area
+
+Hermes116.PropThrottle is a separate WorldRoots root: weak npcAt by actor node, squadAt by unqualified groupKey, factionAt by `faction@areaId`. Level entry clears core SquadKnowledge dictionary but not PropThrottle. Same groupKey reused in another area can suppress squadTick/updateFromSquad for up to 2 game-time units; game-time remains continuous. Faction cooldown is area-qualified and NPC throttle weak node-keyed, so only squadAt has this issue. Test propagate group A→transition→same key B within 2; qualify key with area or clear at area entry. No patch/build/game test.
