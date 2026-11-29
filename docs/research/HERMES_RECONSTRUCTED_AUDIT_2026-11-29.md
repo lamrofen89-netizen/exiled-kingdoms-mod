@@ -1529,3 +1529,10 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - `HermesAdaptation` remains the verified omission from pass104: its root is not reset by this new-game path. It is correctly reset/load-restored in full-load workflow.
 - Other area-bound roots reset indirectly through GameMap.clearInstance/new map-node identity; NemesisTactics uses weak actor-node runtime tracking and does not retain old actor nodes after roots/actors are released. Full-load reset cascade covers it explicitly.
 - Thus cross-character leak priority is HermesAdaptation. Regression test should verify all listed state empty and adaptation histories empty after new game, while user settings/toggle policy is separately defined.
+
+
+### 107. HermesAdaptation lastWitness can also misclassify same-area reset when runtime ID is reused
+
+- Pass84 covers full-save duplicate-ID repair. Additional same-area lifecycle case: History.record() compares `area` and time, then resolves `lastWitness` through current area-local ID lookup. If the same map is reconstructed/reset while area string is unchanged, GameLevelData IDs may restart/reuse. If reset occurs within the encounter gap (<9 game-time units), lookup can resolve the old lastWitness ID to a new live actor, making `previousAlive=true` and suppressing newEncounter despite a new level generation.
+- New-game reset omission of HermesAdaptation (pass104) can make this worse if old adaptation history and lastWitness survive into a new game with same area IDs/time reset; the new game's gameTime begins at 810 and old lastAt may be similar, and IDs may reuse.
+- This is conditional identity-generation risk. Required test: same-area reset/reconstruction within 9 game-time units with lastWitness actor ID reused; separately new game after adaptation history. Fix should reset lastWitness/encounter runtime binding on level generation/new game, or use generation-qualified/stable actor identity.
