@@ -617,3 +617,24 @@ MapActor.a(ActorState) writes the new state first, then calls virtual W(), then 
 Hermes should observe, not replace, this setter or W(). The callback may be reached more than once for an already-DEAD NPC or through repeated state assignments; deduplicate by runtime actor key and lifecycle generation (area + uniqueID, with respawn/reconstruction treated as a new instance). Ensure no event is emitted for non-NPC MapActors. If an actor can be revived/reused, clear/rearm the guard only on a confirmed transition out of DEAD; that reuse path remains untraced.
 
 Candidate payload at this seam: actor runtime key, source state, area, primitive current position, definition/spawner descriptors, and a bounded copied death context. Do not invoke tactical logic or modify NPC lists from the state setter. No patch/build/runtime test.
+
+## Twentieth audit pass: spawn eligibility, lifecycle gates and removal semantics
+
+### Spawn gates (source-confirmed)
+- MonsterSpawn action handler consumes SPAWN and RESPAWN messages. Both check Party's spawn/unique-tag suppression and the marker ConditionsSet before calling y(). RESPAWN sets markRespawn=true before y().
+- y() first applies day/night cycle eligibility. If cycle excludes the current period, it returns without constructing an NPC. This can defer/skip the action; Hermes must not assume every scheduled respawn produces an actor.
+- y() then handles quest/event-specific branches and chooses the Spawn definition. The selected definition may be mutated by rare/uncommon selection (the helper A() updates spawn_id), so the adapter should capture the final selected definition ID after selection, not the marker's initial spawn_id.
+- Later, ordinary NPC construction sets spawnerID from the marker object ID; spawn marker unique_tag is copied only when non-empty. Respawn flag is propagated as NPC.respawned when markRespawn is true.
+- There is a Party companion/follower reuse branch in y(): an existing party NPC may be relocated/reinitialized instead of creating a normal fresh instance. Evolution hooks must explicitly exclude or handle this branch; constructor-only assumptions fail here.
+
+### Removal and condition-driven cleanup
+- GameLevelData.a() scans live NPCs against spawn markers. When an NPC's spawnerID matches a marker and marker v() indicates the marker is inactive/invalid, it marks that NPC destroy=true. This is marker-condition cleanup, not death.
+- GameLevelData.i() removes NPCs whose actor state is DEAD from the live NPC list and invokes the existing Fury removal callback. This is a separate cleanup pass and appears state-based rather than destroy-flag based.
+- GameLevelData.k() clears all level lists during reset/unload and invokes current mod reset hooks. This is area lifecycle cleanup, not NPC death/despawn events.
+- Therefore Hermes lifecycle taxonomy must distinguish: combat death (DEAD state observer), marker/condition removal (destroy flag then cleanup), level reset/unload (bulk clear), party NPC relocation/reuse, summons/follower restore, and ordinary respawn. Do not infer a death from list removal.
+
+### Integration implications
+- Spawn observation/evolution decision should be placed in the ordinary marker path after all eligibility gates and after final definition selection, but before NPC assembly. If the party-NPC reuse branch is selected, route through a separate policy and do not count it as a new ordinary spawn.
+- For respawn/evolution memory, `markRespawn` is a game-local flag and is reset/used in the marker flow. Do not persist it as a Hermes lifecycle token.
+- Candidate hook should capture marker key/descriptor, selected definition ID, cycle/quest/event gate result, and whether this is respawn or initial spawn. Keep original conditions, message handling, and marker logic intact.
+- No patch/build/runtime test.
