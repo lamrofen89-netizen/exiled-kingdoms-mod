@@ -945,3 +945,12 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - Full save-game load (`Serializer.e=true`) skips the lastTick validity window; this makes full save/load semantics differ from ordinary area transitions. It then performs Party active-companion reconciliation.
 - Lifecycle classification add: AREA_SAVED_STATE_EXPIRED / LEVEL_RESET. A reset caused by save-age validation is not a combat-death signal and should not delete persistent Hermes profile; it merely invalidates/reconstructs live area state.
 - Source evidence: GameLevelData.a(savedData) lines 610-778, GameScreen transition reset branch, GameData game-time scale previously verified. Source audit only; no patch/build/in-game test.
+
+
+### 40. Transition ordering: downed follower removal precedes follower snapshot capture
+
+- Transition sequence calls GameLevelData.i() before Serializer.f() and later GameLevelData.o() updates Party followers. GameLevelData.i() removes NPCs with exact ActorState.e from the live NPC list; state j is not removed by this method.
+- GameLevelData.o() loops Party.followers and resets missingHP=0 and dismissTime=0 for each record before scanning live NPCs for matching spawn_id+tag. If a follower in state e was removed by i(), it will not be found; missingHP/dismissTime remain zero. lastLevel is not reset before scan, so it may retain a previous snapshot value if no live match.
+- Follower restore applies missingHP only when >0; dismissTime is applied only when >0 (and then marks respawned/summoned/outsider). Thus source suggests downed followers removed during transition can reconstruct without preserved HP deficit/dismiss timer, while lastLevel may be stale. This is a source-derived behavior hypothesis, not runtime-confirmed.
+- Hermes should capture lifecycle and HP/level/dismiss fields before vanilla cleanup or use a carefully timed observational hook; do not rely on Party follower snapshot after state-e removal to represent the last NPC state.
+- Source evidence: GameLevelData.i(), transition handler ordering, GameLevelData.o(), follower reconstruction in m(). No patch/build/in-game test.
