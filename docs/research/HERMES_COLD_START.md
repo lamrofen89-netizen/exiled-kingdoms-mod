@@ -739,3 +739,8 @@ Vanilla follower snapshot only spawn_id/tag/name, omits unique_tag/spawnerID/Ene
 ## Pass 110: memory intelligence by origin matrix
 
 Ordinary primary marker: evolution pre-construction + applyModifiers post-construction, spawn-derived level + alert/variant. Scripted/quest/event/unique/reward/tag/faction override: excluded, constructor default2 absent explicit assignment. Secondary event child/independent summon: default2; load refresh can bypass origin filter (pass71). Non-active follower reconstruction: default2, snapshot no memory; personal memory lost (passes106/108), possible load refresh depends tag/fixed. Active companion: roster object retains memory and companion guard skips. JSON/core restored: memory node preserved; full load refresh before personal restore (pass77), area cache no refresh (pass74). Required test and explicit origin assignment/refresh policy. No patch/build/game test.
+
+
+## Pass 111: NPC death entrypoint
+
+Active path: ComponentRules49.resolve death branch → ComponentExecution67.die → Ported114.die → NpcDeathRules50.die for NPC. NPC.java direct die() facade also emits death and calls NpcDeathRules50, but source callsite scan found no direct npc.die() use. Core evolution and squad casualty have their own dedup sets; HermesEncounter.casualty and battle-scar record have no top-level death latch. Duplicate service call could double morale/scar. Test double invocation. No patch/build/game test.
