@@ -1228,3 +1228,12 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Hermes116.memoryDeath() checks system enabled, then calls HermesEncounter.casualty(npc), group/area recordDeath(npc,time), and HermesCore87.recordDeath(npc). This is the production integration, not the uncalled facade MemorySystemHooks.recordDeath.
 - `recordDeath` group casualty uses group death-ID set to deduplicate group casualty; the overall memoryDeath call has no explicit top-level event latch in this method. Caller lifecycle/transition should be checked for duplicate death invocations before changing behavior.
 - Source evidence: NpcDeathRules50.die(), Hermes116.memoryDeath()/recordDeath(), Evolution117/HermesCore87, NPC death lifecycle. Source audit only; no patch/build/game test.
+
+
+### 70. Hermes evolution is integrated only at the verified ordinary marker-spawn boundary
+
+- MonsterSpawnCore89 completes quest/event/rare-uncommon/direct-champion selection before computing `ordinary`. Direct champion replacement uses restoreId and therefore ordinary=false.
+- `allowsHermes()` gate requires: no conversation ID; marker tag empty or recognized auto-tag; no unique_tag; no questLocation; no eventLocation; alwaysReward=false; natural faction (no override, or exact faction array matches spawn definition). This prevents Hermes evolution/modifiers from replacing scripted/quest/event/unique/rewarded/explicitly tagged/faction-overridden actors.
+- `Hermes116.prepareSpawn(baseSpawnId, ordinary)` is called before NPC constructor and returns a copied spawn, possibly evolution replacement, only when ordinary=true and core evolution is active/eligible. Marker `s.spawn_id` remains the marker's selected base/variant ID unless direct champion restore logic applies; evolved replacement is applied to the constructed NPC definition, not marker identity.
+- Dynamic modifiers `Hermes116.applyModifiers(npc)` are applied after initial spawn-level override and before later spawn flags/faction/unique/event-secondary assembly. Secondary event children use `New109.creature(spawnId)` and do not pass through prepareSpawn/applyModifiers. Party companion restore path is separate and re-IDs/repositions roster NPC.
+- Source-derived integration boundary: ordinary primary marker actor only. Evolution selection is pre-construction; modifiers post-construction. Keep this order when adapting to smali hooks. No patch/build/game test.
