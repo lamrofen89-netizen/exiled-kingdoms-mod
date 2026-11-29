@@ -579,3 +579,8 @@ Load order: SaveLoad117.loadMemory restores area/faction/evolution and refreshes
 Production wired: HERO_SPOTTED/HERO_WOUNDED (witness propagation), HERO_ATTACKING/FIRE/POISON/MELEE/RANGED (damage), HERO_DEFENDING (damage/cast), HERO_CASTING, HERO_HEALING, HERO_USING_SUMMON, HERO_RETREATING (player-pattern inference), ALLY_KILLED/LEADER_KILLED/SHAMAN_KILLED (real death/group), CORPSES_FOUND. Corpse discovery requires same primary faction dead/disabled, not destroy, unseen runtime ID, Manhattan≤192 and LOS; records personal observation if memory, area alert +0.18 capped, standard doctrine→investigate, STRONG area rumor at corpse coords.
 
 Declared but no production Hermes116 observation creation callsites found: BLOOD_TRAIL, SUSPICIOUS_NOISE, PATROL_MISSING, COMPANION_SPOTTED/CASTING/HEALING, ALLY_FLEEING, AMBUSH_FAILED, TRAP_TRIGGERED (trap skill events exist but do not create Hermes memory). Inventory, not automatically a bug. No patch/build/game test.
+
+
+## Pass 79: SquadKnowledge persistence boundary
+
+SaveLoad117 memory snapshot saves AreaMemory, FactionMemory and evolution progress only; no SquadKnowledge records/member/death IDs/shared observations/doctrine/threat/leader flags. hermesReset clears squads on full load; loadMemory restores only area/faction/evolution. CoreSave83 level cache root is level.data, not static SquadKnowledge. Thus squad memory is session-only and resets on save/load, while area/faction/evolution persist. Likely intentional tactical-session memory but should be explicit; reload resets casualty/death triggers and group knowledge. No patch/build/game test.
