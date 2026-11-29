@@ -388,3 +388,8 @@ Transition runs GameLevelData.i() before level serialization and later GameLevel
 ## Pass 41: random tag / follower restore duplicate risk (unconfirmed)
 
 Empty marker tag is randomized by MonsterSpawn.y() and written to marker/NPC. Party spawn suppression checks spawn_id+tag; follower reconstruction matches existing NPC by spawn_id+tag; follower snapshot retains old tag. Fresh marker reconstruction can generate a different random tag, so if marker activation and follower restore overlap, matching/suppression can fail and duplicate logical NPC instances may occur. Activation ordering is not yet proven. Required test: recruit empty-tag marker NPC, transition, force area reset/fresh map reconstruction, inspect NPC count/tags through marker spawn and follower restore. This is a hypothesis, not a confirmed vanilla bug. No patch/build/game test.
+
+
+## Pass 42: spawnerID origin association
+
+NPC.H0() getter and v(int) setter expose spawnerID. Positive ID resolves map object and stores marker coordinates as spawnPos; zero/nonpositive uses NPC coordinates. Ordinary MonsterSpawn.y() assigns marker uniqueID. Follower reconstruction explicitly sets spawnerID=0; active companion relocation also clears marker link. Summons/event children are independent creation paths. spawnerID is private but serialized by bundled Json reflection. Treat positive marker link as saved-area association only; lifecycle source classes: MARKER_BOUND, PARTY_RECONSTRUCTED, SUMMON, EVENT_CHILD, INDEPENDENT. No patch/build/game test.
