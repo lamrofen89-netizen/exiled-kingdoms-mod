@@ -1183,3 +1183,12 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - StaticNPC parser's unique_tag suppression gate is therefore driven by a tag previously recorded by a mobile NPC death (or other external/save data source, not found in current source), not by StaticNPC's own lifecycle. StaticNPC has no death method/event.
 - Combined with pass 61, this sharpens the unconfirmed saved-area hypothesis: a mobile NPC death may append a global tag while a saved area snapshot still contains a StaticNPC whose parser unique_tag matches; saved restore only rechecks ConditionsSet. Whether actual map data uses such cross-object tag coupling is unknown because assets are absent.
 - Required test remains data-specific: verify an affected map object/tag, save area snapshot, trigger mobile NPC death that records matching tag, then restore saved area. Do not generalize or patch without map-data/runtime confirmation.
+
+
+### 65. StaticNPC destroy cleanup occurs in the composite MapSprite-list rebuild
+
+- GameLevelData.y() (composite MapSprite list builder) first iterates staticNPCs and removes entries whose GameObject.destroy flag is true, then appends remaining StaticNPCs to the composite list. It does not clear the destroy flag before removal.
+- The active GameLevel frame rebuilds its MapSprite list from GameLevelData.y(), so script/condition destroy-marked StaticNPCs are excluded and removed at the next composite-list rebuild, not by StaticNPC.a(F) (empty) and not by StaticNPC.y() (no-op override).
+- `GameLevelData.a()` condition pruning marks destroy but does not directly remove staticNPCs; the subsequent composite rebuild performs removal. The saved-level restoration sequence calls a(), m(), p(); p() only processes mapItems, so static resident cleanup waits for the list rebuild.
+- If a save/transition occurs before that rebuild, destroy=true may still be present in serialized staticNPC list; restored composite rebuild will remove it. Source-derived ordering; no runtime test.
+- Source evidence: GameLevelData.y() staticNPC cleanup/append, GameLevel frame list rebuild, GameLevelData.a()/p(), StaticNPC.a(F)/y(). Source audit only; no patch/build/game test.
