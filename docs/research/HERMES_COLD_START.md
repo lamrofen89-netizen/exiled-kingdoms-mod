@@ -562,3 +562,8 @@ Serializer.loadLevelData() CoreSave83.decodeLevel → GameLevelData.loadInstance
 ## Pass 75: squad groupKey collision/area-scope risk
 
 Hermes116.groupKey is only `f<primaryFaction>_s<spawnerID>`; no map, spawn_ID, tag or origin. spawnerID0 collapses same-faction secondary event children, independent summons, reconstructed followers and unbound NPCs into one group. Positive marker IDs are area-local, so same faction + marker ID on different maps can collide while session-static SquadKnowledge survives transitions (no level-unload clear found; only load/new-game reset). Member/death sets use area-local runtime IDs, so cross-map actor ID reuse can dedup unrelated actors/casualties and corrupt counts/threat/PATROL_WIPED triggers. Propagation throttle also keyed by group. Required synthetic cases. No patch/build/game test.
+
+
+## Pass 76: stale squad ID sets after same-area reset
+
+SquadKnowledge.memberIds/deathIds are integer runtime uniqueID sets. registerMember increments only when add succeeds; recordCasualty returns false for duplicate ID. GameLevelData IDs reset to 1 on fresh area reset/reconstruction, while Hermes116.squads session table is not cleared by area unload/reset (only load/new-game reset). If same groupKey is reused, actor IDs may repeat and old membership/death IDs suppress events for new lifecycle. Marker IDs may differ by construction order, so conditional. Test same-area reset/reconstruct; generation-qualified IDs, clear/rebase group sets on reset, or lifecycle-aware membership. No patch/build/game test.
