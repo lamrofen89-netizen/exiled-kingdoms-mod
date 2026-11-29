@@ -829,3 +829,8 @@ After pass98, normal area transition clears core SquadKnowledge, so cross-area g
 ## Pass 111: stale transient strike contact-ID suppression
 
 TRIPLINE and WOLF_WAVE contacts sets store runtime integer IDs. Level entry resets IDs, but MobSkillCombat root remains because map node reused. New-area actor may reuse ID already in old strike contacts: TRIPLINE/wolf-wave skips it, while actors with other IDs may still be affected by stale effect. Secondary to pass106; reset whole MobSkillCombat transient root/lists at area boundary, not just owner-validation. No patch/build/game test.
+
+
+## Pass 112: consolidated area/session root matrix
+
+No area-entry reset found for HermesEncounter (Mind prune3), SquadCommander (orders/corpse IDs no cap), CompanionTactics (actor-ID state no cap), SummonTactics (ID cooldown cap128), MutationEngine (group/family/rank cache cap128, refresh8), BossPhaseRules (weak actor phases + group cooldown cap128), Ecosystem (cache caps + decay30), EcosystemExtended (8 scars + ID cooldown caps128), Nemesis live (weak actor map), MobSkillCombat transient lists, PropThrottle (weak NPC map + squad/faction maps cap128). Level-entry resets MobIntro, CompanionBrain, PackBoard, GroupCoordination activePacks/lastUpdate, SquadKnowledge, CombatHistory; clears NewArea and resets IDs. Full load/new game fork carries non-session roots; explicit Hermes reset misses PropThrottle/MobSkillCombat. Future fix should area-generation reset only transient roots, preserve persistent memory/adaptation/evolution. No patch/build/game test.
