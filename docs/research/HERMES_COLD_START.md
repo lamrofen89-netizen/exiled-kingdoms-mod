@@ -679,3 +679,8 @@ Map-node-bound root inventory expands to MutationEngine and SummonTactics. Mutat
 ## Pass 98: exhaustive area-runtime root reset inventory
 
 Seven SimCore roots store GameMap node and reset only on node identity: HermesEncounter, SquadCommander, CompanionTactics, HermesEcosystem, HermesEcosystemExtended, MutationEngine, SummonTactics. All have static reset() methods but none compare CurrentLevel area. Normal transitions reuse GameMap node. Proposed AreaRuntimeState.reset(areaId,generation) invokes all seven at pre-cache onLevelLoaded boundary. Preserve global Area/Faction/Evolution, PlayerPatterns, HermesAdaptation, NemesisTactics; area-qualify SquadKnowledge rather than clearing blindly. No patch/build/game test.
+
+
+## Pass 99: full save-load misses several area runtime root resets
+
+SaveLoad117.hermesReset resets HermesEncounter, area/faction/squad memory, Tactics packs, PlayerPatterns and DynamicSpawn/HermesSession, but omits reset() for SquadCommander, CompanionTactics, HermesEcosystem, HermesEcosystemExtended, MutationEngine, SummonTactics. SessionStatics80 also omits them. SimulationPersistenceRules.load restores kernel clock but doesn't clear WorldRoots. GameMap.clearInstance isn't called on full load (new game/dispose only), so same map node can keep omitted roots across load. Risk: stale orders/corpse IDs/callout flags/scars/scan cooldowns/mutation pack/summon cooldown. New game clears GameMap singleton. Test populate session A→load save B in same process; reset all area-runtime roots. No patch/build/game test.
