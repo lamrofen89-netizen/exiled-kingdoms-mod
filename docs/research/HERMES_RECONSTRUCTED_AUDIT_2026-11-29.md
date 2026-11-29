@@ -1447,3 +1447,12 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - SquadCommander.Order stores plan/scenario, decidedAt, calloutAt, choke/rally coordinates, vipId/interceptorId/harassTargetId. `orderOf(group)` returns stored order directly without area or age validation. `evaluate()` reuses the order and returns it unchanged while `now < decidedAt + REPLAN_INTERVAL` (1.6 game-time units); otherwise replans.
 - Since SquadCommander root survives area transition (pass88) and groupKey is area-local/colliding (pass75), a same-faction/spawnerID group in the new area can inherit an old order. A quick transition within 1.6 game-time units can make evaluate return the prior order, including old coordinates/runtime target IDs. `calloutAt` also persists in order and can suppress group callouts for 11.5 units.
 - Source-confirmed stale-order window; effect depends on key collision and transition timing. Required synthetic test: set PINCER/SPLIT_AND_PRESS with target/rally IDs in map A, transition immediately to map B with colliding groupKey, check orderOf/evaluate before replan. Reset or area-qualify order keys and validate target IDs against current area.
+
+
+### 96. Required runtime identity tuple: area + level generation + local ID
+
+- GameMap singleton object identity is stable across area transitions, and GameLevelData uniqueID allocator resets on area initialization. CurrentLevel string identifies area but same-area reset/reconstruction can reuse local IDs.
+- Recommended runtime identity/binding tuple is `(area/map ID, level-load generation, runtime uniqueID)`. Increment generation on each verified GameLevel initialization/onLevelLoaded event, including same-area reload. Store it in the mod-side runtime registry, not in original game fields.
+- Persistent profile identity remains separate: marker descriptor/unique_tag/definition context or companion profile; never use the runtime tuple as cross-area identity. Squad member/death dedup should use generation-qualified actor keys or reset/rebase sets when generation changes.
+- Area runtime roots reset on each generation; area/faction/evolution/player/adaptation persistent roots remain. The post-restore hook can bind actor nodes to the generation after cache/follower reconstruction.
+- Source audit/design contract only; no patch/build/game test.
