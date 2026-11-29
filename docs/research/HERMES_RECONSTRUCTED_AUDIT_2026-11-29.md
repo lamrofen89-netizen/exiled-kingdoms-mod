@@ -1456,3 +1456,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Persistent profile identity remains separate: marker descriptor/unique_tag/definition context or companion profile; never use the runtime tuple as cross-area identity. Squad member/death dedup should use generation-qualified actor keys or reset/rebase sets when generation changes.
 - Area runtime roots reset on each generation; area/faction/evolution/player/adaptation persistent roots remain. The post-restore hook can bind actor nodes to the generation after cache/follower reconstruction.
 - Source audit/design contract only; no patch/build/game test.
+
+
+### 97. Additional map-node-bound roots: MutationEngine cache and SummonTactics cooldowns
+
+- Archive-wide scan of SimCore root classes with `final WorldNode54 map` found MutationEngine and SummonTactics in addition to roots listed in passes 88/92. Both current() methods compare only GameMap node identity and are therefore not reset by normal area transition while GameMap singleton is reused.
+- MutationEngine.cache is keyed by `groupKey|family|rankBucket` and caches ActivePack for 8 game-time units. ActivePack selection depends on area alert, faction evolution triggers, HermesAdaptation history, nemesis/champion/tier, family and stableSalt actor ID. On map change, groupKey collision plus reused map root can return a mutation pack selected under the previous area's alert/evolution context for up to 8 units; it also has no area in cache key. Cache clears only at size128 or root reset.
+- SummonTactics.nextDoorStep is keyed by integer summon runtime ID and stores cooldown until now+1.6. Same map root persists and level IDs are area-local; a new summon in a new area reusing the ID can inherit a stale doorway-clear cooldown. It clears only when size>128 or root reset.
+- Area-reset inventory correction: reset MutationEngine cache and SummonTactics runtime-ID cooldown state alongside HermesEncounter, SquadCommander, CompanionTactics, HermesEcosystem and HermesEcosystemExtended. Mutation cache can alternatively area-qualify keys and use current alert/evolution inputs. Source audit only; no patch/build/game test.
