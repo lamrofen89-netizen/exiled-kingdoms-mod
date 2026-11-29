@@ -557,3 +557,8 @@ Clarification to pass 67: full save writes current-map personal memories to Game
 ## Pass 74: area-cache restore misses HERMES modifier refresh
 
 Serializer.loadLevelData() CoreSave83.decodeLevel → GameLevelData.loadInstance → fixDuplicateIds; no HERMES refresh. Source call-site scan found only SaveLoad117.loadMemory full-save-load path refreshes current NPCs. applyModifiers currently changes EnemyMemory intelligence (spawn intelligence + area alert + unlocked variant boost), not combat stats. Cached actors retain old memory level if alert/evolution changes while away; new spawns get current spawn-time modifier. Required synthetic/transition test to decide intended one-time spawn vs missing refresh. No patch/build/game test.
+
+
+## Pass 75: squad groupKey collision/area-scope risk
+
+Hermes116.groupKey is only `f<primaryFaction>_s<spawnerID>`; no map, spawn_ID, tag or origin. spawnerID0 collapses same-faction secondary event children, independent summons, reconstructed followers and unbound NPCs into one group. Positive marker IDs are area-local, so same faction + marker ID on different maps can collide while session-static SquadKnowledge survives transitions (no level-unload clear found; only load/new-game reset). Member/death sets use area-local runtime IDs, so cross-map actor ID reuse can dedup unrelated actors/casualties and corrupt counts/threat/PATROL_WIPED triggers. Propagation throttle also keyed by group. Required synthetic cases. No patch/build/game test.
