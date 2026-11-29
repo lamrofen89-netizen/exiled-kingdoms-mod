@@ -1151,3 +1151,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - destroy-marked StaticNPCs are removed by GameLevelData composite-list cleanup (same cleanup machinery as other map sprites); this is deferred collection cleanup, not an immediate profile/death event.
 - Hermes resident-profile lifecycle should distinguish CONDITION_FALSE_AT_PARSE, CONDITION_FALSE_ON_SAVED_RESTORE, SCRIPT_REMOVED and AREA_RESET. Do not continuously re-evaluate conditions from Hermes and mutate vanilla StaticNPC presence.
 - Source evidence: map parser ConditionsSet construction/evaluation, GameLevelData.a(), GameScreen restore caller, StaticNPC.a(F), GameLevelData composite-list cleanup. Source audit only; no patch/build/game test.
+
+
+### 61. Possible saved StaticNPC stale-presence gap after global unique_tag changes (unconfirmed map-data case)
+
+- Fresh map parser checks StaticNPC unique_tag against GameData.deadNPCs before constructing the object. However, the saved-area restoration reconciliation method GameLevelData.a(savedData) checks only StaticNPC ConditionsSet and does not carry/recheck the parser unique_tag because StaticNPC instance does not store it.
+- Source-derived possibility: if a StaticNPC with a parser unique_tag is already present in saved level data and that tag is added to GameData.deadNPCs after the area snapshot, restoring the saved area may retain the StaticNPC when its ConditionsSet still passes, bypassing the fresh-parser permanent-death gate. Map assets/data and triggering sequence unavailable, so this is not a confirmed vanilla bug.
+- Test case required: area with StaticNPC unique_tag; save area snapshot while resident present; cause tag to enter deadNPCs while away/through event; restore saved area; compare fresh map parse vs saved-area restore. Track whether conditions independently suppress it.
+- Hermes must not fix or alter vanilla gate behavior without confirming affected data; its own resident profile should record suppression source separately.
