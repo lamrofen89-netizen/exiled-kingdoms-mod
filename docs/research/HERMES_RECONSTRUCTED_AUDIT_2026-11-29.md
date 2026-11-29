@@ -749,3 +749,13 @@ Current source inspected with Python. No patch/build/runtime test.
 - Renderer in `e/a/a/a.smali` scans `GameLevel.c` for NPCs and excludes NPCs when `MapActor.N()` is true (states e or j), `visibleToPlayer` is false, or `NPC.P()` indicates party member. Eligible actors are collected in a render list. This confirms state e/j actors are omitted from this NPC rendering collection, even though they can remain in GameLevelData.npcs.
 - This render filtering is not registry removal and is not evidence of actor update cessation. The actor update loop still requires tracing through rendering/AI manager paths.
 - `GameLevelData.i()` remains a save-path exact-e cleanup, the only direct invocation found. Keep death observation, visual/render suppression, registry removal, and reset/unload separate in Hermes lifecycle model.
+
+
+## Twenty-sixth audit pass: delayed action receiver path and cleanup cadence
+
+- `MessageRouter.c()` resolves message receiver through `GameLevel.c(receiverId)` and, when found, calls the generic `GameObject.a(name, sender, data, DamageData)` dispatch method. Thus RECOVER reaches the receiver's normal action handler after queue removal; it is not a direct scheduler-side state mutation.
+- The only exact-e NPC removal call located so far is `GameLevelData.i()` from screen initialization/area transition save flow, before serialization. The method itself removes exact-e entries and invokes Fury removed callback before iterator removal. No per-frame invocation has been found in current archive.
+- This narrows the e-state follower RECOVER exception: the state can remain in the NPC registry between assignment and delayed message dispatch, because immediate frame cleanup is not established. This is source-path evidence, not proof that no indirect removal path exists; other cleanup and reset paths still need audit.
+- Message queue is processed in `GameLevel.a(F)` after game-time advance, and the main screen calls Hermes `ModHooks.onFrame(F)` afterward. A due RECOVER can therefore be delivered before Hermes frame observation in that frame. Hermes event bridge should separately observe state assignment and state restoration, rather than only sampling the post-message state.
+
+No patch/build/runtime test.
