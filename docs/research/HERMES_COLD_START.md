@@ -214,3 +214,9 @@ MonsterSpawn objects are constructed during map/game initialization and inserted
 Persistent identity should not depend on marker runtime ID: use explicit unique_tag where available; otherwise a deterministic descriptor using map ID, spawn definition ID, coordinates and relevant configuration, with collision detection. Keep spawnerID as a current-map runtime link.
 
 Confirmed construction/registration and allocator source; unresolved parser order, stability after content changes and descriptor collisions. No patch/build/runtime test.
+
+## Nineteenth audit pass: death hook ordering
+
+MapActor.a(ActorState) writes state first, calls virtual W(), then invokes the existing PassiveSchoolXP death observer when the requested state is DEAD and the object is an NPC. This confirms a narrow observational hook after the state write and W(), before the setter returns.
+
+Hermes must not replace this setter/W(). Deduplicate death observations by area + uniqueID and lifecycle generation; repeated DEAD assignment may produce duplicate callbacks. Re-arm only on a confirmed transition out of DEAD if actor reuse/revival exists (still untraced). Only NPCs should enter Hermes death events. Snapshot primitive fields; no tactical processing or collection mutation inside the state setter. No patch/build/runtime test.
