@@ -996,3 +996,12 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - Current source archive's map parser constructs/adds MonsterSpawn markers but has no direct y() call in the inspected parsing path. MapItem.E() only updates collision/visibility grids. Map/Tiled assets and trigger scripts are not present in this source archive, so the exact initial activation path/order relative to GameLevelData.m() follower reconstruction cannot be proven here.
 - Random-tag/follower duplicate scenario remains a source-supported possibility but not confirmed. Require map-trigger or runtime trace before treating it as a bug.
 - Source evidence: MonsterSpawn.a(message), MonsterSpawn.y(), GameLevelData.q(), ScriptedAction NPCSpawn, map parser, MapItem.E(). No patch/build/game test.
+
+
+### 46. unique_tag is a vanilla persistent-death flag, not a guaranteed UUID
+
+- NPC death path checks NPC.unique_tag; if non-null/non-empty, calls GameData.l(unique_tag), which appends to GameData.deadNPCs. No dedup in the append method.
+- GameData.g(unique_tag) checks deadNPCs.contains(). Map parser and Condition logic use this to suppress/create static NPC and spawn marker objects based on persistent death flags. deadNPCs is GameData-level, so this check is not area-scoped.
+- unique_tag is an explicit map-data property copied to NPC, but current map assets are unavailable, so uniqueness/collision frequency cannot be verified. Duplicate values could couple multiple markers/NPCs to the same persistent death flag in vanilla.
+- Hermes identity design: unique_tag is a strong supporting key when present and collision-checked within source map/area, but never treat it as guaranteed UUID or merge profile state with vanilla deadNPCs. Keep vanilla death flag and Hermes lifecycle/death state separate.
+- Source evidence: NPC.E(), GameData.l(String)/g(String), GameScreen parser branches for static NPC/spawn marker suppression, Condition checks. Source audit only; no patch/build/in-game test.
