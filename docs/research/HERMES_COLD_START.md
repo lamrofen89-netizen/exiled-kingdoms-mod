@@ -819,3 +819,8 @@ scarScanAt actor ID: 4-unit scan cooldown, 18 after finding scar; scars themselv
 ## Pass 109: stale Commander orders have live consumers
 
 Order fields are directly consumed: HermesEncounter uses interceptor/harass IDs to assign roles, resolves healer by characterNode(harassTargetId), and navigates rally/choke coordinates; CompanionTactics/CompanionTandemMatrix compare self/enemy against stale interceptor/harass/VIP IDs; SummonTactics reads interceptor ID. Same group key + transition within 1.6 replan window + runtime-ID reuse can make unrelated actors adopt roles or resolve as healer; stale coords are guarded by current-map `inside` but provenance absent. Test area-A order→area-B same group/IDs before replan. No patch/build/game test.
+
+
+## Pass 110: same-area spawnerID0 group collision
+
+After pass98, normal area transition clears core SquadKnowledge, so cross-area group persistence is corrected. But groupKey remains `f<primaryFaction>_s<spawnerID>`; within one area, all same-faction spawnerID0 actors (secondary event children, independent summons, followers/unbound NPCs) merge into one group. Shared doctrine/observations/threat/member/death IDs; totalMembers/casualties may aggregate unrelated actors and structurally misrepresent PATROL_WIPED evolution. Test distinct origins with same faction/spawner0; group by origin/stable definition or explicit group token. No patch/build/game test.
