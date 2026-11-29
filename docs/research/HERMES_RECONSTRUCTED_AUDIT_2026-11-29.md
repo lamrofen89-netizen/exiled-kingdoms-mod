@@ -858,3 +858,20 @@ Source inspected from current archive using Python; no patch/build/runtime test.
 
 ### Identity and event implications
 These commands can mutate AI type, faction, position, target destination, wait/attack strategy and Party companion/candidate status without constructing a new NPC. Runtime actor key remains area+uniqueID unless actor is later reset/reallocated. Hermes must observe these as state transitions/commands, not spawn/death; stable persistent profile may need spawn identity plus explicit actor rebind. Tag matches can affect multiple NPCs; command payload/tag is not guaranteed unique.
+
+
+## Thirty-second audit pass: summon and Party-wide dismissal/reset
+
+Source inspected from current archive with Python; no patch/build/runtime test.
+
+- `Summon` ScriptedAction calls `SkillActions.a(Character,String,int,int)` using the selected spawn definition and duration/range parameters.
+- SkillActions summon path constructs a fresh NPC from copied Spawn, adds it to GameLevelData, calls M0()/y0(), sets visibility, then assigns summoned=true and respawned=true, dismissTime based on game time + payload duration, outsider=true, and emits SUMMONED UI/effect. Runtime uniqueID is new from GameObject construction. Depending on caller actor context, summon can be tagged `player_summon` and converted through NPC.z0() (companion AI/faction and Party candidate/follower bookkeeping); otherwise inherits caster faction slots. Summons are temporary instances, distinct from ordinary marker-spawn profiles and follower restore.
+- `DisbandAll` (ordinal92) calls Party.a(). Party.a() marks active companion destroy=true via GameObject.l(), then iterates GameLevelData.npcs and marks each NPC where P() true destroy=true, clears activeCompanion and followers list. This is Party-wide dismissal/removal, not kill; destroy cleanup later removes objects from registry.
+- `ResetCompanion` calls GameData.F(); if active companion exists, resets companion sheet/skill levels and increments times_reset_companion, emits effect/music. It does not remove/recreate the NPC or change uniqueID in observed method.
+- `PlanarBinding` finds Party.g() NPC and, if not down (`MapActor.N()` false), calls Character.l(80) healing. No creation/removal.
+- `Recall` and `Teleport` ScriptedActions only invoke player skill checks and schedule player messages/actions; no direct NPC lifecycle manipulation in these branches.
+- `DisbandParty` ordinal34 maps to `pswitch_0`, which returns immediately. In this dispatcher implementation it is a no-op; do not infer from action name.
+- `UpgradeCompanion` changes current companion skills/perks via NPC.k(...) and companion-specific skill additions. No actor creation/removal in the inspected branch.
+
+### Hermes event model additions
+Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup, Party disband destroy marking, companion skill reset, and healing are separate from combat death. Capture summon origin/context and lifecycle flags; persistent spawn-profile evolution should not apply to summons unless explicitly intended. No runtime validation.
