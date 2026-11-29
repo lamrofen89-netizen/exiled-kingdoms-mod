@@ -714,3 +714,8 @@ HermesAdaptation is world-rooted, saved per slot. Full load calls HermesAdaptati
 ## Pass 105: new-game reset coverage matrix
 
 MemorySystemHooks.onNewGame resets CombatHistory, AreaMemory, SquadKnowledge, FactionMemory, GroupCoordination→Tactics112 packs, PlayerPatterns, DynamicSpawnSystem→Evolution/HermesSession. GameDataCore91.newGame clears GameMap singleton, so map-node roots recreate. HermesAdaptation is the sole confirmed omitted persistent learning root (pass104). NemesisTactics live tracking weak actor nodes releases after actors/roots; full-load cascade resets explicitly. Test new game empties all learning including adaptation, settings policy separately. No patch/build/game test.
+
+
+## Pass 107: lastWitness generation risk
+
+History.record uses area + time gap + lastWitness runtime ID to classify new encounter. Same-area reset/reconstruction can reuse actor IDs; within <9 game-time units, lookup may resolve old ID to a new live actor and `previousAlive` suppresses newEncounter. New-game adaptation leak (pass104) can also retain lastWitness into same area/time/ID namespace. Conditional. Test same-area reset within gap and new game after history; reset runtime witness/encounter on generation/new game or stable binding. No patch/build/game test.
