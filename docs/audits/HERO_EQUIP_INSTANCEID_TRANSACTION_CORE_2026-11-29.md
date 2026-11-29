@@ -57,7 +57,7 @@ Java compile/test: **PASS 30 assertions**, including duplicate itemIds with diff
 
 ## Smali integration candidate — static checkpoint
 
-Candidate archive: `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1.zip`, SHA-256 `4d1b2966ccd7f4976eb2b07667ce9879e89d8b1869ad0109114e72413790559f`.
+Candidate archive: `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1.zip`, SHA-256 `1bfabc871db921e933399198dfcea6eb4130f4f153344c01af32f9eb21831151`.
 Only three Smali files are included:
 - `CharacterInventory.smali`: captures original source itemId and exact target sheet index from the vanilla equip branches; no physical equip mutation changed.
 - `HeroEquipmentItemBridge.smali`: replaces the post-hoc `findChanged(itemId)` equip gate with an explicit source/destination transaction; emits `HERO_EQUIP_JAVA_RESULT`.
@@ -68,3 +68,7 @@ Python static validation: PASS — local register bounds, conditional/35c high-r
 No Smali assembler or Apktool M build was available here; no APK build, install, or runtime test. Candidate is not runtime-confirmed. D8 remains rejected.
 
 Target test after user build: identical-itemId equip into occupied slot; empty slot; ring1 empty, ring2 empty with ring1 occupied, both rings occupied; inspect `HERO_EQUIP_JAVA_RESULT=0` and IID movement.
+
+
+## Smali const literal assembler correction — 2026-11-29
+The first candidate failed Apktool M smali assembly because equipment sheet-index literals 8 and 9 were encoded with `const/4`, whose signed 4-bit literal range is -8..7. Corrected both to `const/16`. Corrected candidate SHA-256 `1bfabc871db921e933399198dfcea6eb4130f4f153344c01af32f9eb21831151`; ZIP CRC PASS; Python scan reports no out-of-range `const/4` literals. This is a static correction only; user rebuild/runtime remains pending.
