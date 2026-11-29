@@ -1142,3 +1142,12 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Therefore an instance-level observation hook cannot recover its persistent-death unique_tag from StaticNPC object fields. If Hermes wants resident profiles keyed by this stronger map-data hint, metadata must be captured at parser boundary (before/around constructor) or reconstructed from map object descriptor; do not invent a getter.
 - Identity candidate policy for StaticNPC profiles: area/map identity + explicit parser unique_tag when available (collision-check and keep distinct from vanilla deadNPCs), otherwise map coords + region/sprite/facing + conversationTag + script tag + name + portrait/gender. Shop/conditions are mutable contextual fields, not sole identity. Runtime GameObject.uniqueID is area-local binding only.
 - Map assets are absent, so actual tag uniqueness/collision rates cannot be measured. Source audit only; no patch/build/game test.
+
+
+### 60. StaticNPC condition lifecycle is creation/restoration-time only
+
+- Parser constructs StaticNPC only if ConditionsSet evaluates true at parse time. Saved-area restoration calls GameLevelData.a(), which reevaluates each restored StaticNPC.spawnConditions and destroy-marks false results. That method has a single observed call from GameScreen saved-area initialization.
+- StaticNPC.a(F) is empty and no other source references evaluate its spawnConditions. Thus source indicates no continuous per-frame condition reevaluation. Condition changes during active area are not automatically reflected unless a script removes/recreates the object or area is reconstructed/restored through these gates.
+- destroy-marked StaticNPCs are removed by GameLevelData composite-list cleanup (same cleanup machinery as other map sprites); this is deferred collection cleanup, not an immediate profile/death event.
+- Hermes resident-profile lifecycle should distinguish CONDITION_FALSE_AT_PARSE, CONDITION_FALSE_ON_SAVED_RESTORE, SCRIPT_REMOVED and AREA_RESET. Do not continuously re-evaluate conditions from Hermes and mutate vanilla StaticNPC presence.
+- Source evidence: map parser ConditionsSet construction/evaluation, GameLevelData.a(), GameScreen restore caller, StaticNPC.a(F), GameLevelData composite-list cleanup. Source audit only; no patch/build/game test.
