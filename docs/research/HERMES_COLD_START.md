@@ -809,3 +809,8 @@ MobSkillCombat root is map-node-bound; normal transitions reuse same GameMap nod
 ## Pass 107: global ecosystem decay cadence
 
 HermesEcosystem has one root-level `nextDecayAt`, not per-area. `tickAreaDecay` returns until timestamp, then sets `now+30` and decays only current AreaMemory. Root survives normal transitions, so entering a second alert area within the 30-game-time window can delay its natural decay until prior timer expires. WorldSleep separately iterates all stored areas and does not reset timer. Intended global performance cadence vs per-area semantics unclear. Test A tick→B alert at t10/29/30. No patch/build/game test.
+
+
+## Pass 108: EcosystemExtended exact cross-area cooldowns
+
+scarScanAt actor ID: 4-unit scan cooldown, 18 after finding scar; scars themselves expire at45. rallyCallAt survivor ID:10. ambushStageAt guard ID:14. Reused IDs across area entry can suppress new-area scans/rallies/ambush stages for remaining duration. Tables cap by wholesale clear >128 but are not area-reset; game time continuous. No patch/build/game test.
