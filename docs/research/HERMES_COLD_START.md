@@ -140,3 +140,14 @@ Current active Smali verifies:
 - State: `MapActor.J()ActorState`, public stateRelativeTime/speedX/speedY/facing.
 
 These are verified field/descriptors, not yet a safe adapter. Continue tracing faction, clock, current position while moving, target, and read safety before coding.
+
+
+## Twelfth audit pass: active semantics confirmed (2026-11-29)
+
+- **Faction:** primary worldfaction; worldfactions is a two-slot array. n() returns the live mutable array; adapter must copy values. a([I) checks nonzero slot intersection (membership), not hostility. b([I) copies faction slots. Hostility is separately defined by WorldFaction.hostileFactions and WorldFaction.a(int). Faction text resolver supports #civilian#, #guard#, and dual IDs; unknown maps to fallback 105. WorldFaction.g() classifies codes below 100 only.
+- **Clock:** GameData.a(float) increments gameTime; hourly threshold 45 units, daily 1080 units, new game starts at 810, rest adds 270/540. Therefore 45 game-time units/hour. Hermes hours must convert ×45. realTime is separate; C() rounds realTime/60 to minutes, but accumulation source is still untraced.
+- **Position:** MapObject.q() refreshes cached Coords from public x/y each call. It is current position. MapActor.G() is destination; AI compares them for arrival.
+- **Target:** NPC.g(int) is guarded aggro/target acquisition and sets detectedEnemyID only if zero. PatrollerAI reconciles detected target with AI targetActorID in limited cases and validates state. Target-loss callback exists. Not yet universal across every AI class. lastTargetHit_id is separate hit-history/cleanup field.
+- **Adapter safety:** copy faction slots and coordinates immediately; NPC list is live mutable, snapshot IDs or iterate defensively on main-thread hooks; avoid retaining mutable arrays/Coords/list references.
+
+Remaining: realTime accumulation source, complete target semantics across AI types, hook timing/read safety.
