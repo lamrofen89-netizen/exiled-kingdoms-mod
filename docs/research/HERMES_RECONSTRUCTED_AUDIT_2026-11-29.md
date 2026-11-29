@@ -936,3 +936,12 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - During loading mode (Serializer.e=true), if Party has active companion, it removes saved NPC records whose spawn_id matches active companion spawn_id, then resets/rebinds current companion runtime ID and runs companion/faction/AI/register/init/recovery setup. Matching is spawn_id-only in this branch.
 - Hermes lifecycle classification must include SAVED_LEVEL_RECONCILIATION / PARTY_RESTORATION. A saved NPC absent after load may have been intentionally filtered for reconstruction from Party; do not mark its persistent profile dead or absent without following the corresponding Party restore/rebind path.
 - Source evidence: GameLevelData.a(savedData) complete method, NPC.I0(), Party matching helpers and Serializer load flag. Source audit only; no patch/build/in-game test.
+
+
+### 39. Saved-level validity window and map-reset lifecycle
+
+- GameLevelData.a(savedData) checks saved NPC lastTick values during ordinary level transition/load (Serializer.e=false). It tracks max lastTick (initial 0) and minimum positive lastTick (initial current game time). If max lastTick is ahead of current game time, saved data is invalid; if minimum positive lastTick + 1080 game-time units is strictly less than current game time, saved data is stale. This corresponds to 24 game-hours on the previously verified 45 units/hour clock. Invalidity sets GameLevelData.c=true and returns without installing the saved object.
+- Empty spawn list can also trigger invalidity when map loader reports the map has spawn markers (map-loader predicate verified in this branch). The flag is handled by transition flow, which respawns/reinitializes map rather than using the saved level data.
+- Full save-game load (`Serializer.e=true`) skips the lastTick validity window; this makes full save/load semantics differ from ordinary area transitions. It then performs Party active-companion reconciliation.
+- Lifecycle classification add: AREA_SAVED_STATE_EXPIRED / LEVEL_RESET. A reset caused by save-age validation is not a combat-death signal and should not delete persistent Hermes profile; it merely invalidates/reconstructs live area state.
+- Source evidence: GameLevelData.a(savedData) lines 610-778, GameScreen transition reset branch, GameData game-time scale previously verified. Source audit only; no patch/build/in-game test.
