@@ -1588,3 +1588,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - NPC.E() recovery branch checks companionSpawn OR regeneration OR immortal; otherwise it takes ordinary death path. If P() identifies Party membership, that path removes follower record by spawn_id+tag+name, then proceeds to DEAD/reward handling. Thus Party follower status alone is not a recover/revive flag; normal followers can be permanently killed by vanilla logic.
 - Hermes116.memoryDeath is called for non-companionSpawn/non-regen/non-immortal real deaths, so normal follower deaths are included as permanent-death events. This is source-confirmed semantics, not an assumed bug. Runtime tests should distinguish active companion/follower/special Adaon/regen/immortal.
 - Source evidence: NPC constructors, NPC.z0(), NPC.E() death branches, GameLevelData.m(), archive-wide companionSpawn write scan. Source audit only; no patch/build/game test.
+
+
+### 96. SquadCommander corpse discovery IDs and tactical target IDs are area-local, while the root survives transitions
+
+- SquadCommander `discoveredCorpses` is a set of integer runtime IDs and the root persists because its reset compares reused GameMap node identity (pass88). Corpse discovery also resolves current-level actor IDs. After transition, reused IDs can suppress corpse discovery for a new corpse or cause an old discovery ID to appear already processed; exact outcome depends on ID reuse and corpse scan.
+- Commander orders (pass95) retain VIP/interceptor/harass target IDs and coordinates. The tactical plan’s `targetId` is likewise an integer runtime actor handle. These are not stable across area transitions; stale IDs must be validated against CurrentLevel and current actor-node binding before use.
+- Current code has a `validateTarget`-style path in encounter Mind pruning, but no equivalent area validation on SquadCommander order retrieval/target resolution was found. This is an area-lifecycle validation gap, not evidence of cross-map targeting always occurring.
+- Required synthetic test: map A corpse ID and order target IDs; transition to B with reused IDs and overlapping coords; verify corpse dedup, order lookup, and target resolution. Area reset/qualification and current-area validation are the likely fixes. Source audit only; no patch/build/game test.
