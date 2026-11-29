@@ -547,3 +547,8 @@ SaveLoad117.loadMemory refreshes modifiers on every current-level NPC. HermesCor
 ## Pass 72: session actor-node retention risk
 
 Core State54_HermesSession87 stores `deaths` and `applied` as strong HashSet<WorldNode54> under session root; only resetSession clears them, no area-unload pruning found. applyModifiers adds every eligible actor node; recordDeath adds before hostility check. Nodes removed from area can remain strongly reachable with their components, potentially growing over long sessions. Legacy DynamicSpawnSystem facade uses weak-backed sets, so this is a retention change. Required multi-area spawn/death/transition heap test; potential weak identity sets or pruning. No patch/build/game test.
+
+
+## Pass 73: per-area core cache also preserves personal NPC memory
+
+Clarification to pass 67: full save writes current-map personal memories to GameVariables, but per-area cache has its own path. Serializer.saveCurrentLevel() resets AI for non-companions (does not clear enemyMemory), then CoreSave83.encodeLevel(level) writes the level root/core component graph atomically. State54_GameEntities_Final_NPC.enemyMemory is non-transient core field and its node/observations are included in level-cache core payload. Thus per-area NPC memory can persist across area transitions via cache; current-map personal section is supplementary. Core cache decode only applies level-2 defaults when memory node is absent/null. Source audit only; no live transition test.
