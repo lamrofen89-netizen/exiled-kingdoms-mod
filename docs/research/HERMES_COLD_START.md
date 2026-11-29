@@ -250,3 +250,12 @@ NPC.E() has recoverable branches: regeneration condition, immortal effect, or co
 GameLevelData.i() removes exact-e NPCs, calling Fury removal observer before iterator removal. State j survives. GameLevelData.k() bulk reset/unload is not death; marker-condition removal is also separate.
 
 Hermes rule: never infer final death from HP=0 or MapActor.N(); distinguish e, j, recover, removal, condition cleanup, reset/unload, respawn and actor reuse. No patch/build/runtime test.
+
+
+## Twenty-third audit pass: RECOVER queue ordering
+
+GameObject delay scheduling routes through MessageRouter. The queue stores delivery times and sorts; GameLevel frame advances game time, dispatches due messages through MessageRouter.c(), then continues map-sprite updates. RECOVER is delayed: 8 game-time units for NPC.E() recoverable j-state branch, 1 for party follower HP-zero e-state branch, and 5-unit retry when blocked.
+
+GameLevelData.i() exact-e removal was found on the screen/level save-state path before Serializer capture, not established as a per-frame cleanup. Therefore e-state+RECOVER after 1 unit might recover before removal depending on timing, but this is not yet proven across every lifecycle path.
+
+Hermes event model should separately record e assignment, j/downed, recovery scheduling, successful recovery to b, list removal, condition cleanup, reset/unload. No patch/build/runtime test.
