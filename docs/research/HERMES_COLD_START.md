@@ -512,3 +512,8 @@ Python archive scan found one GameData.l(String) writer call: NPC.E() death/rewa
 ## Pass 65: StaticNPC destroy cleanup timing
 
 GameLevelData.y() composite sprite-list builder removes destroy=true StaticNPC entries from staticNPCs before appending remaining entries. GameLevel frame rebuild uses this composite list. StaticNPC.a(F) and StaticNPC.y() are no-ops; removal is by list cleanup. GameLevelData.a() condition prune only marks destroy; restore sequence p() only processes mapItems, so resident removal waits until composite rebuild. A save before rebuild may serialize destroy=true; restored rebuild should remove it. Source audit only; no patch/build/game test.
+
+
+## Pass 66: NPCTryToDespawn StaticNPC behavior
+
+Ordinal 59 NPCTryToDespawn maps pswitch_2b (verified in pass 30). MapActors receive MapSprite.y() distance logic. StaticNPC.y() is a no-op, then a second exact trimmed tag scan marks every matching StaticNPC destroy=true unconditionally. Thus NPCTryToDespawn's distance behavior does not apply to StaticNPCs; duplicate tags are group removed. Source-confirmed, runtime untested. Classify SCRIPT_TAG_REMOVAL, not death/profile deletion. No patch/build/game test.
