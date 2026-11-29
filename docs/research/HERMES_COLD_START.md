@@ -674,3 +674,8 @@ GameMap singleton persists across transitions; GameLevelData local IDs reset on 
 ## Pass 97: MutationEngine and SummonTactics also area-reset roots
 
 Map-node-bound root inventory expands to MutationEngine and SummonTactics. MutationEngine.cache key `groupKey|family|rankBucket`, 8-unit TTL, ActivePack depends on area alert/evolution/adaptation/rank; same GameMap node + groupKey collision can reuse old-area mutation pack up to8 units. SummonTactics.nextDoorStep keyed area-local summon ID, cooldown1.6, can carry across maps and suppress new summon doorway clear. Reset both on CurrentLevel generation alongside other area runtime roots, or area-key cache. No patch/build/game test.
+
+
+## Pass 98: exhaustive area-runtime root reset inventory
+
+Seven SimCore roots store GameMap node and reset only on node identity: HermesEncounter, SquadCommander, CompanionTactics, HermesEcosystem, HermesEcosystemExtended, MutationEngine, SummonTactics. All have static reset() methods but none compare CurrentLevel area. Normal transitions reuse GameMap node. Proposed AreaRuntimeState.reset(areaId,generation) invokes all seven at pre-cache onLevelLoaded boundary. Preserve global Area/Faction/Evolution, PlayerPatterns, HermesAdaptation, NemesisTactics; area-qualify SquadKnowledge rather than clearing blindly. No patch/build/game test.
