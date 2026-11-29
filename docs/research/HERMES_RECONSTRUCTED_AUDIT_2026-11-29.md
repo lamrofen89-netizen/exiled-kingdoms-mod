@@ -1038,3 +1038,12 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - GameLevelData.o() refreshes only missingHP, dismissTime and lastLevel for matching live NPCs. Other snapshot fields (name, conversation, portrait, tag, wander etc.) are not refreshed by this transition capture method.
 - Because name participates in follower dedup key, a changed name can fail exact dedup and potentially create another follower record instead of updating the prior record. Source behavior; no runtime test.
 - Hermes should maintain its own identity/profile merge policy and treat Party snapshots as partial, versioned reconstruction records, not authoritative profile database. Source audit only; no patch/build/in-game test.
+
+
+### 51. Party follower removal, stop-following and temporary dismiss are separate paths
+
+- NPC.O0() restores ai_type and faction from Rules.Spawn, resets AI/tick timing, then calls Party.a(spawn_id, tag, name). Party overload clears activeCompanion if spawn_id matches or removes follower records matching spawn_id+tag+name. This is stop-following/disband bookkeeping.
+- NPC.F0() displays DISMISSED, calls Party.b() (no args), marks destroy=true and schedules delayed cleanup. Party.b() removes only follower records whose tag contains substring "summon"; it also resolves matching live NPC by tag and calls F0(). It is summon-specific cleanup, not generic follower removal.
+- Party.a(tag) removes follower records by tag alone. Observed call sites include map-level special follower handling and version patching; no spawn_id/name scope in this removal method.
+- Hermes lifecycle taxonomy: PARTY_DISBANDED/STOP_FOLLOWING, TEMP_SUMMON_DISMISSED, SCRIPTED_TAG_REMOVAL, DESTROY_CLEANUP distinct from combat death. Preserve profile and origin unless explicit policy says otherwise.
+- Source evidence: NPC.O0(), NPC.F0(), Party.a(spawn_id,tag,name), Party.a(tag), Party.b(), GameLevelData.m(), Patching. Source audit only; no patch/build/in-game test.
