@@ -470,3 +470,10 @@ The current-source census confirms direct field access to ItemRecord.itemId/inst
 - Logger newline formatting candidate prepared (logger-only; static checks, runtime pending).
 - Validated cross-owner swap mutation extracted into Java prototype; **14 assertions PASS**. Not integrated, no DEX/APK build or runtime validation. D8/baksmali unavailable in this assistant environment.
 - Do not reapply the old v6 candidate without rechecking its older baseline.
+
+
+## Hero Equip InstanceId transaction prototype — 2026-11-29
+
+Current baseline inspected: `EK ENB 3.0_src.zip`, SHA-256 `da7c04f0344751c4c542a480e0626dea2e4b0bbfd378c31d30abff0800cc6854`, 5,014 ZIP entries, 4,791 Smali files, CRC PASS. Confirmed regression: HeroEquipmentItemBridge uses post-hoc itemId-only snapshot diff; equal IDs can suppress transaction. Companion equip uses explicit source/destination slot transaction flow.
+
+Prototype `HeroEquip_InstanceId_JavaCore_Prototype_v1.zip`: 26 Java assertions PASS. Java target resolver covers vanilla Hero slot mapping and ring selection; transaction core validates source/destination IID and post-state using existing validated-swap facade contract. Prototype only, no production Smali integration or APK/runtime test; D8 remains rejected. See dated audit for details and next integration steps.
