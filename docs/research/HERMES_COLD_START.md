@@ -694,3 +694,8 @@ Pass99 was a false positive. SaveLoad117.hermesReset calls HermesEncounter.reset
 ## Pass 101: area transition reset implementation surface
 
 HermesEncounter.reset() cascade clears HermesEncounter, SquadCommander, CompanionTactics, SummonTactics, MutationEngine, BossPhaseRules, Nemesis live, HermesEcosystem and Extended. Reuse it from onLevelLoaded after CurrentLevel set (pre-cache restore) for every area/load generation. It preserves Area/Faction/Evolution/PlayerPatterns/HermesAdaptation. Do not clear SquadKnowledge globally; fix area/generation-qualified group identity. Actor binding/refresh requires post-restore callback after GameLevelData.a/m/p. No patch/build/game test.
+
+
+## Pass 102: enable flags are not user-wired or persisted
+
+MemorySystemHooks.setEnabled and DynamicSpawnSystem.setEnabled have no production callsites/UI/console path found. Core gates read flags; defaults true. Flags are static/root state and absent from SaveLoad117/ GameVariables persistence. In-process load may preserve because hermesReset doesn't change toggles; process restart defaults. Configuration gap only if user toggle is required; separate gates mean define whether disabling memory also disables evolution. No patch/build/game test.
