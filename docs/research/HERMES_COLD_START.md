@@ -433,3 +433,8 @@ GameLevelData.m() reconstructs Spawn from Rules.Spawn, applies follower conversa
 ## Pass 50: Party follower records are not refreshed/merged
 
 Party.a(spawn_id, spawnData) deduplicates by spawn_id + tag + name and returns without updating existing snapshot; otherwise appends a new Follower. GameLevelData.o() refreshes only missingHP/dismissTime/lastLevel. Name changes may fail the dedup key and create another record instead of update. Party records are partial reconstruction data, not a profile DB. Hermes needs its own identity merge/version policy. No patch/build/game test.
+
+
+## Pass 51: follower removal and dismiss paths
+
+NPC.O0() restores AI/faction from Rules.Spawn and calls Party removal by spawn_id+tag+name (clears activeCompanion on spawn_id match or removes follower record). NPC.F0() shows DISMISSED, calls Party.b(), marks destroy and schedules cleanup. Party.b() removes only follower snapshots whose tag contains "summon" and dismisses matching live NPCs by tag. Party.a(tag) is a separate tag-only follower-record removal. Keep STOP_FOLLOWING/PARTY_DISBANDED, TEMP_SUMMON_DISMISSED, SCRIPTED_TAG_REMOVAL and DESTROY_CLEANUP separate from death. No patch/build/game test.
