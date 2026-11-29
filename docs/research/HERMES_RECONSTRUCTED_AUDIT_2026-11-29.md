@@ -1030,3 +1030,11 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - NPC.z0() follower snapshot construction uses conversationTag, getName(), portraitIndex, tag; fixed empty values are supplied for other serialized SpawnData fields. NPCSerializedSpawnData has conditions/name_ES/shop fields, but this follower creation path does not preserve marker conditions/shop/faction override, unique_tag or spawnerID. Reconstruction restores player faction and base Rules.Spawn definition, not full marker-derived state.
 - Existing NPC reconciliation by spawn_id+tag removes follower record before constructing a duplicate, but matching does not compare unique_tag, marker descriptor, faction or level.
 - Hermes needs an independent origin/profile snapshot to preserve marker provenance, unique_tag, marker descriptor, and relevant override context across Party conversion/reconstruction. Source audit only; no patch/build/in-game test.
+
+
+### 50. Party follower snapshot dedup is not an update/merge
+
+- Party.a(spawn_id, spawnData) scans followers and matches spawn_id + serialized tag + serialized name. If an exact match exists it returns without refreshing the existing follower record. Otherwise it creates a new Follower snapshot.
+- GameLevelData.o() refreshes only missingHP, dismissTime and lastLevel for matching live NPCs. Other snapshot fields (name, conversation, portrait, tag, wander etc.) are not refreshed by this transition capture method.
+- Because name participates in follower dedup key, a changed name can fail exact dedup and potentially create another follower record instead of updating the prior record. Source behavior; no runtime test.
+- Hermes should maintain its own identity/profile merge policy and treat Party snapshots as partial, versioned reconstruction records, not authoritative profile database. Source audit only; no patch/build/in-game test.
