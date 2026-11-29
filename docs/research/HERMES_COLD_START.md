@@ -814,3 +814,8 @@ HermesEcosystem has one root-level `nextDecayAt`, not per-area. `tickAreaDecay` 
 ## Pass 108: EcosystemExtended exact cross-area cooldowns
 
 scarScanAt actor ID: 4-unit scan cooldown, 18 after finding scar; scars themselves expire at45. rallyCallAt survivor ID:10. ambushStageAt guard ID:14. Reused IDs across area entry can suppress new-area scans/rallies/ambush stages for remaining duration. Tables cap by wholesale clear >128 but are not area-reset; game time continuous. No patch/build/game test.
+
+
+## Pass 109: stale Commander orders have live consumers
+
+Order fields are directly consumed: HermesEncounter uses interceptor/harass IDs to assign roles, resolves healer by characterNode(harassTargetId), and navigates rally/choke coordinates; CompanionTactics/CompanionTandemMatrix compare self/enemy against stale interceptor/harass/VIP IDs; SummonTactics reads interceptor ID. Same group key + transition within 1.6 replan window + runtime-ID reuse can make unrelated actors adopt roles or resolve as healer; stale coords are guarded by current-map `inside` but provenance absent. Test area-A order→area-B same group/IDs before replan. No patch/build/game test.
