@@ -477,3 +477,8 @@ StaticNPC extends MapSprite, not MapActor/NPC; no AI/combat/ActorState death-rec
 ## Pass 58: StaticNPC renderer visibility and activation
 
 Renderer grid assigns MapSprite.visibleToPlayer and draws StaticNPC via a(Batch). Activable UI includes StaticNPC only when visibleToPlayer=true. StaticNPC.z() returns 18; interaction scan uses axis-wise abs(X/Y) <= z()+2 (20), square threshold, not a proven Euclidean radius. Dialogue panel resolves StaticNPC by script tag and uses runtime ID/name/portrait/Coords. These are UI target handles and renderer/interaction state, not tactical AI or combat observation. Hermes should separate dialogue/resident interaction from mobile tactical behavior. Source audit only; no patch/build/game test.
+
+
+## Pass 59: StaticNPC profile identity metadata gap
+
+Map parser reads StaticNPC unique_tag and checks GameData.deadNPCs before construction, but unique_tag is not passed to StaticNPC constructor or stored on instance. Constructed object stores coordinates, region/sprite, facing, conversationTag, portrait/gender/name, shop, script tag, ConditionsSet. Instance hook cannot recover unique_tag without parser-boundary capture/map descriptor. Profile identity: area + explicit unique_tag when available with collision checks; fallback descriptor coordinates+region/sprite/facing+conversation+script tag+name+portrait/gender. Runtime uniqueID is area-local only. Map assets unavailable to check uniqueness. No patch/build/game test.
