@@ -638,3 +638,23 @@ Candidate payload at this seam: actor runtime key, source state, area, primitive
 - For respawn/evolution memory, `markRespawn` is a game-local flag and is reset/used in the marker flow. Do not persist it as a Hermes lifecycle token.
 - Candidate hook should capture marker key/descriptor, selected definition ID, cycle/quest/event gate result, and whether this is respawn or initial spawn. Keep original conditions, message handling, and marker logic intact.
 - No patch/build/runtime test.
+
+
+## Twenty-first audit pass: construction boundary and event-secondary actors
+
+### Primary ordinary NPC assembly boundary
+- MonsterSpawn.y() selects/adjusts the Spawn definition and creates a copy of the Spawn record, applies marker overrides (conversation, wander, name/portrait and related parameters), loads the animation, then constructs the primary NPC.
+- After construction it copies marker tag, binds marker object ID through NPC.v(int), sets marker coordinates, inserts the NPC into GameLevelData, and runs NPC initialization methods before applying remaining marker overrides/flags (facing, visibility, faction, unique_tag, alwaysReward, conversation trigger, skills, respawned and cycle).
+- Therefore the safest conceptual evolution seam is **after eligibility and final Spawn selection, before NPC construction**, with a bounded context for marker overrides; but the implementation must preserve all downstream original override/initialization order. Replacing the Spawn definition too early could be overwritten by quest/name/portrait/skill logic; replacing too late would require mutating an assembled NPC and could bypass constructor-derived stats.
+- No global constructor hook. The ordinary marker path is the only presently confirmed seam for ordinary map-spawn evolution.
+
+### Event-location secondary actors
+- The event-location branch parses secondary spawn IDs and constructs additional NPCs directly from Rules.Spawn copies. It offsets their coordinates around the primary actor, adds them to level NPCs and initializes them, then copies the primary actor's faction slots. This is a separate actor creation path inside the same marker routine.
+- Secondary actors do not receive the primary marker spawnerID assignment in the observed branch and don't receive the primary marker unique_tag/tag binding. Their persistent identity should be derived from event identity + secondary spawn definition + deterministic ordinal/position if a persistent profile is required. Otherwise keep them ephemeral event actors and do not create long-lived personal profiles.
+- If primary actor evolution changes faction or event composition, the secondary actors' faction copy occurs after their construction, so adapter logic should account for final faction values rather than constructor defaults.
+
+### Hook architecture refinement
+- Use a spawn-selection hook/bridge that receives marker context and original selected Spawn ID, returns either unchanged or replacement Spawn ID/selection descriptor. It should be pure or bounded and must not alter game collections.
+- The original MonsterSpawn.y() must continue to own all construction, insertion, initialization and marker overrides. A separate post-construction observational hook can register actor runtime key and actual final data.
+- Track secondary event actors as child/ephemeral instances under a spawn-event context; avoid attaching them to the primary persistent spawn identity.
+- Confirmed source analysis only; no patch/build/runtime test.
