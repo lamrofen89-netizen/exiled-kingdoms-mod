@@ -804,3 +804,8 @@ S39 room1-clear branch calls HermesEncounter.reset (resets Encounter, Commander,
 ## Pass 106: MobSkillCombat lingering effects cross-area risk
 
 MobSkillCombat root is map-node-bound; normal transitions reuse same GameMap node (pass88), and neither GameLevel entry nor HermesEncounter.reset clears it. Acting/airborne strikes are removed by exact registered-owner check, but lingering effects are not uniformly validated: TRIPLINE continues scanning current actors and applying slow; hazardElement zone remains until release then burst scans current actors without owner registration (deathBurst duration .75); WOLF_WAVE calls wolfCall on current-area NPCs using old caller/coordinates. Conditional on transition during effect + overlapping coordinates/LOS. Add area generation/currentLevel binding and clear transient lists at transition, or owner-current-area validation for every lingering effect. Regression: A tripline/deathBurst/wolf wave → transition before release → no Room-B effects. No patch/build/game test.
+
+
+## Pass 107: global ecosystem decay cadence
+
+HermesEcosystem has one root-level `nextDecayAt`, not per-area. `tickAreaDecay` returns until timestamp, then sets `now+30` and decays only current AreaMemory. Root survives normal transitions, so entering a second alert area within the 30-game-time window can delay its natural decay until prior timer expires. WorldSleep separately iterates all stored areas and does not reset timer. Intended global performance cadence vs per-area semantics unclear. Test A tick→B alert at t10/29/30. No patch/build/game test.
