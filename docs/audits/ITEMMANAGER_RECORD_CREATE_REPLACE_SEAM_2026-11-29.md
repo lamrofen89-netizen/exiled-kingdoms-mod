@@ -160,3 +160,12 @@ Test only new create/replace scenarios. Do not repeat accepted MoveSlot, SwapSlo
 **Disposition:** candidate is statically validated and synthetic-tested, but not assembled, APK-built, installed or runtime accepted. User build/runtime gate remains open.
 
 Runtime diagnostic detail: boundary markers require both `ItemStatusDebugLog.enabled` and `verboseEnabled`; record snapshots require `enabled`. Use the existing forced-log diagnostic patch or enable both switches temporarily.
+
+
+### Diagnostic coverage follow-up (v2) — 2026-11-29
+
+The seven user-defined gameplay checks were mapped to actual facade paths. Tests 1–4 invoke the Java mutation core and emit its BEGIN/RETURN markers. Test 5 (identity-ineligible clear), test 6 (non-positive/empty itemId), and test 7A (owner-map absent, read-only) exit before the core and were not explicitly logged in v1. This is correct architecture, but insufficient diagnostic coverage.
+
+V2 adds explicit facade bypass markers: `RECORD_CREATE_REPLACE_CORE_BYPASS_EMPTY_ITEM`, `RECORD_CREATE_REPLACE_CORE_BYPASS_SKIP_IDENTITY_CLEAR`, `RECORD_CREATE_REPLACE_CORE_BYPASS_OWNER_MAP_READONLY`; plus `RECORD_CREATE_REPLACE_CORE_OWNER_MAP_CREATE` for test 7B. Bypass markers confirm observation by the facade, not execution of the new core. The create marker is followed by core BEGIN/RETURN in the create-path.
+
+Patch: `ItemManager_RecordCreateReplace_JavaCore_TypeB_v2_DiagnosticCoverage.zip`, SHA-256 `267c167ac331fd4e1bee6f35a57ad78d43b95477e90d379c8a10afee72ca3a0f`. Static validation: 52 methods, register/branch validation PASS, zero errors; ZIP CRC PASS. Smali assembly, APK build, installation and runtime are NOT performed. Enable both `ItemStatusDebugLog.enabled` and `verboseEnabled` to see boundary/guard markers.
