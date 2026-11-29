@@ -704,3 +704,8 @@ MemorySystemHooks.setEnabled and DynamicSpawnSystem.setEnabled have no productio
 ## Pass 103: AreaRuntime reset module contract
 
 Existing ModHooks.onLevelLoaded fires each GameLevel.InitializeLevel after CurrentLevel set/map load but before saved cache/follower restore. It can reset area-runtime roots every load using HermesEncounter.reset() cascade; this is idempotent and already full-load reset. Preserve global Area/Faction/Evolution/PlayerPatterns/HermesAdaptation and SquadKnowledge. Module may track area/generation, but callback has no args; read CurrentLevel via verified bridge or add ModContext field. Reset on same-area reload too. Post-restore refresh hook after GameLevelData.p() separate. No patch/build/game test.
+
+
+## Pass 104: HermesAdaptation not reset on new game
+
+HermesAdaptation is world-rooted, saved per slot. Full load calls HermesAdaptation.load(null) then restores current slot. NewGame path calls SimulationPersistence.newGame + MemorySystemHooks.onNewGame; resetRuntimeState clears area/faction/squad/player/evolution memory but does not reset HermesAdaptation. WorldExtensions58.install doesn't clear WorldRoots; StateBindings54 uses current WorldState. GameMap.clearInstance only resets map-bound roots. Thus starting a new game in same process may carry previous character's adaptation history. Test save A with adaptation→new game→check empty before actions; likely fix call load(null)/reset in onNewGame. No patch/build/game test.
