@@ -1374,3 +1374,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Production legacy SquadKnowledge static view is initialized with StateMapView54() default `HASH`; the arena manually uses `LINKED`, so arena eviction order is not the production map iteration policy. `firstKey` therefore removes the first HashMap iteration key in production, not necessarily oldest or least active. The table is bounded, but active group memory can be discarded when a new group appears.
 - Shared observations per group are capped at 32; memberIds/deathIds are not capped. This is bounded-group-count but potentially unbounded integer-set growth within a retained group, compounded by pass75/76 identity collisions.
 - Required synthetic test: fill 64 groups, keep one actively updated, insert 65th and inspect eviction; separately stress member/death ID sets. Design options: explicit LRU/lastObserved eviction, map-scoped identity, bounded member/death tracking. Source audit only; no patch/build/game test.
+
+
+### 87. HermesEncounter tactical Mind bindings have map scope and stale-actor pruning
+
+- HermesEncounter.current() compares its stored map node with the current map node; on map change a new session root replaces the old one. Mind bindings are held in a strong LinkedHashMap keyed by actor WorldNode.
+- `maintain(now)` runs pruning at `now+3` cadence, removes entries whose actor is dead/disabled or whose area-local ID lookup resolves to a different WorldNode, and resets on map change. This is a verified stale actor binding safeguard for tactical Minds, unlike persistent SquadKnowledge member/death ID sets (passes 75/76).
+- Thus HermesEncounter strong actor references are map-scoped and periodically pruned; no cross-area accumulation from this table. Tactical Mind identity uses node binding plus ID-resolution check, not only integer IDs.
+- Source evidence: HermesEncounter.current/open/mind/maintain, LevelCore100.characterNode, map-node identity. Source audit only; no patch/build/game test.
