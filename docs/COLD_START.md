@@ -412,3 +412,12 @@ Do not apply the earlier Transfer Core v6 candidate blindly: it was based on `EK
 ## Logger newline patch runtime regression — 2026-11-28
 
 NewlineFix v1 runtime correctly separated lines but regressed Lite filtering: `item_manager_debug_3.txt` was 1,123,032 bytes / 18,149 lines and contained 4,588 STATUS_VALUE_READ, 972 PHYSICAL_AUDIT and other verbose records. Transfer Core still passed: 10 ENTER / 10 SUCCESS, no failure or mismatch markers. Init log had no crash/fatal/exception markers; recurring bounty_solliga quest initialization errors remain unrelated. Corrected candidate is `ItemManager_Logging_Lite_NewlineFix_FilterPreserved_v2_20261128.zip`, SHA `b66cf974eb8d6e24aa7522e5cbe3623c8087888eaab9ce735956fca1ce2e2aac`; static checks only, runtime pending. See audit `docs/audits/ITEMMANAGER_LOGGER_NEWLINE_REGRESSION_2026-11-28.md`.
+
+
+## Hero Grimoire same-item equip regression — 2026-11-29
+
+Current source audit confirms the Hero bridge discovers the destination using post-hoc numeric `itemId` snapshot comparison. Equal itemIds with distinct InstanceIds can therefore skip ItemManager reconciliation. Companion equip uses explicit source/destination slots and does not depend on that diff.
+
+A Java prototype was created: `HeroEquip_InstanceId_JavaCore_Prototype_v1.zip`, SHA-256 `3ec42dd1ff4e38e6c200f3964c4ac0aab49b916e5f2efd40c70f5c74ee721d88`; **26 assertions PASS**. It resolves destination routing (including vanilla ring rules), validates source/destination InstanceIds, calls the existing validated swap facade, and checks IID postconditions. This is prototype-only: no production Smali integration, no APK build/install/runtime test. D8 remains rejected and Java-to-Smali conversion is not yet an established pipeline.
+
+Next: capture the exact target sheet index from the vanilla `CharacterInventory.a(I)Z` equip branches, then replace the bridge's itemId-diff gate with explicit slot transaction context. See `docs/audits/HERO_EQUIP_INSTANCEID_TRANSACTION_CORE_2026-11-29.md`.
