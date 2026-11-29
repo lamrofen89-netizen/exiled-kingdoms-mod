@@ -316,3 +316,8 @@ Verified enum mapping and switch: ScriptedAction `NPCDespawn` marks matching tag
 ## Twenty-ninth audit pass: dismiss/despawn details
 
 NPC.F0() shows DISMISSED, calls Party follower cleanup, sets destroy=true, and schedules delayed dismissal action after 1.4 game-time units. ScriptedAction NPCDespawn (ordinal 25, verified switch branch) matches trimmed tags in MapActor and StaticNPC lists, marks destroy=true, and resets Player.numActivables; can affect multiple same-tag objects. Detect (ordinal 58) calls MapSprite.y() on matching objects without destroy. NPCTryToDespawn ordinal 59 is unresolved against its switch implementation; don't use as evidence yet. NPC destroy causes confirmed: dismiss and marker-condition cleanup; GameLevelData.y() performs destroy removal and resets flag. Save-time exact-e cleanup remains distinct. No patch/build/runtime test.
+
+
+## Thirtieth audit pass: NPCTryToDespawn correction
+
+Corrected previous ordinal mapping: enum ordinal59 maps to switch `pswitch_2b`, not `pswitch_2a` (shop UI). NPCTryToDespawn scans matching tagged MapActors and calls MapSprite.y(); scans matching StaticNPCs and calls y(), then a separate matching StaticNPC pass sets destroy=true. Exact intent of the extra static pass remains unconfirmed. MapSprite.y() checks x/y absolute differences from Player against 224 units: if either is >=224, marks destroy; if both <224, schedules TRY_TO_DESPAWN after 2 game-time units. Character TRY_TO_DESPAWN handler calls MapSprite.y() again. This is distance cleanup, not death. Detect ordinal58 was misread earlier; correct branch is detection feedback, not tag-based despawn. NPCDespawn ordinal25 remains tag destroy. No patch/build/runtime test.
