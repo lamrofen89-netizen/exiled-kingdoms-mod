@@ -151,3 +151,14 @@ These are verified field/descriptors, not yet a safe adapter. Continue tracing f
 - **Adapter safety:** copy faction slots and coordinates immediately; NPC list is live mutable, snapshot IDs or iterate defensively on main-thread hooks; avoid retaining mutable arrays/Coords/list references.
 
 Remaining: realTime accumulation source, complete target semantics across AI types, hook timing/read safety.
+
+
+## Thirteenth audit pass: realTime and target variants
+
+- `GameLevel.a(F)V` is the active level update method. It adds frame delta p1 directly to `GameData.realTime` after sprite updates and duplicate-ID check. `GameData.C()` rounds `realTime/60` to minutes. Caller delta scale is not yet traced, so do not claim real seconds.
+- Patroller AI uses inherited `AI.targetActorID` and reconciles it with NPC `detectedEnemyID` in limited branches.
+- CompanionAI has its own private `targetActorID`, separate from inherited field and NPC detected target. It resolves through GameLevel lookup and state-dependent transitions. Some transitions copy detectedEnemyID into this target.
+- CivilianAI reads detectedEnemyID in a state-dependent proximity/detection branch; this does not prove a universal combat target.
+- Snapshot must keep detected target, AI target and last-hit target separate. A candidate resolver should carry source (NPC_DETECTED/PATROLLER_AI/COMPANION_AI), validate lookup/state/alive/relationship, and avoid direct access to CompanionAI private field absent a narrow accessor hook.
+
+Remaining: trace frame delta scale, complete AI target variants, hook timing/read safety.
