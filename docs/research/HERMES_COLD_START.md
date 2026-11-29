@@ -408,3 +408,8 @@ NPC.v(markerID>0) resolves marker and copies marker coordinates to spawnPos. NPC
 ## Pass 45: initial spawn marker activation order is a source gap
 
 Direct MonsterSpawn.y() paths confirmed: SPAWN/RESPAWN message handling, ScriptedAction NPCSpawn, and GameLevelData.q() on day/night transition when cycle/conditions allow and no linked NPC exists. Map parser adds markers but inspected code has no direct y() call; MapItem.E() only updates collision grids. Map assets/trigger scripts are absent from current source archive, so initial spawn activation order relative to follower reconstruction is unknown. Random-tag duplicate remains a possible test case, not a confirmed bug. No patch/build/game test.
+
+
+## Pass 46: unique_tag semantics correction
+
+NPC death appends non-empty unique_tag to GameData.deadNPCs via GameData.l(String); GameData.g(String) checks contains. Map parser and Conditions use this global GameData list to suppress/recreate static NPC and spawn markers based on persistent death flags. Append is not deduplicated. unique_tag is explicit map property but assets unavailable to assess uniqueness; duplicate tags can couple vanilla death suppression. Hermes may use it as strong supporting identity evidence after area collision-check, but not as UUID; vanilla deadNPCs and Hermes lifecycle/death must remain separate. No patch/build/game test.
