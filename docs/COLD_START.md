@@ -19,7 +19,7 @@ Historical sections below may contain obsolete D8 workflow wording. This current
 **Last updated:** 2026-11-29  
 **Current source baseline:** user archive `EK ENB 3.0_src.zip` (2026-11-29; Hero Equip Java-Core runtime-confirmed checkpoint)
 **Baseline SHA-256:** `846828400fb4e9bb4f3bc653c154461b3fd0190747306534142479844e701e49`
-**Archive:** 5,016 ZIP entries; 4,791 Smali files (4,765 in `smali/`, 26 in `smali_classes2/`); ZIP CRC passed.
+**Archive:** 5,016 ZIP entries; 4,793 Smali files (4,767 in `smali/`, 26 in `smali_classes2/`); ZIP CRC passed.
 
 This is the first document to read when resuming work. It describes the current accepted state, not a chronological dump of every intermediate patch. Historical findings and patch details remain in their dated audit documents and ledgers.
 
