@@ -701,3 +701,17 @@ Source baseline: current `EK ENB 3.0_src.zip`; inspection only.
 - Confirmed source facts do not establish units beyond game-time scheduling semantics or exact cleanup cadence across all paths.
 
 Hermes must observe distinct events: state assignment e, state j/downed, scheduled recovery, successful recovery to b, live-list removal, condition removal, reset/unload. Treat exact-e as candidate death signal only with dedupe and an exception policy for the party follower recovery path. No patch/build/runtime test.
+
+
+## Twenty-fourth audit pass: cleanup cadence and list-removal boundary
+
+Current Smali source inspected with Python from `EK ENB 3.0_src.zip`; no patch/build/runtime test.
+
+- Full archive search found only one direct call to `GameLevelData.i()`: save path in `e/a/b/b.smali`, immediately before `Serializer.f()`.
+- `GameLevelData.i()` iterates the NPC collection and removes only actors whose exact state is `ActorState.e`; it calls existing Fury removal observer immediately before iterator removal. State j remains in the collection.
+- `GameLevelData.a(NPC)` simply appends the NPC to its NPC list. `GameLevel.a(NPC)` calls that add then `NPC.M0()` (the spawn/registration initialization method in this path). This confirms NPC collection is the live registry used by lookups, but does not prove every frame-update/render loop has been fully mapped yet.
+- `GameLevelData.k()` is called from three reset/load/new-game paths in `e/a/b/b.smali` and `GameData.smali`; it clears collections and MessageRouter. Separate bulk lifecycle, not per-NPC death cleanup.
+- `GameLevel.a(F)` advances game time and dispatches MessageRouter, then updates MapSprite collection `GameLevel.d`; it does not visibly iterate NPC collection in this method. Frame loop in `e/a/b/b.a(F)` calls this level update, then ModHooks.onFrame, then tile/visibility and map rendering helpers. Actor update loop remains a separate tracing target.
+
+### Hermes implication
+Do not assume dead NPCs are immediately removed from GameLevelData.npcs at death or every frame. The only direct cleanup call found is the save path; exact e actors may remain in the live registry between death and save/other lifecycle operations. Candidate final-death observation must be separated from registry removal. The e+RECOVER follower path may therefore be less endangered by immediate cleanup than previously assumed, but scheduler and other indirect cleanup paths still require tracing. No runtime conclusion.
