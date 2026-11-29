@@ -1472,3 +1472,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Normal GameScreen transitions reuse the GameMap node, so these roots need explicit area-generation reset. Proposed single helper `AreaRuntimeState.reset(areaId,generation)` can call all seven reset methods. Invoke from pre-cache onLevelLoaded boundary after CurrentLevel changes; optionally record area/generation. Post-cache restore hook remains separate for actor binding.
 - Keep non-area roots untouched: Hermes116 AreaMemory/FactionMemory/Evolution state, PlayerPatterns, HermesAdaptation, NemesisTactics and persistent profile state. SquadKnowledge should be area/generation-qualified or retained in separate area keyed state rather than globally reset blindly.
 - This is an implementation-ready reset inventory, not a patch. No build/game test.
+
+
+### 99. Full-save load reset does not clear all map-node-bound HERMES roots
+
+- SaveLoad117.hermesReset() explicitly resets HermesEncounter, clears AreaMemory/SquadKnowledge/FactionMemory, Tactics112 packs, PlayerPatterns and DynamicSpawnSystem/HermesSession87. It does not call reset() for SquadCommander, CompanionTactics, HermesEcosystem, HermesEcosystemExtended, MutationEngine or SummonTactics.
+- SessionStatics80.reset() also does not reset these seven area roots. SimulationPersistenceRules.load() starts/restores the kernel clock but does not clear WorldState54 root registry. GameMap.clearInstance() is not called on full save load (call-site scan: new game and application disposal only), so GameMap node identity can remain the same.
+- Therefore loading a different save/current area in the same process can inherit stale state from these omitted roots: commander orders/corpse IDs; companion callout flags/cooldowns; ecosystem sector/scar/faction scan caches; mutation cache; summon doorway cooldowns. New-game path is safer because GameDataCore91.newGame explicitly clears GameMap singleton, causing map-node-bound roots to recreate.
+- This is source-confirmed reset coverage gap, subject to runtime test of the exact save-load process. Required test: populate omitted roots in save/session A, load save B without process restart, verify all area-runtime state empty/current-area. Fix: include all area-runtime root reset methods in hermesReset/AreaRuntimeState reset.
