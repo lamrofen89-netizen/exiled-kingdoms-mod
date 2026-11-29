@@ -649,3 +649,8 @@ Transition order: GameLevel.InitializeLevel (existing onLevelLoaded callback) â†
 ## Pass 92: area-runtime reset contract
 
 Area-runtime roots currently keyed by reused GameMap node: HermesEncounter, SquadCommander, CompanionTactics, HermesEcosystem, HermesEcosystemExtended. Reset on CurrentLevel change, not GameMap identity. Clear tactical Minds/cadence, squad orders/corpse IDs, companion callout cooldown state, ecosystem scan caches/scars. Preserve global/persistent AreaMemory/FactionMemory/EvolutionManager, PlayerPatterns area profiles, HermesAdaptation, NemesisTactics. SquadKnowledge requires area-qualified group identity or per-area cache; do not blindly clear all cross-area knowledge. Pre-restore onLevelLoaded can reset; post-restore hook needed for final actor binding. No patch/build/game test.
+
+
+## Pass 93: ecosystem caches are not area-keyed
+
+HermesEcosystem stores coordinate sector/corner cooldowns, factionScanAt actor-ID timestamps and nextDecayAt; map-node-only current() survives area transition. HermesEcosystemExtended stores 8 battle scars (x/y+expiry only, TTL45), scan/call/ambush timestamps keyed actor IDs, no area ID. On reused GameMap node, coordinate overlap can make patrols investigate old-area scars; sector/corner/faction scans can be suppressed in new area. Conditional on coordinate overlap and transition timing. Test map A scar/scansâ†’map B overlapping coords/reused IDs; reset area roots. No patch/build/game test.
