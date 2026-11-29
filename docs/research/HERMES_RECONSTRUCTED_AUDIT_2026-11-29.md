@@ -1071,3 +1071,11 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - Map parser's StaticNPC construction is a separate StaticNPC class, not an NPC constructor. Saved-level NPC restoration is JSON deserialization, not direct constructor. Active companion relocation reuses Party roster NPC object, not constructor.
 - Lifecycle source classes: MARKER_BOUND, EVENT_CHILD, PARTY_RECONSTRUCTED, SUMMON, JSON_RESTORED, ACTIVE_COMPANION_RELOCATED. Do not install a global NPC constructor hook; use narrow verified source hooks and origin-specific adapters.
 - Source evidence: Python archive-wide constructor search; current archive EK ENB 3.0_src.zip. Source audit only; no patch/build/in-game test.
+
+
+### 55. Inactive companion roster object may carry stale area-local runtime ID
+
+- Party.companions roster stores NPC objects. Current active companion is designated by activeCompanion string and can be present in current level. Nonactive roster entries are not live level actors and may retain old area-local uniqueID.
+- During GameLevelData.m() active companion relocation, current Party.c() roster object is moved to Player, spawnerID reset, and GameObject.o() assigns a fresh current-level ID before reinitialization/registration. This rebind is the runtime activation boundary.
+- Hermes must separate persistent companion profile/roster object from live actor binding. Never include inactive roster objects in current-level actor ID index; update binding only at active relocation/reconstruction.
+- Source evidence: Party.companions, Party.activeCompanion/c(), GameLevelData.m() active companion branch, GameObject.o(). Source audit only; no patch/build/in-game test.
