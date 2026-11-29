@@ -599,3 +599,13 @@ Updated identity policy:
 - Persistent marker profile: area/map + explicit unique_tag when available; otherwise stable descriptor (spawn_ID, coordinates and relevant marker fields) with collision detection/versioning. Do not treat spawnerID or random generated tag as durable without proof.
 
 No patch/build/runtime test. Next: trace marker parsing/ID assignment order and distinguish death, dismissal, despawn/removal paths.
+
+## Eighteenth audit pass: map marker construction and ID assignment
+
+MonsterSpawn construction callsites are concentrated in the active map/game initialization flow (e/a/b/b.smali). The constructor receives map coordinates and marker configuration; the ordinary map parser adds constructed MonsterSpawn objects to GameLevelData.spawns. This confirms the marker objects are created during map setup, not restored as persistent actor instances from an observed ID record.
+
+Combined with the earlier allocator trace: marker IDs are assigned by GameObject construction through the level-data counter. The marker runtime ID is therefore tied to map object construction order in the current load. No direct save serialization of marker IDs or lastID was found. Repeated identical load order could yield repeatable IDs, but it is not a persistence contract.
+
+Persistent identity must therefore be decoupled from marker runtime ID. Prefer an explicit marker unique_tag where data provides one. For untagged markers, form a deterministic descriptor from map ID, spawn definition ID, marker coordinates and relevant marker configuration, and detect collisions. Keep spawnerID only as a current-map lookup/link.
+
+Confirmed: constructor callsites, coordinate/config arguments, insertion into level spawns list, ID allocator source. Unresolved: exact parser ordering across all map object types, whether load order remains stable after content/mod changes, and collision rates of fallback descriptors. No patch/build/runtime test.
