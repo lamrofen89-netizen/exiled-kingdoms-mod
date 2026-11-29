@@ -502,3 +502,8 @@ NPCDespawn trims requested and StaticNPC MapObject.tag then exact case-sensitive
 ## Pass 63: StaticNPC runtime IDs and persistence
 
 StaticNPC inherits GameObject; constructor allocates area-local uniqueID through GameLevel.d(). ID is used by activable/dialogue UI. Bundled Json reflection serializes non-static/non-synthetic/non-transient inherited fields, so StaticNPC uniqueID and fields are in saved GameLevelData. Saved-area snapshot can preserve old IDs; fresh map parse allocates in construction order. Do not treat ID as profile identity; binding is area+ID+generation and rebind after fresh parse/repair. Profile key: parser-captured unique_tag (if available, collision checked), else descriptor. No patch/build/game test.
+
+
+## Pass 64: deadNPCs writer call-site inventory
+
+Python archive scan found one GameData.l(String) writer call: NPC.E() death/reward method. ScriptedAction/map object branches inspected do not write deadNPCs. StaticNPC unique_tag parser gate is thus driven by a prior mobile NPC death tag (or external/save data, not found). Pass 61 hypothesis refined: saved StaticNPC snapshot may survive restore after a mobile NPC death adds a matching global tag because restore rechecks ConditionsSet only. Actual map-data coupling unknown; test affected map only, no patch/build/game test.
