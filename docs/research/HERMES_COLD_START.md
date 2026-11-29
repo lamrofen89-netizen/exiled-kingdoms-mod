@@ -624,3 +624,8 @@ Hermes116.squad caps at64 and removes `firstKey(d)` from dictionary iterator bef
 ## Pass 87: HermesEncounter Mind bindings are map-scoped and pruned
 
 HermesEncounter.current() replaces root when map node changes. Mind table is strong LinkedHashMap<actor node,Mind>, but maintain() every 3 game-time units removes dead/disabled actors and actors whose area-local ID lookup resolves to another node. Thus tactical Mind table has map scope + stale binding guard, unlike SquadKnowledge ID sets. No patch/build/game test.
+
+
+## Pass 88: correction: GameMap node is reused across area transitions
+
+GameMap.clearInstance() is called only on new game and app disposal in current source. GameScreen area load calls GameMap.getInstance().load(area_id, logical), mutating the same singleton node. Therefore subsystem `current()` checks comparing only GameMap node identity do NOT reset reliably on CurrentLevel transition. This affects HermesEncounter (mind prune but state/cadence carries), SquadCommander (orders/discovered corpse IDs), CompanionTactics (cooldowns keyed area-local IDs), HermesEcosystem (sector/corner/faction scan timers), HermesEcosystemExtended (battle-scar coords/scan IDs; possible cross-map false scar investigation). Correct reset key should include area/currentLevel or explicit level lifecycle event. Pass87's map-scoped conclusion is corrected: object-scoped only. Test transitions between maps using same GameMap node. No patch/build/game test.
