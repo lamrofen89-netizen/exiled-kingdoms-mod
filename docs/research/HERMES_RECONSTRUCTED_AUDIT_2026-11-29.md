@@ -538,3 +538,12 @@ This narrows the Java adapter contract, but does not yet authorize implementatio
 - This establishes `realTime` as frame-delta accumulated runtime time. Given the standard frame-delta contract and the reciprocal threshold, p1 is seconds-like (with accepted update frames <=0.25s); `realTime/60` is minutes. The source doesn't explicitly label p1 as seconds, so retain a small semantic caveat, but this is strong confirmation.
 - Hermes `onFrame` runs after level update and after realTime accumulation. It is a main game frame integration seam; snapshotting primitive actor data there is preferable to retaining live objects. Still guard level/player/NPC/list references and avoid mutating game collections.
 - `ModHooks.onFrame(F)` is already installed in active source. No new hook is required for observational Hermes sampling. This is confirmed source wiring, not a runtime test.
+
+
+## Fifteenth audit pass: actor ID allocation and scope
+
+- `GameObject.<init>()` assigns `uniqueID` by calling `GameLevel.d()I`; `GameObject.o()` also refreshes it from that allocator.
+- `GameLevel.d()` obtains the current `GameLevelData` and increments its `lastID`, then returns the incremented value. Thus IDs are allocated from the current level-data counter, not a process-global counter.
+- `GameLevelData.lastID` is initialized in its constructor and restored/set during GameLevelData loading. Therefore the stable Hermes key must be area/map identity + actor uniqueID; uniqueID alone is not global across areas or guaranteed across transient reconstruction.
+- Active `GameLevel` performs a one-time duplicate-ID validation after initialization, iterating NPCs and map sprites; duplicate IDs trigger object ID regeneration/cleanup. This is a safety repair, not proof of IDs being immutable forever.
+- Hermes should not persist NPC memory keyed solely by actor ID. Use area + ID for runtime identity; use spawn/definition/faction and other stable descriptors for long-term entity profiles, with explicit rebind/reset policy when actors respawn.
