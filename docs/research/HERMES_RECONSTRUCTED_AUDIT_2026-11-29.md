@@ -379,3 +379,61 @@ Source-level candidate callsites confirmed in the active archive; no code change
 In the current active Smali baseline, `Character.a(String,int,String)V` is the action-processing method. The `ATTACK` branch starts after actor/dead/destroy checks, and its successful-hit path around 7359-7377 computes missing-HP delta and invokes existing PassiveSchoolXP successful-hit callbacks. Local variables include a target ID (`v0` sourced from the int argument) and the computed hit/damage delta (`v13`), plus `receivedDamage` data when present.
 
 This is a strong candidate for Hermes confirmed-hit observation: resolve target ID to actor/NPC and record only after the success/damage branch, not at attack initiation. Exact target-ID/damage semantics and call flow still need validation by tracing the method's callers and data-flow; do not implement from this candidate alone. Avoid treating misses, blocked/no-damage attacks or unrelated skill branches as confirmed observations.
+
+
+## Ninth audit pass: Java Core / Adapter boundary map
+
+Dependency inspection of the candidate Hermes classes clarifies that the SimCore implementation is not a collection of independent AI classes: much of it is built over `WorldNode54`, state components, `WorldRoots`, `Handles97`, `LevelCore100`, `ActorCore102`, `SkillCore101`, `Presentation107`, and session roots. The port should not transplant the SimCore world/schema machinery into the mod unless a specific feature needs it.
+
+### Recommended Java port layers
+
+**Layer A — rules/data Java (first extraction candidates):**
+- `HermesTuningRules`: configuration defaults/parser/range validation.
+- `EvolutionRules`: catalog validation, sequential variant selection, observation thresholds.
+- `AreaMemoryRules`: rumor aggregation/decay/propagation and alert/doctrine calculations.
+- `MobBalanceBudget`: stateless formulas and cap calculations; mob-tier classification via adapter.
+- `DynamicSpawnRules`: eligibility policy (hostility, boss/miniboss exclusion, conversation/actions/conditions).
+- `MobMemoryRules`: reset/health-fraction helpers over a compact interface; health calculation catches runtime uncertainty and defaults to 1.0. Its reset contract intentionally preserves `leashReturning` and `nextDecisionAt`.
+
+**Layer B — Java state models:**
+- Area/faction memory, rumors, observations, squad knowledge, personal memory, evolution progress, Nemesis profile, adaptation history.
+- Explicitly choose storage: ephemeral per-session/per-NPC identity state versus save-backed stable data. Avoid porting SimCore `WorldNode54` component graph as a requirement.
+- Existing game variables and current mod persistence hooks are the preferred save boundary; establish size/version/CRC and load-failure behavior before coding.
+
+**Layer C — adapter contracts to active EK:**
+1. Actor/NPC adapter: IDs, alive/dead/disabled, faction, position, HP, combat state, target, equipped range/skills, companion identity, stable definition IDs.
+2. World/level adapter: current area ID, clock units, tile size/coordinates, collision/solid/walkable, traps, line-of-fire, path/navigation, spawn list and loaded actor queries.
+3. Event adapter: confirmed hit/damage, death exactly once, aggro, attack intent/action, target loss, AI tick, spawn and construction.
+4. Presentation adapter: localized tactical callouts, sound/voice only if appropriate; rate limits and RU/EN keys.
+5. Persistence adapter: GameVariables read/write, versioning, byte/size limit, reset/restore and post-restore NPC refresh.
+
+### Feature dependency matrix (port boundary, not implementation estimate)
+| Feature | Java Core | Active-game adapter | Hooks | Risk |
+|---|---|---|---|---|
+| Tuning/config | parser + validation | file/legacy load | initialize | Low |
+| Evolution rule engine | trigger counts, eligibility, selection | faction/catalog IDs, RNG, persistence | damage/death/observation + spawn | Medium |
+| Area memory | alert, sightings, rumor, decay, doctrine | area ID, clock, actor/rumor records | damage/death/rest/level | Medium |
+| Mob policy/brain | policy thresholds + decision rules | actor/world/navigation/combat | AI bridge/tick | High |
+| Encounter coordination | group plans, roles, expiry | positions, threat, map geometry | AI tick/aggro/attack | High |
+| Spatial tactics | cover/choke/trap/AoE algorithms | tile/trap/collision/LOS | AI decision | High |
+| Nemesis | style memory/archetype/counter selection | hero combat profile, area graph, faction | hit/death/world events | High |
+| Companion tactics | guard/cover/tandem/callouts | hero/companion state + map | companion AI/AI tick | High |
+| Ecosystem relay | alert/noise/corpse/battle scar logic | level/map/area connectivity | death, level, patrol | High |
+| Adaptation | behavior history & habit inference | combat event classifications | confirmed events + save/load | High |
+
+### Direct transplant caution
+- `Hermes116` is an event/orchestration layer with roughly 68 SimCore dependencies, including state schemas, game cores, roots, handles, actors, levels, skill, presentation, adaptation, evolution and ecosystem. Treat it as a behavior reference; split into event handlers + Java state/rules + adapters.
+- `HermesEncounter` is tied to NPC AI, state/sequence, world, navigation, family/elite registries, skills/projectiles, spatial tactics, squad/nemesis/companion systems. Extract individual decisions, not the class wholesale.
+- `SquadCommander` (~35 SimCore class references), `NemesisTactics` (~24), `CompanionTactics` (~15), `HermesSpatialGrid` (~8) have differing dependency sizes but still reference SimCore state/world/roots. Their algorithms are Java candidates; their existing state/contract plumbing is not.
+- `MobMemory`/`MobWorld` are valuable contract templates, but the active EK adapter must be authored against exact current Smali descriptors/fields. Their source contracts are not proof of active runtime API.
+
+### Recommended implementation order after hook/payload validation
+1. Java foundation: module registration/bootstrap + configuration parser + bounded state registry + diagnostics.
+2. Persistence adapter: save/load/NewGame/reset with explicit schema and safe optional-state failure.
+3. Area/Faction memory rules and confirmed observations.
+4. Evolution progress/rules and narrowly scoped ordinary-spawn replacement.
+5. Mob policy adapter and AI bridge; initially non-suppressing observation/decision logging, then individual actions.
+6. Encounter/squad spatial tactics after world geometry/navigation adapter validation.
+7. Nemesis and companion systems after event/state/persistence foundation.
+
+This is a proposed port sequence, not authorization to start patching. Active field/signature/payload audit and recovered prior patch comparison remain prerequisites.
