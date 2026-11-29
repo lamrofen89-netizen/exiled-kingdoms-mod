@@ -266,3 +266,12 @@ Hermes event model should separately record e assignment, j/downed, recovery sch
 Archive-wide search found only one direct `GameLevelData.i()` call, in the save flow immediately before `Serializer.f()`. That method removes exact state-e NPCs, calls the Fury removal observer, and leaves state-j NPCs in the collection. NPC add path is `GameLevel.a(NPC)` -> `GameLevelData.a(NPC)` append -> `NPC.M0()` initialization. `GameLevelData.k()` is bulk reset/load/new-game collection clear and MessageRouter clear, separate from death.
 
 `GameLevel.a(F)` advances game time and dispatches MessageRouter, then visibly updates MapSprite list, not NPC list. The frame loop then calls mod hooks and other rendering/visibility systems. The actor frame/update loop is still being traced; do not assume exact-e actors are removed immediately or per frame. Candidate death observation and registry removal must remain separate events. No patch/build/runtime test.
+
+
+## Twenty-fourth audit pass: main frame ordering (partial)
+
+Main screen frame `e/a/b/b.a(F)` invokes `GameLevel.a(F)` then `ModHooks.onFrame(F)`. Active gameplay GameLevel prepares cached lists, updates GameConsole, advances GameData game time, dispatches due messages with MessageRouter.c(), then explicitly updates the separate GameLevel.d MapSprite list via MapSprite.a(F), and later updates realTime. MessageRouter dispatches earliest messages while deliveryTime <= current game time, removing each before receiver resolution/delivery.
+
+List preparation copies GameLevelData.npcs into GameLevel.c, appends Player, and separately obtains MapSprite list into GameLevel.d. The explicit MapSprite update loop is d, not NPC snapshot c. Hermes frame hook is after time advance, due-message dispatch, and explicit MapSprite update. NPC actor update/AI cadence/order remains unverified.
+
+GameLevelData.i() exact-e cleanup is in screen initialization/area-transition save path before serializer capture, not proven per-frame. No patch/build/runtime test.
