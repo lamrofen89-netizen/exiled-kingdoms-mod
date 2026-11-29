@@ -477,3 +477,7 @@ The current-source census confirms direct field access to ItemRecord.itemId/inst
 Current baseline inspected: `EK ENB 3.0_src.zip`, SHA-256 `da7c04f0344751c4c542a480e0626dea2e4b0bbfd378c31d30abff0800cc6854`, 5,014 ZIP entries, 4,791 Smali files, CRC PASS. Confirmed regression: HeroEquipmentItemBridge uses post-hoc itemId-only snapshot diff; equal IDs can suppress transaction. Companion equip uses explicit source/destination slot transaction flow.
 
 Prototype `HeroEquip_InstanceId_JavaCore_Prototype_v1.zip`: 30 Java assertions PASS. Java target resolver covers vanilla Hero slot mapping and ring selection; transaction core validates source/destination IID and post-state using existing validated-swap facade contract. Prototype only, no production Smali integration or APK/runtime test; D8 remains rejected. Updated artifact SHA-256: `ee9093ecae5ce27aa6f3f431b626ba221d51c99bef3af74ab3bfdb26ee327934`. See dated audit for details and next integration steps.
+
+
+## Hero Equip InstanceId Smali candidate — 2026-11-29
+Candidate `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1.zip` SHA-256 `4d1b2966ccd7f4976eb2b07667ce9879e89d8b1869ad0109114e72413790559f`. Three Smali files only. Explicit target index captured from vanilla equip branch; Java helper transaction by IID replaces post-hoc itemId diff gate. Python static validation PASS; Java source tests 30 assertions PASS; ZIP CRC PASS. Not assembled or APK-built, not installed/runtime-tested. D8 rejected. See dated audit.
