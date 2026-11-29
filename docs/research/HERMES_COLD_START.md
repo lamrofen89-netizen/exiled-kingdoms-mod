@@ -654,3 +654,8 @@ Area-runtime roots currently keyed by reused GameMap node: HermesEncounter, Squa
 ## Pass 93: ecosystem caches are not area-keyed
 
 HermesEcosystem stores coordinate sector/corner cooldowns, factionScanAt actor-ID timestamps and nextDecayAt; map-node-only current() survives area transition. HermesEcosystemExtended stores 8 battle scars (x/y+expiry only, TTL45), scan/call/ambush timestamps keyed actor IDs, no area ID. On reused GameMap node, coordinate overlap can make patrols investigate old-area scars; sector/corner/faction scans can be suppressed in new area. Conditional on coordinate overlap and transition timing. Test map A scar/scans→map B overlapping coords/reused IDs; reset area roots. No patch/build/game test.
+
+
+## Pass 94: CompanionTactics runtime-ID/reset mismatch
+
+CompanionTactics root is map-node-bound and persists across normal transitions (pass88). VoiceState keyed by integer companionID contains nextCallAt (14), nextGuardArcAt (2.6), lastTag, lastBossPhaseAnnounced, nemesisAnnounced. IDs are area-local/reallocated. Reused IDs can inherit stale cooldowns/announcement flags and suppress/alter callouts/guard arcs; old states accumulate. Reset/key by CurrentLevel area or lifecycle generation. No patch/build/game test.
