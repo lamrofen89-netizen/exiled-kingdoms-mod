@@ -448,3 +448,8 @@ Party.a() marks current active companion destroy, clears activeCompanion, marks 
 ## Pass 53: companion roster object semantics
 
 Party.a(NPC) sets activeCompanion by spawn_id and deduplicates companions roster by spawn_id only. If an entry already exists, incoming NPC is not replaced; Party.n() upkeep/UI update runs. Otherwise the full NPC object is added. SaveGameData serializes roster NPC objects; level load filters saved level duplicate by active spawn_id and relocates/re-ID/reinitializes Party roster object. Same-spawn_id logical instances cannot be represented separately and incoming instance does not refresh roster object. Hermes must not use this roster key as universal identity. No patch/build/game test.
+
+
+## Pass 54: direct NPC constructor inventory
+
+Archive-wide Python scan confirms 4 direct NPC constructors: MonsterSpawn.y() primary marker NPC, MonsterSpawn.y() secondary event child, GameLevelData.m() Party follower reconstruction, SkillActions summon. Map parser StaticNPC uses separate StaticNPC class. Saved NPCs are JSON-deserialized; active companion relocation reuses Party roster object. Lifecycle classes: MARKER_BOUND, EVENT_CHILD, PARTY_RECONSTRUCTED, SUMMON, JSON_RESTORED, ACTIVE_COMPANION_RELOCATED. Avoid global NPC constructor hook; use narrow verified lifecycle hooks. No patch/build/game test.
