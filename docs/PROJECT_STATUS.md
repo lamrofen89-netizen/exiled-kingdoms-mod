@@ -1,3 +1,14 @@
+# CURRENT CHECKPOINT — 2026-11-29: Hero Equip Java-Core migration accepted; next module planned
+
+- **Hero Equip Java-Core: USER-CONFIRMED RUNTIME PASS.** ConstFix3 built with Apktool M and user reports equipment selection/equip swap works in game. Duplicate itemId/different InstanceId regression resolved using explicit source/destination context; vanilla physical equip unchanged.
+- Accepted tested patch: `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1_ConstFix3.zip`, SHA-256 `9fe7c94112c6652ae628f6567c386bc7eda3d73f80ceba12b820841b59086155`.
+- Current inspected source baseline: `EK ENB 3.0_src.zip`, SHA-256 `846828400fb4e9bb4f3bc653c154461b3fd0190747306534142479844e701e49`; 5,016 entries, 4,791 Smali files, CRC PASS.
+- Java Core separately tested: 30 assertions PASS. The integration uses a thin Smali adapter/helper under the existing `smali_classes2` tree. D8 remains rejected; this is a manual Java-Core-to-Smali implementation workflow, not automated conversion.
+- **Next candidate: ItemManagerValidatedSwapCore mutation logic.** Java prototype previously passed 14 assertions. Migrate only the validated swap mutation behind the existing synchronized facade. Preserve facade signatures, lock, owner resolution, logging, existing owner map and exact ItemRecord references. Keep Transfer Core unchanged. Next gate: re-inspect exact baseline and prototype/tests, build a focused integration plan, then prepare a Type B patch after static validation.
+- Audit: `docs/audits/HERO_EQUIP_INSTANCEID_TRANSACTION_CORE_2026-11-29.md` updated with runtime acceptance and migration milestone.
+
+---
+
 # CURRENT CHECKPOINT — 2026-11-28: IMJ4 / migration pipeline decision
 
 - **D8 rejected.** Do not route Java migration through Java→DEX/D8. Accepted direction is Java source with Smali as the integration artifact in the existing Apktool M workflow.
