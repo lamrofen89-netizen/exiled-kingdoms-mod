@@ -782,3 +782,17 @@ Current archive source inspected via Python. No patch/build/runtime test.
 - Separate final-death observation (state e), recoverable down (j), destroy-flag registry removal, save-time exact-e cleanup, render suppression, and reset/unload.
 - The party follower e+RECOVER after 1 unit is not automatically removed by per-frame cleanup unless destroy is set; this makes recovery plausible before save cleanup, but scheduler/recovery execution ordering still requires full trace/test.
 - No patch/build/runtime test.
+
+
+## Twenty-seventh audit pass: NPC destroy-flag origins
+
+Source inspected with Python from active archive; no patch/build/runtime test.
+
+- Direct NPC `destroy=true` writes found: (1) `NPC.F0()` dismiss flow; (2) `GameLevelData.a()` spawn-condition cleanup, where NPC.H0() spawner marker ID matches MonsterSpawn ID and that marker's `v()` reports inactive. `GameLevelData.a()` is called from level/frame initialization path `e/a/b/b.smali`.
+- `NPC.F0()` displays DISMISSED, calls Party follower cleanup, sets destroy=true, and schedules a later dismissal action. Registry removal occurs in GameLevelData.y() destroy cleanup on the next composite-list rebuild, not at state assignment.
+- ScriptedAction has generic tagged-object destruction branches: tagged MapActor objects in GameLevel.e() and StaticNPC entries are marked destroy=true. This may affect NPCs through actor list, but the precise actions/targets should be classified by opcode/dispatch branch before treating as universal NPC removal.
+- `GameLevelData.a()` also marks StaticNPC destroy when its spawnConditions fail. It marks ordinary NPC destroy when linked marker ID is found and `MonsterSpawn.v()` is false; this is marker/condition cleanup, not combat death.
+- `GameLevelData.y()` clears destroy flag before removing NPC from `npcs` list, which prevents stale destroy state from being reused if object references survive elsewhere. Composite map-sprite list is rebuilt every level frame.
+
+### Lifecycle classification
+Combat state e, down state j, dismiss timeout, marker-condition removal, scripted tag destruction, save-time exact-e cleanup, and reset/unload are distinct causes. Hermes should avoid counting destroy-flag removals as kills and should capture cause when available. No runtime validation.
