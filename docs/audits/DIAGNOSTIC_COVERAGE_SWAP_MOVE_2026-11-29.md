@@ -38,3 +38,7 @@ The existing ItemManagerValidatedSwapDiagnostic helper temporarily enables ItemS
 ## User runtime log checklist
 
 For exercised SwapSlot calls, expect IM_SWAP_ADAPTER|BEGIN, CORE_CALL, CORE_RETURN, before/after record snapshots for A/B, and END. MoveSlot has the equivalent IM_MOVE_ADAPTER sequence. A missing BEGIN means the facade was not reached; BEGIN without CORE_CALL indicates an earlier path/guard issue; CORE_CALL without CORE_RETURN indicates an exception/abnormal exit; snapshots expose record movement and identity preservation.
+
+
+## Correction notice
+The original archive delivered with this audit has a VerifyError and must not be installed. HashMap.get results need explicit ItemRecord casts before typed diagnostic calls. Corrected archive and evidence: docs/audits/DIAGNOSTIC_COVERAGE_VERIFYERROR_FIX_2026-11-29.md.
