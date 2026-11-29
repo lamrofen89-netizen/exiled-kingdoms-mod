@@ -1022,3 +1022,11 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - If an NPC recruited from a marker with explicit unique_tag later becomes reconstructed follower, its restored instance may lack unique_tag. Vanilla death path then cannot append that original marker tag to deadNPCs, potentially changing permanent-death suppression. Runtime behavior not tested; source-derived.
 - Hermes should capture original source metadata (stable profile key, explicit marker unique_tag, source class, spawner marker descriptor) before conversion to Party follower and preserve it in its own profile across PARTY_RECONSTRUCTED transitions. Do not rely on vanilla Follower snapshot for complete identity/origin.
 - Source evidence: NPC.z0(), NPCSerializedSpawnData field declarations/constructors, GameLevelData.m(), NPC.E(). Source audit only; no patch/build/in-game test.
+
+
+### 49. Follower snapshot is intentionally partial; reconstruction field audit
+
+- GameLevelData.m() rebuilds Spawn from Rules.Spawn and applies follower snapshot conversation_id, wander_range, name (if non-empty), portrait, and tag. It places NPC at Player coordinates, sets spawnerID=0, player faction, registers/initializes, calls NPC.z0(), then applies missingHP if >0, dismissTime/respawned/summoned/outsider if >0, and lastLevel if >0.
+- NPC.z0() follower snapshot construction uses conversationTag, getName(), portraitIndex, tag; fixed empty values are supplied for other serialized SpawnData fields. NPCSerializedSpawnData has conditions/name_ES/shop fields, but this follower creation path does not preserve marker conditions/shop/faction override, unique_tag or spawnerID. Reconstruction restores player faction and base Rules.Spawn definition, not full marker-derived state.
+- Existing NPC reconciliation by spawn_id+tag removes follower record before constructing a duplicate, but matching does not compare unique_tag, marker descriptor, faction or level.
+- Hermes needs an independent origin/profile snapshot to preserve marker provenance, unique_tag, marker descriptor, and relevant override context across Party conversion/reconstruction. Source audit only; no patch/build/in-game test.
