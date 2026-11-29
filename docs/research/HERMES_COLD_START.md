@@ -361,3 +361,10 @@ Serializer.SaveGame creates SaveGameData containing GameData (Party follower/com
 ## Pass 36: correction on marker IDs and saved-level durability
 
 Bundled LibGDX Json reflection walks class hierarchy and serializes non-static, non-synthetic, non-transient fields after making fields accessible. Thus protected GameObject.uniqueID and GameLevelData.lastID are included in level JSON. Serializer.f() writes full GameLevelData; saved-area load restores the object including allocator and object IDs. Fresh map initialization/reset calls GameLevelData.C() to set lastID=1, and construction allocates IDs in order through GameLevel.d(). Marker IDs are therefore construction-order-dependent across fresh reconstruction/reset, but preserved inside a saved-level snapshot. Correction to earlier broad wording: marker IDs are save-local durable, not globally durable. Hermes can use marker IDs for association while restoring the same saved area snapshot, but persistent profiles need area + stable marker descriptor/unique_tag with collision handling; runtime actor IDs remain separate. Source audit only; no patch/build/game test.
+
+
+## Pass 37: spawn marker fingerprint and mutable fields
+
+Map parser populates marker coordinates, tag, conditions, quest/event location/spawn, explicit unique_tag, faction, name/facing and spawn-table context. Marker unique_tag is separate from tag and copied to NPC only when non-empty; strongest optional persistent hint, collision-check in area. Empty tag is randomized to hex by MonsterSpawn.y() and written back, so not stable across fresh reset. Marker spawn_id mutates for rare/uncommon selection and dynamic quest/event variants; do not use current spawn_id alone as original definition.
+
+Fallback profile fingerprint: area/map ID + coordinates + marker type + original/base/variant spawn descriptor + quest/event context, with collision handling. unique_tag primary when present; tag/name/faction only supporting evidence because mutable/overridden. Source audit only; no patch/build/game test.
