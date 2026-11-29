@@ -195,3 +195,14 @@ Different origins must remain distinct:
 No global NPC constructor hook. Use origin-specific hooks. Death observation should not replace NPC.E(); use guarded event observation at the DEAD-state path. No patch/build/runtime test.
 
 Next: verify map marker ID serialization/stability and actor removal/despawn semantics; trace event secondary identity and death-hook timing.
+
+
+## Seventeenth audit pass: removal and persistent marker IDs
+
+GameLevelData cleanup removes NPCs from its live list when GameObject.destroy is set, clearing the flag first. This is cleanup, not a reliable death signal; dismissal/despawn can also remove actors. Use the DEAD-state event candidate for death and prune runtime actor tables on sampling/level cleanup.
+
+GameLevel.d() increments GameLevelData.lastID; the data constructor initializes it to zero and reset sets it to one. The active archive has no direct lastID serialization reference. Marker/spawner ID is confirmed as a runtime link, but save/load stability is unconfirmed and deterministic reconstruction is only an inference.
+
+Updated identity policy: runtime actor = area/map + uniqueID; runtime marker link = area/map + spawnerID; persistent marker profile = area/map + explicit unique_tag or a stable descriptor (spawn_ID, coordinates, relevant marker properties) with collision handling. Do not treat spawnerID or generated tags as durable without proving stability.
+
+No patch/build/runtime test. Next: trace marker parsing/ID assignment order and distinguish death, dismissal, despawn/removal paths.
