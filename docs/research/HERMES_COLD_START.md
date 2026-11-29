@@ -178,3 +178,20 @@ Remaining: trace frame delta scale, complete AI target variants, hook timing/rea
 - `GameLevel.d()` increments current `GameLevelData.lastID`; counter is level-data scoped and loaded/restored with the area data.
 - Therefore uniqueID is not a global process-wide identity. Use `(area/map ID, uniqueID)` for runtime Hermes actor keys. Persistent personal profiles should use stable spawn/definition identity and explicit respawn/rebind rules, not actor ID alone.
 - GameLevel initialization performs duplicate-ID validation across NPCs and map sprites and can regenerate duplicate IDs. Runtime IDs may therefore be repaired; do not assume immutable without a lifecycle policy.
+
+
+## Sixteenth audit pass: NPC lifecycle and identity (2026-11-29)
+
+Ordinary map spawns are created by MonsterSpawn.y(). The marker's object ID is assigned to NPC spawnerID via NPC.v(int); that method resolves the marker and stores its location as NPC spawnPos. NPC.spawn_id is the Spawn definition ID, not instance-unique. Marker unique_tag is copied when non-empty. Marker tag is copied, but empty marker tags get a random generated hex tag, so don't use that as durable identity.
+
+Ordinary NPC respawn delay is copied into NPC.respawnTime; death schedules the RESPAWN action using spawnerID, and the marker action handler checks conditions before spawning again. Candidate persistent identity: area/map + marker/spawner ID + spawn definition ID, optionally unique_tag. Runtime identity remains area/map + uniqueID. Marker-ID persistence/stability still needs verification.
+
+Different origins must remain distinct:
+- Ordinary marker spawn: MonsterSpawn.y(), spawnerID and respawn path.
+- Event-location secondary NPCs: separate construction inside that spawn method, no shown primary spawnerID assignment.
+- Summons: SkillActions explicitly marks summoned=true.
+- Follower restoration: GameLevelData marks dismiss-time followers respawned=true and summoned=true.
+
+No global NPC constructor hook. Use origin-specific hooks. Death observation should not replace NPC.E(); use guarded event observation at the DEAD-state path. No patch/build/runtime test.
+
+Next: verify map marker ID serialization/stability and actor removal/despawn semantics; trace event secondary identity and death-hook timing.
