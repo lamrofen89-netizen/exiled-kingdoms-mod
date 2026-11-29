@@ -169,3 +169,10 @@ The seven user-defined gameplay checks were mapped to actual facade paths. Tests
 V2 adds explicit facade bypass markers: `RECORD_CREATE_REPLACE_CORE_BYPASS_EMPTY_ITEM`, `RECORD_CREATE_REPLACE_CORE_BYPASS_SKIP_IDENTITY_CLEAR`, `RECORD_CREATE_REPLACE_CORE_BYPASS_OWNER_MAP_READONLY`; plus `RECORD_CREATE_REPLACE_CORE_OWNER_MAP_CREATE` for test 7B. Bypass markers confirm observation by the facade, not execution of the new core. The create marker is followed by core BEGIN/RETURN in the create-path.
 
 Patch: `ItemManager_RecordCreateReplace_JavaCore_TypeB_v2_DiagnosticCoverage.zip`, SHA-256 `267c167ac331fd4e1bee6f35a57ad78d43b95477e90d379c8a10afee72ca3a0f`. Static validation: 52 methods, register/branch validation PASS, zero errors; ZIP CRC PASS. Smali assembly, APK build, installation and runtime are NOT performed. Enable both `ItemStatusDebugLog.enabled` and `verboseEnabled` to see boundary/guard markers.
+
+
+### Startup crash chain audit — 2026-11-29
+
+Crash log identified a non-Loot entry (`com.badlogic.gdx.utils.r`) in `GameLevelData.loots`, causing a cast in GroundLootBridge.bindLevel. Audited downstream consumers: GameLevelData typed Loot loops and GroundLootPersistence.restoreFromLevel also cast the collection, so an isolated bridge guard would defer the crash. Combined hotfix sanitizes the collection in bindLevel before subsequent typed consumers, preserves valid Loot bind/seed behavior, removes invalid elements via iterator, and emits a class/index diagnostic.
+
+Patch: `ItemManager_IMJ5_v2_GroundLoot_LoadGuard_Combined_Hotfix.zip`; SHA-256 `f6488299912380feeb9f4cfa51f142831b8f0b6cda8849e3a379f41bb4c8fb97`. Static validation PASS; no assembler/APK/runtime testing. Root cause of unexpected serialized class remains open.
