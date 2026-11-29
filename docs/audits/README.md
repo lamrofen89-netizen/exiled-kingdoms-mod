@@ -67,3 +67,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 
 
 - [Diagnostic VerifyError correction — 2026-11-29](DIAGNOSTIC_COVERAGE_VERIFYERROR_FIX_2026-11-29.md) — fixes missing ItemRecord casts in the diagnostic facades; original diagnostic ZIP must not be used.
+
+- [ItemManager Record Create/Replace seam audit — 2026-11-29](ITEMMANAGER_RECORD_CREATE_REPLACE_SEAM_2026-11-29.md) — targeted mutation census; selects the central getRecord create/replace operation as the next design seam. Implementation not started.
