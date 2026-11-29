@@ -220,3 +220,11 @@ Confirmed construction/registration and allocator source; unresolved parser orde
 MapActor.a(ActorState) writes state first, calls virtual W(), then invokes the existing PassiveSchoolXP death observer when the requested state is DEAD and the object is an NPC. This confirms a narrow observational hook after the state write and W(), before the setter returns.
 
 Hermes must not replace this setter/W(). Deduplicate death observations by area + uniqueID and lifecycle generation; repeated DEAD assignment may produce duplicate callbacks. Re-arm only on a confirmed transition out of DEAD if actor reuse/revival exists (still untraced). Only NPCs should enter Hermes death events. Snapshot primitive fields; no tactical processing or collection mutation inside the state setter. No patch/build/runtime test.
+
+## Twentieth audit pass: spawn gates and lifecycle distinctions
+
+MonsterSpawn action handler handles SPAWN and RESPAWN. Both check Party spawn/unique-tag suppression and marker spawn conditions. RESPAWN sets marker markRespawn=true before calling y(). y() checks day/night cycle and may return without creating an actor. Quest/event branches and rare/uncommon selection can alter the final spawn definition; capture the final selected spawn_id, not merely the marker's initial value. The routine also has a party NPC reuse/relocation branch, which must be treated separately from a fresh ordinary spawn. Ordinary NPC construction assigns spawnerID; unique_tag copies only when nonempty; respawned is set from markRespawn.
+
+GameLevelData.a() condition-checks marker/NPC links and marks NPC destroy when its matching marker becomes inactive. GameLevelData.i() removes DEAD-state NPCs from the live list. GameLevelData.k() bulk-clears level collections during reset/unload and resets existing mod hooks. These are distinct lifecycle paths, not equivalent death events.
+
+Hermes lifecycle taxonomy: death, condition/marker removal, reset/unload, party-NPC reuse/relocation, summon/follower restore, and ordinary respawn must be separate. Hook spawn decision after eligibility gates and final definition selection, before NPC assembly; special party-NPC reuse needs separate policy. No patch/build/runtime test.
