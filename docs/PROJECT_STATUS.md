@@ -2,7 +2,7 @@
 
 - **Hero Equip Java-Core: USER-CONFIRMED RUNTIME PASS.** ConstFix3 built with Apktool M and user reports equipment selection/equip swap works in game. Duplicate itemId/different InstanceId regression resolved using explicit source/destination context; vanilla physical equip unchanged.
 - Accepted tested patch: `HeroEquip_InstanceId_JavaCore_Smali_Candidate_v1_ConstFix3.zip`, SHA-256 `9fe7c94112c6652ae628f6567c386bc7eda3d73f80ceba12b820841b59086155`.
-- Current inspected source baseline: `EK ENB 3.0_src.zip`, SHA-256 `846828400fb4e9bb4f3bc653c154461b3fd0190747306534142479844e701e49`; 5,016 entries, 4,791 Smali files, CRC PASS.
+- Current inspected source baseline: `EK ENB 3.0_src.zip`, SHA-256 `846828400fb4e9bb4f3bc653c154461b3fd0190747306534142479844e701e49`; 5,016 entries, 4,793 Smali files, CRC PASS.
 - Java Core separately tested: 30 assertions PASS. The integration uses a thin Smali adapter/helper under the existing `smali_classes2` tree. D8 remains rejected; this is a manual Java-Core-to-Smali implementation workflow, not automated conversion.
 - **Next candidate: ItemManagerValidatedSwapCore mutation logic.** Java prototype previously passed 14 assertions. Migrate only the validated swap mutation behind the existing synchronized facade. Preserve facade signatures, lock, owner resolution, logging, existing owner map and exact ItemRecord references. Keep Transfer Core unchanged. Next gate: re-inspect exact baseline and prototype/tests, build a focused integration plan, then prepare a Type B patch after static validation.
 - Audit: `docs/audits/HERO_EQUIP_INSTANCEID_TRANSACTION_CORE_2026-11-29.md` updated with runtime acceptance and migration milestone.
@@ -485,7 +485,7 @@ The current-source census confirms direct field access to ItemRecord.itemId/inst
 
 ## Hero Equip InstanceId transaction prototype — 2026-11-29
 
-Current baseline inspected: `EK ENB 3.0_src.zip`, SHA-256 `da7c04f0344751c4c542a480e0626dea2e4b0bbfd378c31d30abff0800cc6854`, 5,014 ZIP entries, 4,791 Smali files, CRC PASS. Confirmed regression: HeroEquipmentItemBridge uses post-hoc itemId-only snapshot diff; equal IDs can suppress transaction. Companion equip uses explicit source/destination slot transaction flow.
+Current baseline inspected: `EK ENB 3.0_src.zip`, SHA-256 `da7c04f0344751c4c542a480e0626dea2e4b0bbfd378c31d30abff0800cc6854`, 5,014 ZIP entries, 4,793 Smali files, CRC PASS. Confirmed regression: HeroEquipmentItemBridge uses post-hoc itemId-only snapshot diff; equal IDs can suppress transaction. Companion equip uses explicit source/destination slot transaction flow.
 
 Prototype `HeroEquip_InstanceId_JavaCore_Prototype_v1.zip`: 30 Java assertions PASS. Java target resolver covers vanilla Hero slot mapping and ring selection; transaction core validates source/destination IID and post-state using existing validated-swap facade contract. Prototype only, no production Smali integration or APK/runtime test; D8 remains rejected. Updated artifact SHA-256: `ee9093ecae5ce27aa6f3f431b626ba221d51c99bef3af74ab3bfdb26ee327934`. See dated audit for details and next integration steps.
 
