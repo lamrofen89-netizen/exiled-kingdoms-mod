@@ -962,3 +962,12 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - On a fresh map/reset, an originally empty marker can generate a different random tag than a follower snapshot from an earlier instance. If a marker NPC is activated before/after follower restoration with that new tag, the Party suppression/matching checks may fail to recognize the same logical NPC and duplicate instances are possible.
 - Exact initial marker activation order relative to follower restore is not yet proven for fresh map/reset. Treat as a high-priority synthetic/runtime test case, not a confirmed vanilla bug. Test: recruited NPC from empty-tag marker; transition; force area saved-state reset/fresh reconstruction; verify count and tags before/after follower restore and spawn activation.
 - Source evidence: MonsterSpawn.y() random-tag write, MonsterSpawn SPAWN action Party spawn_id+tag check, GameLevelData.m() existing-NPC match, Party follower snapshot tag. Source audit only; no patch/build/game test.
+
+
+### 42. spawnerID provenance and marker-bound versus independent NPCs
+
+- NPC.H0() reads spawnerID; NPC.v(int) writes it. Positive spawnerID resolves a MapObject by ID and copies its coordinates into NPC.spawnPos; zero/nonpositive spawnerID copies NPC's own coordinates to spawnPos.
+- Ordinary MonsterSpawn.y() assigns marker uniqueID through NPC.v(markerID), establishing marker-bound origin. Follower reconstruction explicitly calls NPC.v(0), so restored follower has no ordinary marker link. Active companion relocation also calls v(0). Summons/event children are separate construction paths and observed default/no ordinary marker link.
+- spawnerID is a private non-transient field and is included by bundled Json reflection. Saved NPC/marker IDs and their link are retained inside the same level snapshot; fresh map/reset creates new marker IDs and fresh marker-bound NPC links.
+- Lifecycle/source classification: MARKER_BOUND (positive spawnerID) vs PARTY_RECONSTRUCTED / SUMMON / EVENT_CHILD / INDEPENDENT (zero/no marker link). Do not infer profile identity solely from spawnerID; it is a saved-level association and can be area-local.
+- Source evidence: NPC.H0()/v(I), MonsterSpawn.y(), GameLevelData.m() follower restore, GameScreen companion relocation, JSON reflection. Source audit only; no patch/build/in-game test.
