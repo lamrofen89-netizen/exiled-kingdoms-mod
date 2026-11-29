@@ -812,3 +812,17 @@ Source inspected from active archive using Python. No patch/build/runtime test.
 
 ### Hermes event categories
 Kill/death state e; down/recover j; dismiss; scripted tag NPCDespawn; marker-condition removal; save-time dead cleanup; reset/unload; ordinary respawn; party relocation/reuse; summons/follower restoration. Do not collapse these into a generic actor-removal event or award kill/evolution credit for scripted/condition removal.
+
+
+## Twenty-ninth audit pass: direct despawn and dismiss behavior
+
+Source inspected from current archive with Python; no patch/build/runtime test.
+
+- `NPC.F0()` direct dismiss method emits DISMISSED feedback, invokes Party follower cleanup, sets `destroy=true`, and queues a later dismissal action after 1.4 game-time units. This is a dismissal/party-management event, not combat death. The registry destroy cleanup may occur on next `GameLevelData.y()` composite list rebuild.
+- `ScriptedAction.NPCDespawn` is confirmed by enum ordinal 25/switch branch: exact trimmed tag match over `GameLevel.e()` MapActor list and `GameLevel.k()` StaticNPC list, marking matching entries destroy=true. The branch also resets `Player.numActivables`. It can remove NPCs without death, and matches potentially multiple objects sharing the tag.
+- `Detect` action branch (ordinal 58) calls `MapSprite.y()` on matching tagged actor/static entries; this does not set destroy. Avoid conflating with NPCDespawn.
+- `NPCTryToDespawn` ordinal 59 was not semantically reconciled with its switch branch during this pass; branch behavior appears UI/shop related. Treat its source label as unresolved until mapping audit, do not use as lifecycle evidence.
+- NPC destroy=true writes elsewhere are limited to dismiss and marker-condition cleanup in confirmed NPC paths; GameLevelData.y() removes destroy flagged NPCs, resetting the flag before registry removal. Save cleanup `GameLevelData.i()` directly removes exact-e actors separately.
+
+### Hermes event design
+Capture a cause-specific removal event before destroy cleanup: dismiss; scripted tag despawn; marker/condition cleanup; plus bulk reset/unload. Death/e and down/j are state observations, not removal causes. Do not grant kill/evolution/nemesis credit for any scripted or condition removal. No runtime validation.
