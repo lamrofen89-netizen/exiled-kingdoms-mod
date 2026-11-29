@@ -423,3 +423,8 @@ GameData constructor initializes deadNPCs. Singleton reset/new game creates a fr
 ## Pass 48: follower snapshot loses marker unique_tag
 
 NPC.z0() builds follower spawn data from conversationTag/name/portrait/tag and other fields, but NPCSerializedSpawnData contains no unique_tag or spawnerID. Follower reconstruction uses this snapshot and explicitly sets spawnerID=0; original marker unique_tag/provenance are not restored. A recruited marker NPC with explicit unique_tag may therefore reconstruct without that tag, potentially changing vanilla permanent-death flag behavior if it dies after reconstruction (source hypothesis, not runtime-tested). Hermes should preserve origin metadata in its own profile before Party conversion and rebind separately. No patch/build/game test.
+
+
+## Pass 49: follower snapshot field audit
+
+GameLevelData.m() reconstructs Spawn from Rules.Spawn, applies follower conversation_id, wander_range, optional name, portrait and tag, then places NPC near Player, sets spawnerID=0, player faction, registers/initializes, calls NPC.z0(), applies missingHP if >0, dismiss/temporary flags if dismissTime>0, and lastLevel if >0. NPC.z0() follower snapshot uses conversationTag/name/portrait/tag with fixed empty values for other data fields. Marker conditions/shop/faction overrides, unique_tag, spawnerID and original marker origin are not preserved in follower snapshot. Existing NPC reconciliation is spawn_id+tag only. Hermes should retain its own provenance/profile snapshot across Party conversion. No patch/build/game test.
