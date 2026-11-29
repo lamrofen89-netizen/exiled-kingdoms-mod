@@ -774,3 +774,8 @@ WorldEntryRules50.initialize calls resetIntro, resetCompanion, resetPack, resetG
 ## Pass 100: PropThrottle squad cooldown cross-area
 
 Hermes116.PropThrottle is a separate WorldRoots root: weak npcAt by actor node, squadAt by unqualified groupKey, factionAt by `faction@areaId`. Level entry clears core SquadKnowledge dictionary but not PropThrottle. Same groupKey reused in another area can suppress squadTick/updateFromSquad for up to 2 game-time units; game-time remains continuous. Faction cooldown is area-qualified and NPC throttle weak node-keyed, so only squadAt has this issue. Test propagate group A→transition→same key B within 2; qualify key with area or clear at area entry. No patch/build/game test.
+
+
+## Pass 101: Encounter Mind pruning window and identity safety
+
+Frame114.updateActors calls MobSkillCombat.tick then HermesEncounter.maintain every frame. maintain prunes at 3 game-time cadence; removes dead/disabled or actor whose current `characterNode(uniqueID)` is not the exact same WorldNode. Map-node reuse keeps Encounter root after transition, so old node keys can remain until prune (bounded strong-reference retention). Exact node identity prevents new actor from inheriting Mind merely through reused ID. If area-cache restore returns exact actor node, its Mind may persist and needs design/test. No patch/build/game test.
