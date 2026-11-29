@@ -368,3 +368,8 @@ Bundled LibGDX Json reflection walks class hierarchy and serializes non-static, 
 Map parser populates marker coordinates, tag, conditions, quest/event location/spawn, explicit unique_tag, faction, name/facing and spawn-table context. Marker unique_tag is separate from tag and copied to NPC only when non-empty; strongest optional persistent hint, collision-check in area. Empty tag is randomized to hex by MonsterSpawn.y() and written back, so not stable across fresh reset. Marker spawn_id mutates for rare/uncommon selection and dynamic quest/event variants; do not use current spawn_id alone as original definition.
 
 Fallback profile fingerprint: area/map ID + coordinates + marker type + original/base/variant spawn descriptor + quest/event context, with collision handling. unique_tag primary when present; tag/name/faction only supporting evidence because mutable/overridden. Source audit only; no patch/build/game test.
+
+
+## Pass 38: load reconciliation removals are not deaths
+
+GameLevelData.a(savedData) installs saved level data then filters NPCs. In normal load mode it removes records matching Party followers by spawn_id+tag OR NPC.I0() (AI instanceof CompanionAI). In Serializer loading mode, active companion saved duplicate is removed by spawn_id, then current Party companion is re-IDed/rebound and initialized. These are Party restoration/reconciliation filters, not death/despawn. Hermes needs a PARTY_RESTORATION/SAVED_LEVEL_RECONCILIATION lifecycle class and must not infer death from saved NPC absence until Party reconstruction is accounted for. Source audit only; no patch/build/game test.
