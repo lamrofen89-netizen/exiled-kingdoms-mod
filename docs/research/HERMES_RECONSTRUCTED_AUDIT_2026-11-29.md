@@ -437,3 +437,16 @@ Dependency inspection of the candidate Hermes classes clarifies that the SimCore
 7. Nemesis and companion systems after event/state/persistence foundation.
 
 This is a proposed port sequence, not authorization to start patching. Active field/signature/payload audit and recovered prior patch comparison remain prerequisites.
+
+
+## Tenth audit pass: active game object API surface (descriptor inventory)
+
+The current active archive confirms adapter access points at class/signature level:
+- `GameData` has a static singleton getter `O()Lnet/fdgames/GameWorld/GameData;`, a static setter `a(GameData)V`, public `CurrentLevel`, `currentMapName`, `gameVariables`, `player`, `party`, and public `realTime`; its `gameTime` field is private.
+- `GameLevel` exposes static actor lookup `a(I)Character`, map-actor lookup `b(I)MapActor`, NPC lookup `b(String)NPC`, player getter `h()Player`, and several ArrayList accessors. Obfuscated accessor semantics must be traced before use.
+- `MapActor` exposes state getter `J()ActorState`, coordinate getter `G()Coords`, public facing, state-relative time, speed and destination fields, plus abstract `W()`.
+- `Character` has public `sheet`, `receivedDamage`, `lastTargetHit_id`, `SkillUseData_consecutive_hits`, and multiple action/damage methods; many semantic accessors remain obfuscated and must be resolved from callsites.
+- `NPC` has public `ai_type`, `attackStrategy`, `detectedEnemyID`, `spawn_id`, `summoned`, `unique_tag`, `wait`, bag, companion quickbar indices and other fields. AI object is private. `NPC(Spawn)` exists but is not a universal spawn hook.
+- `PatrollerAI` exposes only constructor and obfuscated update/state-transition methods in this descriptor inventory; `MobBrain` bridge methods have explicit descriptors for aggro/attack/combat/idle/target loss.
+
+This is a descriptor inventory only. Do not map obfuscated method names to semantics without tracing their bodies and callsites. It supports adapter design (GameData/Level/Actor/NPC) but not yet an implementation-ready adapter. Next pass: trace ID, position, HP, faction, target, game-clock and actor-collection semantics from active bytecode, and verify which calls are safe in hooks.
