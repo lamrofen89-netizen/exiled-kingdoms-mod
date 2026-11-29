@@ -684,3 +684,8 @@ Seven SimCore roots store GameMap node and reset only on node identity: HermesEn
 ## Pass 99: full save-load misses several area runtime root resets
 
 SaveLoad117.hermesReset resets HermesEncounter, area/faction/squad memory, Tactics packs, PlayerPatterns and DynamicSpawn/HermesSession, but omits reset() for SquadCommander, CompanionTactics, HermesEcosystem, HermesEcosystemExtended, MutationEngine, SummonTactics. SessionStatics80 also omits them. SimulationPersistenceRules.load restores kernel clock but doesn't clear WorldRoots. GameMap.clearInstance isn't called on full load (new game/dispose only), so same map node can keep omitted roots across load. Risk: stale orders/corpse IDs/callout flags/scars/scan cooldowns/mutation pack/summon cooldown. New game clears GameMap singleton. Test populate session A→load save B in same process; reset all area-runtime roots. No patch/build/game test.
+
+
+## Pass 100: correction to pass 99, full-load reset cascade is complete
+
+Pass99 was a false positive. SaveLoad117.hermesReset calls HermesEncounter.reset(); this method cascades reset to SquadCommander, CompanionTactics, SummonTactics, MutationEngine, BossPhaseRules, NemesisTactics.resetLive, HermesEcosystem and HermesEcosystemExtended. Thus full-load runtime roots are reset. Confirmed unresolved boundary is ordinary area transition, where GameMap node reused and reset cascade is not called. No patch/build/game test.
