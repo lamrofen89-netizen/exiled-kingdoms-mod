@@ -438,3 +438,8 @@ Party.a(spawn_id, spawnData) deduplicates by spawn_id + tag + name and returns w
 ## Pass 51: follower removal and dismiss paths
 
 NPC.O0() restores AI/faction from Rules.Spawn and calls Party removal by spawn_id+tag+name (clears activeCompanion on spawn_id match or removes follower record). NPC.F0() shows DISMISSED, calls Party.b(), marks destroy and schedules cleanup. Party.b() removes only follower snapshots whose tag contains "summon" and dismisses matching live NPCs by tag. Party.a(tag) is a separate tag-only follower-record removal. Keep STOP_FOLLOWING/PARTY_DISBANDED, TEMP_SUMMON_DISMISSED, SCRIPTED_TAG_REMOVAL and DESTROY_CLEANUP separate from death. No patch/build/game test.
+
+
+## Pass 52: DisbandAll membership vs roster
+
+Party.a() marks current active companion destroy, clears activeCompanion, marks current live NPCs with P() true destroy, and clears Party.followers. It does NOT clear Party.companions roster. Therefore DisbandAll removes current membership/follower records/live actors but leaves registered companion roster. Hermes must separate profile, roster, active designation, follower snapshot and live actor; disband is not death/profile deletion. No patch/build/game test.
