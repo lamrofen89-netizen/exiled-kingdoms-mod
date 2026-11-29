@@ -125,3 +125,36 @@ Implementation design must be checked against current helper conventions and ver
 - Synthetic tests: not run.
 - APK build, install, runtime: not performed.
 
+
+
+## Candidate implementation prepared — Type B v1
+
+Candidate ZIP: `ItemManager_RecordCreateReplace_JavaCore_TypeB_v1.zip`
+- SHA-256: `78b02157e94653bf876fcbffbe806c5b49d08be0a3d8021b9eeeb70ae571e43a`
+- Contains exactly two Smali files and README; ZIP integrity PASS.
+- Changed facade: `smali/net/fdgames/mod/ItemStatusManager.smali` (only private `getRecord` body changed).
+- New helper: `smali_classes2/net/fdgames/mod/ItemManagerRecordCreateReplaceCore.smali`.
+
+### Core contract implemented in candidate
+
+- `resolveOrCreate(HashMap,Integer,int,boolean)` is mutation-only and receives the already-resolved slot map/key.
+- Matching itemId returns the exact existing ItemRecord reference; no counter mutation.
+- Missing/mismatch in read-only mode returns null; leaves map and counter unchanged.
+- Create mode creates a new ItemRecord with the shared `ItemStatusManager.nextInstanceId`, increments that same counter, then inserts/replaces the slot binding.
+- No duplicate map, counter, DTO or owner registry is introduced.
+- Facade retains eligibility, owner resolution, owner-map creation policy, mismatch diagnostic, synchronization/public descriptors and `CREATE` event.
+- Production-path diagnostic coverage is inserted around the helper call: `RECORD_CREATE_REPLACE_CORE_BEGIN/RETURN`, before/after record snapshots. This coverage uses the existing ItemStatusDebugLog switches.
+
+### Validation performed
+
+- Python static checks: 52 methods scanned across changed facade/helper; register bounds, p-register bounds, branch labels, invoke word counts and method balance: PASS, 0 errors.
+- Exact helper invocation descriptor, logger descriptors, shared counter field and ItemRecord constructor/field descriptors checked against baseline: PASS.
+- Java semantic models: 26 helper-level + 27 facade semantic checks = **53 checks PASS**.
+- Smali assembler/Apktool M build: unavailable/not performed.
+- APK install/runtime: not performed.
+
+### Runtime acceptance gate
+
+Test only new create/replace scenarios. Do not repeat accepted MoveSlot, SwapSlot or Hero Equip tests. Enable existing ItemStatusDebugLog for targeted evidence and verify actual production-path BEGIN/RETURN plus before/after snapshots for: eligible empty-slot create; matching read/reuse; stale mismatch read (must not replace); stale mismatch create (must replace); identity-ineligible clear-on-read; non-positive itemId no-clear; owner-map read-only versus create policy. The full scenario list is in the patch README.
+
+**Disposition:** candidate is statically validated and synthetic-tested, but not assembled, APK-built, installed or runtime accepted. User build/runtime gate remains open.
