@@ -482,3 +482,8 @@ Renderer grid assigns MapSprite.visibleToPlayer and draws StaticNPC via a(Batch)
 ## Pass 59: StaticNPC profile identity metadata gap
 
 Map parser reads StaticNPC unique_tag and checks GameData.deadNPCs before construction, but unique_tag is not passed to StaticNPC constructor or stored on instance. Constructed object stores coordinates, region/sprite, facing, conversationTag, portrait/gender/name, shop, script tag, ConditionsSet. Instance hook cannot recover unique_tag without parser-boundary capture/map descriptor. Profile identity: area + explicit unique_tag when available with collision checks; fallback descriptor coordinates+region/sprite/facing+conversation+script tag+name+portrait/gender. Runtime uniqueID is area-local only. Map assets unavailable to check uniqueness. No patch/build/game test.
+
+
+## Pass 60: StaticNPC condition evaluation cadence
+
+Parser evaluates conditions before creating StaticNPC. Saved-area restore invokes GameLevelData.a(), which reevaluates each saved StaticNPC.spawnConditions and destroy-marks false results; only one caller found in GameScreen saved-area restore. StaticNPC frame update is empty and no other condition evaluation references found. Conditions therefore are not continuously reevaluated during active area from observed source. Distinguish CONDITION_FALSE_AT_PARSE, CONDITION_FALSE_ON_SAVED_RESTORE, SCRIPT_REMOVED and AREA_RESET; Hermes should not continuously reevaluate/mutate vanilla presence. Cleanup deferred via composite-list rebuild. No patch/build/game test.
