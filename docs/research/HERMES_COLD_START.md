@@ -443,3 +443,8 @@ NPC.O0() restores AI/faction from Rules.Spawn and calls Party removal by spawn_i
 ## Pass 52: DisbandAll membership vs roster
 
 Party.a() marks current active companion destroy, clears activeCompanion, marks current live NPCs with P() true destroy, and clears Party.followers. It does NOT clear Party.companions roster. Therefore DisbandAll removes current membership/follower records/live actors but leaves registered companion roster. Hermes must separate profile, roster, active designation, follower snapshot and live actor; disband is not death/profile deletion. No patch/build/game test.
+
+
+## Pass 53: companion roster object semantics
+
+Party.a(NPC) sets activeCompanion by spawn_id and deduplicates companions roster by spawn_id only. If an entry already exists, incoming NPC is not replaced; Party.n() upkeep/UI update runs. Otherwise the full NPC object is added. SaveGameData serializes roster NPC objects; level load filters saved level duplicate by active spawn_id and relocates/re-ID/reinitializes Party roster object. Same-spawn_id logical instances cannot be represented separately and incoming instance does not refresh roster object. Hermes must not use this roster key as universal identity. No patch/build/game test.
