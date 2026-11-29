@@ -1125,3 +1125,12 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - `GameLevelData.k()` bulk-clears staticNPCs during level-data reset/unload. JSON reflection includes the list in saved level data. StaticNPC runtime uniqueID is allocated by GameObject constructor from current GameLevel ID allocator; area-local only and not persistent profile identity.
 - Hermes should not apply mobile NPC tactics/evolution/HP/death recovery to StaticNPC. If tracking static residents, use separate profile/lifecycle class (conditional presence, permanent-death suppression gate, script removal, area reset) and a separate identity descriptor from mobile Spawn profiles.
 - Source evidence: StaticNPC.smali, GameObject/MapObject/MapSprite constructors and lifecycle, map parser StaticNPC branch, GameLevelData.a()/y()/k(), ScriptedAction NPCDespawn. Source audit only; no patch/build/game test.
+
+
+### 58. StaticNPC visibility and interaction are renderer/activable-list state, not AI updates
+
+- Map rendering spatial grid places MapSprite objects and resets/sets `visibleToPlayer`; StaticNPC is included in the activable UI list only when visibleToPlayer=true. Renderer calls StaticNPC.a(Batch) to draw its static region sprite; no actor tick or AI update is involved.
+- StaticNPC.z() returns 18. The interaction/activable scan compares runtime uniqueID against the current selected/excluded ID and applies axis-wise absolute coordinate checks using `z()+2` (20 units) for X and Y. This is a square threshold, not a documented Euclidean radius. StaticNPCs remain display/interaction objects; visibility and nearby activation do not imply NPC AI or combat participation.
+- Dialogue UI resolves matching StaticNPC by script tag, uses its runtime object ID, name, portrait, and cached Coords to build the interaction panel. Runtime ID is a UI target handle only; it is area-local and may be reallocated after reconstruction.
+- Hermes should not treat renderer visibility or activation-list inclusion as observation of tactical combat behavior. If desired, StaticNPC resident-memory module can observe interaction/dialogue events separately from mobile NPC AI.
+- Source evidence: e/a/c/a spatial grid/visibility assignment and drawing, e/a/a/a activable list, e/a/c/b interaction scan, e/a/d/p dialogue panel setup, StaticNPC.z(). Source audit only; no patch/build/game test.
