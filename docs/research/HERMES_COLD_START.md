@@ -487,3 +487,8 @@ Map parser reads StaticNPC unique_tag and checks GameData.deadNPCs before constr
 ## Pass 60: StaticNPC condition evaluation cadence
 
 Parser evaluates conditions before creating StaticNPC. Saved-area restore invokes GameLevelData.a(), which reevaluates each saved StaticNPC.spawnConditions and destroy-marks false results; only one caller found in GameScreen saved-area restore. StaticNPC frame update is empty and no other condition evaluation references found. Conditions therefore are not continuously reevaluated during active area from observed source. Distinguish CONDITION_FALSE_AT_PARSE, CONDITION_FALSE_ON_SAVED_RESTORE, SCRIPT_REMOVED and AREA_RESET; Hermes should not continuously reevaluate/mutate vanilla presence. Cleanup deferred via composite-list rebuild. No patch/build/game test.
+
+
+## Pass 61: possible StaticNPC unique_tag suppression gap on saved-area restore (hypothesis)
+
+Fresh map parser checks StaticNPC unique_tag against GameData.deadNPCs before construction. Saved-area restore GameLevelData.a(savedData) rechecks only ConditionsSet; instance does not retain unique_tag. If tag becomes dead after area snapshot, saved restore may retain StaticNPC while fresh parse would suppress it, provided Conditions still pass. Map data and scenario not available; unconfirmed. Required test: save resident area, add tag to deadNPCs, restore area and compare fresh parse/restore. No patch/build/game test.
