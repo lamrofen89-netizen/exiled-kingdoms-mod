@@ -689,3 +689,8 @@ SaveLoad117.hermesReset resets HermesEncounter, area/faction/squad memory, Tacti
 ## Pass 100: correction to pass 99, full-load reset cascade is complete
 
 Pass99 was a false positive. SaveLoad117.hermesReset calls HermesEncounter.reset(); this method cascades reset to SquadCommander, CompanionTactics, SummonTactics, MutationEngine, BossPhaseRules, NemesisTactics.resetLive, HermesEcosystem and HermesEcosystemExtended. Thus full-load runtime roots are reset. Confirmed unresolved boundary is ordinary area transition, where GameMap node reused and reset cascade is not called. No patch/build/game test.
+
+
+## Pass 101: area transition reset implementation surface
+
+HermesEncounter.reset() cascade clears HermesEncounter, SquadCommander, CompanionTactics, SummonTactics, MutationEngine, BossPhaseRules, Nemesis live, HermesEcosystem and Extended. Reuse it from onLevelLoaded after CurrentLevel set (pre-cache restore) for every area/load generation. It preserves Area/Faction/Evolution/PlayerPatterns/HermesAdaptation. Do not clear SquadKnowledge globally; fix area/generation-qualified group identity. Actor binding/refresh requires post-restore callback after GameLevelData.a/m/p. No patch/build/game test.
