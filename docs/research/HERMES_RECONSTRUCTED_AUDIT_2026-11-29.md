@@ -1134,3 +1134,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Dialogue UI resolves matching StaticNPC by script tag, uses its runtime object ID, name, portrait, and cached Coords to build the interaction panel. Runtime ID is a UI target handle only; it is area-local and may be reallocated after reconstruction.
 - Hermes should not treat renderer visibility or activation-list inclusion as observation of tactical combat behavior. If desired, StaticNPC resident-memory module can observe interaction/dialogue events separately from mobile NPC AI.
 - Source evidence: e/a/c/a spatial grid/visibility assignment and drawing, e/a/a/a activable list, e/a/c/b interaction scan, e/a/d/p dialogue panel setup, StaticNPC.z(). Source audit only; no patch/build/game test.
+
+
+### 59. StaticNPC identity metadata is split between parser gate and constructed object
+
+- Map object parser reads `unique_tag` for StaticNPC objects and checks GameData.deadNPCs suppression before construction. That value is not passed into StaticNPC constructor and is not stored on the constructed object. Constructor stores map coordinates, region/sprite descriptor, facing, conversationTag, portrait/gender/name, shop, script tag, and ConditionsSet.
+- Therefore an instance-level observation hook cannot recover its persistent-death unique_tag from StaticNPC object fields. If Hermes wants resident profiles keyed by this stronger map-data hint, metadata must be captured at parser boundary (before/around constructor) or reconstructed from map object descriptor; do not invent a getter.
+- Identity candidate policy for StaticNPC profiles: area/map identity + explicit parser unique_tag when available (collision-check and keep distinct from vanilla deadNPCs), otherwise map coords + region/sprite/facing + conversationTag + script tag + name + portrait/gender. Shop/conditions are mutable contextual fields, not sole identity. Runtime GameObject.uniqueID is area-local binding only.
+- Map assets are absent, so actual tag uniqueness/collision rates cannot be measured. Source audit only; no patch/build/game test.
