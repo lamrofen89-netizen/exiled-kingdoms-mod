@@ -8,6 +8,7 @@
 - Static risk: null/unknown-version ItemManager persistence restore does not clear existing records or reset nextInstanceId, so stale state can survive loading a save without compatible sidecar data in the same process. Candidate `ItemManager_LegacyRestore_Reset_v1.zip` prepared (one Smali file + README); ZIP integrity PASS. No assembler/APK/runtime validation.
 - Audit: `docs/audits/ITEMMANAGER_RESTORE_FALLBACK_AND_IMJ5_REVIEW_2026-11-30.md`.
 - - Follow-up static audit (2026-11-30): OwnerRegistry bind/unbind/clear/reset and legacy migration reviewed; Ground Loot capture/restore is level-prefix scoped and validates against present Loot objects before scoped merge. No new confirmed defect. Diagnostic issue only: invalid-entry `removedIndex` label counts processed entries, not raw list position. Audit `docs/audits/ITEMMANAGER_PERSISTENCE_OWNER_LIFECYCLE_FOLLOWUP_2026-11-30.md`.
+- Owner-specific bridge audit (2026-11-30): keys for Hero/Companion/Ground Loot/map/world/Lost owners reviewed; no confirmed collisions/defects. Container rebind guard is fail-closed; object reuse risk unproven. Audit `docs/audits/ITEMMANAGER_OWNER_SPECIFIC_BRIDGES_2026-11-30.md`.
 Next: focused legacy/unknown restore reset runtime check if a suitable save exists; otherwise continue static persistence/OwnerRegistry audit. No accepted MoveSlot/SwapSlot/Hero Equip or previous IMJ5 scenarios need repeating.
 
 ---
