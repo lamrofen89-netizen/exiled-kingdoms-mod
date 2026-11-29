@@ -506,3 +506,10 @@ Audit of the v1 candidate against the seven real gameplay scenarios found that s
 Prepared diagnostic-coverage patch v2: `ItemManager_RecordCreateReplace_JavaCore_TypeB_v2_DiagnosticCoverage.zip`, SHA-256 `267c167ac331fd4e1bee6f35a57ad78d43b95477e90d379c8a10afee72ca3a0f`. It adds facade guard markers `RECORD_CREATE_REPLACE_CORE_BYPASS_EMPTY_ITEM`, `...BYPASS_SKIP_IDENTITY_CLEAR`, `...BYPASS_OWNER_MAP_READONLY`, and `...OWNER_MAP_CREATE`. Bypass markers explicitly mean the facade observed the case but the new core was not invoked; create-path owner-map marker is followed by core BEGIN/RETURN.
 
 Static scan of 52 methods across facade/helper: register bounds and branch labels PASS, 0 errors; ZIP CRC PASS. No assembly/build/install/runtime performed. For boundary and guard markers, enable both `ItemStatusDebugLog.enabled` and `verboseEnabled`. Patch v2 is the recommended test package; v1 remains superseded for diagnostic coverage.
+
+
+## Startup Crash / GroundLoot Load Guard — 2026-11-29
+
+Crash log: `ClassCastException: com.badlogic.gdx.utils.r cannot be cast to net.fdgames.GameEntities.Final.Loot` in `GroundLootBridge.bindLevel`, while iterating `GameLevelData.loots`. Chain audit: the typed level-loot list is later cast in GameLevelData and GroundLootPersistence restore; therefore merely guarding this bridge without sanitizing the list would leave downstream crash sites. Combined hotfix sanitizes at bindLevel: valid Loot entries bind/seed normally; non-Loot entries are removed using Iterator.remove and logged as `GROUND_LOOT_LOAD_INVALID_ENTRY removedIndex=... class=...`.
+
+Patch: `ItemManager_IMJ5_v2_GroundLoot_LoadGuard_Combined_Hotfix.zip`, SHA-256 `f6488299912380feeb9f4cfa51f142831b8f0b6cda8849e3a379f41bb4c8fb97`. Contains IMJ5 diagnostic v2 + core + GroundLootBridge guard. Static checks: ZIP CRC PASS; instance-of precedes cast; iterator removal and logText call verified; branch targets pass; locals/register bounds pass. APK assembly/build/install/runtime NOT performed. Root cause of the unexpected serialized `com.badlogic.gdx.utils.r` remains unknown. This hotfix is recommended over separate v2 archive for next launch test.
