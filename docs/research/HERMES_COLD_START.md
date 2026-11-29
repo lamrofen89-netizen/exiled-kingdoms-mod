@@ -619,3 +619,8 @@ Current archive has AiBattleArena + README/runner, no separate unit-test suite/s
 ## Pass 86: SquadKnowledge eviction policy
 
 Hermes116.squad caps at64 and removes `firstKey(d)` from dictionary iterator before creating another; no last-use/active-group preference. Production SquadKnowledge facade initializes StateMapView54() default HASH, while arena manually uses LINKED, so arena eviction order is not production HashMap order. Bounded count but may evict active group arbitrarily by hash iteration. Shared observations capped32; memberIds/deathIds unbounded. Test fill64 then add65th while one active, and stress integer sets. No patch/build/game test.
+
+
+## Pass 87: HermesEncounter Mind bindings are map-scoped and pruned
+
+HermesEncounter.current() replaces root when map node changes. Mind table is strong LinkedHashMap<actor node,Mind>, but maintain() every 3 game-time units removes dead/disabled actors and actors whose area-local ID lookup resolves to another node. Thus tactical Mind table has map scope + stale binding guard, unlike SquadKnowledge ID sets. No patch/build/game test.
