@@ -1063,3 +1063,11 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - GameData/Party serializes roster NPC objects. During level restoration, saved level NPC duplicates matching active companion spawn_id are filtered, and Party.c() roster object is relocated/re-IDed/reinitialized for current area.
 - This is a vanilla roster constraint: different logical NPC instances sharing spawn_id cannot be independently represented in companion roster, and a new incoming instance with same ID does not refresh/replace roster object. Hermes profiles should not inherit this spawn_id-only identity restriction.
 - Source evidence: Party.a(NPC), Party.c(), GameLevelData.a(savedData) active companion filter and GameLevelData.m() relocation. Source audit only; no patch/build/in-game test.
+
+
+### 54. Exhaustive direct NPC construction inventory in current archive
+
+- Python scan of current Smali archive confirms four direct NPC constructor call sites: MonsterSpawn.y() primary actor; MonsterSpawn.y() secondary event child; GameLevelData.m() follower reconstruction; SkillActions.a(Character,String,int,int) summon.
+- Map parser's StaticNPC construction is a separate StaticNPC class, not an NPC constructor. Saved-level NPC restoration is JSON deserialization, not direct constructor. Active companion relocation reuses Party roster NPC object, not constructor.
+- Lifecycle source classes: MARKER_BOUND, EVENT_CHILD, PARTY_RECONSTRUCTED, SUMMON, JSON_RESTORED, ACTIVE_COMPANION_RELOCATED. Do not install a global NPC constructor hook; use narrow verified source hooks and origin-specific adapters.
+- Source evidence: Python archive-wide constructor search; current archive EK ENB 3.0_src.zip. Source audit only; no patch/build/in-game test.
