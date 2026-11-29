@@ -393,3 +393,8 @@ Empty marker tag is randomized by MonsterSpawn.y() and written to marker/NPC. Pa
 ## Pass 42: spawnerID origin association
 
 NPC.H0() getter and v(int) setter expose spawnerID. Positive ID resolves map object and stores marker coordinates as spawnPos; zero/nonpositive uses NPC coordinates. Ordinary MonsterSpawn.y() assigns marker uniqueID. Follower reconstruction explicitly sets spawnerID=0; active companion relocation also clears marker link. Summons/event children are independent creation paths. spawnerID is private but serialized by bundled Json reflection. Treat positive marker link as saved-area association only; lifecycle source classes: MARKER_BOUND, PARTY_RECONSTRUCTED, SUMMON, EVENT_CHILD, INDEPENDENT. No patch/build/game test.
+
+
+## Pass 43: Party hidden state
+
+Party.k() sets hiddenFollowers=true, saves activeCompanion into hiddenCompanion if present, then clears activeCompanion. Party.p() clears hiddenFollowers, restores activeCompanion from hiddenCompanion, then clears hiddenCompanion. GameLevelData.m() skips normal follower restore while hiddenFollowers=true; active companion restore also skipped because activeCompanion is blank. Both Party hide/unhide methods are ScriptedAction-driven. This is scripted suppression, not death/despawn/profile removal; retain profiles and rebind after unhide/reconstruction. No patch/build/game test.
