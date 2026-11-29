@@ -1497,3 +1497,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Do not clear SquadKnowledge globally at transition: group memory is session state, but its key/member/death identity must be area/generation-qualified (passes75/76). Avoid resetting persistent area/faction/profile roots.
 - Actor binding/recalculation should occur in a separate post-restore callback after GameLevelData.a/m/p, not during the existing pre-restore onLevelLoaded callback (passes90/91).
 - Design/source audit only; no patch/build/game test.
+
+
+### 102. HERMES system/evolution enable flags have no production setter callsites or save persistence
+
+- `MemorySystemHooks.setEnabled(boolean)` and legacy `DynamicSpawnSystem.setEnabled(boolean)` are declared, but archive-wide direct call-site scan found no production setter calls or UI/console integration. Core gates read their respective flags; defaults are true.
+- The flags are state-root/static projections, not serialized in SaveLoad117 memory/adaptation sections or GameVariables. In current source they cannot be changed through a discovered user-facing path and are not durable across process restart. In-process full load may preserve them because hermesReset does not change the flag, while a new WorldState/default projection may restore true.
+- This is capability/configuration inventory, not a runtime bug unless a user toggle is intended. If a toggle is required, add an explicit setting surface and persistence key, and define whether disabling memory also disables evolution or only memory observations (currently the gates are separate).
+- Source evidence: archive-wide Python setter callsite scan, MemorySystemHooks/DynamicSpawnSystem fields/setters, Hermes116.enabled/Evolution117.systemOn, SaveLoad117 persistence schemas. Source audit only; no patch/build/game test.
