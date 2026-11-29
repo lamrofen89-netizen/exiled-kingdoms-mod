@@ -1079,3 +1079,38 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - During GameLevelData.m() active companion relocation, current Party.c() roster object is moved to Player, spawnerID reset, and GameObject.o() assigns a fresh current-level ID before reinitialization/registration. This rebind is the runtime activation boundary.
 - Hermes must separate persistent companion profile/roster object from live actor binding. Never include inactive roster objects in current-level actor ID index; update binding only at active relocation/reconstruction.
 - Source evidence: Party.companions, Party.activeCompanion/c(), GameLevelData.m() active companion branch, GameObject.o(). Source audit only; no patch/build/in-game test.
+
+
+### 56. Lifecycle identity architecture synthesis and test matrix
+
+#### Profile/runtime/Party separation
+
+Hermes identity must use three independent layers: (1) Persistent Profile (logical identity, evolution, memory, source/origin metadata, death/recovery history); (2) Party/world membership (companion roster, active companion, follower snapshot, hidden state, temporary summon); (3) Runtime Actor Binding (area/map + runtime uniqueID + lifecycle generation). Runtime ID and Party key are not profile identity.
+
+#### Origin classes
+
+MARKER_BOUND primary; EVENT_CHILD; SUMMON; PARTY_RECONSTRUCTED; ACTIVE_COMPANION_RELOCATED; JSON_RESTORED; STATIC_NPC separate hierarchy. Source classes determine provenance and persistence/rebind policy.
+
+#### Lifecycle event taxonomy
+
+SPAWNED, OBSERVED, DEATH, RECOVERED, MARKER_CONDITION_REMOVED, AREA_RESET, LEVEL_STATE_EXPIRED, PARTY_HIDDEN, PARTY_RESTORED, STOP_FOLLOWING, SUMMON_DISMISSED, PARTY_DISBANDED, RUNTIME_ID_REALLOCATED. Do not collapse removals, suppression, reset, dismiss, disband and death into one event.
+
+#### Required verification matrix (design/test plan; not yet in-game-tested)
+
+1. Same-area save/load: rebind profile; runtime IDs only retain if exact saved snapshot and actor generation are valid.
+2. Area transition: current actor binding updates, profile persists.
+3. Saved level expired/reset: recreate runtime actors without deleting persistent profile/evolution.
+4. Vanilla unique_tag death flag: read separately from Hermes death/profile state.
+5. Follower conversion/reconstruction: retain origin/profile identity despite vanilla snapshot loss.
+6. Downed follower transition: capture before GameLevelData.i() cleanup.
+7. Active companion relocation: fresh runtime binding.
+8. Party hidden/unhidden: suppression then rebind.
+9. DisbandAll: membership cleared, roster/profile not deleted.
+10. Summon expiry/dismiss: temporary source lifecycle, no marker-profile merge.
+11. Event-child: separate source, no marker identity assumptions.
+12. Duplicate runtime ID repair: rebind after ID allocation.
+13. Same spawn_id roster collision: profiles remain distinct in Hermes.
+14. Empty-tag marker reset: investigate duplicate/reconciliation risk.
+15. unique_tag loss after follower restore: Hermes metadata survives.
+
+Synthetic SimCore tests can cover identity/rebind policy and state-machine invariants. Random tag, marker activation ordering, follower cleanup and save/load reconciliation require separate in-game validation. Source audit only; no patch/build/runtime test.
