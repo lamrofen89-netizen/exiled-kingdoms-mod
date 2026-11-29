@@ -102,14 +102,17 @@ Change only `const/4 v0, 0x1` to `const/4 v0, 0x0`. This initializes the existin
 - Passive School XP: preserve the established XP rules and update `SchoolXPDescriptions.smali` when adding a passive skill description. Do not create one class per skill.
 - Hybrid research and Dungeon Generator work are separate workstreams. Read their own cold-start documents before continuing them; do not mix them into ItemManager changes.
 
-## 6. Immediate continuation protocol
+## 6. Immediate continuation protocol — current (2026-11-29)
 
-1. Start from the exact latest user-provided archive. The 2026-11-25 SHA above is the latest inspected baseline at the time of this handoff; replace it only after inspecting a newer upload.
-2. For new ItemManager reports, read the latest relevant log with Python and correlate runtime evidence with the current Smali call path.
-3. Check the ItemManager ledger and finding crosswalk before proposing a patch. Do not reapply old candidates blindly.
-4. Keep fixes narrow, reuse existing bridges where appropriate, and preserve exact-slot semantics.
-5. If a patch is needed, include only changed/new files and a README with base SHA, file list, validation and unperformed tests.
-6. After user runtime confirmation, update this handoff and the relevant dated audit. Summarize evidence and hashes; do not commit raw logs.
+1. Use the latest inspected baseline `EK ENB 3.0_src.zip`, SHA-256 `846828400fb4e9bb4f3bc653c154461b3fd0190747306534142479844e701e49`, CRC PASS. Re-inspect any newer user archive before edits.
+2. Hero Equip Java-Core ConstFix3 is accepted user-runtime PASS. Do not modify it without a new regression report.
+3. ValidatedSwapCore already exists in the baseline and was runtime-exercised in the latest IMJ4 diagnostic logs (12 calls, no mismatch/invalid-owner flags). Do not install the redundant v5 candidate because it removes diagnostic logging.
+4. Current Type B candidate is `IMJ4_SwapSlot_JavaCore_TypeB_v1.zip`, SHA-256 `00dad0baf199e5d5dccb31cd3f755b393e70e089ba4b502233cc5f5a1b9623f0`. It replaces only the mutation body of `ItemManagerSwapSlotAdapter.swapSlotRecordsCore` with delegation to new `ItemManagerSwapSlotCore` under `smali_classes2`. Java tests: 10 PASS; static Smali checks: PASS. User Apktool M build/runtime gate pending.
+5. For user reports, inspect logs with Python and correlate exact source methods. Keep Transfer Core and accepted Hero Equip as no-touch boundaries.
+6. Patch ZIPs contain only changed/new files and README. Report Java test, static validation, user build, and user runtime as separate statuses.
+7. After user acceptance, update cold start, status and dated audit. Never commit raw logs/APKs/saves/assets.
+
+Historical protocol/checkpoints below are retained for chronology but superseded by this current section where they conflict.
 
 ## 7. Repository maintenance
 
