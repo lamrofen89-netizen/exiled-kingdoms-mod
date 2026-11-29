@@ -729,3 +729,8 @@ Area cache load reconciliation removes saved NPC records matching Party follower
 ## Pass 108: full-save follower personal-memory ID mismatch
 
 Personal-memory save records current NPCs by old runtime ID+spawn_id; restore matches only ID+spawn after fixIds. Full load reconciliation removes Party follower NPC records, then GameLevelData.m() reconstructs non-active followers as new NPCs with IDs allocated from retained saved-level lastID. IDs can differ, so personal-memory record won't bind and follower memory defaults/reconstructs. Active companion differs: roster NPC object retains EnemyMemory through relocation despite new ID. Test normal follower observations→full save/load. Fix stable follower key/profile bridge, not runtime ID-only. No patch/build/game test.
+
+
+## Pass 109: follower memory identity design
+
+Vanilla follower snapshot only spawn_id/tag/name, omits unique_tag/spawnerID/EnemyMemory; runtime IDs change on reconstruction/active relocation. Hermes profile key should be origin-specific: marker (area+explicit unique_tag collision-check or descriptor fingerprint), recruited follower (mod-side stable recruitment/profile ID in Party sidecar), active companion (same profile carried by roster object). unique_tag is supporting signal, not UUID. PersonalMemory records profileKey+schema+bytes; actor binding separate `(area,generation,ID)`. Restore by profile key after reconstruction/ID repair. Unknown-origin actors remain generation-ephemeral. No patch/build/game test.
