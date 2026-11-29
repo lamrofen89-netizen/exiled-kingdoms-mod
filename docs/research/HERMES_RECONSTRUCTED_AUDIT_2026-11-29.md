@@ -759,3 +759,26 @@ Current source inspected with Python. No patch/build/runtime test.
 - Message queue is processed in `GameLevel.a(F)` after game-time advance, and the main screen calls Hermes `ModHooks.onFrame(F)` afterward. A due RECOVER can therefore be delivered before Hermes frame observation in that frame. Hermes event bridge should separately observe state assignment and state restoration, rather than only sampling the post-message state.
 
 No patch/build/runtime test.
+
+
+## Twenty-sixth audit pass: NPC frame update path and registry cleanup correction
+
+Current archive source inspected via Python. No patch/build/runtime test.
+
+### Confirmed frame update path
+- `GameLevel.a()` rebuilds `GameLevel.c` from GameLevelData.npcs plus Player, and obtains `GameLevel.d` from `GameLevelData.y()`.
+- `GameLevelData.y()` returns the composite MapSprite list `GameLevelData.b`: loots, NPCs, plants, map items/effects, traps, static NPCs, projectiles, plus player. It performs destroy-flag cleanup while composing the list.
+- `GameLevel.a(F)` advances game time, dispatches MessageRouter, then iterates `GameLevel.d` as MapSprite and calls virtual `MapSprite.a(F)`. Since NPC derives through MapSprite and overrides `a(F)`, NPC frame updates occur through this list. Earlier statement that actor frame-update loop remained untraced is now resolved.
+- NPC.a(F) checks/initializes AI, handles HP-zero party follower branch, then when MapActor.N() is true (states e/j) sets AI state e and calls Character.a(F); otherwise runs NPC-specific normal tick logic and eventually Character.a(F). Character.a(F) updates SkillSet then MapActor.a(F).
+- MapActor.a(F) performs movement/state-time update; its main logic excludes exact e and k, but j is not excluded by that exact state gate. NPC down-state branch is separate from ordinary alive AI tick.
+
+### Cleanup correction and cadence
+- `GameLevel.a()` is called before every level frame update; it clears/rebuilds c/d from current registries.
+- `GameLevelData.y()` removes destroy-flagged NPCs from `npcs` (resetting destroy flag before removal) during composite MapSprite-list construction. This is the ordinary per-frame registry cleanup path, distinct from exact-e `GameLevelData.i()` save cleanup.
+- `GameLevelData.i()` remains a second cleanup path, exact state e removal during save flow. Thus earlier audit pass 24 statement that only save path removal was found was incomplete: the destroy-flag cleanup in y() was overlooked. Correct interpretation: state e alone does not cause per-frame removal; destroy=true does.
+- NPC state e can remain in registry and update through the frame list, but rendering filters e/j. It is not immediately removed solely because state e.
+
+### Hermes lifecycle implications
+- Separate final-death observation (state e), recoverable down (j), destroy-flag registry removal, save-time exact-e cleanup, render suppression, and reset/unload.
+- The party follower e+RECOVER after 1 unit is not automatically removed by per-frame cleanup unless destroy is set; this makes recovery plausible before save cleanup, but scheduler/recovery execution ordering still requires full trace/test.
+- No patch/build/runtime test.
