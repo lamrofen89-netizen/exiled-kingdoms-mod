@@ -27,7 +27,7 @@ ConstFix3 fixed high-parameter move encoding in the helper. A later ConstFix4 up
 Uploaded `EK ENB 3.0_src.zip`:
 - SHA-256: `846828400fb4e9bb4f3bc653c154461b3fd0190747306534142479844e701e49`
 - 5,016 ZIP entries.
-- 4,791 Smali files: 4,765 in `smali/`, 26 in `smali_classes2/`.
+- 4,793 Smali files: 4,767 in `smali/`, 26 in `smali_classes2/`.
 - ZIP CRC: PASS.
 
 ## Migration approach now proven
