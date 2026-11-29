@@ -570,3 +570,11 @@ Next: continue the next Java migration seam without repeating accepted runtime t
 - Production-path diagnostic markers/snapshots added around core call. Runtime acceptance requires targeted create/reuse/mismatch/eligibility/owner-map scenarios.
 - Smali assembler/Apktool M build, APK install/runtime: NOT performed. Candidate is not accepted yet.
 - Audit: `docs/audits/ITEMMANAGER_RECORD_CREATE_REPLACE_SEAM_2026-11-29.md`.
+
+
+## IMJ5 Diagnostic Coverage Follow-up — 2026-11-29
+
+- Rechecked candidate logging against actual gameplay tests. Tests 1–4 route through RecordCreateReplace Java core; tests 5, 6, and 7A are early facade guard paths and bypass core by design. V1 lacked explicit markers for these bypasses.
+- Diagnostic patch v2: `ItemManager_RecordCreateReplace_JavaCore_TypeB_v2_DiagnosticCoverage.zip`, SHA-256 `267c167ac331fd4e1bee6f35a57ad78d43b95477e90d379c8a10afee72ca3a0f`. Added empty-item, identity-ineligible-clear, owner-map-readonly bypass markers and owner-map-create marker. Bypass markers are not claimed as core execution.
+- Static validation: 52 methods scanned, register/branch validation PASS, 0 errors; ZIP CRC PASS. Assembly/build/install/runtime NOT performed. Enable ItemStatusDebugLog enabled+verbose for markers.
+- V2 diagnostic package supersedes v1 for gameplay testing. Runtime acceptance still pending.
