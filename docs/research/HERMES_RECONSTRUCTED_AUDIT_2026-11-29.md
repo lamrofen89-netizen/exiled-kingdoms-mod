@@ -1013,3 +1013,12 @@ Summon creation, temporary expiry/dismissal, player-summon tagging/faction setup
 - SaveGameData serializes GameData, so deadNPCs persists across ordinary save/load and area transitions. GameData.g(tag) is contains-based; GameData.l(tag) appends without dedup.
 - Scope is current save/game globally, not area. Vanilla permanent-death suppression state is distinct from Hermes profile lifecycle, evolution history, death/revival and map absence. Hermes may read the vanilla flag as a source signal, but must not delete profile solely because vanilla suppresses marker creation.
 - Source evidence: GameData constructor, singleton N()/O(), new-game setup, SaveGameData serialization, g()/l(). Source audit only; no patch/build/in-game test.
+
+
+### 48. Follower snapshot omits marker unique_tag / provenance metadata
+
+- NPC.z0() builds follower SpawnData from conversationTag, name, portrait, tag and fixed empty fields, then registers Party follower by spawn_id. It does not include NPC.unique_tag or marker/spawner identity.
+- NPCSerializedSpawnData fields are conditions, conversation_id, name, name_ES, portrait, shop, tag and wander_range; no unique_tag or spawnerID. Follower reconstruction uses this snapshot and explicitly sets spawnerID=0, so original marker unique_tag and marker association are not restored.
+- If an NPC recruited from a marker with explicit unique_tag later becomes reconstructed follower, its restored instance may lack unique_tag. Vanilla death path then cannot append that original marker tag to deadNPCs, potentially changing permanent-death suppression. Runtime behavior not tested; source-derived.
+- Hermes should capture original source metadata (stable profile key, explicit marker unique_tag, source class, spawner marker descriptor) before conversion to Party follower and preserve it in its own profile across PARTY_RECONSTRUCTED transitions. Do not rely on vanilla Follower snapshot for complete identity/origin.
+- Source evidence: NPC.z0(), NPCSerializedSpawnData field declarations/constructors, GameLevelData.m(), NPC.E(). Source audit only; no patch/build/in-game test.
