@@ -125,3 +125,18 @@ Dependency inspection confirms SimCore Hermes is built on large internal world/s
 Port complexity: rules/config low; evolution and area memory medium; Mob AI, encounter/squad/spatial, Nemesis, companion, ecosystem and adaptation high due to game-world adapters and event hooks.
 
 Suggested implementation order (still research only): Java foundation/config/diagnostics; persistence lifecycle; memory; evolution + ordinary spawn; Mob policy + AI bridge initially observational; tactical spatial/encounter; Nemesis and companions. Existing SimCore classes are behavior references, not drop-in classes. Current active descriptors/payloads and recovered prior patch are prerequisites. No code/build/test performed.
+
+
+## Eleventh audit pass: adapter field map (2026-11-29)
+
+Current active Smali verifies:
+- Actor identity: `GameObject.m()I` returns `uniqueID`; `GameLevel.a(I)` / `b(I)` resolve actors by ID. NPC lookup uses `GameLevelData.w()`.
+- NPC collection: `GameLevelData.w()` is the NPC list, not a generic map-actor list.
+- Position: `MapObject.x/y` are public ints; `q()Coords` is object coordinates. `MapActor.G()Coords` returns destination, so it is not automatically current position.
+- HP: `Character.sheet.stats`; `CharacterStats.h()I` = missingHP; `f()I` = max HP plus modBonusHP. Current HP derivation (max-minus-missing) needs edge/cache validation.
+- Target candidate: NPC `detectedEnemyID` is not yet confirmed universal target; `Character.lastTargetHit_id` is hit history, not target selection.
+- Faction candidate: GameObject `worldfactions` and `n()[I`; semantics/order/null handling not traced yet.
+- Area/clock: GameData public `CurrentLevel`, `currentMapName`, `realTime`; private `gameTime` via `q()D`. Units and timing semantics still unresolved.
+- State: `MapActor.J()ActorState`, public stateRelativeTime/speedX/speedY/facing.
+
+These are verified field/descriptors, not yet a safe adapter. Continue tracing faction, clock, current position while moving, target, and read safety before coding.
