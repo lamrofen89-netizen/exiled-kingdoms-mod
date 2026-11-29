@@ -1175,3 +1175,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Bundled Json reflection serializes non-static/non-synthetic/non-transient fields through the class hierarchy, so StaticNPC uniqueID and instance fields are included in saved GameLevelData. Saved-area snapshot can preserve the old StaticNPC runtime ID, while fresh map parse allocates IDs in construction order. Reconciliation/load path is responsible for installing snapshot data; do not assume fresh-parse ID equivalence.
 - StaticNPC identity profile should be independent of runtime ID and serialized instance. Prefer parser-captured unique_tag if available (collision-checked); otherwise descriptor fallback. Runtime binding is `(area/map ID, uniqueID, lifecycle generation)` and should be refreshed after fresh map construction/ID repair.
 - Source evidence: GameObject constructor/m(), GameLevel allocator d(), StaticNPC inheritance, bundled Json reflection, GameLevelData serialization/load. Source audit only; no patch/build/game test.
+
+
+### 64. StaticNPC permanent-death gate can only be changed by mobile NPC death in observed source
+
+- Archive-wide Python call-site scan of GameData.l(String) found a single caller: NPC death/reward method NPC.E(). ScriptedAction/map-object paths inspected do not append to deadNPCs directly.
+- StaticNPC parser's unique_tag suppression gate is therefore driven by a tag previously recorded by a mobile NPC death (or other external/save data source, not found in current source), not by StaticNPC's own lifecycle. StaticNPC has no death method/event.
+- Combined with pass 61, this sharpens the unconfirmed saved-area hypothesis: a mobile NPC death may append a global tag while a saved area snapshot still contains a StaticNPC whose parser unique_tag matches; saved restore only rechecks ConditionsSet. Whether actual map data uses such cross-object tag coupling is unknown because assets are absent.
+- Required test remains data-specific: verify an affected map object/tag, save area snapshot, trigger mobile NPC death that records matching tag, then restore saved area. Do not generalize or patch without map-data/runtime confirmation.
