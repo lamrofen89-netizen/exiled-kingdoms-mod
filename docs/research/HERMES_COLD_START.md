@@ -614,3 +614,8 @@ HermesAdaptation saves/restores History.lastWitness (runtime uniqueID), used by 
 ## Pass 85: existing test coverage gaps
 
 Current archive has AiBattleArena + README/runner, no separate unit-test suite/save-load lifecycle harness. Arena 40 scenarios/1,000 battles/invariants cover combat, tactics, evolution, corpse discovery and S39 two-room transient reset. Not covered by arena: per-spawn memory intelligence; spawn-origin load refresh; area-cache refresh; main-load refresh overwritten by personal restore; duplicate-ID repair + adaptation lastWitness; groupKey map/spawnerID0 collisions; stale squad ID sets after same-area reset; strong-set retention across many transitions; StaticNPC unique_tag/conditions/despawn; level-cache/personal-memory roundtrip. These are test gaps, not failures of existing run. Next layer: pure Java focused lifecycle/save-load contract tests, then targeted game tests. No patch/build/game test.
+
+
+## Pass 86: SquadKnowledge eviction policy
+
+Hermes116.squad caps at64 and removes `firstKey(d)` from dictionary iterator before creating another; no last-use/active-group preference. Production SquadKnowledge facade initializes StateMapView54() default HASH, while arena manually uses LINKED, so arena eviction order is not production HashMap order. Bounded count but may evict active group arbitrarily by hash iteration. Shared observations capped32; memberIds/deathIds unbounded. Test fill64 then add65th while one active, and stress integer sets. No patch/build/game test.
