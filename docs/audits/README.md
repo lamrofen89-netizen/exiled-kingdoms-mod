@@ -8,6 +8,8 @@ Current audits and historical records for the Exiled Kingdoms Android/Smali proj
 
 ## Current
 
+- [ItemManager Persistence and Owner Lifecycle Follow-up — 2026-11-30](ITEMMANAGER_PERSISTENCE_OWNER_LIFECYCLE_FOLLOWUP_2026-11-30.md) — static review of OwnerRegistry bind/unbind/clear/reset, legacy migration, and scoped Ground Loot capture/restore; no new confirmed defect found.
+
 - [ItemManager Restore Fallback and IMJ5 diagnostic review — 2026-11-30](ITEMMANAGER_RESTORE_FALLBACK_AND_IMJ5_REVIEW_2026-11-30.md) — current source audit: Create/Replace Core static review, IMJ5 marker semantics, and a static stale-state risk in null/unknown-version restore; focused reset patch prepared, runtime pending.
 
 - [IMJ4 ValidatedSwapCore revalidation and SwapSlot Java-Core candidate — 2026-11-29](IMJ4_VALIDATED_SWAP_CORE_REVALIDATION_AND_SWAP_SLOT_NEXT_2026-11-29.md) — confirms ValidatedSwapCore was already in baseline/runtime exercised; records the next same-owner SwapSlot Java-Core Type B candidate and validation.
