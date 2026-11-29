@@ -1718,3 +1718,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Unbound origin classes include secondary event children, independent summons, reconstructed followers/other NPCs without marker link. They may have different spawn definitions, tactical intent and lifecycle, but shared observations/doctrine/threat/member/death sets.
 - `registerMember` and `recordCasualty` aggregate integer runtime IDs in this shared group; death processing uses totalMembers/casualties to detect PATROL_WIPED. Unrelated same-faction actors can therefore inflate membership/casualties or produce group-level wipe/evolution accounting that does not correspond to a single patrol. Exact trigger requires observed death flow; this is a structural key collision.
 - Required regression: two distinct same-faction spawnerID=0 origins in same area; register/death events independently; verify group knowledge and PATROL_WIPED do not merge unless intentionally designed. Suggested identity: origin class + stable spawn/definition identity or explicit group token, while preserving intentional event-child group relationships. Source audit only; no patch/build/game test.
+
+
+### 111. MobSkillCombat contacts are actor-ID deduplicated, so stale tripline/wolf-wave contacts can also suppress new-area actors
+
+- TRIPLINE and WOLF_WAVE carry `contacts` sets of integer runtime actor IDs. Normal level entry resets actor IDs (pass99), while the strike root remains because map node is reused (pass106). New-area actors can therefore reuse an ID already present in the old strike's contacts.
+- `tripline()` checks current actors and current hostility/shape, then `contacts.add(id)`; if the ID is already present from area A, a new-area actor in area B can be skipped even if it physically crosses the stale wire. Conversely, actors with new IDs can still be slowed by old tripline.
+- `wolfCall()` similarly uses the old wave contacts set while scanning current-area NPCs; reused IDs can suppress hearing, while non-colliding IDs can receive the stale call. Both effects are short-lived but have two-sided behavioral contamination.
+- This is secondary to pass106's stale effect leak and supports a full area-generation reset of the MobSkillCombat root/lists, not merely filtering damage by owner. Source audit only; no patch/build/game test.
