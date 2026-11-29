@@ -779,3 +779,8 @@ Hermes116.PropThrottle is a separate WorldRoots root: weak npcAt by actor node, 
 ## Pass 101: Encounter Mind pruning window and identity safety
 
 Frame114.updateActors calls MobSkillCombat.tick then HermesEncounter.maintain every frame. maintain prunes at 3 game-time cadence; removes dead/disabled or actor whose current `characterNode(uniqueID)` is not the exact same WorldNode. Map-node reuse keeps Encounter root after transition, so old node keys can remain until prune (bounded strong-reference retention). Exact node identity prevents new actor from inheriting Mind merely through reused ID. If area-cache restore returns exact actor node, its Mind may persist and needs design/test. No patch/build/game test.
+
+
+## Pass 102: SquadCommander cache capacity/expiry gap
+
+SquadCommander.orders HashMap and discoveredCorpses HashSet have no cap, age expiry or cleanup. Root survives area transitions (pass88/99). Orders may accumulate distinct area marker group keys; stale order/coords/targets already noted pass95/96. Corpse runtime IDs reset each level, but set persists and suppresses discovery in later areas with reused IDs. Other surveyed caches have caps (Ecosystem, EcosystemExtended, MutationEngine, BossPhaseRules, SummonTactics). Test many unique area group keys + corpse ID reuse. No patch/build/game test.
