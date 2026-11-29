@@ -1219,3 +1219,12 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - Consequence: normal production NPC personal memory starts with intelligence 2, regardless of spawn classification. Observation TTL and PersonalMemory retention behavior use that memory level; high-intelligence and low-intelligence NPCs therefore do not receive their intended differentiated memory level unless another explicit mutation/restore path changes it (no such setter path found in current scan).
 - Distinguish tactical intelligence: Hermes116.intelligence(spawn_id) still computes spawn-specific intelligence for encounter/tactics checks; this does not update EnemyMemory's stored intelligence.
 - Synthetic arena tests may not detect this unless they assert memory intelligence levels per spawn family. Required test: construct NPCs from representative beast/undead/rogue/shaman/leader/boss spawn IDs; inspect EnemyMemory intelligence and TTL/retention; verify expected level or document intentional uniform level 2. Source audit only; no patch/build/game test.
+
+
+### 69. HERMES real-death event is wired only through NPC final-death branch
+
+- NpcDeathRules50.die() calls Hermes116.memoryDeath() only inside the real death branch: `!companionSpawn && !regenTriggered && !immortal`. That branch marks AI dead, unlinks dead follower when applicable, clears conversation, then calls memoryDeath before vanilla rewards/baseDie.
+- The alternate branch sets DISABLED, calls AI death handling and schedules RECOVER; it does not call Hermes memoryDeath. Thus companionSpawn/recovery, regeneration and immortal outcomes are not recorded as HERMES permanent death events.
+- Hermes116.memoryDeath() checks system enabled, then calls HermesEncounter.casualty(npc), group/area recordDeath(npc,time), and HermesCore87.recordDeath(npc). This is the production integration, not the uncalled facade MemorySystemHooks.recordDeath.
+- `recordDeath` group casualty uses group death-ID set to deduplicate group casualty; the overall memoryDeath call has no explicit top-level event latch in this method. Caller lifecycle/transition should be checked for duplicate death invocations before changing behavior.
+- Source evidence: NpcDeathRules50.die(), Hermes116.memoryDeath()/recordDeath(), Evolution117/HermesCore87, NPC death lifecycle. Source audit only; no patch/build/game test.
