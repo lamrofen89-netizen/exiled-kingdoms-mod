@@ -6,7 +6,7 @@
 
 **ValidatedSwapCore correction:** The helper `ItemManagerValidatedSwapCore.smali` and facade call are already in the current baseline. Do not install old IMJ4 v5: its helper is identical to baseline, and its facade replacement removes diagnostic logging. Current logs `item_manager_debug_4.txt` and `item_manager_debug_6.txt` show 12 calls, all without mismatch/invalid-owner flags. Expanded Java-equivalent tests: 21 checks PASS.
 
-**Next Type B candidate:** `IMJ4_SwapSlot_JavaCore_TypeB_v1.zip`, SHA-256 `00dad0baf199e5d5dccb31cd3f755b393e70e089ba4b502233cc5f5a1b9623f0`. It migrates only the same-owner slot-record swap mutation behind the existing adapter. Changed/new Smali: `ItemManagerSwapSlotAdapter.smali` delegation and `ItemManagerSwapSlotCore.smali` helper in `smali_classes2`. Java compile/test: 10 checks PASS; Python static checks PASS. Apktool M build and game runtime test are pending user.
+**Next Type B candidate:** `IMJ4_SwapSlot_JavaCore_TypeB_v1.zip`, SHA-256 `1e8130272b89e0adbe01f38c3baba71c97c97c8342d5bbebcaa237f9222ec184`. It migrates only the same-owner slot-record swap mutation behind the existing adapter. Changed/new Smali: `ItemManagerSwapSlotAdapter.smali` delegation and `ItemManagerSwapSlotCore.smali` helper in `smali_classes2`. Java compile/test: 10 checks PASS; Python static checks PASS. Apktool M build and game runtime test are pending user.
 
 **Migration approach:** Java logic is separately tested, with manually authored Smali integration. D8 is rejected. Transfer Core and the accepted Hero Equip implementation are no-touch boundaries.
 
@@ -107,7 +107,7 @@ Change only `const/4 v0, 0x1` to `const/4 v0, 0x0`. This initializes the existin
 1. Use the latest inspected baseline `EK ENB 3.0_src.zip`, SHA-256 `846828400fb4e9bb4f3bc653c154461b3fd0190747306534142479844e701e49`, CRC PASS. Re-inspect any newer user archive before edits.
 2. Hero Equip Java-Core ConstFix3 is accepted user-runtime PASS. Do not modify it without a new regression report.
 3. ValidatedSwapCore already exists in the baseline and was runtime-exercised in the latest IMJ4 diagnostic logs (12 calls, no mismatch/invalid-owner flags). Do not install the redundant v5 candidate because it removes diagnostic logging.
-4. Current Type B candidate is `IMJ4_SwapSlot_JavaCore_TypeB_v1.zip`, SHA-256 `00dad0baf199e5d5dccb31cd3f755b393e70e089ba4b502233cc5f5a1b9623f0`. It replaces only the mutation body of `ItemManagerSwapSlotAdapter.swapSlotRecordsCore` with delegation to new `ItemManagerSwapSlotCore` under `smali_classes2`. Java tests: 10 PASS; static Smali checks: PASS. User Apktool M build/runtime gate pending.
+4. Current Type B candidate is `IMJ4_SwapSlot_JavaCore_TypeB_v1.zip`, SHA-256 `1e8130272b89e0adbe01f38c3baba71c97c97c8342d5bbebcaa237f9222ec184`. It replaces only the mutation body of `ItemManagerSwapSlotAdapter.swapSlotRecordsCore` with delegation to new `ItemManagerSwapSlotCore` under `smali_classes2`. Java tests: 10 PASS; static Smali checks: PASS. User Apktool M build/runtime gate pending.
 5. For user reports, inspect logs with Python and correlate exact source methods. Keep Transfer Core and accepted Hero Equip as no-touch boundaries.
 6. Patch ZIPs contain only changed/new files and README. Report Java test, static validation, user build, and user runtime as separate statuses.
 7. After user acceptance, update cold start, status and dated audit. Never commit raw logs/APKs/saves/assets.
