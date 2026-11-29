@@ -280,3 +280,8 @@ GameLevelData.i() exact-e cleanup is in screen initialization/area-transition sa
 ## Twenty-fifth audit pass: actor-cache consumers
 
 GameLevel.c is a cached actor list containing NPCs and Player; GameLevel.d is a separate MapSprite list. Audited GameLevel.c consumers in rendering/visibility/world interaction use faction checks, state N(), position/range, visible-NPC selection, and spatial/collision queries. These findings do not establish c as a per-frame AI/update loop. NPC frame/update caller remains unverified; do not hook Hermes AI/tick to c or assume it is updated at the same point as d. No patch/build/runtime test.
+
+
+## Twenty-fifth audit pass: actor render-list filtering
+
+GameLevel.c is a MapActor list distinct from GameLevel.d, the MapSprite list updated directly in GameLevel.a(F). Renderer e/a/a/a scans GameLevel.c for NPCs, filtering actors for MapActor.N() (state e or j), invisible actors, and party NPCs (NPC.P()); eligible NPCs enter a render list. This confirms down/dead states suppress NPC rendering but does not mean registry removal or that AI/update stops. The actor update loop is still being traced. Keep visual suppression, death observation, list removal and reset/unload as separate events. No patch/build/runtime test.
