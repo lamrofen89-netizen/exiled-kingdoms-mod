@@ -719,3 +719,8 @@ MemorySystemHooks.onNewGame resets CombatHistory, AreaMemory, SquadKnowledge, Fa
 ## Pass 107: lastWitness generation risk
 
 History.record uses area + time gap + lastWitness runtime ID to classify new encounter. Same-area reset/reconstruction can reuse actor IDs; within <9 game-time units, lookup may resolve old ID to a new live actor and `previousAlive` suppresses newEncounter. New-game adaptation leak (pass104) can also retain lastWitness into same area/time/ID namespace. Conditional. Test same-area reset within gap and new game after history; reset runtime witness/encounter on generation/new game or stable binding. No patch/build/game test.
+
+
+## Pass 106: normal Party follower reconstruction drops personal memory
+
+Area cache load reconciliation removes saved NPC records matching Party followers (spawn_id+tag/CompanionAI), then GameLevelData.m() reconstructs non-active followers from Spawn + NPCSerializedSpawnData (conversation/wander/name/portrait/tag) and new NPC constructor default EnemyMemory(2). Snapshot has no EnemyMemory; no attach/restore call in normal transition. Saved follower memory node is discarded. Full save load later restores current-map personal memory by ID+spawn; ordinary area transition does not call restorePersonal. Active companion is different: Party.companions roster full NPC object retains memory through relocation. Test follower with observations→transition→return. Fix via follower profile registry or snapshot memory bridge. No patch/build/game test.
