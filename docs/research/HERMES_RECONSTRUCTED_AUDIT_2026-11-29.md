@@ -1192,3 +1192,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - `GameLevelData.a()` condition pruning marks destroy but does not directly remove staticNPCs; the subsequent composite rebuild performs removal. The saved-level restoration sequence calls a(), m(), p(); p() only processes mapItems, so static resident cleanup waits for the list rebuild.
 - If a save/transition occurs before that rebuild, destroy=true may still be present in serialized staticNPC list; restored composite rebuild will remove it. Source-derived ordering; no runtime test.
 - Source evidence: GameLevelData.y() staticNPC cleanup/append, GameLevel frame list rebuild, GameLevelData.a()/p(), StaticNPC.a(F)/y(). Source audit only; no patch/build/game test.
+
+
+### 66. NPCTryToDespawn removes matching StaticNPCs unconditionally (source-confirmed behavior)
+
+- Verified ordinal mapping from prior pass 30: NPCTryToDespawn dispatches to `pswitch_2b`. It first scans tagged MapActors and invokes MapSprite.y() (distance-aware for normal MapSprite/MapActor). Then scans matching StaticNPCs and invokes StaticNPC.y(), but StaticNPC overrides y() as no-op. A second StaticNPC scan explicitly sets destroy=true for every exact trimmed tag match.
+- Consequently, the distance-based "try" behavior applies to MapActors but matching StaticNPC residents are destroy-marked unconditionally, regardless of distance. This is source-confirmed, though runtime effect is straightforward and still not in-game tested. Duplicate tags are group affected.
+- Hermes classification: SCRIPT_TAG_REMOVAL / VANILLA_STATICNPC_DESPAWN_ACTION, not death. Do not infer resident permanent death/profile deletion. If documenting vanilla behavior, note possible inconsistency in NPCTryToDespawn semantics for StaticNPC.
+- Source evidence: ScriptedAction pswitch_2b, StaticNPC.y() no-op override, MapSprite.y() distance logic, exact ordinal mapping pass 30. Source audit only; no patch/build/game test.
