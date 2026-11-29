@@ -206,3 +206,11 @@ GameLevel.d() increments GameLevelData.lastID; the data constructor initializes 
 Updated identity policy: runtime actor = area/map + uniqueID; runtime marker link = area/map + spawnerID; persistent marker profile = area/map + explicit unique_tag or a stable descriptor (spawn_ID, coordinates, relevant marker properties) with collision handling. Do not treat spawnerID or generated tags as durable without proving stability.
 
 No patch/build/runtime test. Next: trace marker parsing/ID assignment order and distinguish death, dismissal, despawn/removal paths.
+
+## Eighteenth audit pass: map marker construction
+
+MonsterSpawn objects are constructed during map/game initialization and inserted into GameLevelData.spawns. Their IDs are allocated through GameObject construction and the current area's lastID counter, so the marker ID is tied to current map object construction order. No direct durable serialization of marker IDs or lastID was found. Stable load order may reproduce IDs, but this is not a contract.
+
+Persistent identity should not depend on marker runtime ID: use explicit unique_tag where available; otherwise a deterministic descriptor using map ID, spawn definition ID, coordinates and relevant configuration, with collision detection. Keep spawnerID as a current-map runtime link.
+
+Confirmed construction/registration and allocator source; unresolved parser order, stability after content changes and descriptor collisions. No patch/build/runtime test.
