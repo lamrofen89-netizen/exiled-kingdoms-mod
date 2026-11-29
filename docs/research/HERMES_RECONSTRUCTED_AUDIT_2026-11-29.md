@@ -688,3 +688,16 @@ Source baseline: current `EK ENB 3.0_src.zip` (2026-11-29). Source inspection on
 - State j should be a separate downed/recovering event, not death/evolution/nemesis kill.
 - Reset/unload, condition removal, respawn and actor reuse remain separate. Snapshotting only final-state NPC lists loses transient lifecycle distinctions.
 - No patch/build/runtime test.
+
+
+## Twenty-third audit pass: deferred RECOVER delivery order
+
+Source baseline: current `EK ENB 3.0_src.zip`; inspection only.
+
+- `GameObject.a(name, receiver, delay)` forwards to `MessageRouter` with a delivery delay. MessageRouter stores delivery time and sorts its queue.
+- `GameLevel` frame update advances GameData game time first, then calls `MessageRouter.c()` before subsequent map-sprite updates in the frame. Due messages are dispatched to the receiver object by ID. Therefore RECOVER is a delayed game-time message, not a synchronous state restoration.
+- RECOVER delays seen in the NPC paths: 8 units for regeneration/immortal/companionSpawn down-state j; 1 unit for party follower HP-zero e-state; blocked recovery reschedules at 5 units.
+- `GameLevelData.i()` exact-e NPC cleanup is confirmed at a screen/level save-state path (before Serializer capture), not yet proven to run every frame. This is relevant to the special e-state + 1-unit RECOVER branch: it may be recoverable before cleanup depending on gameplay/update/transition timing, but must not be assumed safe without testing the complete call order.
+- Confirmed source facts do not establish units beyond game-time scheduling semantics or exact cleanup cadence across all paths.
+
+Hermes must observe distinct events: state assignment e, state j/downed, scheduled recovery, successful recovery to b, live-list removal, condition removal, reset/unload. Treat exact-e as candidate death signal only with dedupe and an exception policy for the party follower recovery path. No patch/build/runtime test.
