@@ -1335,3 +1335,11 @@ Synthetic SimCore tests can cover identity/rebind policy and state-machine invar
 - HERO_USING_MELEE/RANGED style observations are only emitted for `damageType == Normal`; elemental melee/projectile hits can be excluded from style totals even when projectile flag is true. Thus melee/ranged dominance is based on normal-damage hits, not all weapon attack actions.
 - HERO_USES_SUMMON_5 is wired from actual summon creation. HERO_RETREATING is inferred by PlayerPatterns movement/distance/HP logic, not a direct retreat command. HERO_DEFENDING is emitted only when hero evades or guard absorbs damage (receive-damage finally branch) or defensive cast. HERO_SPOTTED/HERO_WOUNDED are propagation witness events.
 - This is source-confirmed trigger semantics. If catalog descriptions intend action-use counts/style counts, tests/design should state this distinction. Source audit only; no patch/build/game test.
+
+
+### 82. PlayerPatterns session profile is not persisted; HermesAdaptation has a separate persistence channel
+
+- Hermes116 PlayerPatterns core state contains areaProfiles, witnesses, currentProfile/currentArea, lastUpdate, previousDistance/HP and sampleArea. It is reset by hermesReset/playerPatternsReset on full load and on new-game reset; SaveLoad117 memory snapshot does not serialize it. Thus per-area hero profile counts/range samples/predictability reset across save/load.
+- HermesAdaptation is separate: SaveLoad117.saveAdaptation/loadAdaptation stores its binary cohort histories in a GameVariables section. It records up to 20 recent action samples per family/faction cohort (max 128 cohorts; bounded save bytes) and restores confidence scores. This persistence channel survives load independently of PlayerPatterns.
+- Therefore some learned tactical adaptation is persistent while PlayerPatterns' detailed per-area counters are session-only. Whether that split is intentional should be explicit; if persistent PlayerPatterns are required, they need a schema/persistence section rather than relying on legacy facade save hooks.
+- Source evidence: Hermes116 PlayerPatterns root/profile methods, SaveLoad117.playerPatternsReset/hermesReset, SaveLoad117.saveAdaptation/loadAdaptation, HermesAdaptation save/load, SaveLoad117 memory snapshot. Source audit only; no patch/build/game test.
