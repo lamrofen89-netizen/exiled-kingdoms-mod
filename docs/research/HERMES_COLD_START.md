@@ -599,3 +599,8 @@ EvolutionRules.observe dedups same faction/type at identical game-time float; me
 ## Pass 82: PlayerPatterns vs HermesAdaptation persistence
 
 PlayerPatterns core state (areaProfiles/witnesses/current area/range/action counts/predictability/movement samples) is reset on full load/new game and is not in SaveLoad117 memory snapshot. HermesAdaptation is a separate persisted GameVariables section; it saves bounded recent action history per family/faction (20 samples, up to128 cohorts) and restores confidence. Some tactical learning persists while detailed per-area PlayerPatterns resets. Split may be intentional; persistent PlayerPatterns would need its own schema. No patch/build/game test.
+
+
+## Pass 83: HERMES save sections vs supplied cleanvariables.txt
+
+Current prefixes: `GL_ai_mem_*`, `GL_simcore35_personal_*`, `GL_simcore34_*`. Supplied `rules(10).zip` cleanvariables.txt has gameplay/quest cleanup entries and no HERMES prefixes, so cleanup does not remove these sections in that rules version. Version/date of rules archive not established; recheck installed file on newer baseline. No patch/build/game test.
