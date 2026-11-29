@@ -585,3 +585,17 @@ This narrows the Java adapter contract, but does not yet authorize implementatio
 - Unresolved: map marker ID stability across save/load/reconstruction and maps; whether a marker can spawn multiple concurrent instances; full despawn/removal semantics; event-secondary actor identity/respawn; precise timing of death observation relative to rewards and onDie actions. No patch/build/runtime test performed.
 
 Next audit: trace map marker ID serialization/stability, actor removal/despawn paths and spawn conditions, and confirm whether ordinary spawn marker object identity survives save/load. Continue distinguishing confirmed source from inference.
+
+
+## Seventeenth audit pass: actor removal and map-marker ID persistence
+
+GameLevelData cleanup removes NPCs from the live list when GameObject.destroy is true (clearing the flag first). This is cleanup, not a reliable death signal: dismissal/despawn can also remove actors. Use the DEAD-state observation candidate for death and prune runtime actor tables during sampling/level cleanup.
+
+GameLevel.d() allocates IDs by incrementing GameLevelData.lastID. GameLevelData constructor initializes it to zero and reset sets it to one. The active archive has no direct lastID serialization reference. Marker/spawner ID is confirmed as a runtime link, but save/load stability is unconfirmed; deterministic reconstruction is inference only.
+
+Updated identity policy:
+- Runtime actor: area/map + uniqueID.
+- Runtime marker link: area/map + spawnerID.
+- Persistent marker profile: area/map + explicit unique_tag when available; otherwise stable descriptor (spawn_ID, coordinates and relevant marker fields) with collision detection/versioning. Do not treat spawnerID or random generated tag as durable without proof.
+
+No patch/build/runtime test. Next: trace marker parsing/ID assignment order and distinguish death, dismissal, despawn/removal paths.
