@@ -1,5 +1,15 @@
 # CURRENT HANDOFF — 2026-11-30 (Transfer Core v4 accepted; Lifecycle Reset Core candidate)
 
+## CURRENT HANDOFF UPDATE — 2026-11-30 (Status Mutation Core v1 candidate)
+
+- Current user-provided baseline: `EK ENB 3.0_src.zip`, SHA-256 `8d36a627e748bfacf5f4838db7b230f142f0a6d2aec25ae3a2ae01a64d792dcc`, 5,020 ZIP entries / 4,797 Smali files; ZIP CRC PASS.
+- Lifecycle Reset Core v1 with logging is **USER-CONFIRMED RUNTIME PASS**. Logs `ItemManagerLifecycle_log_1` and `_2` show New Game reset and repeated Restore reset; generation advances; v1 restore and null/legacy restore branches pass. Unknown-version restore remains deferred. Exact item A→B→A verification is not claimed from lifecycle logs alone.
+- Next candidate: `ItemManagerStatusMutationCore_v1_CurrentBaseline.zip`, SHA-256 `ec4ea95b597cbe0e7eca063a3f12d2a77912137a6a5a591b538ae5d631b2bf53`. Only facade `ItemStatusManager.smali` and new `smali_classes2/.../ItemManagerStatusMutationCore.smali` plus README.
+- Java-equivalent tests: 13 assertions PASS. Static checks and ZIP integrity PASS. **APK build/install/runtime pending user.**
+- Audit: `audits/ITEMMANAGER_STATUS_MUTATION_CORE_V1_2026-11-30.md`.
+- Do not repeat Lifecycle Reset Core tests absent regression. Continue small Java-Core migration blocks; D8 remains rejected.
+
+
 **Current inspected source:** `EK ENB 3.0_src.zip`
 **SHA-256:** `24cbbd727ba5fec75673833afbf0e6d0a343ea2b00daa95703c5457e9faf6075`
 **Archive:** 5,018 entries; 4,795 Smali files; ZIP CRC passed.
