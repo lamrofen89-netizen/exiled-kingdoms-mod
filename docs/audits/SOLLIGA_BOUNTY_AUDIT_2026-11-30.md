@@ -2,11 +2,49 @@
 
 ## Status
 
-- Candidate v1.2 prepared locally: `Solliga_Bounty_v1_2_candidate.zip`.
-- SHA-256: `40159d0bc944bfaf5951511d26fdc1fe7287307c433325a867ae1bd02f876541`.
+- Current candidate v1.3 prepared locally: `Solliga_Bounty_v1_3_candidate.zip`.
+- SHA-256: `ed56394d7d140119db1b56f2484c2204951eeb41485b092143c9aea2840e92e2`.
 - Static data/XML/register checks: PASS.
 - Smali assembly, APK build, install and runtime tests: NOT performed. This is not a release patch.
-- v1.1 is superseded. Its correction claiming the I13 native spawn table contained only Ice Shaman/Ice Drake was wrong.
+- v1.1 is superseded because its spawn-table reading was wrong. v1.2 is superseded because it created a geographic selection-frequency skew.
+
+## v1.3 balanced location distribution
+
+The source audit confirmed native selection behavior:
+
+- `DynamicQuest` chooses a variation row uniformly with `FDUtils.a(0, size-1)`.
+- `FDUtils.d(locations)` chooses a location uniformly from the semicolon-separated list.
+- The variation `rarity` column is not used to weight this constructor's selection.
+
+v1.2 had four I13_2 variations, two variations for most other zones, and two Yeti variations sharing both H13 locations. Therefore v1.2 location probabilities were uneven: I13_2 28.6%, H13_1 and H13_2 7.1% each, and the remaining single locations 14.3% each.
+
+v1.3 changes only the variation table and README, keeping 14 rows while balancing the pool:
+
+| Location | Variation rows | Probability |
+|---|---:|---:|
+| H12_1 | 2 | 14.3% |
+| H12_2 | 2 | 14.3% |
+| H13_1 | 2 | 14.3% |
+| H13_2 | 2 | 14.3% |
+| I13_1 | 2 | 14.3% |
+| I13_2 | 2 | 14.3% |
+| K11_1 | 2 | 14.3% |
+
+The two H13 locations are split into separate variation rows. I13_2 uses two named primary targets (Ice Shaman and Ice Drake), with native common secondary species. The native table still contains Hobgoblin Warrior and Ice Wolf, but they are not selected as named primary targets in this balanced pool.
+
+v1.3 static checks:
+
+- 14 variation records, 19 columns, unique variation IDs.
+- Exactly two variation rows per location; seven locations, equal 14.3% selection probability.
+- All primary/secondary IDs exist in Bestiary; I13_2 primary/secondary IDs exist in the native `hobgoblin_ice` table.
+- All 87 location rows have unique IDs; all candidate location references resolve.
+- All Russian target/location text and EN/RU placeholders verified.
+- ZIP CRC PASS; exactly 11 entries/no duplicates.
+- TMX XML PASS; only marker-property additions; object-property diff counts remain H12=9, H13=10, I13=12, K11=3.
+- One primary marker and at least one secondary marker for every location.
+- Smali static register/label scan PASS.
+
+v1.2 remains documented as the superseded candidate that used four I13_2 target variants and shared the two H13 locations. v1.3 has not been assembled, built, installed, or runtime-tested.
 
 ## Sources inspected
 
