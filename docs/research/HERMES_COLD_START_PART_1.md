@@ -1,0 +1,341 @@
+# Hermes cold-start audit — Part 1
+
+Foundation and active Smali seams (passes 1–32)
+
+Split from the original cold-start on 2026-11-30. Research notes only; hypotheses are not confirmed findings or implementation decisions.
+
+# Hermes research cold start
+
+Last updated: 2026-11-29.
+Status: reconstructed source/test audit started; implementation and active-mod integration have NOT started.
+
+## Start here
+
+1. Read `HERMES_RECONSTRUCTED_AUDIT_2026-11-29.md`.
+2. The local source archive audited is `EK_HERMES_OMEGA_SimCore.zip`, SHA-256:
+   `66dce390b5d0b122ee9c14ea94e9d5242004fcfcece352d70d4fce49eec55817`.
+3. The user reports an existing Hermes patch with accumulated results/data. That separate patch bundle is not currently mounted in this session and Hermes-specific searches did not find it in this repository. **Recover/re-upload and audit that patch before treating the reconstruction as complete.**
+4. Current verified arena run: 677 invariants passed, 0 failed; 400 simulated fights, 368 wins (92.0%), 0 timeouts, 39/39 families exercised. This is headless Java testing, not APK/game testing.
+5. README is stale: it describes 10 arena scenarios, but source currently has 40. The run's summary header also says “2000-BATTLE” despite TOTAL=400.
+6. Candidate APK build is not self-contained in this archive: required tooling, base skeleton APK, kit script and signing materials are absent.
+
+## Project constraints
+
+- Use Python for Smali/archive auditing.
+- Verify signatures against current active source; do not invent.
+- Prefer helper classes and narrow hooks.
+- Preserve existing game behavior.
+- Patch archives contain only changed/new files.
+- No D8 migration.
+- Research-only: no Hermes implementation or APK build has been started/claimed.
+- Label findings confirmed / interpretation / unresolved.
+
+## Next actions
+
+1. Recover and inspect the existing Hermes patch and its data/results.
+2. Compare patch contents with this SimCore archive and document provenance.
+3. Continue package/dependency classification and identify isolated portable modules.
+4. Compare selected candidate features against current active Smali/data only after the source baseline is refreshed.
+
+## First-pass module classification
+
+- Green candidates: pure rule/data classes such as `HermesDoctrineRules`, `HermesTuningRules`, `MobBalanceBudget`, `MobMemoryRules`, `AreaMemoryRules`, `EvolutionRules`, `EvolutionScenariosCore87` (still require individual behavior/dependency audit).
+- Yellow candidates: orchestration over SimCore contracts/adapters, e.g. `HermesCore87`, `EvolutionTactics`, `HermesSpatialGrid`, `SquadCommander`, `NemesisTactics`, `CompanionTactics`, `HermesEcosystem*`.
+- Red/integration-heavy: lifecycle/event/persistence hooks and original game-facing integrations, e.g. `HermesEvents`, `MemoryPersistence`, `MemorySystemHooks`, `NPCMemoryIntegration`, `SleepPropagation`, `EnemyIntelligence`, `ThreatAssessment`, `DynamicSpawnSystem`.
+
+These are preliminary research buckets, not approved port selections. The separate existing patch/results bundle must still be recovered and audited.
+
+## Updated verification and corrected dependency classification (2026-11-29)
+
+Second arena run: 40 scenarios × 25 seeds = 1,000 fights; 924 wins (92.4%); 0 timeouts; 39/39 families; 777 invariants passed, 0 failed. Raw output: local `hermes_arena_audit_25runs.txt`. This is headless testing, not in-game testing.
+
+Correction: `HermesDoctrineRules` and `MobMemoryRules` are yellow due to dependencies; `HermesTuningRules` and generic-interface `EvolutionRules` are stronger green candidates. `AreaMemoryRules` is a green/yellow boundary. `HermesCore87`, `HermesSpatialGrid`, `SquadCommander`, `NemesisTactics`, `CompanionTactics`, and ecosystem systems are dependency-heavy, red/yellow; direct transplant is not recommended.
+
+Arena summary heading is hard-coded as `2000-BATTLE` while actual TOTAL was 1,000. README still describes 10 scenarios/500 fights, while executable source has 40 scenarios.
+
+**Prior patch remains missing from this session:** must recover and audit it before concluding what Hermes work was already completed.
+
+## Test coverage map added
+
+The arena has dedicated blocks for doctrine, family combat styles, companion AI, boss phases/counters/evolution, core regressions, spatial tactics, squad commander/corpse discovery, Nemesis 3.0, evolution tactics, companion 3.0, Hermes Omega six stages, and Hermes Omega II. This is source-level regression coverage over fake/proxy game contracts, not proof of active-game hook behavior.
+
+Strong isolated candidates after dependency correction: `HermesTuningRules`, `EvolutionRules`, and generic-interface `AreaMemoryRules`. `HermesDoctrineRules` and `MobMemoryRules` are yellow. Large orchestration/tactics systems remain direct-port red.
+
+## Fourth audit pass: candidate APIs
+
+- `HermesTuningRules`: strongest parser/validator candidate. TSV/BOM/comments handling, duplicate/unknown key rejection, finite/range/integral validation, retreat cooldown-duration constraint; adapter owns legacy loading/cache timing.
+- `EvolutionRules`: pure generic algorithm boundary. 128-row catalog parser validation, ordered sequential chance selection, trigger thresholds and bounded event observations. Catalog/event persistence/spawn hook remain integration.
+- `AreaMemoryRules`: generic rumor/area algorithm. Casualty alert increase, observation confidence, rumor dedupe/replace weakest, decay, propagation confidence and awareness windows. Validate clock units and persistence against active game.
+- `MobBalanceBudget`: stateless formula helpers are green extraction candidates; entity tier/classification inputs require an active-game adapter. Caps: HP 100/180/250%, offense .55/.95/1.25, defense remaining damage floor .35/.30/.25, attack-speed max 1.35/1.50/1.60, adapted elements 1/2.
+
+No transplant selection is approved. Recover the old patch and results before concluding prior work.
+
+
+## Fifth audit pass: target architecture and lifecycle map (2026-11-29)
+
+**Port target confirmed by user:** Hermes implementation should be Java directly, packaged in `smali_classes2` / `classes2.dex`. Original Smali is only thin, narrow hooks calling Java entry points. D8 migration is abandoned. Earlier “red” classification means direct transplant has broad dependencies, not that implementation must be Smali: extract Java Core and adapt game-facing contracts.
+
+Per-feature audit checklist: algorithm; EK dependency; adapter contract; Smali hook; Java entry; dex2 packaging; headless tests; in-game verification.
+
+Source lifecycle surfaces: new game reset; load reset + separate memory restore; save snapshot; level load tick/unload transient cleanup; sleep propagation; confirmed hero damage observation; NPC death memory/evolution; spawn replacement before NPC assembly; NPC modifiers on construction and after restore; AI tick/decision seam.
+
+Persistence source protocol: existing GameVariables; bounded JSON snapshot (areas/factions/evolution); 65,536-byte max; packed integer keys `GL_ai_mem_b_N` plus length/CRC/version; current area prioritized; v3 validation plus legacy v1/v2; invalid optional memory should not break main save; refresh loaded NPC modifiers after restore. Later SimCore save/load ordering connects these operations, but active Smali callsites are not yet verified.
+
+**Important gap:** original game-facing `MemorySystemHooks.onSaveGame` is a placeholder/no-op; the separate MemoryPersistence implementation is not proof of wiring. Verify actual save/load hooks and order in active Smali.
+
+Candidate hook seams: new-game/session creation; save before serialization; load after state/NPC restore; level install/unload; rest/sleep; confirmed damage; final NPC death; spawn definition before assembly; NPC construction; AI update. None have yet been matched to current active Smali.
+
+Next: continue source flow/adapter contract audit, then match seams to refreshed active Smali. Existing Hermes patch/results bundle remains missing and must be recovered/re-uploaded.
+
+
+## Sixth audit pass: existing classes2 framework
+
+Current `EK ENB 3.0_src.zip` has confirmed lifecycle hooks through `smali_classes2` Mod framework:
+- Bootstrap at ExiledKingdoms.smali:1140.
+- Per-frame at e/a/b/b.smali:5246.
+- Save at Serializer.smali:2089.
+- Load at Serializer.smali:667.
+- New game at GameData.smali:1351.
+- Level loaded at GameLevel.smali:1497.
+
+Module callbacks support initialize, new-game, before-save, after-load, level-loaded and frame. ModContext only exposes logging/error, not game state. Use this framework for lifecycle, but direct narrow Smali hooks are still needed for combat damage/death, spawn, NPC construction and AI decisions. Java-to-dex conversion pipeline remains unresolved; existing classes2 cross-dex references are precedent, not proof of compiler/toolchain. No D8 plan.
+
+
+## Seventh audit pass: active AI/death/spawn seams
+
+- Existing AI bridge: `MobBrain.smali`, called from `PatrollerAI.a(I)V` (AI update) and `PatrollerAI.a(AI$NPCState)V` (state transition). Hooks: aggro, combat tick (boolean may short-circuit vanilla), attack, target-lost, idle tick (boolean may short-circuit). Currently used partly for Fury PassiveSchoolXP; placeholder callbacks exist.
+- Death candidate: `MapActor.a(ActorState)V` sets state, invokes `W()`, then has existing DEAD+NPC hook for Fury death observation. Potential Hermes event seam; ensure duplicate guard.
+- Regular spawn candidate: `MonsterSpawn.y()V`, Spawn copy around line 1233 and NPC constructor at 1344.
+- Separate construction path in same method at 1505 must be classified.
+- Follower restore: `GameLevelData.m()V` NPC constructor at 3488, not ordinary evolution spawn.
+- Summon: `SkillActions.a(Character,String,int,int)V` NPC constructor at 1318, not ordinary map spawn.
+
+Avoid a global NPC(Spawn) replacement hook: current constructor callsites are these distinct spawn/restore/summon flows. Apply evolution only to intended ordinary spawner path. Source callsites are confirmed; no patch/build/runtime test performed.
+
+
+## Eighth audit pass: damage-observation seam candidate
+
+`Character.a(String,int,String)V` action method's ATTACK branch has a successful-hit path around line 7359 where missing-HP delta is computed and existing PassiveSchoolXP hit callbacks run around 7366-7377. Local values include a target-ID candidate and damage delta. Potential Hermes observation seam is after confirmed success, resolve target ID to NPC, and record. Must trace callers/data flow first; do not hook attack start, misses or no-damage branches as confirmed hits. Exact payload semantics remain unverified.
+
+
+## Ninth audit pass: Core/Adapter architecture
+
+Dependency inspection confirms SimCore Hermes is built on large internal world/state contracts (`WorldNode54`, state components, `WorldRoots`, `Handles97`, actor/level/skill/presentation cores). Do not port this schema graph wholesale. Extract behavior into Java Core and map active EK fields/events via adapters.
+
+**Layer A rule candidates:** HermesTuningRules; EvolutionRules; AreaMemoryRules; stateless MobBalanceBudget formulas; DynamicSpawnRules eligibility; MobMemoryRules reset/health helpers. MobMemoryRules reset deliberately preserves leashReturning and nextDecisionAt.
+
+**Layer B Java state:** area/faction memory, rumors/observations/squad knowledge, personal memory, evolution progress, Nemesis profile, adaptation history. Define ephemeral identity state vs save-backed stable state explicitly.
+
+**Layer C adapters:** actor/NPC fields and identity; world/level (area/time/geometry/traps/LOS/navigation); event payloads; presentation/localization; persistence/GameVariables with version, bounds and failure handling.
+
+Port complexity: rules/config low; evolution and area memory medium; Mob AI, encounter/squad/spatial, Nemesis, companion, ecosystem and adaptation high due to game-world adapters and event hooks.
+
+Suggested implementation order (still research only): Java foundation/config/diagnostics; persistence lifecycle; memory; evolution + ordinary spawn; Mob policy + AI bridge initially observational; tactical spatial/encounter; Nemesis and companions. Existing SimCore classes are behavior references, not drop-in classes. Current active descriptors/payloads and recovered prior patch are prerequisites. No code/build/test performed.
+
+
+## Eleventh audit pass: adapter field map (2026-11-29)
+
+Current active Smali verifies:
+- Actor identity: `GameObject.m()I` returns `uniqueID`; `GameLevel.a(I)` / `b(I)` resolve actors by ID. NPC lookup uses `GameLevelData.w()`.
+- NPC collection: `GameLevelData.w()` is the NPC list, not a generic map-actor list.
+- Position: `MapObject.x/y` are public ints; `q()Coords` is object coordinates. `MapActor.G()Coords` returns destination, so it is not automatically current position.
+- HP: `Character.sheet.stats`; `CharacterStats.h()I` = missingHP; `f()I` = max HP plus modBonusHP. Current HP derivation (max-minus-missing) needs edge/cache validation.
+- Target candidate: NPC `detectedEnemyID` is not yet confirmed universal target; `Character.lastTargetHit_id` is hit history, not target selection.
+- Faction candidate: GameObject `worldfactions` and `n()[I`; semantics/order/null handling not traced yet.
+- Area/clock: GameData public `CurrentLevel`, `currentMapName`, `realTime`; private `gameTime` via `q()D`. Units and timing semantics still unresolved.
+- State: `MapActor.J()ActorState`, public stateRelativeTime/speedX/speedY/facing.
+
+These are verified field/descriptors, not yet a safe adapter. Continue tracing faction, clock, current position while moving, target, and read safety before coding.
+
+
+## Twelfth audit pass: active semantics confirmed (2026-11-29)
+
+- **Faction:** primary worldfaction; worldfactions is a two-slot array. n() returns the live mutable array; adapter must copy values. a([I) checks nonzero slot intersection (membership), not hostility. b([I) copies faction slots. Hostility is separately defined by WorldFaction.hostileFactions and WorldFaction.a(int). Faction text resolver supports #civilian#, #guard#, and dual IDs; unknown maps to fallback 105. WorldFaction.g() classifies codes below 100 only.
+- **Clock:** GameData.a(float) increments gameTime; hourly threshold 45 units, daily 1080 units, new game starts at 810, rest adds 270/540. Therefore 45 game-time units/hour. Hermes hours must convert ×45. realTime is separate; C() rounds realTime/60 to minutes, but accumulation source is still untraced.
+- **Position:** MapObject.q() refreshes cached Coords from public x/y each call. It is current position. MapActor.G() is destination; AI compares them for arrival.
+- **Target:** NPC.g(int) is guarded aggro/target acquisition and sets detectedEnemyID only if zero. PatrollerAI reconciles detected target with AI targetActorID in limited cases and validates state. Target-loss callback exists. Not yet universal across every AI class. lastTargetHit_id is separate hit-history/cleanup field.
+- **Adapter safety:** copy faction slots and coordinates immediately; NPC list is live mutable, snapshot IDs or iterate defensively on main-thread hooks; avoid retaining mutable arrays/Coords/list references.
+
+Remaining: realTime accumulation source, complete target semantics across AI types, hook timing/read safety.
+
+
+## Thirteenth audit pass: realTime and target variants
+
+- `GameLevel.a(F)V` is the active level update method. It adds frame delta p1 directly to `GameData.realTime` after sprite updates and duplicate-ID check. `GameData.C()` rounds `realTime/60` to minutes. Caller delta scale is not yet traced, so do not claim real seconds.
+- Patroller AI uses inherited `AI.targetActorID` and reconciles it with NPC `detectedEnemyID` in limited branches.
+- CompanionAI has its own private `targetActorID`, separate from inherited field and NPC detected target. It resolves through GameLevel lookup and state-dependent transitions. Some transitions copy detectedEnemyID into this target.
+- CivilianAI reads detectedEnemyID in a state-dependent proximity/detection branch; this does not prove a universal combat target.
+- Snapshot must keep detected target, AI target and last-hit target separate. A candidate resolver should carry source (NPC_DETECTED/PATROLLER_AI/COMPANION_AI), validate lookup/state/alive/relationship, and avoid direct access to CompanionAI private field absent a narrow accessor hook.
+
+Remaining: trace frame delta scale, complete AI target variants, hook timing/read safety.
+
+
+## Fourteenth audit pass: frame timing and hook order
+
+- Active frame method `e/a/b/b.a(F)V` accepts frame delta p1 and gates update by `1/p1 >= 4` (p1 <= 0.25). It calls `GameLevel.a(F)` then `ModHooks.onFrame(F)`.
+- `GameLevel.a(F)` increments `GameData.realTime` by p1. Thus realTime is frame-delta accumulated runtime elapsed; likely seconds-like under the frame delta contract, and `C()` divides by 60. The method itself doesn't label units, so keep this caveat until external caller contract or instrumentation confirms.
+- Existing `ModHooks.onFrame` is after level update/realTime accumulation. This is a suitable observational snapshot seam. Guard nulls and snapshot primitive data; don't mutate live actor lists.
+- No new hook needed for observational sampling; source wiring confirmed, not runtime tested.
+
+
+## Fifteenth audit pass: actor identity scope
+
+- GameObject constructor assigns uniqueID from `GameLevel.d()`. `GameObject.o()` also reallocates ID.
+- `GameLevel.d()` increments current `GameLevelData.lastID`; counter is level-data scoped and loaded/restored with the area data.
+- Therefore uniqueID is not a global process-wide identity. Use `(area/map ID, uniqueID)` for runtime Hermes actor keys. Persistent personal profiles should use stable spawn/definition identity and explicit respawn/rebind rules, not actor ID alone.
+- GameLevel initialization performs duplicate-ID validation across NPCs and map sprites and can regenerate duplicate IDs. Runtime IDs may therefore be repaired; do not assume immutable without a lifecycle policy.
+
+
+## Sixteenth audit pass: NPC lifecycle and identity (2026-11-29)
+
+Ordinary map spawns are created by MonsterSpawn.y(). The marker's object ID is assigned to NPC spawnerID via NPC.v(int); that method resolves the marker and stores its location as NPC spawnPos. NPC.spawn_id is the Spawn definition ID, not instance-unique. Marker unique_tag is copied when non-empty. Marker tag is copied, but empty marker tags get a random generated hex tag, so don't use that as durable identity.
+
+Ordinary NPC respawn delay is copied into NPC.respawnTime; death schedules the RESPAWN action using spawnerID, and the marker action handler checks conditions before spawning again. Candidate persistent identity: area/map + marker/spawner ID + spawn definition ID, optionally unique_tag. Runtime identity remains area/map + uniqueID. Marker-ID persistence/stability still needs verification.
+
+Different origins must remain distinct:
+- Ordinary marker spawn: MonsterSpawn.y(), spawnerID and respawn path.
+- Event-location secondary NPCs: separate construction inside that spawn method, no shown primary spawnerID assignment.
+- Summons: SkillActions explicitly marks summoned=true.
+- Follower restoration: GameLevelData marks dismiss-time followers respawned=true and summoned=true.
+
+No global NPC constructor hook. Use origin-specific hooks. Death observation should not replace NPC.E(); use guarded event observation at the DEAD-state path. No patch/build/runtime test.
+
+Next: verify map marker ID serialization/stability and actor removal/despawn semantics; trace event secondary identity and death-hook timing.
+
+
+## Seventeenth audit pass: removal and persistent marker IDs
+
+GameLevelData cleanup removes NPCs from its live list when GameObject.destroy is set, clearing the flag first. This is cleanup, not a reliable death signal; dismissal/despawn can also remove actors. Use the DEAD-state event candidate for death and prune runtime actor tables on sampling/level cleanup.
+
+GameLevel.d() increments GameLevelData.lastID; the data constructor initializes it to zero and reset sets it to one. The active archive has no direct lastID serialization reference. Marker/spawner ID is confirmed as a runtime link, but save/load stability is unconfirmed and deterministic reconstruction is only an inference.
+
+Updated identity policy: runtime actor = area/map + uniqueID; runtime marker link = area/map + spawnerID; persistent marker profile = area/map + explicit unique_tag or a stable descriptor (spawn_ID, coordinates, relevant marker properties) with collision handling. Do not treat spawnerID or generated tags as durable without proving stability.
+
+No patch/build/runtime test. Next: trace marker parsing/ID assignment order and distinguish death, dismissal, despawn/removal paths.
+
+## Eighteenth audit pass: map marker construction
+
+MonsterSpawn objects are constructed during map/game initialization and inserted into GameLevelData.spawns. Their IDs are allocated through GameObject construction and the current area's lastID counter, so the marker ID is tied to current map object construction order. No direct durable serialization of marker IDs or lastID was found. Stable load order may reproduce IDs, but this is not a contract.
+
+Persistent identity should not depend on marker runtime ID: use explicit unique_tag where available; otherwise a deterministic descriptor using map ID, spawn definition ID, coordinates and relevant configuration, with collision detection. Keep spawnerID as a current-map runtime link.
+
+Confirmed construction/registration and allocator source; unresolved parser order, stability after content changes and descriptor collisions. No patch/build/runtime test.
+
+## Nineteenth audit pass: death hook ordering
+
+MapActor.a(ActorState) writes state first, calls virtual W(), then invokes the existing PassiveSchoolXP death observer when the requested state is DEAD and the object is an NPC. This confirms a narrow observational hook after the state write and W(), before the setter returns.
+
+Hermes must not replace this setter/W(). Deduplicate death observations by area + uniqueID and lifecycle generation; repeated DEAD assignment may produce duplicate callbacks. Re-arm only on a confirmed transition out of DEAD if actor reuse/revival exists (still untraced). Only NPCs should enter Hermes death events. Snapshot primitive fields; no tactical processing or collection mutation inside the state setter. No patch/build/runtime test.
+
+## Twentieth audit pass: spawn gates and lifecycle distinctions
+
+MonsterSpawn action handler handles SPAWN and RESPAWN. Both check Party spawn/unique-tag suppression and marker spawn conditions. RESPAWN sets marker markRespawn=true before calling y(). y() checks day/night cycle and may return without creating an actor. Quest/event branches and rare/uncommon selection can alter the final spawn definition; capture the final selected spawn_id, not merely the marker's initial value. The routine also has a party NPC reuse/relocation branch, which must be treated separately from a fresh ordinary spawn. Ordinary NPC construction assigns spawnerID; unique_tag copies only when nonempty; respawned is set from markRespawn.
+
+GameLevelData.a() condition-checks marker/NPC links and marks NPC destroy when its matching marker becomes inactive. GameLevelData.i() removes DEAD-state NPCs from the live list. GameLevelData.k() bulk-clears level collections during reset/unload and resets existing mod hooks. These are distinct lifecycle paths, not equivalent death events.
+
+Hermes lifecycle taxonomy: death, condition/marker removal, reset/unload, party-NPC reuse/relocation, summon/follower restore, and ordinary respawn must be separate. Hook spawn decision after eligibility gates and final definition selection, before NPC assembly; special party-NPC reuse needs separate policy. No patch/build/runtime test.
+
+
+## Twenty-first audit pass: construction boundary
+
+MonsterSpawn.y() selects/adjusts the Spawn definition, copies the Spawn record, applies marker overrides (conversation/wander/name/portrait and others), loads animation, then constructs the primary NPC. After construction it copies marker tag, assigns marker ID through NPC.v(int), sets coordinates, inserts into GameLevelData and initializes; further marker overrides/flags are then applied (facing, visibility, faction, unique_tag, reward, conversation trigger, skills, respawned, cycle).
+
+Evolution should conceptually select the replacement **after eligibility/final definition selection but before NPC construction**, while preserving original downstream override order. Early replacement may be overwritten by quest/marker logic; late mutation risks bypassing constructor-derived stats. Keep MonsterSpawn.y() as owner of assembly and add narrow selection bridge plus post-construction observation hook.
+
+Event-location secondary actors are directly constructed from separate Spawn copies, offset around primary actor, inserted/initialized and then inherit the primary actor's faction slots. They do not receive primary spawnerID/tag/unique_tag in the observed path. Treat as event children/ephemeral actors, not primary persistent spawn profiles, unless a deterministic event identity is explicitly designed.
+
+No patch/build/runtime test.
+
+
+## Twenty-second audit pass: HP=0 is not final death
+
+Current source audit confirmed that MapActor.N() merges states e and j; only exact e is removed by GameLevelData.i(). MapActor.E() sets e only if N() is false. State assignment calls W() and the existing Fury observer when state e is assigned to an NPC, so repeated assignments need Hermes dedupe.
+
+NPC.E() has recoverable branches: regeneration condition, immortal effect, or companionSpawn sets state j, AI state e, schedules RECOVER after 8 game-time units and returns. Ordinary branch proceeds with reward processing and superclass MapActor.E(). NPC.a(F) has a party-follower HP=0 branch that assigns e and schedules RECOVER after 1 game-time unit; this special e-state recover path is an exception that requires scheduler-order verification. RECOVER can reschedule after 5 game-time units if position is blocked, otherwise restores state b and AI b; party recovery restores half HP, another branch restores full HP.
+
+GameLevelData.i() removes exact-e NPCs, calling Fury removal observer before iterator removal. State j survives. GameLevelData.k() bulk reset/unload is not death; marker-condition removal is also separate.
+
+Hermes rule: never infer final death from HP=0 or MapActor.N(); distinguish e, j, recover, removal, condition cleanup, reset/unload, respawn and actor reuse. No patch/build/runtime test.
+
+
+## Twenty-third audit pass: RECOVER queue ordering
+
+GameObject delay scheduling routes through MessageRouter. The queue stores delivery times and sorts; GameLevel frame advances game time, dispatches due messages through MessageRouter.c(), then continues map-sprite updates. RECOVER is delayed: 8 game-time units for NPC.E() recoverable j-state branch, 1 for party follower HP-zero e-state branch, and 5-unit retry when blocked.
+
+GameLevelData.i() exact-e removal was found on the screen/level save-state path before Serializer capture, not established as a per-frame cleanup. Therefore e-state+RECOVER after 1 unit might recover before removal depending on timing, but this is not yet proven across every lifecycle path.
+
+Hermes event model should separately record e assignment, j/downed, recovery scheduling, successful recovery to b, list removal, condition cleanup, reset/unload. No patch/build/runtime test.
+
+
+## Twenty-fourth audit pass: dead-NPC cleanup cadence
+
+Archive-wide search found only one direct `GameLevelData.i()` call, in the save flow immediately before `Serializer.f()`. That method removes exact state-e NPCs, calls the Fury removal observer, and leaves state-j NPCs in the collection. NPC add path is `GameLevel.a(NPC)` -> `GameLevelData.a(NPC)` append -> `NPC.M0()` initialization. `GameLevelData.k()` is bulk reset/load/new-game collection clear and MessageRouter clear, separate from death.
+
+`GameLevel.a(F)` advances game time and dispatches MessageRouter, then visibly updates MapSprite list, not NPC list. The frame loop then calls mod hooks and other rendering/visibility systems. The actor frame/update loop is still being traced; do not assume exact-e actors are removed immediately or per frame. Candidate death observation and registry removal must remain separate events. No patch/build/runtime test.
+
+
+## Twenty-fourth audit pass: main frame ordering (partial)
+
+Main screen frame `e/a/b/b.a(F)` invokes `GameLevel.a(F)` then `ModHooks.onFrame(F)`. Active gameplay GameLevel prepares cached lists, updates GameConsole, advances GameData game time, dispatches due messages with MessageRouter.c(), then explicitly updates the separate GameLevel.d MapSprite list via MapSprite.a(F), and later updates realTime. MessageRouter dispatches earliest messages while deliveryTime <= current game time, removing each before receiver resolution/delivery.
+
+List preparation copies GameLevelData.npcs into GameLevel.c, appends Player, and separately obtains MapSprite list into GameLevel.d. The explicit MapSprite update loop is d, not NPC snapshot c. Hermes frame hook is after time advance, due-message dispatch, and explicit MapSprite update. NPC actor update/AI cadence/order remains unverified.
+
+GameLevelData.i() exact-e cleanup is in screen initialization/area-transition save path before serializer capture, not proven per-frame. No patch/build/runtime test.
+
+
+## Twenty-fifth audit pass: actor-cache consumers
+
+GameLevel.c is a cached actor list containing NPCs and Player; GameLevel.d is a separate MapSprite list. Audited GameLevel.c consumers in rendering/visibility/world interaction use faction checks, state N(), position/range, visible-NPC selection, and spatial/collision queries. These findings do not establish c as a per-frame AI/update loop. NPC frame/update caller remains unverified; do not hook Hermes AI/tick to c or assume it is updated at the same point as d. No patch/build/runtime test.
+
+
+## Twenty-fifth audit pass: actor render-list filtering
+
+GameLevel.c is a MapActor list distinct from GameLevel.d, the MapSprite list updated directly in GameLevel.a(F). Renderer e/a/a/a scans GameLevel.c for NPCs, filtering actors for MapActor.N() (state e or j), invisible actors, and party NPCs (NPC.P()); eligible NPCs enter a render list. This confirms down/dead states suppress NPC rendering but does not mean registry removal or that AI/update stops. The actor update loop is still being traced. Keep visual suppression, death observation, list removal and reset/unload as separate events. No patch/build/runtime test.
+
+
+## Twenty-sixth audit pass: RECOVER dispatch and removal
+
+MessageRouter.c() resolves the receiver by GameLevel.c(receiverId) and calls generic GameObject.a(name, sender, data, DamageData) dispatch. RECOVER is thus handled through the object's action handler after queue removal, not by scheduler mutation. Exact-e NPC cleanup method GameLevelData.i() is only located in screen initialization/area-transition save flow before serializer capture; no per-frame invocation is found so far. This narrows the e-state follower RECOVER path because immediate cleanup between state assignment and delayed delivery is not established. Message delivery occurs after game-time advance and before Hermes onFrame in the main screen frame, so a due RECOVER may restore state before frame sampling. Observe state assignment and restoration separately. Source audit only, no patch/build/runtime test.
+
+
+## Twenty-sixth audit pass: NPC frame tick and cleanup correction
+
+Resolved the update loop: GameLevel.a() rebuilds GameLevel.c (NPCs + player) and GameLevel.d from GameLevelData.y() composite MapSprite list. GameLevel.a(F) advances game time, dispatches MessageRouter, then iterates d and calls virtual MapSprite.a(F). NPC overrides a(F), so NPC tick runs through d. NPC.a(F) handles down-state N() branches, then calls Character.a(F); Character.a(F) updates skills and MapActor.a(F).
+
+GameLevelData.y() performs destroy-flag cleanup while composing the MapSprite list, including removing destroy=true NPCs from the registry. This is per-frame ordinary cleanup. State e alone is not removed by this path. GameLevelData.i() is a separate save cleanup that removes exact-e NPCs. Pass 24 was incomplete: it missed destroy-flag removal in y(); corrected here.
+
+NPCs in state e may remain in registry and tick through frame list while rendering filters e/j. Distinguish state e death observation, state j down/recovery, destroy-flag removal, save cleanup, render filtering and reset/unload. Follower e+RECOVER is plausible before save cleanup when destroy is not set, but exact scheduler order still needs full trace/test. No patch/build/runtime test.
+
+
+## Twenty-seventh audit pass: destroy-flag cause taxonomy
+
+NPC destroy writes traced: dismiss flow `NPC.F0()` and marker/condition cleanup `GameLevelData.a()`. F0 displays DISMISSED, removes follower from Party, sets destroy=true, and schedules later dismissal action. Registry removal is performed by `GameLevelData.y()` composite-list cleanup. `GameLevelData.a()` marks an NPC destroy when its linked marker ID matches and MonsterSpawn.v() reports inactive; also conditionally removes StaticNPC when spawn conditions fail. ScriptedAction contains generic tagged MapActor and StaticNPC destroy writes; branch-specific action taxonomy remains to be audited.
+
+Destroy cleanup resets destroy=false then removes the NPC from registry, so destroy cause must be captured before cleanup if Hermes needs it. Never treat this as a combat kill. Distinguish death e, down/recover j, dismiss, marker/condition cleanup, scripted tagged destruction, save cleanup and reset/unload. No patch/build/runtime test.
+
+
+## Twenty-eighth audit pass: ScriptedAction despawn
+
+Verified enum mapping and switch: ScriptedAction `NPCDespawn` marks matching tagged MapActor entries in GameLevel.e() destroy=true and tagged StaticNPC entries in GameLevel.k() destroy=true. Exact trimmed tag match; Player.numActivables reset. It is scripted tag-based removal, not combat death. The `Detect` branch calls MapSprite.y() on matching tags; it is not a destroy branch. NPC.F0() dismissal, marker-condition cleanup, NPCDespawn, save-time exact-e cleanup and reset/unload are separate lifecycle causes. Archive-wide destroy writes on Loot/effects/plants/player/projectiles/traps are unrelated to NPC lifecycle. No patch/build/runtime test.
+
+
+## Twenty-ninth audit pass: dismiss/despawn details
+
+NPC.F0() shows DISMISSED, calls Party follower cleanup, sets destroy=true, and schedules delayed dismissal action after 1.4 game-time units. ScriptedAction NPCDespawn (ordinal 25, verified switch branch) matches trimmed tags in MapActor and StaticNPC lists, marks destroy=true, and resets Player.numActivables; can affect multiple same-tag objects. Detect (ordinal 58) calls MapSprite.y() on matching objects without destroy. NPCTryToDespawn ordinal 59 is unresolved against its switch implementation; don't use as evidence yet. NPC destroy causes confirmed: dismiss and marker-condition cleanup; GameLevelData.y() performs destroy removal and resets flag. Save-time exact-e cleanup remains distinct. No patch/build/runtime test.
+
+
+## Thirtieth audit pass: NPCTryToDespawn correction
+
+Corrected previous ordinal mapping: enum ordinal59 maps to switch `pswitch_2b`, not `pswitch_2a` (shop UI). NPCTryToDespawn scans matching tagged MapActors and calls MapSprite.y(); scans matching StaticNPCs and calls y(), then a separate matching StaticNPC pass sets destroy=true. Exact intent of the extra static pass remains unconfirmed. MapSprite.y() checks x/y absolute differences from Player against 224 units: if either is >=224, marks destroy; if both <224, schedules TRY_TO_DESPAWN after 2 game-time units. Character TRY_TO_DESPAWN handler calls MapSprite.y() again. This is distance cleanup, not death. Detect ordinal58 was misread earlier; correct branch is detection feedback, not tag-based despawn. NPCDespawn ordinal25 remains tag destroy. No patch/build/runtime test.
+
+
+## Thirty-first audit pass: scripted NPC state/movement commands
+
+Tag commands confirmed: NPCGoTo resolves named map-object Coords and updates matching MapActor destination/route; NPCSpawn invokes matching MonsterSpawn.y() (normal spawn gates still apply); NPCHostile calls NPC.B0() (patroller AI/faction transition, skips state e); NPCFollow with tag calls NPC.z0() and teleports matching NPC coordinates to Player, sets companion AI/faction and party/candidate bookkeeping; empty-tag variant acts on current companion. NPCAttack changes current companion attackStrategy (never/defend/close/all). NPCWait/DontWait toggle companion wait. NPCStopFollowing/Disband call NPC.O0(), restoring AI type/faction from spawn definition. NPCMoveRandom saves current position as spawnPos, sets wander distance 128, calls A0(), disables AI, schedules ENABLE_AI after 4 game-time units. These are state/position/faction/party transitions, not object construction or combat death; tag matching may affect multiple actors. No patch/build/runtime test.
+
+
+## Thirty-second audit pass: summons and Party lifecycle
+
+Summon ScriptedAction delegates to SkillActions.a(Character,String,int,int), which creates a new NPC from a copied Spawn, inserts/registers/initializes it, sets summoned=true and respawned=true, dismissTime=gameTime+duration, outsider=true and UI effect. New runtime uniqueID. Depending on caster context it can use tag `player_summon` and NPC.z0() companion/faction/Party bookkeeping, or inherit caster faction slots. Temporary summon is distinct from marker spawn/follower restore.
+
+DisbandAll calls Party.a(): active companion and every NPC where P() true are destroy-marked; activeCompanion/followers cleared. Not kills; removal happens in destroy cleanup. ResetCompanion calls GameData.F(), resets active companion sheet/skill levels and increments reset counter; no recreation/ID change observed. PlanarBinding heals current Party.g() NPC by 80 if not N(). Recall/Teleport branches are player checks/actions only. DisbandParty ordinal34 maps to return-only pswitch_0 (no-op in this dispatcher). UpgradeCompanion mutates companion skills, no lifecycle change in inspected branch. No patch/build/runtime test.
