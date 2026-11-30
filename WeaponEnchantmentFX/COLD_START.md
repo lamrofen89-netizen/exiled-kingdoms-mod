@@ -300,3 +300,13 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - `flame.p`: non-continuous burst, max 150 particles, 0.5–1.0 s particle life.
 - `flame_aura.p`: continuous, 50–300 particles, 0.5–1.2 s life, ellipse approximately 18×48, additive blend. Existing native Arbenos Might route `Character.f(F)` uses renderer enum FLAME_AURA.
 - Candidate for actor-following prototype only, hero-only first due to particle count. Evaluate performance/readability before NPC rollout. Keep native config unchanged initially.
+
+
+## Particle lifecycle correction and release audit (2026-11-30)
+- Reopened the exact baseline `EK ENB 3.0_src(20261130-144338).zip`. **Correction:** `GameLevelRenderer.playEffectOn(MapObject, EffectType, float)` is a stub (`return-void`) and must not be used.
+- Actual owner-follow API is in `e/a/a/a.smali`: coordinate overload `a(Coords, EffectType, F)` obtains the pooled effect, sets position/duration, and adds it to active list `i`; owner overload `a(MapObject, EffectType, F)` then sets `MapPooledEffect.owner`.
+- Renderer loop recalculates owner-follow position and draws. When an effect is complete, it calls `free()` and removes it from active list `i`.
+- `MapPooledEffect.free()` only returns the object to its pool; it does not remove it from active list. Therefore manually calling free on a live effect is unsafe and can leave an active-list reference to a pooled/reused object.
+- `MapPooledEffect.reset()` currently calls only superclass reset and does **not** clear `owner`. A patch should clear owner in reset to prevent stale owner references when pooled effects are reused.
+- The renderer's existing `e()` cleanup method is special-case secret emitter cleanup, not a general persistent-FX release API. A continuous emitter must be stopped and allowed to complete through the renderer's normal lifecycle; do not directly free it while active.
+- Next implementation gate: determine a safe stop/drain/reconcile lifecycle for a continuous effect, and verify enum-to-pool mapping for the chosen effect. Until that is proven, do not implement persistent particle FX.
