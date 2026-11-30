@@ -5,8 +5,8 @@
 ## Solliga bounty candidate status — 2026-11-30
 
 - Native bounty `#LOCATION#` mechanism and quest-location localization confirmed; no new rumor mechanic.
-- Local candidate v1.2: `Solliga_Bounty_v1_2_candidate.zip`, SHA-256 `40159d0bc944bfaf5951511d26fdc1fe7287307c433325a867ae1bd02f876541`.
-- v1.1 superseded: prior spawn-table reading was incorrect. Native `hobgoblin_ice` table contains hobgoblin warrior, ice wolf, ice drake and ice shaman; v1.2 restores all four target species.
+- Current local candidate v1.3: `Solliga_Bounty_v1_3_candidate.zip`, SHA-256 `ed56394d7d140119db1b56f2484c2204951eeb41485b092143c9aea2840e92e2`.
+- v1.1 superseded due to incorrect spawn-table reading; v1.2 superseded due to location probability skew. Native variation and location selection are uniform; v1.3 has exactly two rows per location, equal 14.3% probability across all seven zones.
 - Static checks PASS: 14 variations, unique IDs, all primary/secondary spawn IDs valid, all location IDs valid, 19-field RU target support, TMX XML and marker-only diffs, QuestVariation Smali register/label scan.
 - No Smali assembly, APK build/install, or runtime test. Candidate remains unaccepted.
 - Detailed audit: [Solliga bounty candidate audit 2026-11-30](audits/SOLLIGA_BOUNTY_AUDIT_2026-11-30.md). Cold-start recovery entry: [COLD_START](COLD_START.md).
