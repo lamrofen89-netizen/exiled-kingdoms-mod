@@ -174,3 +174,12 @@ The current user-supplied compact log contains 11 `[IM_TRANSFER_CORE_V2] ENTER` 
 Logging v2 reduced the log from 1,417,092 bytes to 2,203 bytes (~99.84%). A logger-only newline-normalization candidate is prepared; runtime pending.
 
 Next transaction prototype: `swapSlotsAcrossOwnersValidated` mutation core extracted to pure Java; 14 assertions PASS. Existing synchronized Smali facade/owner resolution/diagnostics remain outside the prototype. No production integration, DEX/APK build or runtime test. See [dated migration checkpoint](audits/ITEMMANAGER_TRANSFER_CORE_RUNTIME_AND_NEXT_SWAP_2026-11-28.md).
+
+
+## Current ItemManager Java migration checkpoint — 2026-11-30
+
+- Transfer Core v4 Clean Current Baseline LoggingOnly is user-accepted for APK build and startup: installed, build confirmed, game launch confirmed. No transfer scenarios were repeated.
+- Current inspected source is `EK ENB 3.0_src.zip`, SHA `24cbbd727ba5fec75673833afbf0e6d0a343ea2b00daa95703c5457e9faf6075` (5,018 entries / 4,795 Smali).
+- Alternate archive `EK ENB 3.0_src(20261129-164135).zip` is not the current patch target; it removes `ItemManagerRecordCreateReplaceCore.smali` and differs in five files.
+- Lifecycle Reset Core v1 candidate centralizes New Game and load reset under the synchronized M-first facade; clears records/IID counter, Registry tokens/bindings, seed cache and advances generation. Static PASS; 8 scenarios/22 assertions model PASS. Build/runtime pending.
+- Audit: `docs/audits/ITEMMANAGER_LIFECYCLE_RESET_CORE_V1_2026-11-30.md`.
