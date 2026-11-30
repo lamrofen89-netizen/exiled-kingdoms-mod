@@ -11,6 +11,9 @@
 - Owner-specific bridge audit (2026-11-30): keys for Hero/Companion/Ground Loot/map/world/Lost owners reviewed; no confirmed collisions/defects. Container rebind guard is fail-closed; object reuse risk unproven. Audit `docs/audits/ITEMMANAGER_OWNER_SPECIFIC_BRIDGES_2026-11-30.md`.
 Next: focused legacy/unknown restore reset runtime check if a suitable save exists; otherwise continue static persistence/OwnerRegistry audit. No accepted MoveSlot/SwapSlot/Hero Equip or previous IMJ5 scenarios need repeating.
 
+
+- Container membership boundary follow-up (2026-11-30): Map/World bridge validation gaps are static-confirmed (no exact current collection membership check); no runtime defect confirmed and no production patch. Requirements: exact current MapContainer object membership/current level; read-only WorldContainer membership+ID; preserve mismatch refusal; do not guard cleanup or Ground Loot constructor merge exception with generic membership. Audit `ITEMMANAGER_CONTAINER_MEMBERSHIP_BOUNDARY_FOLLOWUP_2026-11-30.md`.
+
 ---
 
 
