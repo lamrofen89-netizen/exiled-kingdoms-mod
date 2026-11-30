@@ -87,3 +87,13 @@ Draft v0.2 was regenerated from the current baseline using exact method descript
 - Static Python validation: ZIP CRC PASS; exactly one hook in exact target method, absent from class initializer; locals/register bounds pass; helper register max v18 fits `.locals 19`; master gate branch present.
 - ZIP SHA-256: `b2d81ee5411705aeeed563ce9e4fce6d33b46c90d1da55f7512ebcb83e081669`.
 - No assembly/APK/game validation; not install-ready.
+
+
+## Candidate v1.0: deeper baseline/API/register audit
+- Rechecked the v0.9 runtime helper and render hook against the supplied current baseline.
+- Confirmed Fire enum ordinal is 1 and effect index 12 is `fire_small`.
+- Verified API descriptors for `CharacterSheet.L()`, `WeaponStats.damageType`, `Enum.ordinal`, `Animation.getKeyFrame(F)`, TextureRegion dimensions, Batch color methods and draw.
+- Register bounds pass: target render method `.locals 14`; injected hook uses only in-range locals. Helper `.locals 19`, max v18. Both multi-argument calls use range forms. No ordinary invoke with >5 register operands.
+- ZIP CRC, helper/hook/logger label references, exact hook location and uniqueness pass.
+- Candidate ZIP SHA-256: `e1f766b87f4ea38ba7320a2c5061c1c7b146bd4e8cb13e2467f435d36c3fa56a`.
+- Candidate is ready for user-side Apktool M assembly attempt only. No assembly, APK build, install or game test was performed. FX position remains actor-relative and uncalibrated; settings UI absent; master toggle OFF by default.
