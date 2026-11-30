@@ -38,3 +38,11 @@ Draft v0.2 was regenerated from the current baseline using exact method descript
 - Structural Python validation and ZIP CRC pass. Hook remains unique inside Character.a(Batch), before final return, and absent from <clinit>.
 - v0.3 SHA-256: 89c2e40bb570e01fb4e6e778975917b103f6e65f32569c0ed87b8b9738296cc3.
 - Still not assembled or APK-build-tested; not install-ready.
+
+
+## v0.3 six-argument invoke defect; v0.4 correction
+- v0.3 hook used six arguments with ordinary `invoke-static`, exceeding 35c's five-register limit. Do not install v0.3.
+- v0.4 moves args to contiguous v8-v13 and uses `invoke-static/range`. Character target method `.locals 14`, p0/p1 are v14/v15, so scratch range does not overlap parameters.
+- Python checks PASS: ZIP CRC, exact target method hook uniqueness, no hook in class initializer, invoke-static/range registers and target locals.
+- SHA-256: `64419c954c587c5b4c10fe0b47dff5d1e48c73ed031870d9cedd23e81eb39816`.
+- No Smali assembly/APK build yet; v0.4 not install-ready.
