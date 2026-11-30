@@ -97,3 +97,11 @@ Draft v0.2 was regenerated from the current baseline using exact method descript
 - ZIP CRC, helper/hook/logger label references, exact hook location and uniqueness pass.
 - Candidate ZIP SHA-256: `e1f766b87f4ea38ba7320a2c5061c1c7b146bd4e8cb13e2467f435d36c3fa56a`.
 - Candidate is ready for user-side Apktool M assembly attempt only. No assembly, APK build, install or game test was performed. FX position remains actor-relative and uncalibrated; settings UI absent; master toggle OFF by default.
+
+
+## v1.0 build failure and v1.1 register correction
+- Apktool M 2.4.0-261120 user build reported `Invalid register: v16. Must be between v0 and v15` for runtime and logger classes.
+- Runtime used high registers in constrained instructions, not just range-capable operations. v1.1 reduces locals to 16, confines registers to v0-v15, places packed color in v13 and catch/error temporaries in v15.
+- Logger locals reduced to 6 to keep parameter p0 at v6 and conservatively minimize register footprint.
+- Python register scan: no v16+ refs in either new class; ZIP CRC PASS. SHA-256 `be0cd10efbe79c2c7b99f11eff21dd76fda86142a014c71b414ecfed6f2c5b0d`.
+- v1.1 remains unassembled and untested; awaiting Apktool M retry.
