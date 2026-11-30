@@ -619,3 +619,18 @@ Next: continue the next Java migration seam without repeating accepted runtime t
 ## F-025 disposition refinement — 2026-11-30
 
 F-025 is dormant, not an active audit task. Ordinary ItemManager development must not repeat the analysis, runtime tests, or patch work. Existing research is sufficient for Java migration; re-open only a narrowly scoped question needed by a concrete migration task or new contradictory evidence.
+
+
+## Lifecycle Reset Core v1 — dedicated diagnostic logging candidate (2026-11-30)
+
+The no-log candidate is superseded. Use only `ItemManager_LifecycleResetCore_v1_CurrentBaseline_WithLogging.zip`.
+
+- ZIP SHA-256: `f9524e995893bec930a164b753ac7e833a1e6ed3c2007d2496ed410dd37987b2`; 7 entries; ZIP CRC PASS.
+- Current base: `EK ENB 3.0_src.zip`, SHA-256 `24cbbd727ba5fec75673833afbf0e6d0a343ea2b00daa95703c5457e9faf6075`.
+- Changed-only payload: ItemStatusManager, GameData, ItemManagerPersistence, ContainerSeedRegistry, new LifecycleResetCore and LifecycleDebugLog in classes2, README.
+- Dedicated numbered file: `Download/Log_ek/ItemManagerLifecycle_log_N.txt`.
+- Logs reset reason, pre-reset owner-map count/IID counter/Registry token count/bindings/seed cache size, reset result and generation; restore version, v1 restored owner-map count and next IID, null/legacy and unknown version, completion.
+- Logger buffers while M-first reset/restore is in progress and flushes only after `ItemStatusManager.class` is released. It is independent of ItemStatusDebugLog enable switches.
+- Static checks: ZIP CRC, changed Smali local-register bounds, branch/exception labels, descriptors/call-path assertions PASS. No Smali assembler, APK build, install or runtime test performed. The previous lifecycle model (8 scenarios/22 assertions) remains model-only.
+
+Runtime acceptance remains New Game, v1 restore, legacy/null restore after another save, unsupported version, consecutive loads, and checking the lifecycle log file.
