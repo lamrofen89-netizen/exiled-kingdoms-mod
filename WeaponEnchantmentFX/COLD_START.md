@@ -82,3 +82,16 @@ Research and runtime asset-loader tracing are complete for this tranche. No Weap
 - Proposed staged roadmap: v0.1 sprite-strip overlay; v0.2 particle integration; v0.3 shader-based glow/pulse/color modulation; v0.4 hybrid.
 - Shader work is explicitly deferred from the first Fire prototype. Risks to audit before use: SpriteBatch shader compatibility and state restoration, GPU/driver compatibility, shader/context loss after app resume, extra draw calls/flushes, and performance.
 - Future promising combination: existing fire strip as visual base + particle movement/sparks + shader glow/pulse. Do not let this detour block current implementation.
+
+
+## Implementation readiness check (2026-11-30)
+Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and checked:
+- Confirmed `Character.a(Batch)` tail: Batch color restoration precedes final return. Hook insertion there is viable.
+- `Character.sheet` is public.
+- `CharacterSheet.L()` is public and returns `WeaponStats` (hardcoded-aware resolution).
+- `WeaponStats.damageType` is public.
+- `GameAssets.s` is a public static array of `EffectAnimation`.
+- `EffectAnimation.animation` is public, so direct use of loaded animation frames is feasible without asset loading or custom strip parsing.
+- DamageType enum names verified in current baseline: Normal, Fire, Cold, Shock, Death, Toxic, Spirit.
+- The bridge can receive `Character.size` and the private `A0()` offset from the same-class Smali hook. Java helper should not use reflection.
+- No code has been added or built yet. Next tranche: inspect actor class/runtime hero gating and draw dimensions, then draft Java helper + minimal hook, review register requirements with Python, and only package after build/toolchain verification.
