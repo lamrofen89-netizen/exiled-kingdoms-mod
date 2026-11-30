@@ -255,3 +255,12 @@ Current baseline `Character.a(String,int,String)V` contains a successful-hit pat
 ## Pass 122: first observational module must not rely on frame callbacks for event truth
 
 The ModModule framework is suitable for lifecycle initialization/reset/save/load diagnostics, but `onFrame(F)` is not a substitute for discrete combat/spawn seams. The active callsite invokes `GameLevel.a(F)` before ModHooks.onFrame and only on the game loop branch. Use direct narrow event observer hooks for damage/death/spawn; module frame callback may only service bounded periodic diagnostics/maintenance. ModContext has only `log` and `error`; adding broad game access is rejected. Proposed shape: dedicated HermesRuntime static entrypoints for area-generation/lifecycle, plus a small origin-aware event recorder; adapters resolve game objects at event sites and pass copied scalar/string data. Do not retain NPC/Character references in durable core state. No code/build/game test.
+
+
+## Pass 123: standalone observation core candidate implemented and tested
+
+Prepared a Java 8-compatible, game-independent candidate under `net.fdgames.mod.hermes.core`: `ActorKey`, `HermesEvent`, `EventDeduplicator`, and `HermesEventCore`, plus standalone test. Actor identity is `areaId + areaGeneration + actorId`; generation increments on every verified `onLevelLoaded`, including same-area reloads. Every generation clears bounded event journal and bounded dedup FIFO. Event records retain only immutable scalar/key data, not game actor references. Origins are explicit enum values; UNKNOWN remains non-eligible for any future evolution adapter. This is observation-only core: no gameplay decisions, persistence, Android API, or game integration.
+
+Verification: compiled with Java 8 source/target compatibility on OpenJDK 21; `HermesEventCoreTest PASS`. Test covers same-area generation increment, actor-ID reuse isolation, duplicate rejection, bounded journal, area reset, and New Game reset. No DEX conversion, APK assembly, Smali hook, or in-game test. Candidate archive `Hermes_EventCore_Tranche1_candidate.zip` is attached in the conversation.
+
+Implementation note: generation is per onLevelLoaded callback, not only area-ID changes, correcting the first draft's weaker semantics to match Pass 120 acceptance contract. Next gate is adapter/hook signature and register review; do not wire this core to gameplay yet.
