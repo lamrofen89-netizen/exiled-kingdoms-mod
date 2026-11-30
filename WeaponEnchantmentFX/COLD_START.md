@@ -334,3 +334,11 @@ Exact switch mapping from `e/a/a/a.smali` and GameAssets pool initialization, ve
 Important: FIRE is the native short flame effect pool (flame.p); FLAME_AURA is the continuous aura pool (flame_aura.p). In the coordinate obtain method, FIRE is configured continuous for that route, and the FLAME_AURA pool route is separately mapped; verify emitter config/route before using it as a persistent FX handle.
 
 Lifecycle nuance: renderer completion handling removes active-list entry and calls free. The manager method `e()` is a narrow SECRET-emitter cleanup: it finds SECRET, disables continuous emission, shortens emitter duration, sets particle-effect duration, then calls free, but does not explicitly remove from active list. This method is not a general release API and must not be copied as-is for a weapon FX lifecycle.
+
+
+## Stop/drain prototype feasibility (2026-11-30)
+- The renderer's active-effect loop is confirmed: owner position is updated, ParticleEffect is drawn, then `isComplete()` is checked; completed effects are `free()`d and removed from the active array.
+- This suggests a safe stop strategy: disable continuous emission and shorten emitter/effect duration, then let the renderer drain remaining particles and perform its normal free/remove. Never manually free an effect while it remains active.
+- This is not yet implementation-ready: inspect the actual emitter API/config behavior for flame_aura and flame, test stop/drain semantics, and ensure the tracked handle cannot be reused from pool before helper clears it.
+- `flame_aura.p` source config has emitter duration 4000 ms, count 50–300, emission 80–140, particle life 500–1200 ms; `flame.p` config duration 200–400 ms, count 0–150, particle life 500–1000 ms. Values are from supplied particle archive. Native route differs: FLAME_AURA obtains pool o without forcing continuous; FIRE obtains pool e and creates a MapLight; FIRE is not the persistent aura route.
+- Recheck particle config and renderer route before selecting prototype: FLAME_AURA's native pool route is owner-capable, but it does not explicitly set continuous in the renderer switch. Do not assume it will run continuously just from its enum name.
