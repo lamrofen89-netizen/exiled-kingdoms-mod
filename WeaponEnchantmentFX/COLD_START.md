@@ -95,3 +95,12 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - DamageType enum names verified in current baseline: Normal, Fire, Cold, Shock, Death, Toxic, Spirit.
 - The bridge can receive `Character.size` and the private `A0()` offset from the same-class Smali hook. Java helper should not use reflection.
 - No code has been added or built yet. Next tranche: inspect actor class/runtime hero gating and draw dimensions, then draft Java helper + minimal hook, review register requirements with Python, and only package after build/toolchain verification.
+
+
+## Hero gate and draw-parameter audit (2026-11-30)
+- `Final.Player` directly extends `Character`; an `instance-of Final.Player` gate is a verified way to exclude NPC/companion render calls while sharing the base Character render hook.
+- `Character.a(Batch)` uses `.locals 14`; the hook can be appended without changing existing local count if it only uses new scratch registers after checking register pressure, or use explicit register extension and Python validation.
+- Character exposes public `sheet`; MapActor exposes public `stateRelativeTime` and `facing`; these may be passed/used for frame timing and later facing-specific calibration.
+- Character has private `size` and private `A0()`; a same-class Smali hook can pass these values to the bridge. Do not reflect them from Java.
+- Toolchain check in this environment: `javac` exists, but `d8`, `smali`, and `apktool` are not currently on PATH. No Android/game API classpath is available from the baseline archive. Therefore Java-to-DEX build cannot be claimed yet; investigate existing migration toolchain artifacts or request the user's build environment when integration becomes ready.
+- Current render-hook audit is complete enough to draft a source-only helper, but implementation is deliberately paused until DEX integration path is confirmed. No patch generated.
