@@ -289,3 +289,15 @@ The patch ZIPs were supplied by the project owner in the current conversation; G
 - ZIP SHA-256: `b7bf9483a576eb5f887dc3476caa84850772a7e1fde9bdb83e60cc6e87243fcf`.
 - Base archive SHA-256: `76aabc415d62fedff6bd085afd68192f2b1f694719166788318d9d798d3f77fc`.
 - Only `ItemStatusDebugLog.smali` is replaced; Transfer Core/ItemManager mutation logic is unchanged.
+
+
+## ItemManager Lifecycle Reset Core v1 — 2026-11-30
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `ItemManager_LifecycleResetCore_v1_CurrentBaseline.zip` | **Static candidate; build/runtime pending.** | [Audit](../docs/audits/ITEMMANAGER_LIFECYCLE_RESET_CORE_V1_2026-11-30.md) |
+
+- SHA-256: `7099a406e5ffa02dd55069f0cc89a0f182a62b13281253e7d5235d3c6b04a1c3`.
+- Base: current `EK ENB 3.0_src.zip`, SHA-256 `24cbbd727ba5fec75673833afbf0e6d0a343ea2b00daa95703c5457e9faf6075`.
+- Payload: ItemStatusManager, GameData, ItemManagerPersistence, new LifecycleResetCore in classes2, README. Changed-only patch.
+- Static Python checks PASS; model 8 scenarios / 22 assertions PASS. No assembly/APK build/runtime performed.
