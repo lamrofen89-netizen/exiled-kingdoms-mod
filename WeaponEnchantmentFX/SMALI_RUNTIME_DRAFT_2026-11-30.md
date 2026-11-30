@@ -30,3 +30,11 @@ The current environment has Java/Javac but no D8, dx, smali, apktool, or Android
 A review of the exported v0.1 ZIP found that the hook had been inserted at the first `return-void` in the class, which was inside `<clinit>`, not in `Character.a(Batch)`. Do not install v0.1.
 
 Draft v0.2 was regenerated from the current baseline using exact method descriptor selection. Python structural checks pass: exactly one hook in `Character.a(Batch)`, none in `<clinit>`, target method's final return used, ZIP CRC passes. v0.2 SHA-256: `14c37f4e2bb6a86ba49fa37066642f1c76b5a9ad0db0a46a636242dd99a8b26e`. Still no Smali assembly/APK validation, so v0.2 is not install-ready.
+
+
+## v0.2 defect and v0.3 correction
+- v0.2 null guards for seven object references were inverted and returned on non-null. Do not install v0.2.
+- v0.3 fixes those null checks and keeps the array-size guard for effect index 12.
+- Structural Python validation and ZIP CRC pass. Hook remains unique inside Character.a(Batch), before final return, and absent from <clinit>.
+- v0.3 SHA-256: 89c2e40bb570e01fb4e6e778975917b103f6e65f32569c0ed87b8b9738296cc3.
+- Still not assembled or APK-build-tested; not install-ready.
