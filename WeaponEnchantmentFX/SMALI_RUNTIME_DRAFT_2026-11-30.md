@@ -112,3 +112,11 @@ Draft v0.2 was regenerated from the current baseline using exact method descript
 - Logger catch block syntax was nonconventional/malformed. v1.2 replaces the logger with baseline-style catch structure using `_0` labels and conventional `.catchall` directive placement.
 - Logger register scan: only v0-v5; ZIP CRC PASS. SHA-256 `bcd0735fa026695280a60d9e7eabc68238852ec8bc9ac1b3ac28fc1306a9ba58`.
 - v1.2 not yet assembled, APK-built, installed, or game-tested.
+
+
+## v1.2 user build and safe-runtime smoke test PASS (2026-11-30)
+- User confirms Apktool M build succeeds with v1.2 candidate.
+- Main menu, save load, and gameplay smoke test all passed.
+- This confirms integration and the master-OFF path only. Active FX rendering and placement are not yet tested.
+- v1.2 ZIP SHA-256: `bcd0735fa026695280a60d9e7eabc68238852ec8bc9ac1b3ac28fc1306a9ba58`.
+- Next tranche: create a controlled activation path and test Fire overlay visually. Keep master OFF by default; do not change gameplay logic.
