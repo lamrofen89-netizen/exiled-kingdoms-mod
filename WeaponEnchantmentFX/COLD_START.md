@@ -8,42 +8,34 @@ Create an optional graphics subsystem that makes elemental weapons visually expr
 
 ## User-provided source archives
 - `rules(20261130-104509).zip`: `rules/items.txt` includes the damage_bonus and damage_bonus_type columns. Item records provide runtime classification candidates; use actual runtime Item fields where possible, not item IDs.
-- `graphics.zip`: 348 entries, approximately 41 MB. Includes texture atlases and pack files, including `graphics/items.pack`. Confirmed elemental weapon sprite names include `axe_flames`, `club_fire`, `dirk_fire`, `dirk_ice`, `dirk_shock`, `hammer_toxic`, `hatchet_fire`, `hatchet_ice`, `longbow_shock`, and `maul_toxic`. This is evidence that the game has elemental-themed weapon artwork, not proof that runtime weapon FX exist.
-- `particle.zip`: 28 entries; contains actual LibGDX particle configurations and associated particle textures. Relevant configs: `fire.p`, `flame.p`, `flame_aura.p`, `ice.p`, `toxic.p`, `bonfire.p`, `torch.p`, plus `spell.p`, `simple.p`, etc.
-- `sprites.zip` (new): 848 entries. `sprites/effects/` contains animated effect strips. Inspected strips are 1680×140 RGBA and contain 12 equal 140×140 frames. Candidates include fire variants (`fire_1/2/3`, `fire_medium`, blue/purple variants, small variants), shock/starburst (`1shock`, `2shock`, `shock`), `blizzard`, gas/poison variants, `glowing_ashes`, `beam`, and `beam_blue`. These are visually confirmed sprite animations but runtime loading/rendering paths remain unverified.
+- `graphics.zip`: 348 entries, approximately 41 MB. Includes texture atlases and pack files, including `graphics/items.pack`. Confirmed elemental weapon sprite names include `axe_flames`, `club_fire`, `dirk_fire`, `dirk_ice`, `dirk_shock`, `hammer_toxic`, `hatchet_fire`, `hatchet_ice`, `longbow_shock`, and `maul_toxic`.
+- `particle.zip`: contains particle configurations and textures. Runtime loader in current Smali baseline loads 14 configs from `data/particle/` with `data/particle` as texture directory: blood, flame, ice, toxic, death, healing, levelup, secret, torch, bonfire, speed, flame_aura, casting, spell. Each is wrapped in a MapParticleEffectPool.
+- `sprites.zip`: 848 entries. `sprites/effects/` contains animated strips. Inspected strips are 1680×140 RGBA, 12 equal frames of 140×140. Candidate names include fire variants, shock variants, blizzard, gas/poison, glowing_ashes, beam, beam_blue.
 
-## Verified archive findings
-- Particle files are present and readable. `fire.p`, `flame.p`, and `flame_aura.p` are separate configs. `ice.p` and `toxic.p` are also present.
-- Graphics pack names include elemental weapon sprites and elemental skill/icon names.
-- `sprites/effects/` includes multiple 12-frame effect strips suitable for animation candidates, potentially allowing a sprite FX route in addition to particles.
-- `rules/items.txt` has the columns `damage_bonus` and `damage_bonus_type`; investigate alongside runtime Item fields.
-- Assets alone do not prove how the game loads, attaches, positions, animates, or pools effects. Runtime code tracing is still required.
-
-## Code-audit leads (verify against active Smali baseline)
-- Item has a damage bonus type field (reported as Damage$DamageType), plus proc-related fields.
-- Existing code appears to include LibGDX particle/effect infrastructure and pooled effects.
-- Candidate existing effect names previously observed: FIRE, ICE, TOXIC, FLAME_AURA, MAGIC_DAMAGE, CASTING. Their runtime suitability and asset mappings still require code verification.
+## Runtime findings verified in Smali
+- `GameAssets.b()` loads 27 effect-strip animations into `GameAssets.s`, indices 0–26: shield, stunned, slowed, damage, evasion, resist, sacred_fire, shock, halo, fire_1, fire_2, fire_3, fire_small, fire_small_2, fire_medium, gas, gas_2, gas_weak, gas_death, bloodlust, fire_medium_purple, smoke, glowing_ashes, gate, beam, beam_blue, blizzard.
+- `EffectAnimation(String)` loads `data/sprites/effects/<name>.png`, splits each into 12 frames, and loops at 0.1 s/frame.
+- Existing consumers `MapItem` and `MapEffect` draw these frames via Batch. The asset/animation loader is already native to the game; no custom sprite-strip parser is needed for these named effects.
+- `SpriteEffect` is a transient effect object with name, x/y, creation and destruction times. The renderer draws its current frame at its x/y. Position is mutable, but the existing lifecycle is transient; do not spawn one each frame to simulate persistent weapon attachment.
+- `Character.a(Batch)` draws the composite regions from `MapActor.z()` at actor-derived positions/scales. `Player.z()` appends native slash animation in specific states when mainhand exists and is not the condition excluded by WeaponStats.c(); NPC.z() does not append this player slash.
+- The current Character render path does not expose a distinct weapon sprite draw/transform. Exact hand coordinates and weapon pose are not verified. Actor-relative FX are feasible, but accurate weapon-follow requires deriving/testing facing/state offsets.
 
 ## Plan
-1. Inspect rendering call sites for hero equipped weapon / weapon pose and determine safe coordinates, orientation, and lifecycle.
-2. Trace existing particle/effect loaders, pools, configs, and sprite-strip animations to determine how effects are created, positioned, updated, drawn, and disposed.
-3. Build a minimal Java core for elemental classification, FX lifecycle, settings, and debug logging.
-4. Implement Fire as a reversible prototype, initially equipped weapon only; avoid changing original sprite or game logic.
-5. Add attack-triggered intensity and hit effects only after weapon-follow placement is reliable.
-6. Extend to Cold, Shock, Toxic, then additional types supported by verified runtime data.
-7. Add optional quality settings and OFF toggle; measure performance and test devices.
+1. Trace elemental item fields and enum mapping.
+2. Trace attack state timing and event hook candidates for swing/hit FX.
+3. Determine hand/weapon coordinate offsets for each facing and draw ordering.
+4. Build Java core for classification, persistent FX lifecycle, optional settings, and dedicated logging.
+5. Prototype Fire as a visual-only actor-relative overlay using existing loaded strips, initially hero only.
+6. Add short attack/hit bursts through existing SpriteEffect infrastructure at verified event points.
+7. Add Cold, Shock, Toxic after the Fire prototype's placement and performance are tested.
+8. Keep feature reversible, OFF toggle available, and no combat balance changes.
 
-## Initial candidate assets (not yet runtime-tested)
-- Fire particles: `particle/fire.p`, `particle/flame.p`, `particle/flame_aura.p`
-- Cold particle: `particle/ice.p`
-- Toxic particle: `particle/toxic.p`
-- Supporting particles: `particle/bonfire.p`, `particle/torch.p`, `particle/spell.p`
-- Fire sprite strips: `sprites/effects/fire_1.png`, `fire_2.png`, `fire_3.png`, `fire_medium.png`, blue/purple and small variants
-- Shock sprite strips: `sprites/effects/1shock.png`, `2shock.png`, `shock.png`
-- Cold candidate: `sprites/effects/blizzard.png`
-- Toxic/gas candidates: `sprites/effects/gas.png`, `gas_2.png`, `gas_3.png`
-- Other: `glowing_ashes.png`, `beam.png`, `beam_blue.png`
+## Initial candidate assets
+- Fire: `fire_small`, `fire_1`, `fire_2`, `fire_3`, `fire_medium`, `fire_medium_purple`; particle `flame.p`, `flame_aura.p`
+- Cold: `blizzard`; particle `ice.p`
+- Shock: `shock` strip plus source archive candidates `1shock`/ `2shock`; particle asset mapping still needs runtime verification
+- Toxic: `gas`, `gas_2`, `gas_weak`, `gas_death`; particle `toxic.p`
+- Others: `beam`, `beam_blue`, `glowing_ashes`, `smoke`
 
 ## Current status
-Branch created from `main`: `weapon-enchantment-fx`.
-Research archives were inspected, including sprites. No implementation patch has been made yet.
+Research and runtime asset-loader tracing are complete for this tranche. No WeaponEnchantmentFX code patch has been made or game-tested. Branch: `weapon-enchantment-fx`.
