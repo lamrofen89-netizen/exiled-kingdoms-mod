@@ -1,22 +1,27 @@
-# WeaponEnchantmentFX Java Core
+# WeaponEnchantmentFX Java Core + Runtime Bridge
 
-Pure Java selection/configuration core, intentionally independent of LibGDX and game API classes. This is the first source tranche for FX v0.1.
+Source-only first implementation tranche for FX v0.1. The selector/configuration core is game-independent. The runtime renderer bridge uses verified game descriptors and LibGDX APIs, but is compiled here against **test-only stubs** matching those signatures.
 
-## Build and test
+## Build and tests (JDK 21)
 
-Requires a JDK (tested here with JDK 21):
+Compile source, tests, and test-only API stubs:
 
 ```sh
-javac -Xlint:all -d out $(find src test -name '*.java')
+javac -Xlint:all -d out $(find src test-stubs test -name '*.java')
 java -cp out net.fdgames.mod.weaponfx.WeaponEnchantmentFXCoreTest
+java -cp out net.fdgames.mod.weaponfx.runtime.WeaponEnchantmentFXRuntimeTest
 ```
 
-Expected: `WeaponEnchantmentFXCoreTest: 10 PASS`.
+Verified in this environment: Core **10 PASS**, Runtime Bridge gate/draw geometry **3 PASS**.
+
+**Important:** `test-stubs/` is compile/test scaffolding only. Never include these stub classes in APK/DEX output. Java-to-DEX conversion, exact game-class linkage, Smali hook, APK integration and in-game rendering are not yet verified.
 
 ## Current behavior
-- Master switch defaults OFF.
-- Fire sub-toggle defaults ON.
-- Fire selects already-loaded GameAssets.s animation index 12 (`fire_small`).
-- Other damage types intentionally return no effect; their strips/placement need separate calibration.
-- This core does not yet draw, classify game actors, access GameAssets, or write logs. Those are bridge/runtime responsibilities.
-- Source only. Java-to-DEX conversion and runtime integration are not yet verified.
+- Master switch defaults OFF; Fire sub-toggle defaults ON.
+- Fire selects existing animation strip index 12 (`fire_small`).
+- Runtime gate requires actor to be `Final.Player`; NPC/companions are excluded.
+- Classification reads `Character.sheet.L().damageType`, i.e. primary weapon damage type, not additional damage bonus.
+- Runtime bridge uses existing `GameAssets.s[index].animation.getKeyFrame(time)` and draws one centered frame at the caller-provided anchor.
+- Fire X/Y offsets are isolated public calibration values, initially zero.
+- Other damage types intentionally produce no overlay yet.
+- FX exceptions are caught so the cosmetic bridge cannot propagate an exception into vanilla rendering. Dedicated file logging remains a next tranche.
