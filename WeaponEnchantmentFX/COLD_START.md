@@ -239,3 +239,10 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - v1.2 replaces only the logger with conventional `:try_start_0`, `:try_end_0`, `:catchall_0` labels and `.catchall {:try_start_0 .. :try_end_0} :catchall_0`, matching baseline syntax style. Logger uses v0-v5 only; ZIP CRC PASS.
 - Candidate v1.2 SHA-256 `bcd0735fa026695280a60d9e7eabc68238852ec8bc9ac1b3ac28fc1306a9ba58`.
 - No assembly/APK/game test yet. Retest v1.2 with Apktool M; do not install if build fails.
+
+
+## v1.2 user build + safe-runtime smoke test PASS (2026-11-30)
+- User confirms Apktool M build succeeded with v1.2 candidate. Main menu loads, existing save/game world loads, and gameplay smoke test completed successfully.
+- Master toggle remains OFF by default; this test validates safe integration/loading with FX disabled. It does **not** validate active Fire rendering or visual placement.
+- v1.2 candidate SHA-256: `bcd0735fa026695280a60d9e7eabc68238852ec8bc9ac1b3ac28fc1306a9ba58`.
+- Next: design a controlled activation path (temporary developer toggle or proper settings UI), then test Fire FX in isolation. Keep default OFF and add no gameplay changes.
