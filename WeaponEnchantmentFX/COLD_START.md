@@ -20,6 +20,13 @@ Create an optional graphics subsystem that makes elemental weapons visually expr
 - `Character.a(Batch)` draws the composite regions from `MapActor.z()` at actor-derived positions/scales. `Player.z()` appends native slash animation in specific states when mainhand exists and is not the condition excluded by WeaponStats.c(); NPC.z() does not append this player slash.
 - The current Character render path does not expose a distinct weapon sprite draw/transform. Exact hand coordinates and weapon pose are not verified. Actor-relative FX are feasible, but accurate weapon-follow requires deriving/testing facing/state offsets.
 
+
+## Elemental classification verified
+- Item runtime fields include `damageBonusType`, `hasDamageBonus`, `weaponStats`, `procEffect`, and `hasProc`.
+- WeaponStats has primary and secondary damage-type fields.
+- DamageType enum values are Normal, Fire, Cold, Shock, Death, Toxic, Spirit.
+- CharacterInventory mainhand slot is an item ID and Rules.c(itemID) returns the Item record. Before implementation, compare Item.damageBonusType and WeaponStats.damageType across representative weapons to select the authoritative visual classification.
+
 ## Plan
 1. Trace elemental item fields and enum mapping.
 2. Trace attack state timing and event hook candidates for swing/hit FX.
