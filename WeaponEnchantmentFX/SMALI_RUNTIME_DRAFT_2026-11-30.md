@@ -46,3 +46,11 @@ Draft v0.2 was regenerated from the current baseline using exact method descript
 - Python checks PASS: ZIP CRC, exact target method hook uniqueness, no hook in class initializer, invoke-static/range registers and target locals.
 - SHA-256: `64419c954c587c5b4c10fe0b47dff5d1e48c73ed031870d9cedd23e81eb39816`.
 - No Smali assembly/APK build yet; v0.4 not install-ready.
+
+
+## v0.4 high-register defect and v0.5 correction
+- Review found that `.locals 16` places incoming parameters p0-p5 in v16-v21. The helper used some high p-registers directly in instruction families with restricted register encodings. v0.4 is invalid-risk and must not be installed.
+- v0.5 copies p0-p5 into v0-v5 immediately with `move-object/from16` and `move/from16`; constrained instructions then operate on low registers. Reworked register allocation to retain 16 locals without direct high-register operands in constrained instructions.
+- Python checks PASS: ZIP CRC; parameter-copy ordering; constrained-op high-parameter scan; exact hook uniqueness; range call; Fire enum ordinal; effect array index guard.
+- SHA-256: `5c06bd84947bac98c4d5338b33b4171cf9744aa8a403926b52e541195c9b9a97`.
+- **Not assembled/APK-built/game-tested. v0.5 remains draft and not install-ready.**
