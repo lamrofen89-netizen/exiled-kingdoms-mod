@@ -180,3 +180,11 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - Python static checks pass: ZIP CRC; copies before constrained operations; no direct high p-register references in constrained instruction families; hook still unique and uses `invoke-static/range`; enum Fire ordinal and GameAssets index guard checked.
 - Draft v0.5 SHA-256: `5c06bd84947bac98c4d5338b33b4171cf9744aa8a403926b52e541195c9b9a97`.
 - **Still not assembled, APK-built, or game-tested. Do not install.** Current environment lacks Smali assembler/apktool/D8.
+
+
+## v0.5 defect: Batch.draw invoke encoding; v0.6 correction
+- Further audit found the helper's `Batch.draw(TextureRegion,FFFF)` call used six register operands (receiver plus five arguments) with ordinary `invoke-interface`, exceeding 35c's five-register limit.
+- v0.6 copies receiver and arguments into contiguous low registers v0-v5 and uses `invoke-interface/range {v0 .. v5}`.
+- Python checks PASS: ZIP CRC; exactly one draw range call; no oversized ordinary invoke-interface register list; prior high-parameter checks and hook uniqueness retained.
+- v0.6 SHA-256: `a408da8edf5d6abf5a0089f4a55b543826c1129cffc33cf31868a52baef7cff4`.
+- **Not assembled/APK-built/game-tested; do not install.**
