@@ -105,3 +105,10 @@ Draft v0.2 was regenerated from the current baseline using exact method descript
 - Logger locals reduced to 6 to keep parameter p0 at v6 and conservatively minimize register footprint.
 - Python register scan: no v16+ refs in either new class; ZIP CRC PASS. SHA-256 `be0cd10efbe79c2c7b99f11eff21dd76fda86142a014c71b414ecfed6f2c5b0d`.
 - v1.1 remains unassembled and untested; awaiting Apktool M retry.
+
+
+## v1.1 Apktool M parser failure and v1.2 logger fix
+- v1.1 failed only on `WeaponEnchantmentFXLog.smali` with null-reference parser error (`...n() on a null object reference`).
+- Logger catch block syntax was nonconventional/malformed. v1.2 replaces the logger with baseline-style catch structure using `_0` labels and conventional `.catchall` directive placement.
+- Logger register scan: only v0-v5; ZIP CRC PASS. SHA-256 `bcd0735fa026695280a60d9e7eabc68238852ec8bc9ac1b3ac28fc1306a9ba58`.
+- v1.2 not yet assembled, APK-built, installed, or game-tested.
