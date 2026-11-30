@@ -254,3 +254,12 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - Settings screen class `e.a.d.k1` contains an existing Camera Zoom checkbox row (baseline hook at lines around 1675–1687), demonstrating a practical insertion point/pattern for a separate Weapon FX checkbox without changing SettingsData.
 - Recommended next design: dedicated `WeaponEnchantmentFXSettings` helper and separate preference namespace (e.g. `ek_weapon_fx`); Master toggle defaults OFF, Fire toggle defaults ON but only applies when master is enabled. Add checkbox in same settings screen with minimal injection, and persist user choice. Avoid modifying `SettingsData`.
 - Before patch: inspect the full settings-row method, exact register/local pressure, layout columns, labels/localization strategy, and how the existing ZoomSettings injection was added. Then draft narrow patch and static-check with Python.
+
+
+## Master Toggle UI patch v0.1 candidate (2026-11-30)
+- After user-confirmed v1.2 build + menu/save/gameplay smoke PASS, created UI/persistence candidate `WeaponEnchantmentFX_MasterToggle_UI_patch_v0.1.zip`.
+- New `WeaponEnchantmentFXSettings.smali`: separate Preferences namespace `ek_weapon_fx`, key `master_enabled`, default OFF; load/persist via existing Gdx.app.getPreferences / AndroidPreferences / flush pattern.
+- New `WeaponEnchantmentFXCheckBoxListener.smali`: ChangeListener writes setting and updates `WeaponEnchantmentFXSmaliRuntime.masterEnabled` immediately.
+- Modified `e/a/d/k1.smali`: adds a checkbox row labelled `Weapon FX` beside the existing mod Camera Zoom settings row pattern.
+- Patch contains only 3 changed/new Smali files plus README. Static checks: ZIP CRC PASS; injected block register refs max v9 (constructor has .locals 10); Settings attach hook appears once. No duplicate labels in the constructor's inserted block.
+- Candidate has **not** been Apktool M assembled, APK-built, installed, or tested. Apply on top of v1.2 and report build result. First test settings menu visibility, default OFF, toggle persistence, then startup/gameplay. Fire visual remains uncalibrated and is not the purpose of this patch.
