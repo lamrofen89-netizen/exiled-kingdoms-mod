@@ -1,6 +1,6 @@
 # Hermes research cold start
 
-Last updated: 2026-11-30.
+Last updated: 2026-11-30 (continued audit).
 Status: reconstructed source/test audit continues; implementation and active-mod integration have NOT started.
 
 ## Start here
@@ -10,7 +10,7 @@ Status: reconstructed source/test audit continues; implementation and active-mod
    - [Part 1: Foundation and active Smali seams, passes 1–32](HERMES_COLD_START_PART_1.md)
    - [Part 2: Lifecycle, identity and persistence, passes 33–66](HERMES_COLD_START_PART_2.md)
    - [Part 3: Production wiring, memory and evolution, passes 67–95](HERMES_COLD_START_PART_3.md)
-   - [Part 4: Area/session lifecycle risks and corrections, passes 96–112](HERMES_COLD_START_PART_4.md)
+   - [Part 4: Area/session lifecycle risks and corrections, passes 96–120](HERMES_COLD_START_PART_4.md)
 3. Existing Hermes patch/results bundle is still missing from this session. Recover/re-upload it before declaring reconstructed audit complete.
 4. Verified headless arena: 40 scenarios × 25 seeds = 1,000 battles, 924 wins (92.4%), 0 timeouts, 39/39 families; 777 invariants passed. Not APK/game testing.
 5. Candidate build is not self-contained; no APK build or Hermes implementation has been performed.
@@ -26,4 +26,4 @@ Status: reconstructed source/test audit continues; implementation and active-mod
 
 ## Current continuation point
 
-Continue Part 4, then address cross-area/session reset risks as a grouped lifecycle audit. Keep findings separate from implementation proposals. First priority remains recovering and comparing the prior Hermes patch/data bundle.
+Part 4 now includes passes 113–120: active Framework fault-test registration, corrected post-restore lifecycle timing, verified hook contracts, first-tranche event contracts, and acceptance gates. Next: begin a source-to-active-adapter implementation inventory for the first observational tranche, then create Java core/adapters and minimal Smali hooks only after signature/register review. Existing Hermes patch/results bundle remains missing and must be recovered before claiming audit reconstruction complete.
