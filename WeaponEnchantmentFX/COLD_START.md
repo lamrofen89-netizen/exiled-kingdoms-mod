@@ -342,3 +342,12 @@ Lifecycle nuance: renderer completion handling removes active-list entry and cal
 - This is not yet implementation-ready: inspect the actual emitter API/config behavior for flame_aura and flame, test stop/drain semantics, and ensure the tracked handle cannot be reused from pool before helper clears it.
 - `flame_aura.p` source config has emitter duration 4000 ms, count 50–300, emission 80–140, particle life 500–1200 ms; `flame.p` config duration 200–400 ms, count 0–150, particle life 500–1000 ms. Values are from supplied particle archive. Native route differs: FLAME_AURA obtains pool o without forcing continuous; FIRE obtains pool e and creates a MapLight; FIRE is not the persistent aura route.
 - Recheck particle config and renderer route before selecting prototype: FLAME_AURA's native pool route is owner-capable, but it does not explicitly set continuous in the renderer switch. Do not assume it will run continuously just from its enum name.
+
+
+## Exact emitter stop semantics (2026-11-30)
+Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it returns true only when (a) continuous is false or allowCompletion is true, (b) delay has elapsed, (c) durationTimer >= duration, and (d) activeCount == 0. Thus the safe drain condition is explicit and can be achieved without calling Pool.free manually.
+- `setContinuous(false)` only flips the continuous flag; it does not immediately stop emission if durationTimer remains below duration.
+- `ParticleEffect.setDuration(int)` is unsuitable as an immediate stop helper: it loops emitters, disables continuous, changes duration, resets durationTimer to 0, and thus starts a new finite emission window.
+- Safe stop proposal for each emitter: set continuous=false and set durationTimer=duration (private fields; direct narrowly scoped Smali helper/hook required), then let active particles drain. Renderer sees ParticleEffect.isComplete() true only after activeCount reaches zero and will then free/remove normally.
+- This is verified against the actual bundled LibGDX Smali semantics, but not yet game-tested. Need inspect emitter update around duration boundary to ensure setting timer exactly duration prevents any new particles, and ensure owner reference is cleared in pooled effect reset.
+- Avoid using `allowCompletion` as a shortcut: while it is a separate flag, isComplete still checks duration timer and activeCount.
