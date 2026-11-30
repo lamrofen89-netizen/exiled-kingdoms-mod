@@ -362,3 +362,11 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 ## Implementation choice after lifecycle audit
 - For the first user-facing test, prefer the existing tested-load Smali sprite-strip overlay candidate (Master OFF by default, Fire selector, Player-only, existing GameAssets strip) rather than persistent pooled particles. It is simpler to disable, has no pool ownership/lifecycle risk, and can validate the actual visual placement with the user.
 - Candidate v1.2 loggerfix has passed user-side Apktool build, menu/world load and gameplay smoke with Master OFF. Fire-on rendering/placement has not yet been tested. Persistent particle aura remains a later phase after a stop/drain bridge and owner reset are implemented/tested.
+
+
+## Candidate v1.2 overlay placement audit (2026-11-30)
+- Reopened candidate `WeaponEnchantmentFX_SmaliRuntime_Candidate_v1.2_loggerfix.zip` and exact full baseline. The hook is at end of `Character.a(Batch)`, after vanilla color restore, and calls helper only when Master is enabled.
+- Hook anchor: `MapSprite.v() + Character.A0()` horizontally; `MapSprite.w() - 8*Character.size` vertically. Helper draws the 140x140 `fire_small` frame centered on that anchor, scaled by Character.size. Thus placement is explicitly actor-relative center-ish, not hand/weapon location. A visual test should judge scale, overlap, and draw order only; don't treat it as accurate weapon attachment.
+- Existing candidate gates Master, Fire toggle, non-null actor/batch, Player type, CharacterSheet.L() primary damage type ordinal Fire, loaded GameAssets.s index 12, and animation frame. It does not resolve secondary weapon damage or Item.damageBonusType yet.
+- Uploaded `EK ENB 3.0_src.zip` was inspected: it is a partial `smali_classes2` migration archive (ItemManager/Forge helpers plus unknown resources), not a full current game Smali baseline and contains no Character.smali. For WeaponEnchantmentFX, continue using the previously verified full baseline `EK ENB 3.0_src(20261130-144338).zip` until a full newer baseline is provided.
+- Next useful test is Fire ON with the existing v1.2 candidate. Test standing, eight facings, movement, attacking, and toggle-off. If actor-centered placement is too intrusive, stop sprite overlay and move to calibrated actor-state/facing offsets before any further effect types.
