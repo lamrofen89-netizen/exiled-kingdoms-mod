@@ -206,3 +206,10 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - Python checks on final v0.8 ZIP: CRC PASS; runtime helper labels resolved; register maximum v18 matches `.locals 19`; both catch ranges/handlers present; helper invocation unique.
 - ZIP SHA-256: `783ced355049d19667c786f9538f293e52eb9bea8a7e3439daf966178490e5cc`.
 - Static review only. Still not Smali-assembled, APK-built, installed, or game-tested. Do not install.
+
+
+## Smali draft v0.9: early master-toggle gate (2026-11-30)
+- The Character render hook now checks masterEnabled before calculating actor anchor/scale/time and before invoking the runtime helper. When OFF (default), it branches directly to return, reducing per-character render overhead.
+- Static Python validation: ZIP CRC PASS; hook exactly once in Character.a(Batch), none in class initializer; target .locals 14; early master gate present; helper max register v18 with .locals 19; hook range call remains valid by register allocation.
+- v0.9 ZIP SHA-256: `b2d81ee5411705aeeed563ce9e4fce6d33b46c90d1da55f7512ebcb83e081669`.
+- Still no Smali assembly/APK build/game test. Not install-ready.
