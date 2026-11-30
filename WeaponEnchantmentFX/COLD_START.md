@@ -231,3 +231,11 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - v1.1 fixes runtime to `.locals 16` / v0-v15 only: packed color stored in v13; catch/error temporaries in v15. Logger `.locals 6`. Python scan found no register refs >v15 in either new class; ZIP CRC PASS.
 - v1.1 SHA-256 `be0cd10efbe79c2c7b99f11eff21dd76fda86142a014c71b414ecfed6f2c5b0d`.
 - This is a register-corrected candidate only. Not assembled or game-tested; user should retry Apktool M and send the next build output.
+
+
+## v1.1 build result / v1.2 logger parser correction (2026-11-30)
+- User's Apktool M build got past runtime register validation but failed on `WeaponEnchantmentFXLog.smali` with a null-reference parser exception (`...n() on a null object reference`).
+- Identified malformed try/catch structure in logger: catch labels/directive ordering and generic labels were not following baseline Smali syntax.
+- v1.2 replaces only the logger with conventional `:try_start_0`, `:try_end_0`, `:catchall_0` labels and `.catchall {:try_start_0 .. :try_end_0} :catchall_0`, matching baseline syntax style. Logger uses v0-v5 only; ZIP CRC PASS.
+- Candidate v1.2 SHA-256 `bcd0735fa026695280a60d9e7eabc68238852ec8bc9ac1b3ac28fc1306a9ba58`.
+- No assembly/APK/game test yet. Retest v1.2 with Apktool M; do not install if build fails.
