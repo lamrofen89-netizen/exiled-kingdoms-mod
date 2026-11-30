@@ -405,3 +405,10 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Candidate v1.6 patch-only helper adds independent elapsed-time frame clock (System.currentTimeMillis relative to first call), layered fire_medium glow behind fire_small core, alpha 0.30 glow, core scaled wider/taller and shifted slightly upward. Existing toggles and primary/secondary Fire resolver retained.
 - Patch: `WeaponEnchantmentFX_AnimatedGlow_v1.6_patch.zip`, replaces runtime helper only. SHA-256 `b13bbd74c80e5f5c7c930b62c9d604b685b97bcdf5bb62cc6f6cad7e14ef877c`.
 - Source review only: no Smali assembler available; no build/game test. This is an experimental visual pass, with placement still actor-relative, not weapon attachment. Keep v1.5 backup and test v1.6 independently.
+
+
+## v1.6.2 build and in-game confirmation (2026-12-01)
+- User reports the v1.6.2 patch builds after correcting invalid Smali `const/high16` float encodings (full-width float constants are now encoded with `const`).
+- User confirms Fire FX is visible in-game after installation. This advances the animated/glow candidate from source-reviewed to user-confirmed build/runtime visibility.
+- Visual refinement remains open: calibrate placement/shape relative to character/weapon, assess glow intensity and idle animation quality. Current placement is still actor-relative, not verified hand/weapon attachment.
+- Do not claim precise weapon attachment or fully calibrated particle-like campfire glow until tested. Next visual pass should be incremental and preserve the confirmed working v1.6.2 baseline.
