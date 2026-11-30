@@ -41,3 +41,10 @@ No test should be repeated just to collect missing logs; the logging is included
 
 ## Build-error correction (Apktool M register limit)
 The logging candidate initially failed Apktool M with `Invalid register count: 6. Must be between 0 and 5` at the non-range invoke to `ItemManagerStatusMutationCore.set`. Corrected archive: `ItemManagerStatusMutationCore_v1_WithLogging_registerfix.zip`, SHA-256 `487de7acab94c9a2ef23b4d0d19b1c330435a027582b3d06a1f07a90eca5c886`. `setStatus` now uses `.locals 6`, stages the six argument words into contiguous `v0..v5`, and calls `invoke-static/range {v0 .. v5}`. ZIP CRC PASS. No APK build performed by assistant; user should retry build with this corrected archive. This correction is the only functional integration change.
+
+
+## Runtime VerifyError correction
+
+User reported Forge-upgrade crash: `VerifyError` rejected `ItemManagerStatusMutationCore.constructor()`. Static inspection of the delivered ZIP found both helper classes had a wrongly named method `.method private constructor()V` which called `Object.<init>`; because this is not the JVM `<init>` constructor, verifier rejected use of the uninitialized receiver. Corrected both `ItemManagerStatusMutationCore` and `ItemManagerStatusMutationDebugLog` constructor names to `.method private <init>()V`. The corrected changed-only ZIP retains the earlier register-range fix and dedicated logging.
+
+Corrected artifact: `ItemManagerStatusMutationCore_v1_WithLogging_registerfix_VerifierFix.zip`, SHA-256 `6ce768b521b0444d947743d7112dbb786f6e8ee50b986d18eb87309a885dd125`. ZIP CRC PASS, 4 files, no remaining bad constructor pattern. APK build/runtime not performed here. The registerfix-only ZIP is superseded. User should build/test only this VerifierFix artifact.
