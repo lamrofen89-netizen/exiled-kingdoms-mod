@@ -7,7 +7,7 @@
 - Native bounty `#LOCATION#` mechanism and quest-location localization confirmed; no new rumor mechanic.
 - Current local candidate v1.3: `Solliga_Bounty_v1_3_candidate.zip`, SHA-256 `ed56394d7d140119db1b56f2484c2204951eeb41485b092143c9aea2840e92e2`.
 - v1.1 superseded due to incorrect spawn-table reading; v1.2 superseded due to location probability skew. Native variation and location selection are uniform; v1.3 has exactly two rows per location, equal 14.3% probability across all seven zones.
-- Static checks PASS: 14 variations, unique IDs, all primary/secondary spawn IDs valid, all location IDs valid, 19-field RU target support, TMX XML and marker-only diffs, QuestVariation Smali register/label scan.
+- Static checks PASS: 14 variations, unique IDs, all primary/secondary spawn IDs valid, all location IDs valid, 19-field RU target support, TMX XML and marker-only diffs, QuestVariation Smali register/label scan. Reward/difficulty profile, min/max levels, native quest stages/type and uniform selection behavior are also statically audited.
 - No Smali assembly, APK build/install, or runtime test. Candidate remains unaccepted.
 - Detailed audit: [Solliga bounty candidate audit 2026-11-30](audits/SOLLIGA_BOUNTY_AUDIT_2026-11-30.md). Cold-start recovery entry: [COLD_START](COLD_START.md).
 
