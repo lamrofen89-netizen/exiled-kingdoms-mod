@@ -391,3 +391,10 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Prepared patch `WeaponEnchantmentFX_FireSecondarySupport_patch_v1.5.zip`: helper accepts Fire primary OR Fire secondary when `has_secondary_damage=true`. No Character hook/settings/render changes. Source-reviewed against exact WeaponStats field declarations.
 - v1.5 archive SHA-256 `fb9bab3e080fcd19c04790cd54d96ee7741bc1e9ff3e0a0c9823272b41c25663`. Not assembled/built/tested in-game here; no local smali/apktool assembler found.
 - Keep diagnostic logging installed for next test. Expected next result: effect appears with item 7305 if draw/render code is valid. If not, next diagnosis must inspect asset/frame/Batch draw path, but classification gate is now corrected.
+
+
+## Diagnostic log findings and v1.5 secondary-Fire resolver (2026-11-30)
+- Uploaded `WeaponEnchantmentFX_log.txt` inspected with Python: 1,478 lines; 122 PLAYER_DIAG snapshots; no exception/error lines. Diagnostic stage markers confirm runtime entry, Master/Fire gates, and CharacterSheet/type stage were reached.
+- Snapshot weapon: itemId 7305, `Жестокость +2`; Master=true, Fire=true; WeaponStats primary type ordinal 0 (Normal), secondary type ordinal 1 (Fire), secondary amount 6, has-secondary implied/confirmed in diagnostic fields; CharacterSheet resolved primary type 0 (Normal). v1.3/v1.4 runtime only accepted CharacterSheet primary Fire and thus rejected this valid secondary-Fire weapon before drawing. Root cause identified from actual log.
+- Patch `WeaponEnchantmentFX_FireSecondaryResolver_v1.5_patch.zip`: replaces only runtime helper. Resolver now accepts Fire from primary damage type OR valid secondary component (has_secondary_damage=true, secondary amount >0, secondary type ordinal Fire=1). Draw-stage error log flag separated from type-stage marker.
+- Source review completed. No Apktool/Smali assembler available in runtime; patch not assembled, APK-build, or game-tested. Keep diagnostic logger and Character hook from v1.4 for first test.
