@@ -54,3 +54,11 @@ Draft v0.2 was regenerated from the current baseline using exact method descript
 - Python checks PASS: ZIP CRC; parameter-copy ordering; constrained-op high-parameter scan; exact hook uniqueness; range call; Fire enum ordinal; effect array index guard.
 - SHA-256: `5c06bd84947bac98c4d5338b33b4171cf9744aa8a403926b52e541195c9b9a97`.
 - **Not assembled/APK-built/game-tested. v0.5 remains draft and not install-ready.**
+
+
+## v0.5 defect: Batch.draw invoke encoding; v0.6 correction
+- Further audit found the helper's `Batch.draw(TextureRegion,FFFF)` call used six register operands (receiver plus five arguments) with ordinary `invoke-interface`, exceeding 35c's five-register limit.
+- v0.6 copies receiver and arguments into contiguous low registers v0-v5 and uses `invoke-interface/range {v0 .. v5}`.
+- Python checks PASS: ZIP CRC; exactly one draw range call; no oversized ordinary invoke-interface register list; prior high-parameter checks and hook uniqueness retained.
+- v0.6 SHA-256: `a408da8edf5d6abf5a0089f4a55b543826c1129cffc33cf31868a52baef7cff4`.
+- **Not assembled/APK-built/game-tested; do not install.**
