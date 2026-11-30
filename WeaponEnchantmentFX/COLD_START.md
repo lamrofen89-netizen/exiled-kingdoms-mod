@@ -398,3 +398,10 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Snapshot weapon: itemId 7305, `Жестокость +2`; Master=true, Fire=true; WeaponStats primary type ordinal 0 (Normal), secondary type ordinal 1 (Fire), secondary amount 6, has-secondary implied/confirmed in diagnostic fields; CharacterSheet resolved primary type 0 (Normal). v1.3/v1.4 runtime only accepted CharacterSheet primary Fire and thus rejected this valid secondary-Fire weapon before drawing. Root cause identified from actual log.
 - Patch `WeaponEnchantmentFX_FireSecondaryResolver_v1.5_patch.zip`: replaces only runtime helper. Resolver now accepts Fire from primary damage type OR valid secondary component (has_secondary_damage=true, secondary amount >0, secondary type ordinal Fire=1). Draw-stage error log flag separated from type-stage marker.
 - Source review completed. No Apktool/Smali assembler available in runtime; patch not assembled, APK-build, or game-tested. Keep diagnostic logger and Character hook from v1.4 for first test.
+
+
+## Alpha feedback and animated glow candidate v1.6 (2026-11-30)
+- User gameplay test of v1.5 confirms Fire overlay appears, responds to Master checkbox, and disappears when weapon is unequipped. Alpha acceptable. Current overlay is visually static while idle and appears animated/updates during running or attacks; user wants persistent animation, glow like campfires, improved position and shape.
+- Candidate v1.6 patch-only helper adds independent elapsed-time frame clock (System.currentTimeMillis relative to first call), layered fire_medium glow behind fire_small core, alpha 0.30 glow, core scaled wider/taller and shifted slightly upward. Existing toggles and primary/secondary Fire resolver retained.
+- Patch: `WeaponEnchantmentFX_AnimatedGlow_v1.6_patch.zip`, replaces runtime helper only. SHA-256 `b13bbd74c80e5f5c7c930b62c9d604b685b97bcdf5bb62cc6f6cad7e14ef877c`.
+- Source review only: no Smali assembler available; no build/game test. This is an experimental visual pass, with placement still actor-relative, not weapon attachment. Keep v1.5 backup and test v1.6 independently.
