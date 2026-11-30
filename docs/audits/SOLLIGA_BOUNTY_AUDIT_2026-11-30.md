@@ -46,6 +46,15 @@ v1.3 static checks:
 
 v1.2 remains documented as the superseded candidate that used four I13_2 target variants and shared the two H13 locations. v1.3 has not been assembled, built, installed, or runtime-tested.
 
+### Bounty parameter audit — PASS (static)
+
+- Quest template matches native bounty structure: stages 0, -5, 10, 50, 100; type `B`; required placeholders are present.
+- Variation profile: reward table `gold`, duration 8, top faction 70, faction gain 3, faction loss 0, rival-faction field 0. This matches the common native `bounty_varsilia` profile; native bounties also use `gold`/top faction 70, while duration and faction gain/loss vary by bounty.
+- Difficulty values are 0, 1 and 2, within the common native bounty range.
+- Every candidate minlevel/maxlevel pair matches the referenced target's Bestiary min/max range.
+- The `rarity` column is parsed but is not used to weight variation selection in the inspected DynamicQuest constructor. Selection is uniform, as described above.
+
+
 ## Sources inspected
 
 User-supplied files on 2026-11-30:
