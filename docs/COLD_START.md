@@ -1,3 +1,12 @@
+## CURRENT HANDOFF UPDATE — 2026-11-30 (Status Mutation Core VerifyError correction)
+
+- User runtime crash while attempting Forge upgrade: `VerifyError` in `ItemManagerStatusMutationCore.constructor()`.
+- Root cause confirmed in BOTH new static utility classes: constructor method was mistakenly named `constructor()V` instead of JVM/Smali `<init>()V`. The method body called `Object.<init>` on an uninitialized receiver from a method not recognized as a constructor, triggering verifier rejection before mutation logic.
+- Corrected patch: `ItemManagerStatusMutationCore_v1_WithLogging_registerfix_VerifierFix.zip` SHA-256 `6ce768b521b0444d947743d7112dbb786f6e8ee50b986d18eb87309a885dd125`.
+- Both helper constructor names corrected. Existing range-invoke register fix and dedicated logging retained. ZIP CRC PASS; four changed-only files; static scan confirms no remaining bad constructor-name pattern.
+- This supersedes the registerfix-only archive. Install/build ONLY the VerifierFix ZIP. No APK build/assembly by assistant.
+- If build succeeds, continue the already planned single runtime test: launch, Forge upgrade, optional status overwrite, verify other status retention, save/load; collect `ItemManagerStatusMutation_log_N.txt`. No need to repeat tests just for logs.
+
 # CURRENT HANDOFF — 2026-11-30 (Transfer Core v4 accepted; Lifecycle Reset Core candidate)
 
 ## CURRENT HANDOFF UPDATE — 2026-11-30 (Status Mutation Core v1 candidate)
