@@ -310,3 +310,27 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - `MapPooledEffect.reset()` currently calls only superclass reset and does **not** clear `owner`. A patch should clear owner in reset to prevent stale owner references when pooled effects are reused.
 - The renderer's existing `e()` cleanup method is special-case secret emitter cleanup, not a general persistent-FX release API. A continuous emitter must be stopped and allowed to complete through the renderer's normal lifecycle; do not directly free it while active.
 - Next implementation gate: determine a safe stop/drain/reconcile lifecycle for a continuous effect, and verify enum-to-pool mapping for the chosen effect. Until that is proven, do not implement persistent particle FX.
+
+
+## EffectType-to-pool mapping and lifecycle findings (2026-11-30)
+Exact switch mapping from `e/a/a/a.smali` and GameAssets pool initialization, verified with Python against the current baseline:
+- BLOOD -> GameAssets.d / blood.p
+- HEAL -> GameAssets.i / healing.p
+- LEVELUP -> GameAssets.j / levelup.p
+- FIRE -> GameAssets.e / flame.p
+- ICE -> GameAssets.f / ice.p
+- DEATH -> GameAssets.h / death.p
+- TOXIC -> GameAssets.g / toxic.p
+- SECRET -> GameAssets.k / secret.p
+- TORCH -> GameAssets.l / torch.p
+- BONFIRE -> GameAssets.m / bonfire.p
+- BONFIRE_NIGHT -> GameAssets.m / bonfire.p (same pool)
+- LAMP -> GameAssets.l / torch.p (same pool)
+- SPEED -> GameAssets.n / speed.p
+- FLAME_AURA -> GameAssets.o / flame_aura.p
+- CASTING -> GameAssets.p / casting.p
+- MAGIC_DAMAGE -> GameAssets.q / spell.p
+
+Important: FIRE is the native short flame effect pool (flame.p); FLAME_AURA is the continuous aura pool (flame_aura.p). In the coordinate obtain method, FIRE is configured continuous for that route, and the FLAME_AURA pool route is separately mapped; verify emitter config/route before using it as a persistent FX handle.
+
+Lifecycle nuance: renderer completion handling removes active-list entry and calls free. The manager method `e()` is a narrow SECRET-emitter cleanup: it finds SECRET, disables continuous emission, shortens emitter duration, sets particle-effect duration, then calls free, but does not explicitly remove from active list. This method is not a general release API and must not be copied as-is for a weapon FX lifecycle.
