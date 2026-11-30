@@ -263,3 +263,13 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - Modified `e/a/d/k1.smali`: adds a checkbox row labelled `Weapon FX` beside the existing mod Camera Zoom settings row pattern.
 - Patch contains only 3 changed/new Smali files plus README. Static checks: ZIP CRC PASS; injected block register refs max v9 (constructor has .locals 10); Settings attach hook appears once. No duplicate labels in the constructor's inserted block.
 - Candidate has **not** been Apktool M assembled, APK-built, installed, or tested. Apply on top of v1.2 and report build result. First test settings menu visibility, default OFF, toggle persistence, then startup/gameplay. Fire visual remains uncalibrated and is not the purpose of this patch.
+
+
+## Active Fire test: diagnosis and next tranche (2026-11-30)
+- User enabled Weapon FX and tested a weapon described as fire-enchanted. No effect was visible in the inventory screen; runtime effect is expected in world Character render, not Grimoire UI.
+- Diagnostic v0.1 log confirms master/fire enabled and Player render hook reached. Sampled Player `CharacterSheet.L().damageType` was ordinal 0 (Normal). Some NPC records had ordinal 1 (Fire). Thus the current selector is reading the wrong classification source for the tested Player item, or the item runtime data differs from the displayed enchantment; exact cause remains unconfirmed.
+- Reopened current baseline and verified direct classification diagnostic route: `CharacterSheet.inventory.slot_mainhand` -> item ID -> `Rules.c(I)` Item record. Item exposes `damageBonus`, `hasDamageBonus`, `damageBonusType`, `weaponStats`; WeaponStats exposes primary/secondary type and secondary amount. Mainhand ItemManager instance read-only lookup uses canonical slot 100; Forge level is a separate status and is not presumed to be elemental enchantment.
+- New research document: `WEAPON_CLASSIFICATION_DIAGNOSTIC_2026-11-30.md`.
+- Diagnostic v0.2 candidate created: logs Player-only snapshots every 30 Player hook calls, including equipped item ID/name, bonus amount/type, Item weaponStats primary/secondary, hardcoded-aware sheet resolved type, ItemManager instance ID and Forge upgrade level. Static ZIP/register checks PASS (CRC; max register v15, locals 15). Not Apktool M assembled/APK-built/game-tested.
+- Candidate ZIP: `WeaponEnchantmentFX_DiagnosticLogging_patch_v0.2.zip`, SHA-256 `db8083d7a655450e799c07dd31b445724715c8b6b22398613560addfe072fb92`.
+- Next: build with Apktool M, run 10–20 seconds with the tested fire-enchanted weapon equipped and FX enabled, send log. Do not alter FX classification until the runtime values confirm the source.
