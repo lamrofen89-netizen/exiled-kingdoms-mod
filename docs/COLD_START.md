@@ -1135,3 +1135,13 @@ Candidate v4 prepared:
 - Source snapshot restoration to `v0` after Core remains intact.
 
 Static checks: ZIP CRC PASS; exactly 3 entries/no duplicates; `.locals 11`; no `logText` call uses `v8`; eight `logText` calls use `v6`; Core still in DEX2. This candidate has **not** been assembled, built, installed, or runtime-tested. v3 is superseded; use v4 for the next test.
+
+
+## Side research: Procedural Weapon FX (2026-12-01)
+
+- Research continues on branch `weapon-enchantment-fx`; do not disturb confirmed WeaponEnchantmentFX v1.6.2.
+- Offline Python sprite analysis has inventoried 193 composite mainhand/offhand atlases from the user-provided sprites archive and generated contact sheets plus alpha/component metadata.
+- Priority was simplified by the user: separate the weapon pixels from shadow/other composite pixels; blade-vs-handle segmentation is unnecessary for the first pass.
+- Experimental candidate-mask analyzer: `WeaponEnchantmentFX/python/analyze_weapon_shadow.py`. Alpha/luminance/chroma/adaptive masks are alternatives and are not yet validated. Dark materials make brightness-only segmentation unsafe.
+- Next: atlas frame-grid inference, per-frame crops, high-contrast alpha/RGB/shadow diagnostics, cross-frame mask comparison, and silhouette extraction. No Smali/Java/runtime changes in this research tranche.
+- Detailed handoff: `WeaponEnchantmentFX/PROCEDURAL_WEAPON_FX_COLD_START.md`.
