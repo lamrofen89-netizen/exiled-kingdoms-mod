@@ -156,3 +156,11 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - Rebuilt draft v0.2 from the current baseline archive, locating the exact method by descriptor and inserting before that method's final return. Python structural checks confirm the hook occurs once in `Character.a(Batch)`, is absent from `<clinit>`, and ZIP CRC passes.
 - v0.2 ZIP SHA-256: `14c37f4e2bb6a86ba49fa37066642f1c76b5a9ad0db0a46a636242dd99a8b26e`.
 - v0.2 remains **not build-validated**: no Smali assembler/APK build available. Do not install yet. The earlier v0.1 artifact was invalid due to hook placement.
+
+
+## Draft v0.3 correction (2026-11-30)
+- Review found v0.2 had inverted null guards: it returned when valid objects were non-null. Do not install v0.2.
+- v0.3 corrects seven null checks and retains the array bounds check for animation index 12.
+- Python checks: guard polarity, bounds, one hook in exact Character.a(Batch) before final return, no hook in class initializer, ZIP CRC PASS.
+- v0.3 SHA-256: 89c2e40bb570e01fb4e6e778975917b103f6e65f32569c0ed87b8b9738296cc3.
+- Still not assembly/APK validated. Do not install v0.3.
