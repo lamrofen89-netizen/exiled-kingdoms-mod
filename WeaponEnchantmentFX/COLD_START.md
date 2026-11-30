@@ -65,3 +65,11 @@ Research and runtime asset-loader tracing are complete for this tranche. No Weap
 - Facing values: U, RU, R, RD, D, LD, L, LU. Side facings use a mirrored draw branch. Exact hand coordinates are not exposed.
 - MapItem demonstrates reuse: GameAssets.s[index].animation.getKeyFrame(stateRelativeTime), then Batch draw at v()-42, w()-8. This confirms native effect-strip rendering.
 - First overlay can be actor-relative placement test only. Accurate weapon attachment must be calibrated for all facings/states; do not overstate it.
+
+## Proposed first code hook (not yet implemented)
+- Inject at the very end of `Character.a(Batch)`, after Batch color restore and before return.
+- Bridge contract: `WeaponEnchantmentFX.draw(Character, Batch, characterScale, horizontalCenterOffset)`; Smali can pass private Character.size and call private A0() offset directly, avoiding Java reflection.
+- Initial runtime gate: hero Player only. Read hardcoded-aware stats through Character.sheet.L(), then classify by WeaponStats.damageType. No equipped weapon/normal type -> no overlay.
+- Reuse GameAssets.s; Fire candidate effect-strip indices are 9–14 (fire_1/2/3, fire_small, fire_small_2, fire_medium). Use loaded animation and avoid allocations in the render loop.
+- Master OFF short-circuit. Logs only for settings changes, first classification, and errors; never per-frame.
+- v0 position is actor-relative and requires visual calibration across all 8 facings. Accurate weapon attachment is not yet established.
