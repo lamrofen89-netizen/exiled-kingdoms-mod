@@ -62,3 +62,12 @@ Draft v0.2 was regenerated from the current baseline using exact method descript
 - Python checks PASS: ZIP CRC; exactly one draw range call; no oversized ordinary invoke-interface register list; prior high-parameter checks and hook uniqueness retained.
 - v0.6 SHA-256: `a408da8edf5d6abf5a0089f4a55b543826c1129cffc33cf31868a52baef7cff4`.
 - **Not assembled/APK-built/game-tested; do not install.**
+
+
+## v0.6 Batch color inheritance risk; v0.7 correction
+- Audit found the v0.6 overlay drew using the incoming Batch color, which could tint the FX and potentially propagate unintended render color state. v0.6 is superseded; do not install.
+- v0.7 reads packed Batch color, sets neutral white for the overlay, draws using the verified range invoke, then restores the original packed color.
+- Baseline API signatures verified: Batch.getPackedColor()F, Batch.setColor(FFFF)V, Batch.setColor(F)V, and Batch.draw(TextureRegion;FFFF)V.
+- Python checks: ZIP CRC PASS; helper branch labels PASS; color save/set/draw/restore sequence PASS; draw range invoke PASS; high register v17 removed from constrained operands. Character hook remains exactly once in the target render method.
+- v0.7 SHA-256: `a3eaf282f0130408f72a4a34efba2545b92fa961fd4f6382b8f57bf76c0a244b`.
+- Static review only. No Smali assembler/APK build/game test. Not install-ready.
