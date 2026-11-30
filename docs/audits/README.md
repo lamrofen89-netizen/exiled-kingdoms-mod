@@ -8,6 +8,8 @@ Current audits and historical records for the Exiled Kingdoms Android/Smali proj
 
 ## Current
 
+- [Solliga Dynamic Bounty Candidate Audit — 2026-11-30](SOLLIGA_BOUNTY_AUDIT_2026-11-30.md) — native bounty `#LOCATION#` mechanism confirmed; candidate v1.2 restores the verified I13 target pool; static data/TMX/Smali checks PASS. No assembly/build/runtime test.
+
 - [Forge Upgrade UI Display Audit — 2026-11-25](FORGE_UPGRADE_UI_DISPLAY_2026-11-25.md) — Forge UI audit; runtime TEST 01 Hero card PASS, TEST 02 Companion card PASS, TEST 03 transfer preservation PASS/CLOSED, TEST 04 Shop Sale grouping + selected quantity PASS/CLOSED, TEST 05 containers/ground items PASS/CLOSED, TEST 06 Hero equipped tooltip + elemental icons PASS/CLOSED. Remaining runtime checklist: Hero/Companion badges, Quickbar, CharacterWindow tooltip contexts, ForgeWindow, custom Exchange display.
 
 - [ItemManager physical consistency and HeroEquipmentItemBridge VerifyError — 2026-11-21](ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md) — one-file correction integrated byte-for-byte in current source; cumulative ItemManager patch changes owner-confirmed as previously tested.
