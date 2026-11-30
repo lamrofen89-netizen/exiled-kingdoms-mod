@@ -85,3 +85,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Record Create/Replace + Ground Loot startup crash guard — 2026-11-29](ITEMMANAGER_RECORD_CREATE_REPLACE_SEAM_2026-11-29.md) — startup ClassCastException chain audited; combined load guard patch prepared; static PASS, runtime pending.
 
 - [ItemManager Lifecycle Reset Core v1 — 2026-11-30](ITEMMANAGER_LIFECYCLE_RESET_CORE_V1_2026-11-30.md) — source-backed null/unknown restore and New Game lifecycle reset candidate; M-first reset, IID counter, Registry/seed cleanup, generation; static PASS, runtime pending.
+
+- [ItemManager Lifecycle Reset Core v1 — with logging — 2026-11-30](ITEMMANAGER_LIFECYCLE_RESET_CORE_V1_2026-11-30.md) — dedicated buffered lifecycle log; current candidate supersedes no-log archive; static checks PASS, build/runtime pending.
