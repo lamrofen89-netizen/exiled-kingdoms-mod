@@ -182,3 +182,20 @@ Inspected current uploaded `EK ENB 3.0_src(6).zip` (SHA-256 `2490d16f53463284a96
 ## Pass 114: correction — active Smali onLevelLoaded hook is post area-cache/follower restoration
 
 Cross-checked the current uploaded ENB Smali baseline (SHA-256 `2490d16f53463284a9688dda85259d3f4c56a3467b73264b825474d08c39327c`) rather than relying on the source-level lifecycle description. In `smali/e/a/b/b.smali`, the remembered-area branch invokes `GameLevelData.a()`, then `m()`, then `p()` before it constructs `GameLevel` with the transition. The `GameLevel` constructor calls `a(Transition)`, whose end invokes `ModHooks.onLevelLoaded()` after player placement and `DungeonSpawnDiagnostics.logAfterPlayerPlacement()`. Thus the active hook is post cache restore and post follower reconstruction for remembered areas, not pre-cache restore as Pass 103 stated. For non-remembered areas, the restore methods are skipped but the hook still fires after level construction/player placement. Correct reset timing: this hook can reset transient area roots after reconstruction, but if reset invalidates actor-bound memory/modifiers, a separate post-hook rebind/refresh may be needed; the previous claimed pre-cache hook ordering is withdrawn. No patch/build/game test.
+
+
+## Pass 115: Hermes implementation absent from active ENB Smali
+
+Scanned all 5,018 archive entries and searched active Smali for `HermesEncounter`, `MemorySystemHooks`, `MemoryPersistence`, `MobSkillCombat`, `HermesAdaptation`, `HermesEcosystem`, and `DynamicSpawnSystem`: zero class files and zero textual references. Current `smali_classes2/net/fdgames/mod/forge/` contains the Mod framework, Forge cores/adapters, diagnostic module and fault-test module, but no Hermes module/core. The SimCore ZIP is research/prototype source only and is not ported/wired in this baseline. Verified for this archive only.
+
+## Pass 116: verified active lifecycle seam matrix
+
+Baseline SHA-256: `2490d16f53463284a9688dda85259d3f4c56a3467b73264b825474d08c39327c`.
+
+- `onFrame(F)`: `e/a/b/b.smali` calls it after `GameLevel.a(F)`; frame callback is post-game-level update. It receives delta only.
+- `onLevelLoaded()`: end of `GameLevel.a(Transition)`, after initialization, player placement and diagnostics. Remembered-area path executes `GameLevelData.a()`, `m()`, `p()` before GameLevel entry. Therefore hook is post-cache/follower reconstruction, correcting Pass 103's pre-restore claim.
+- `onNewGame()`: after GameData new-game setup (gameTime 810, realTime 0, level-data clear/setup, slot/serializer setup, tutorial flags), before later world/level initialization.
+- `afterLoad()`: Serializer success path after level-data restore/cleanup, ItemManager post-load and ground-loot restore; not proof GameLevel/player placement is complete.
+- `beforeSave()`: after SaveGameData setup and ItemManager pre-save snapshot preparation, before vanilla serialization.
+
+Integration implication: reset area-transient roots at post-restore `onLevelLoaded`, not before cache restore. Persistent save state may load in `afterLoad`, but actor binding should wait for reconstructed actor identities; a separate rebind/refresh step may be needed. `ModContext` currently exposes only log/error, so game-state adapters must be new and narrow. No Hermes implementation/build/game test.
