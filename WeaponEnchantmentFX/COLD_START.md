@@ -294,3 +294,9 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - These item-level bonus fields are separate from `weapons.txt` primary and secondary damage. Runtime Item parser stores `damageBonus`, `damageBonusType`, and `hasDamageBonus`; WeaponStats independently stores primary and secondary types.
 - The current weapons archive includes mixed primary+secondary pairs (examples: Nightwalker Touch Death+Cold; Death Ray Epic Death+Fire; Lightning Epic Shock+Fire; Crimson Sword Fire+Toxic; Kassian Longsword Shock+Spirit; several Spirit+Shock weapons). Thus a future resolver should collect all confirmed elemental components rather than return a single type from primary-only data.
 - FX policy still needs a decision: persistent weapon aura could represent primary or a selected component; hit burst should preferably use the actual damage component/event. Do not layer multiple persistent effects until performance and readability are evaluated.
+
+
+## FlameAura particle inspection (2026-11-30)
+- `flame.p`: non-continuous burst, max 150 particles, 0.5–1.0 s particle life.
+- `flame_aura.p`: continuous, 50–300 particles, 0.5–1.2 s life, ellipse approximately 18×48, additive blend. Existing native Arbenos Might route `Character.f(F)` uses renderer enum FLAME_AURA.
+- Candidate for actor-following prototype only, hero-only first due to particle count. Evaluate performance/readability before NPC rollout. Keep native config unchanged initially.
