@@ -669,3 +669,13 @@ Runtime acceptance remains New Game, v1 restore, legacy/null restore after anoth
 
 ## Build-error correction (Apktool M register limit)
 The logging candidate initially failed Apktool M with `Invalid register count: 6. Must be between 0 and 5` at the non-range invoke to `ItemManagerStatusMutationCore.set`. Corrected archive: `ItemManagerStatusMutationCore_v1_WithLogging_registerfix.zip`, SHA-256 `487de7acab94c9a2ef23b4d0d19b1c330435a027582b3d06a1f07a90eca5c886`. `setStatus` now uses `.locals 6`, stages the six argument words into contiguous `v0..v5`, and calls `invoke-static/range {v0 .. v5}`. ZIP CRC PASS. No APK build performed by assistant; user should retry build with this corrected archive. This correction is the only functional integration change.
+
+
+## TAKE ALL Transfer Core constructor verifier correction — 2026-11-30
+
+- Crash `crash_1796016692085.txt`: VerifyError rejects `ItemManagerTransferCore.constructor()` with expected initialization on uninitialized reference.
+- Trigger stack is ground-loot TAKE ALL: `transferSlotIfMatches -> TakeAllIdentityTransfer.finishItem -> Items.h -> Loot.b -> CharacterWindow.touchDown`.
+- Root cause confirmed by inspecting candidate ZIP: malformed constructor declaration `.method private constructor()V`; corrected to `.method private <init>()V`.
+- Candidate `ItemManagerTransferCore_v4_ConstructorFix_WithLogging.zip`, SHA-256 `7c5d0706d57086dba3984334ec314068b4c9bcb9140af74d331c595f25b5ae63`. Changed-only 2-file ZIP; CRC PASS; core diagnostic logging retained.
+- Baseline `EK ENB 3.0_src.zip` SHA-256 `8d36a627e748bfacf5f4838db7b230f142f0a6d2aec25ae3a2ae01a64d792dcc`. No APK assembly/build by assistant.
+- Runtime test pending: install fix, build/start, TAKE ALL once on multi-item ground pile. If still failing, send fresh crash and diagnostics. Prior accepted transfer scenarios are not to be repeated absent regression.
