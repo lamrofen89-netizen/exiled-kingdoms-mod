@@ -164,3 +164,11 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - Python checks: guard polarity, bounds, one hook in exact Character.a(Batch) before final return, no hook in class initializer, ZIP CRC PASS.
 - v0.3 SHA-256: 89c2e40bb570e01fb4e6e778975917b103f6e65f32569c0ed87b8b9738296cc3.
 - Still not assembly/APK validated. Do not install v0.3.
+
+
+## v0.3 review and v0.4 correction (2026-11-30)
+- Further Smali opcode review found the hook call in v0.3 had six arguments using standard `invoke-static` (35c), which supports at most five argument registers. v0.3 is not installable.
+- v0.4 moves the six arguments into contiguous registers v8-v13 and uses `invoke-static/range`. The target Character render method has `.locals 14`, so v8-v13 are locals and do not overlap p0/p1 (v14/v15).
+- Python checks PASS: ZIP CRC, exact hook method uniqueness, no hook in class initializer, invoke-static/range argument range, target method locals count.
+- v0.4 SHA-256: `64419c954c587c5b4c10fe0b47dff5d1e48c73ed031870d9cedd23e81eb39816`.
+- Still not assembler or APK build validated. Do not install.
