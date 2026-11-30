@@ -27,6 +27,12 @@ Create an optional graphics subsystem that makes elemental weapons visually expr
 - DamageType enum values are Normal, Fire, Cold, Shock, Death, Toxic, Spirit.
 - CharacterInventory mainhand slot is an item ID and Rules.c(itemID) returns the Item record. Before implementation, compare Item.damageBonusType and WeaponStats.damageType across representative weapons to select the authoritative visual classification.
 
+
+## Attack-state findings
+- ActorState enum includes ATTACKING, ACTING, SKILL_WHIRLWIND, SKILL_CHARGE, and FIRING.
+- Player.z() appends native slash animation in ATTACKING or SKILL_CHARGE state when a mainhand weapon exists and the weapon condition is not excluded by WeaponStats.c().
+- Character.p0() enters SKILL_CHARGE and resets state-relative time while playing the swing sound. Exact hit-frame trigger remains unverified.
+
 ## Plan
 1. Trace elemental item fields and enum mapping.
 2. Trace attack state timing and event hook candidates for swing/hit FX.
