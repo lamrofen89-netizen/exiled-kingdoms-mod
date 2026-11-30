@@ -215,3 +215,34 @@ No Hermes hooks/classes are present in this baseline. Proposed first implementat
 ## Pass 118: first Java-port tranche boundary
 
 Source inspection of the candidate rules files in `EK_HERMES_OMEGA_SimCore.zip` shows small, Java-only rule surfaces: `HermesTuningRules` (24 lines), `DynamicSpawnRules` (11), `MobMemoryRules` (29), `AreaMemoryRules` (107), `EvolutionRules` (121), `MobBalanceBudget` (111), and `HermesDoctrineRules` (238). They import only Java standard-library types or no imports, but some depend on SimCore state interfaces/contracts, so source files are not drop-in ports. Port with adapter-facing interfaces retained, and do not copy State54/world-contract classes wholesale. Priority for an isolated first tranche: config validation + dynamic-spawn eligibility + memory reset/health helpers; then area aggregation and evolution rules after their state adapters. Doctrine is later because it consumes multiple persistent memory layers and combat policy. This is a source-level portability assessment only; no implementation or build.
+
+
+## Pass 119: hook callback contract tightened from active Smali
+
+Reopened the exact current ENB archive in Python and inspected caller context, not only the hook definitions. The actual callsites are in DEX1 Smali while framework/module classes are in classes2:
+
+- `ModHooks.onFrame(F)`: `smali/e/a/b/b.smali`, inside the branch that first calls `GameLevel.a(F)`; therefore callback is post-level-update for that branch and only receives frame delta. The callback is not a guaranteed simulation-tick/event source; do not use it to infer individual attacks, deaths, or spawn events.
+- `ModHooks.onLevelLoaded()`: `smali/net/fdgames/GameLevel/GameLevel.smali`, at the tail of the transition initializer after initialization-time logging and `DungeonSpawnDiagnostics.logAfterPlayerPlacement()`. It is post-player-placement and post-cache/follower reconstruction for the remembered-area path.
+- `ModHooks.beforeSave()`: Serializer after ItemManager pre-save snapshot bridge and SaveGameData setup, before vanilla serialization.
+- `ModHooks.afterLoad()`: Serializer success path after level-data restore/cleanup, GroundLoot restore, and ItemManager post-load bridge. This does not prove actor binding/player placement is complete.
+- `ModHooks.onNewGame()`: GameData new-game method tail, after GameData/level setup and tutorial flags, before later world/level construction.
+
+The current `ModContext` API remains only log/error. Hermes adapters must not expand it into a broad game API; prefer a dedicated narrow bridge.
+
+Baseline SHA-256: `2490d16f53463284a9688dda85259d3f4c56a3467b73264b825474d08c39327c`. No build or in-game test.
+
+## Pass 120: first tranche event contracts and acceptance gates
+
+Before behavior integration, define event contracts with explicit actor-origin and generation identity:
+
+1. `AreaGeneration`: monotonically increasing mod-side generation for every `onLevelLoaded`, including same-area reload; area key from verified CurrentLevel, never inferred from runtime NPC IDs.
+2. `ActorKey`: ephemeral tuple `areaKey + generation + uniqueID`; never persistent profile identity.
+3. `SpawnObservation`: only ordinary primary marker spawn after all marker metadata; origin enum distinguishes ordinary marker, secondary child, summon, follower reconstruction, scripted/quest/unique. Initial implementation observes and logs only; no spawn replacement/modifiers.
+4. `DamageObservation`: emitted only from confirmed successful ATTACK/hit section, with source/target keys and explicit HP delta semantics. Must not fire for attack command entry, miss, cancelled attack, or non-hit commands.
+5. `DeathObservation`: emitted from NPC DEAD state seam, deduped by ActorKey + death latch; test duplicate state callbacks and recoverable/dead distinctions before any evolution/casualty mutation.
+6. `NewGame`: clear persistent learning roots including HermesAdaptation; policy/settings are separate and must be explicitly defined.
+7. `Save/Load`: save core state before serializer; deserialize/validate after load, but actor binding is delayed until reconstructed identities are available. No runtime actor IDs in durable profile keys.
+
+Acceptance gates for observational tranche: (a) no gameplay mutation; (b) bounded diagnostics; (c) no duplicate events in controlled repeated calls; (d) actor IDs reused across area generations do not collide; (e) followers and active companion classified separately; (f) malformed/absent optional save payload cannot break vanilla save/load; (g) only new Java-core/adapter files plus minimal hooks are changed.
+
+This is an implementation contract, not completed code. No patch/build/game test.
