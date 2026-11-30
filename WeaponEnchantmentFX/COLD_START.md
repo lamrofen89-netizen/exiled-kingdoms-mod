@@ -149,3 +149,10 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - Alternative runtime helper uses direct Smali: master OFF by default, Fire sub-toggle ON, Player-only, primary DamageType ordinal 1 (Fire), existing GameAssets.s[12] fire_small animation, Batch draw. Character hook is at final return after Batch color restore and passes actor anchor/scale/time.
 - Python checks: ZIP CRC PASS; hook insertion count 1; structural assertions PASS. **No Smali assembly, APK build, install or in-game test**. This remains a draft and must not be called an installable patch.
 - The draft uses simple static toggles and does not yet include settings UI or the Java file logger. Actor-relative placement is not hand-calibrated.
+
+
+## Draft v0.1 review correction / v0.2 (2026-11-30)
+- Critical review of the exported v0.1 ZIP found a hook-placement error: it was inserted at the first `return-void` in Character.smali, which was the class initializer (`<clinit>`), not `Character.a(Batch)`. **v0.1 must not be installed.**
+- Rebuilt draft v0.2 from the current baseline archive, locating the exact method by descriptor and inserting before that method's final return. Python structural checks confirm the hook occurs once in `Character.a(Batch)`, is absent from `<clinit>`, and ZIP CRC passes.
+- v0.2 ZIP SHA-256: `14c37f4e2bb6a86ba49fa37066642f1c76b5a9ad0db0a46a636242dd99a8b26e`.
+- v0.2 remains **not build-validated**: no Smali assembler/APK build available. Do not install yet. The earlier v0.1 artifact was invalid due to hook placement.
