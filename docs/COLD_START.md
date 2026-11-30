@@ -15,7 +15,8 @@ This is the first document to read when resuming work. It describes the current 
 - Static checks PASS: 14 variations / 19 columns, unique IDs, all primary/secondary IDs exist, all locations resolve, RU target fields populated, TMX XML parses and only marker properties are added. `QuestVariation.smali` register/label audit PASS.
 - Not performed: Smali assembly, APK build/install, or runtime test. Candidate is not accepted/release-ready.
 - Detailed audit and source hashes: [Solliga bounty audit 2026-11-30](audits/SOLLIGA_BOUNTY_AUDIT_2026-11-30.md).
-- Next: finish reward/difficulty/selection parameter review, then user-side build and runtime tests (contract acceptance, primary/secondary spawns, localization, kill/reward, repeat generation and transitions).
+- Reward/difficulty/selection parameter audit is complete: gold, duration 8, faction profile 70/3/0, difficulty 0–2, min/max match target Bestiary ranges; variation selection is uniform and rarity is not weighted.
+- Next: user-side build and runtime tests (contract acceptance, primary/secondary spawns, localization, kill/reward, repeat generation and transitions).
 
 ## 1. Project scope and working rules
 
