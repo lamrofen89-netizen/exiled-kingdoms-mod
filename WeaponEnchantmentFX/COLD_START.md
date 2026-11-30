@@ -383,3 +383,11 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Candidate v1.2 Character hook calls runtime only if runtime masterEnabled is true. Therefore helper entry also requires Master ON.
 - Prepared `WeaponEnchantmentFX_Diagnostic_v1.4_patch.zip`: one-shot runtime stage logs (helper entry, gates reached, CharacterSheet/type stage) and Logger writes to file plus Android Logcat tag `EK_WeaponEnchantmentFX`. It changes no drawing logic. Not yet built or game-tested.
 - Next: install diagnostic patch with existing Character hook, enable Master, test once, collect `Download/Log_ek/WeaponEnchantmentFX_log.txt` and Logcat tag if available. The stage markers narrow the failure path; avoid speculative render changes until they show the runtime reached drawing.
+
+
+## Log diagnosis and Fire-secondary patch v1.5 (2026-11-30)
+- User-provided `WeaponEnchantmentFX_log.txt` contains 1,478 lines. Runtime hook entry, Master/Fire gates, and CharacterSheet/type stage all reached. Master=true and Fire=true are confirmed.
+- 122 PLAYER_DIAG samples consistently show equipped mainhand item 7305 `Жестокость +2`: primary type Normal ordinal 0, secondary type Fire ordinal 1, secondary amount 6, sheetResolvedType=Normal. Prior candidate tested only primary damage type and therefore returned before drawing. This is the concrete cause of no FX for the tested weapon.
+- Prepared patch `WeaponEnchantmentFX_FireSecondarySupport_patch_v1.5.zip`: helper accepts Fire primary OR Fire secondary when `has_secondary_damage=true`. No Character hook/settings/render changes. Source-reviewed against exact WeaponStats field declarations.
+- v1.5 archive SHA-256 `fb9bab3e080fcd19c04790cd54d96ee7741bc1e9ff3e0a0c9823272b41c25663`. Not assembled/built/tested in-game here; no local smali/apktool assembler found.
+- Keep diagnostic logging installed for next test. Expected next result: effect appears with item 7305 if draw/render code is valid. If not, next diagnosis must inspect asset/frame/Batch draw path, but classification gate is now corrected.
