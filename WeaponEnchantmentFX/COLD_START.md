@@ -213,3 +213,13 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - Static Python validation: ZIP CRC PASS; hook exactly once in Character.a(Batch), none in class initializer; target .locals 14; early master gate present; helper max register v18 with .locals 19; hook range call remains valid by register allocation.
 - v0.9 ZIP SHA-256: `b2d81ee5411705aeeed563ce9e4fce6d33b46c90d1da55f7512ebcb83e081669`.
 - Still no Smali assembly/APK build/game test. Not install-ready.
+
+
+## Candidate v1.0 static audit (2026-11-30)
+- v0.9 runtime and hook re-audited against baseline `EK ENB 3.0_src(20261130-144338.zip`.
+- Confirmed DamageType enum order: Normal ordinal 0, Fire ordinal 1. Confirmed `GameAssets.s[12]` is `fire_small`.
+- API descriptors verified: CharacterSheet.L() returns WeaponStats; WeaponStats.damageType; Enum.ordinal; Animation.getKeyFrame(F); TextureRegion width/height; Batch getPackedColor/setColor and draw signatures.
+- Register checks: Character target method .locals 14; hook registers v0-v3 and v8-v13 are in bounds. Runtime helper .locals 19, highest v18. Six-argument helper invoke uses /range; Batch.draw receiver+5 args uses /range. No ordinary invoke with >5 registers found.
+- ZIP CRC, labels/branch references, exact target method placement and hook uniqueness PASS.
+- Candidate ZIP: `WeaponEnchantmentFX_SmaliRuntime_Candidate_v1.0.zip`; SHA-256 `e1f766b87f4ea38ba7320a2c5061c1c7b146bd4e8cb13e2467f435d36c3fa56a`.
+- This is a static-audit candidate for Apktool M assembly. Still not assembled, APK-built, installed, or game-tested. Master toggle remains OFF by default.
