@@ -80,3 +80,10 @@ Draft v0.2 was regenerated from the current baseline using exact method descript
 - Final v0.8 static validation: ZIP CRC PASS; helper labels PASS; `.locals 19` accommodates all referenced v0-v18 registers; catch ranges and handler labels present; dedicated logger class present.
 - SHA-256: `783ced355049d19667c786f9538f293e52eb9bea8a7e3439daf966178490e5cc`.
 - This is not assembled/APK-built/game-tested. Do not install.
+
+
+## v0.9 early master gate
+- Character render hook now tests `masterEnabled` before computing anchor, scale and animation time or calling the helper. OFF-by-default path jumps directly to return, minimizing render overhead.
+- Static Python validation: ZIP CRC PASS; exactly one hook in exact target method, absent from class initializer; locals/register bounds pass; helper register max v18 fits `.locals 19`; master gate branch present.
+- ZIP SHA-256: `b2d81ee5411705aeeed563ce9e4fce6d33b46c90d1da55f7512ebcb83e081669`.
+- No assembly/APK/game validation; not install-ready.
