@@ -8,6 +8,8 @@ Current audits and historical records for the Exiled Kingdoms Android/Smali proj
 
 ## Current
 
+- [ItemManager Container Membership Boundary Follow-up — 2026-11-30](ITEMMANAGER_CONTAINER_MEMBERSHIP_BOUNDARY_FOLLOWUP_2026-11-30.md) — static-confirmed missing exact current-collection membership checks in Map/World container binding; gameplay defect not confirmed, no patch.
+
 - [ItemManager Owner-specific Bridges — 2026-11-30](ITEMMANAGER_OWNER_SPECIFIC_BRIDGES_2026-11-30.md) — static key review for Hero, Companion, Ground Loot, map/world containers and Lost Inventory; no confirmed defect, with a fail-closed container rebind lifecycle risk noted.
 
 - [ItemManager Persistence and Owner Lifecycle Follow-up — 2026-11-30](ITEMMANAGER_PERSISTENCE_OWNER_LIFECYCLE_FOLLOWUP_2026-11-30.md) — static review of OwnerRegistry bind/unbind/clear/reset, legacy migration, and scoped Ground Loot capture/restore; no new confirmed defect found.
