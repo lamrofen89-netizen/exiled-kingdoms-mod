@@ -87,3 +87,5 @@ Current-source note (2026-11-21): the project owner confirms that the ItemManage
 - [ItemManager Lifecycle Reset Core v1 — 2026-11-30](ITEMMANAGER_LIFECYCLE_RESET_CORE_V1_2026-11-30.md) — source-backed null/unknown restore and New Game lifecycle reset candidate; M-first reset, IID counter, Registry/seed cleanup, generation; static PASS, runtime pending.
 
 - [ItemManager Lifecycle Reset Core v1 — with logging — 2026-11-30](ITEMMANAGER_LIFECYCLE_RESET_CORE_V1_2026-11-30.md) — dedicated buffered lifecycle log; current candidate supersedes no-log archive; static checks PASS, build/runtime pending.
+
+- [ItemManager MoveSlot Java-Core v1 — 2026-11-30](ITEMMANAGER_MOVESLOT_JAVA_CORE_V1_2026-11-30.md) — low-risk adapter/core relocation candidate; 5/5 model scenarios and static validation pass; user build/runtime pending.
