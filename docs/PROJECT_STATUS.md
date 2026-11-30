@@ -679,3 +679,8 @@ The logging candidate initially failed Apktool M with `Invalid register count: 6
 - Candidate `ItemManagerTransferCore_v4_ConstructorFix_WithLogging.zip`, SHA-256 `7c5d0706d57086dba3984334ec314068b4c9bcb9140af74d331c595f25b5ae63`. Changed-only 2-file ZIP; CRC PASS; core diagnostic logging retained.
 - Baseline `EK ENB 3.0_src.zip` SHA-256 `8d36a627e748bfacf5f4838db7b230f142f0a6d2aec25ae3a2ae01a64d792dcc`. No APK assembly/build by assistant.
 - Runtime test pending: install fix, build/start, TAKE ALL once on multi-item ground pile. If still failing, send fresh crash and diagnostics. Prior accepted transfer scenarios are not to be repeated absent regression.
+
+
+## 2026-11-30 verifier/static audit result
+
+Current baseline SHA: `8d36a627e748bfacf5f4838db7b230f142f0a6d2aec25ae3a2ae01a64d792dcc`. One confirmed malformed constructor in ItemManagerTransferCore (baseline declaration `constructor()V`) was corrected in the current constructor-fix ZIP; fixed declaration is `<init>()V`. Audited 151 relevant mod Smali files and 766 methods across baseline and recent ItemManager patch overlays. Register bounds, invoke word counts, 35c encoding, range spans, branch labels, duplicate classes, and constructor-reference checks: 0 remaining findings. ZIP CRC PASS for all recent reviewed patch archives. No apktool/smali executable available; no APK build or runtime validation claimed. Static analysis cannot replace verifier proof from user build. Focused TAKE ALL runtime test remains pending.
