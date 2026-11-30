@@ -613,3 +613,13 @@ Runtime acceptance remains New Game, v1 restore, legacy/null restore after anoth
 
 ## Build-error correction (Apktool M register limit)
 The logging candidate initially failed Apktool M with `Invalid register count: 6. Must be between 0 and 5` at the non-range invoke to `ItemManagerStatusMutationCore.set`. Corrected archive: `ItemManagerStatusMutationCore_v1_WithLogging_registerfix.zip`, SHA-256 `487de7acab94c9a2ef23b4d0d19b1c330435a027582b3d06a1f07a90eca5c886`. `setStatus` now uses `.locals 6`, stages the six argument words into contiguous `v0..v5`, and calls `invoke-static/range {v0 .. v5}`. ZIP CRC PASS. No APK build performed by assistant; user should retry build with this corrected archive. This correction is the only functional integration change.
+
+
+## CURRENT HANDOFF — TAKE ALL Transfer Core verifier crash (2026-11-30)
+
+Crash file `crash_1796016692085.txt` confirms a verifier failure during ground-loot TAKE ALL:
+`VerifyError: ItemManagerTransferCore.constructor() failed to verify; Expected initialization on uninitialized reference`.
+Call chain: `ItemStatusManager.transferSlotIfMatches -> TakeAllIdentityTransfer.finishItem -> Items.h -> Loot.b -> CharacterWindow.touchDown`.
+Root cause: helper class declares `.method private constructor()V` instead of Smali/JVM `<init>()V`. This is a verifier rejection, not a runtime transfer logic failure. Corrected candidate: `ItemManagerTransferCore_v4_ConstructorFix_WithLogging.zip`, SHA-256 `7c5d0706d57086dba3984334ec314068b4c9bcb9140af74d331c595f25b5ae63`. Only 2 files: classes2 ItemManagerTransferCore.smali + README. ZIP CRC PASS. Existing core diagnostics retained. Current base archive SHA-256: `8d36a627e748bfacf5f4838db7b230f142f0a6d2aec25ae3a2ae01a64d792dcc`. Assistant has not assembled/built APK.
+
+Next user test: install this correction only, build and launch. Then test TAKE ALL once on a ground pile with multiple items. Collect `ItemStatusDebugLog`/ItemManager diagnostic output if available and the crash file if it still fails. Do not repeat previously accepted transfer tests unless regression evidence appears. Previous Transfer Core v4 logging-only ZIP is superseded for gameplay test by this constructor-fix archive.
