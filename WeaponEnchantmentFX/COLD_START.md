@@ -351,3 +351,14 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Safe stop proposal for each emitter: set continuous=false and set durationTimer=duration (private fields; direct narrowly scoped Smali helper/hook required), then let active particles drain. Renderer sees ParticleEffect.isComplete() true only after activeCount reaches zero and will then free/remove normally.
 - This is verified against the actual bundled LibGDX Smali semantics, but not yet game-tested. Need inspect emitter update around duration boundary to ensure setting timer exactly duration prevents any new particles, and ensure owner reference is cleared in pooled effect reset.
 - Avoid using `allowCompletion` as a shortcut: while it is a separate flag, isComplete still checks duration timer and activeCount.
+
+
+## Emitter update boundary verified (2026-11-30)
+- Inspected full `ParticleEmitter.update(float)` in bundled Smali. Once `durationTimer >= duration`, with `continuous=false`, update skips emission and particle addition; existing active particles still update/decrement and are removed normally. This validates the proposed stop/drain field operation at source level.
+- Proposed release helper therefore sets each emitter `continuous=false` and `durationTimer=duration`; it does not call `free()`. Renderer `isComplete()` will become true only after active particles drain, then its existing loop performs free+active-list removal.
+- Caveat: field access is private in ParticleEmitter. Implement only through a narrow Smali method in the same class (or a targeted access/bridge), not reflection. No runtime test yet.
+- Pooled owner cleanup remains a separate correction: MapPooledEffect.reset should set owner=null before/after superclass reset so reused instances cannot follow an old actor.
+
+## Implementation choice after lifecycle audit
+- For the first user-facing test, prefer the existing tested-load Smali sprite-strip overlay candidate (Master OFF by default, Fire selector, Player-only, existing GameAssets strip) rather than persistent pooled particles. It is simpler to disable, has no pool ownership/lifecycle risk, and can validate the actual visual placement with the user.
+- Candidate v1.2 loggerfix has passed user-side Apktool build, menu/world load and gameplay smoke with Master OFF. Fire-on rendering/placement has not yet been tested. Persistent particle aura remains a later phase after a stop/drain bridge and owner reset are implemented/tested.
