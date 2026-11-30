@@ -623,3 +623,14 @@ Call chain: `ItemStatusManager.transferSlotIfMatches -> TakeAllIdentityTransfer.
 Root cause: helper class declares `.method private constructor()V` instead of Smali/JVM `<init>()V`. This is a verifier rejection, not a runtime transfer logic failure. Corrected candidate: `ItemManagerTransferCore_v4_ConstructorFix_WithLogging.zip`, SHA-256 `7c5d0706d57086dba3984334ec314068b4c9bcb9140af74d331c595f25b5ae63`. Only 2 files: classes2 ItemManagerTransferCore.smali + README. ZIP CRC PASS. Existing core diagnostics retained. Current base archive SHA-256: `8d36a627e748bfacf5f4838db7b230f142f0a6d2aec25ae3a2ae01a64d792dcc`. Assistant has not assembled/built APK.
 
 Next user test: install this correction only, build and launch. Then test TAKE ALL once on a ground pile with multiple items. Collect `ItemStatusDebugLog`/ItemManager diagnostic output if available and the crash file if it still fails. Do not repeat previously accepted transfer tests unless regression evidence appears. Previous Transfer Core v4 logging-only ZIP is superseded for gameplay test by this constructor-fix archive.
+
+
+## Verifier / Smali structural audit — 2026-11-30
+
+Audited current baseline `EK ENB 3.0_src.zip`, SHA-256 `8d36a627e748bfacf5f4838db7b230f142f0a6d2aec25ae3a2ae01a64d792dcc`, plus recent ItemManager/TransferCore/StatusMutation/LifecycleReset/RecordCreateReplace/GroundLoot patch overlays.
+
+Confirmed defect: exactly one malformed constructor declaration in baseline: `smali_classes2/net/fdgames/mod/ItemManagerTransferCore.smali`, `.method private constructor()V`. Corrected overlay uses `<init>()V` and retains diagnostics. Current correction ZIP SHA-256 `7c5d0706d57086dba3984334ec314068b4c9bcb9140af74d331c595f25b5ae63`.
+
+Static audit coverage: 151 relevant mod Smali files / 766 methods across baseline+recent patch overlays. Checks: malformed constructor declarations, register references, invoke argument word counts, 35c register encoding (v0-v15), invoke/range word spans, branch label resolution, duplicate class overlays, and internal constructor-reference presence. Result: 0 remaining findings in the corrected overlay. Constructor matching scan had two false positives for external LibGDX NinePatch/ProgressBar due to invoke-direct/range and was manually verified; both are valid. Recent patch ZIPs CRC PASS. No APK assembly/build/runtime validation: apktool and smali executables are unavailable in this environment.
+
+Audit is static and does not prove verifier/type-flow correctness; final proof requires user's Apktool build. Do not rerun previously accepted gameplay scenarios; the focused TAKE ALL test after constructor fix is pending.
