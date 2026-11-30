@@ -645,3 +645,14 @@ The no-log candidate is superseded. Use only `ItemManager_LifecycleResetCore_v1_
 - Static checks: ZIP CRC, changed Smali local-register bounds, branch/exception labels, descriptors/call-path assertions PASS. No Smali assembler, APK build, install or runtime test performed. The previous lifecycle model (8 scenarios/22 assertions) remains model-only.
 
 Runtime acceptance remains New Game, v1 restore, legacy/null restore after another save, unsupported version, consecutive loads, and checking the lifecycle log file.
+
+
+## CURRENT HANDOFF UPDATE — 2026-11-30 (Status Mutation Core logging correction)
+
+- Previous logging-free Status Mutation Core candidate was **withdrawn before testing**. Do not install it.
+- Current candidate: `ItemManagerStatusMutationCore_v1_WithLogging.zip`, SHA-256 `9445c0884f6251e16775b2a55d5333541bd48b1857334b2c404049e63c5d8d60`.
+- Added dedicated `ItemManagerStatusMutationDebugLog`; file path `Download/Log_ek/ItemManagerStatusMutation_log_N.txt`.
+- Logs SET_RESULT (key/value/expiry/replaced/map sizes), SET_SKIPPED (null map/key), REMOVE_RESULT (key/existed/map sizes), REMOVE_SKIPPED, and write errors to Logcat.
+- Static validation: changed-only ZIP, CRC PASS, new helper branch labels and register bounds checked. No APK build/install/runtime test by assistant.
+- User's first test should include build/start, Forge status set/overwrite, preservation of other statuses, save/load, and log retrieval. Do not repeat tests merely to collect missing logging.
+- Audit: `docs/audits/ITEMMANAGER_STATUS_MUTATION_CORE_V1_LOGGING_CORRECTION_2026-11-30.md`.
