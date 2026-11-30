@@ -376,3 +376,10 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Source review of v1.2 helper found reversed null-guard branches for CharacterSheet, WeaponStats, damage type, GameAssets effect array, EffectAnimation, Animation, and TextureRegion. These could allow null dereferences and reject valid objects.
 - Patch `WeaponEnchantmentFX_SmaliRuntime_Candidate_v1.3_nullguardfix.zip` replaces only `WeaponEnchantmentFXSmaliRuntime.smali`; Character hook is unchanged.
 - v1.3 is source-reviewed only. APK assembly/build and in-game validation are not claimed. Install over v1.2 and verify Master OFF, then Fire ON with Fire-primary weapon.
+
+
+## No FX / no log report and diagnostic v1.4 (2026-11-30)
+- User reports v1.3 installed but no fire FX and no log file. v1.3 archive was inspected directly. Its logger only logs exceptions, not normal early-return gates, so absence of file is expected when no exception occurs; it is not evidence that the hook failed.
+- Candidate v1.2 Character hook calls runtime only if runtime masterEnabled is true. Therefore helper entry also requires Master ON.
+- Prepared `WeaponEnchantmentFX_Diagnostic_v1.4_patch.zip`: one-shot runtime stage logs (helper entry, gates reached, CharacterSheet/type stage) and Logger writes to file plus Android Logcat tag `EK_WeaponEnchantmentFX`. It changes no drawing logic. Not yet built or game-tested.
+- Next: install diagnostic patch with existing Character hook, enable Master, test once, collect `Download/Log_ek/WeaponEnchantmentFX_log.txt` and Logcat tag if available. The stage markers narrow the failure path; avoid speculative render changes until they show the runtime reached drawing.
