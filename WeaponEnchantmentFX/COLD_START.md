@@ -52,3 +52,16 @@ Create an optional graphics subsystem that makes elemental weapons visually expr
 
 ## Current status
 Research and runtime asset-loader tracing are complete for this tranche. No WeaponEnchantmentFX code patch has been made or game-tested. Branch: `weapon-enchantment-fx`.
+
+## Weapon elemental-data audit
+- Supplied `rules/weapons.txt` codes map through the Smali parser: f Fire, s Shock, c Cold, d Death, t Toxic, p/sp Spirit; blank/unknown is Normal.
+- WeaponStats.damageType is the primary elemental visual classification candidate. Item.damageBonusType is bonus elemental damage, a separate field; do not classify FX from it alone.
+- Supplied archive has 119 non-normal weapon-stat records (Fire 37, Shock 26, Cold 23, Death 18, Toxic 5, Spirit 5). Version-sensitive data counts only.
+- Runtime route: Character.sheet, inventory.slot_mainhand, Rules.c(int) -> Item; CharacterSheet.L() resolves hardcoded weapon stats or inventory stats.
+
+## Rendering hook audit
+- Character.a(Batch) renders the body and restores Batch color before returning. Overlay hook at the end is a candidate.
+- MapSprite.v()/w() are isometric anchor coordinates; Character adds a private drawsize-based horizontal offset. The new helper cannot directly access Character private size/drawsize fields.
+- Facing values: U, RU, R, RD, D, LD, L, LU. Side facings use a mirrored draw branch. Exact hand coordinates are not exposed.
+- MapItem demonstrates reuse: GameAssets.s[index].animation.getKeyFrame(stateRelativeTime), then Batch draw at v()-42, w()-8. This confirms native effect-strip rendering.
+- First overlay can be actor-relative placement test only. Accurate weapon attachment must be calibrated for all facings/states; do not overstate it.
