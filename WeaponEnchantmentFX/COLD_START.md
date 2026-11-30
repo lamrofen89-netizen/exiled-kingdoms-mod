@@ -246,3 +246,11 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - Master toggle remains OFF by default; this test validates safe integration/loading with FX disabled. It does **not** validate active Fire rendering or visual placement.
 - v1.2 candidate SHA-256: `bcd0735fa026695280a60d9e7eabc68238852ec8bc9ac1b3ac28fc1306a9ba58`.
 - Next: design a controlled activation path (temporary developer toggle or proper settings UI), then test Fire FX in isolation. Keep default OFF and add no gameplay changes.
+
+
+## Settings UI / persistence audit after smoke test (2026-11-30)
+- User confirms v1.2 build, main menu, save load, and gameplay smoke test PASS with Master OFF.
+- Existing mod camera settings pattern verified in baseline: `ZoomSettings` uses LibGDX `Gdx.app.getPreferences("ek_zoom_mod")`, AndroidPreferences `getBoolean/putBoolean/flush`, and attaches a ChangeListener to a CheckBox. This is a proven mod-side preference pattern in this source.
+- Settings screen class `e.a.d.k1` contains an existing Camera Zoom checkbox row (baseline hook at lines around 1675–1687), demonstrating a practical insertion point/pattern for a separate Weapon FX checkbox without changing SettingsData.
+- Recommended next design: dedicated `WeaponEnchantmentFXSettings` helper and separate preference namespace (e.g. `ek_weapon_fx`); Master toggle defaults OFF, Fire toggle defaults ON but only applies when master is enabled. Add checkbox in same settings screen with minimal injection, and persist user choice. Avoid modifying `SettingsData`.
+- Before patch: inspect the full settings-row method, exact register/local pressure, layout columns, labels/localization strategy, and how the existing ZoomSettings injection was added. Then draft narrow patch and static-check with Python.
