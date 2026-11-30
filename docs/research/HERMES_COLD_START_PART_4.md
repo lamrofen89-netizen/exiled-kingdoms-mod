@@ -246,3 +246,12 @@ Before behavior integration, define event contracts with explicit actor-origin a
 Acceptance gates for observational tranche: (a) no gameplay mutation; (b) bounded diagnostics; (c) no duplicate events in controlled repeated calls; (d) actor IDs reused across area generations do not collide; (e) followers and active companion classified separately; (f) malformed/absent optional save payload cannot break vanilla save/load; (g) only new Java-core/adapter files plus minimal hooks are changed.
 
 This is an implementation contract, not completed code. No patch/build/game test.
+
+
+## Pass 121: exact successful-hit observer position in Character ATTACK
+
+Current baseline `Character.a(String,int,String)V` contains a successful-hit path after the attack/damage resolution branches. In the confirmed section it reads the attacker's `CharacterStats.missingHP`, derives a damage value from the post-resolution calculation, and then invokes the existing PassiveSchoolXP successful-hit callbacks: Archery (with DamageData when available), Fury, Cleave, TwoHandedExpert, PrecisionShots, and PrecisionStrikes. This is a stronger seam than ATTACK command entry and avoids misses/cancelled paths. However, the exact meaning of the local derived integer must be traced against the called damage method and callback implementations before Hermes records it as actual damage; preserve the same argument semantics rather than naming it HP delta prematurely. Target ID is the ATTACK argument `p2`; source is `p0`. Candidate insertion should be adjacent to the established successful-hit observer block, and must be observational only in tranche 1. No code/build/game test.
+
+## Pass 122: first observational module must not rely on frame callbacks for event truth
+
+The ModModule framework is suitable for lifecycle initialization/reset/save/load diagnostics, but `onFrame(F)` is not a substitute for discrete combat/spawn seams. The active callsite invokes `GameLevel.a(F)` before ModHooks.onFrame and only on the game loop branch. Use direct narrow event observer hooks for damage/death/spawn; module frame callback may only service bounded periodic diagnostics/maintenance. ModContext has only `log` and `error`; adding broad game access is rejected. Proposed shape: dedicated HermesRuntime static entrypoints for area-generation/lifecycle, plus a small origin-aware event recorder; adapters resolve game objects at event sites and pass copied scalar/string data. Do not retain NPC/Character references in durable core state. No code/build/game test.
