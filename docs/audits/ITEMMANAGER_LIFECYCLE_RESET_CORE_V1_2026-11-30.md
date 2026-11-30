@@ -2,17 +2,19 @@
 
 ## Source baseline
 
-- Archive: `EK ENB 3.0_src(20261129-164135).zip`
-- SHA-256: `56eec2264c15632d7443298ea55dce56f97c23b592b612078a977aebf7205703`
+- Archive: `EK ENB 3.0_src.zip`
+- SHA-256: `24cbbd727ba5fec75673833afbf0e6d0a343ea2b00daa95703c5457e9faf6075`
 - 5,018 ZIP entries; 4,795 Smali files; ZIP CRC passed.
+
+The second uploaded archive `EK ENB 3.0_src(20261129-164135).zip` is a distinct alternate snapshot (SHA-256 `56eec2264c15632d7443298ea55dce56f97c23b592b612078a977aebf7205703`, 5,017 entries / 4,794 Smali). It removes `ItemManagerRecordCreateReplaceCore.smali` and differs in five files, including `ItemStatusManager.smali`. This patch is explicitly based on the first archive and preserves its RecordCreateReplace Java-Core integration.
 
 ## Accepted predecessor
 
-User confirms `ItemManagerTransferCore_v4_Clean_CurrentBaseline_LoggingOnly.zip` was installed, Apktool build succeeded, and game launch was confirmed. This closes that candidate's build/startup acceptance. Its archive SHA-256 is `76a6845060d8193b32903065e27ee8d5765e5eb1c440fccbbb82d8335c2b5946`. No transfer scenarios were re-run or claimed.
+User confirms `ItemManagerTransferCore_v4_Clean_CurrentBaseline_LoggingOnly.zip` was installed, Apktool build succeeded, and game launch was confirmed. Its archive SHA-256 is `76a6845060d8193b32903065e27ee8d5765e5eb1c440fccbbb82d8335c2b5946`. Build/startup acceptance closed; no transfer scenarios were repeated or claimed.
 
 ## Source-backed lifecycle issue
 
-Current `ItemManagerPersistence.restoreCore(Data)` cleared the container-seed cache before version dispatch, but null and unknown-version branches did not clear canonical ItemRecord owners or reset `nextInstanceId`. Registry tokens and Items bindings also survived. Repeated same-process legacy/unsupported restores could therefore retain stale ItemManager state from the prior loaded save.
+Current `ItemManagerPersistence.restoreCore(Data)` cleared the container-seed cache before version dispatch, but null and unknown-version branches did not clear canonical ItemRecord owners or reset `nextInstanceId`. Registry tokens and Items bindings also survived. Repeated same-process legacy/unsupported restores could retain stale ItemManager state from the prior loaded save.
 
 New Game had three separately synchronized reset calls (Manager records/counter, Registry tokens/bindings, seed cache), leaving a multi-step lifecycle boundary rather than one M-first operation.
 
@@ -20,7 +22,7 @@ New Game had three separately synchronized reset calls (Manager records/counter,
 
 Archive: `ItemManager_LifecycleResetCore_v1_CurrentBaseline.zip`
 
-SHA-256: `8be05d4c8e9f03d93233bfeb7cd0becdf611bd0991ef757215ed7e795199d5fd`
+SHA-256: `7099a406e5ffa02dd55069f0cc89a0f182a62b13281253e7d5235d3c6b04a1c3`
 
 Changed-only payload:
 - `smali/net/fdgames/mod/ItemStatusManager.smali`
@@ -38,11 +40,12 @@ Changed-only payload:
 - Adds synchronized M-first `lifecycleGeneration()J` accessor for future stale-lifecycle validation.
 - Core methods are package-private and source scan found only the Manager facade as a caller; no public bypass.
 - Version-1 persistence restore continues to reconstruct saved records and computes the safe next IID from saved counter/records after the clean baseline.
+- Current `ItemManagerRecordCreateReplaceCore` integration in `ItemStatusManager.smali` is preserved byte-for-byte except for the two new facade methods.
 
 ## Static validation
 
 Python checks:
-- ZIP integrity and exact 5-entry payload: PASS.
+- ZIP CRC and exact 5-entry payload: PASS.
 - Changed-file overlay against stated baseline: PASS.
 - Local register bounds: PASS.
 - Branch/label resolution: PASS.
