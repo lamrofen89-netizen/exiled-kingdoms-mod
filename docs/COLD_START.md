@@ -7,6 +7,16 @@
 
 This is the first document to read when resuming work. It describes the current accepted state, not a chronological dump of every intermediate patch. Historical findings and patch details remain in their dated audit documents and ledgers.
 
+## Current side task: Solliga bounty candidate (2026-11-30)
+
+- Native bounty mechanism confirmed: variations choose location IDs; `quests/variations/quest_locations.txt` supplies localized `#LOCATION#`; TMX `quest_spawn=1` is primary and `quest_spawn=2` uses secondary spawn. This is native bounty behavior, not the separate dynamic-event rumor system.
+- Candidate v1.2: local file `Solliga_Bounty_v1_2_candidate.zip`, SHA-256 `40159d0bc944bfaf5951511d26fdc1fe7287307c433325a867ae1bd02f876541`. v1.1 is superseded because its I13 spawn-table correction was based on an incorrect table reading.
+- I13 native `hobgoblin_ice` table contains `hobgoblin_warrior`, `ice_wolf`, `ice_drake`, and `ice_shaman`; v1.2 restores all four target species.
+- Static checks PASS: 14 variations / 19 columns, unique IDs, all primary/secondary IDs exist, all 7 locations resolve, RU target fields populated, TMX XML parses and only quest marker properties are added. `QuestVariation.smali` register/label audit PASS.
+- Not performed: Smali assembly, APK build/install, or runtime test. Candidate is not accepted/release-ready.
+- Detailed audit and source hashes: [Solliga bounty audit 2026-11-30](audits/SOLLIGA_BOUNTY_AUDIT_2026-11-30.md).
+- Next: finish reward/difficulty/selection parameter review, then user-side build and runtime tests (contract acceptance, primary/secondary spawns, localization, kill/reward, repeat generation and transitions).
+
 ## 1. Project scope and working rules
 
 - Project: Exiled Kingdoms: Enhanced Edition, Android, Smali-level modding.
