@@ -197,3 +197,12 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - Draft ZIP v0.7 SHA-256: a3eaf282f0130408f72a4a34efba2545b92fa961fd4f6382b8f57bf76c0a244b.
 - Python checks: ZIP CRC PASS; helper label/branch references PASS; exact target hook still in Character.a(Batch); Batch color API signatures checked against baseline; color-save/white-draw/restore sequence present; range draw present; no v17 constrained operand remains.
 - Static checks only. Still not Smali-assembled, APK-built, installed, or game-tested. Do not install.
+
+
+## Smali draft v0.8: render exception containment + diagnostic log (2026-11-30)
+- v0.8 protects the Batch color/draw/restore block with a catch-all. On failure it performs a best-effort restore of the saved packed color, logs one render error per process, and returns.
+- Restoration itself has a nested catch; restoration failure is separately logged, preventing a second Batch exception from escaping that recovery path.
+- New dedicated logger writes `Download/Log_ek/WeaponEnchantmentFX_log.txt`, using append mode and UTF-8. Logging failures are caught and sent to Android Log.e.
+- Python checks on final v0.8 ZIP: CRC PASS; runtime helper labels resolved; register maximum v18 matches `.locals 19`; both catch ranges/handlers present; helper invocation unique.
+- ZIP SHA-256: `783ced355049d19667c786f9538f293e52eb9bea8a7e3439daf966178490e5cc`.
+- Static review only. Still not Smali-assembled, APK-built, installed, or game-tested. Do not install.
