@@ -97,3 +97,14 @@ Next:
 3. test segmentation on sword, dagger, axe, mace, bow, and colored variants;
 4. establish weapon-specific vs character/hand pixel separation;
 5. only then estimate local axis and candidate FX anchor zones.
+
+
+## Stage 1 — weapon/shadow separation direction (2026-12-01)
+
+User clarified that blade vs handle classification is not a priority. The immediate segmentation objective is the complete weapon silhouette separated from its shadow and unrelated composite pixels. Treat weapon as one mask/object for now; defer semantic regions.
+
+An experimental Python analyzer was added: `python/analyze_weapon_shadow.py`. It emits competing candidate masks from alpha, fixed luminance thresholds, chroma, and image-relative luminance quantiles. It also emits luminance-contrast and alpha diagnostics. Candidate masks are explicitly unvalidated; dark weapon materials can be lost by brightness rules and grayscale weapons can be lost by chroma rules. Visual review and frame-level comparisons are required before selecting a classifier.
+
+Stage-1 sample review used dagger, crossbow, axe, hammer, staff, and wand atlases. It confirmed the atlas pixels are very sparse and the low-contrast previews obscure visual interpretation. No reliable weapon-vs-shadow classifier has yet been selected. Next priority is frame segmentation and enhanced diagnostics, then comparative masks across frames to isolate the stable weapon pixels from cast-shadow/background pixels.
+
+The local sample diagnostics are in `procedural_weapon_fx_analysis/shadow_candidates_sample`; user asset pixels remain local and are not committed. v1.6.2 remains untouched.
