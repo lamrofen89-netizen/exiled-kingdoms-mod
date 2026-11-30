@@ -370,3 +370,9 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Existing candidate gates Master, Fire toggle, non-null actor/batch, Player type, CharacterSheet.L() primary damage type ordinal Fire, loaded GameAssets.s index 12, and animation frame. It does not resolve secondary weapon damage or Item.damageBonusType yet.
 - Uploaded `EK ENB 3.0_src.zip` was inspected: it is a partial `smali_classes2` migration archive (ItemManager/Forge helpers plus unknown resources), not a full current game Smali baseline and contains no Character.smali. For WeaponEnchantmentFX, continue using the previously verified full baseline `EK ENB 3.0_src(20261130-144338).zip` until a full newer baseline is provided.
 - Next useful test is Fire ON with the existing v1.2 candidate. Test standing, eight facings, movement, attacking, and toggle-off. If actor-centered placement is too intrusive, stop sprite overlay and move to calibrated actor-state/facing offsets before any further effect types.
+
+
+## Candidate v1.3 null-guard correction (2026-11-30)
+- Source review of v1.2 helper found reversed null-guard branches for CharacterSheet, WeaponStats, damage type, GameAssets effect array, EffectAnimation, Animation, and TextureRegion. These could allow null dereferences and reject valid objects.
+- Patch `WeaponEnchantmentFX_SmaliRuntime_Candidate_v1.3_nullguardfix.zip` replaces only `WeaponEnchantmentFXSmaliRuntime.smali`; Character hook is unchanged.
+- v1.3 is source-reviewed only. APK assembly/build and in-game validation are not claimed. Install over v1.2 and verify Master OFF, then Fire ON with Fire-primary weapon.
