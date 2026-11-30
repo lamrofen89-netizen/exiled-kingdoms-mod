@@ -199,3 +199,14 @@ Baseline SHA-256: `2490d16f53463284a9688dda85259d3f4c56a3467b73264b825474d08c393
 - `beforeSave()`: after SaveGameData setup and ItemManager pre-save snapshot preparation, before vanilla serialization.
 
 Integration implication: reset area-transient roots at post-restore `onLevelLoaded`, not before cache restore. Persistent save state may load in `afterLoad`, but actor binding should wait for reconstructed actor identities; a separate rebind/refresh step may be needed. `ModContext` currently exposes only log/error, so game-state adapters must be new and narrow. No Hermes implementation/build/game test.
+
+
+## Pass 117: current vanilla lifecycle candidates for first Hermes adapters
+
+Confirmed in the same ENB Smali baseline; candidates, not implementation decisions:
+
+- **Damage observation:** `Character.a(String,int,String)` handles `ATTACK` and resolves the target ID. The successful-hit section computes missing-HP delta and already calls passive hit observers (`onArcherySuccessfulHit`, Fury/Cleave/TwoHandedExpert/Precision callbacks). A Hermes damage observer could share this successful-hit seam, but attacker/target semantics and exact delta must be kept explicit and verified against callers; don't hook the generic command entry, which also handles non-hit outcomes.
+- **Death observation:** `MapActor.a(ActorState)` sets state and calls `W()`; existing Fury death callback is placed after that for DEAD state and NPC. A Hermes death observer belongs at this seam, with mod-side actor-generation/death dedup because state assignment/callback can be repeated.
+- **Ordinary marker spawn:** `MonsterSpawn.y()` constructs the primary NPC from Spawn, assigns marker/tag identity, ID/spawner binding, position, adds it to GameLevelData, initializes it, then applies later marker metadata including unique_tag, alwaysReward, skills, markRespawn and daycycle. It also has a separate secondary-child NPC construction path. A spawn observer must distinguish primary ordinary-marker actor from secondary child and other origins, and should fire after metadata assignment. Do not use a global NPC constructor hook.
+
+No Hermes hooks/classes are present in this baseline. Proposed first implementation should add Java core + adapter module in classes2, then only narrow Smali calls at the verified seams. No build/game test.
