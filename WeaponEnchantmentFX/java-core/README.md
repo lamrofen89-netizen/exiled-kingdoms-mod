@@ -12,9 +12,9 @@ java -cp out net.fdgames.mod.weaponfx.WeaponEnchantmentFXCoreTest
 java -cp out net.fdgames.mod.weaponfx.runtime.WeaponEnchantmentFXRuntimeTest
 ```
 
-Verified in this environment: Core **10 PASS**, Runtime Bridge gate/draw geometry **3 PASS**.
+Verified in this environment: Core **10 PASS**, Runtime Bridge gate/draw geometry **3 PASS** (compiled with test-only stubs).
 
-**Important:** `test-stubs/` is compile/test scaffolding only. Never include these stub classes in APK/DEX output. Java-to-DEX conversion, exact game-class linkage, Smali hook, APK integration and in-game rendering are not yet verified.
+**Important:** `test-stubs/` is compile/test scaffolding only. Never include these stub classes in APK/DEX output. Java-to-DEX conversion, exact game-class linkage, Smali hook, APK integration and in-game rendering are not yet verified. The test stubs now model the actual nested `Damage.DamageType` class descriptor.
 
 ## Current behavior
 - Master switch defaults OFF; Fire sub-toggle defaults ON.
@@ -24,4 +24,4 @@ Verified in this environment: Core **10 PASS**, Runtime Bridge gate/draw geometr
 - Runtime bridge uses existing `GameAssets.s[index].animation.getKeyFrame(time)` and draws one centered frame at the caller-provided anchor.
 - Fire X/Y offsets are isolated public calibration values, initially zero.
 - Other damage types intentionally produce no overlay yet.
-- FX exceptions are caught so the cosmetic bridge cannot propagate an exception into vanilla rendering. Dedicated file logging remains a next tranche.
+- FX exceptions are caught so the cosmetic bridge cannot propagate an exception into vanilla rendering. First failure is logged once. Low-volume logger appends to `Download/Log_ek/WeaponEnchantmentFX_log.txt` on classification changes and first render exception; never per-frame.
