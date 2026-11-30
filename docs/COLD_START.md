@@ -1,4 +1,12 @@
-# CURRENT HANDOFF — 2026-11-30 (ItemManager logging performance fixed; restore fallback audit)
+# CURRENT HANDOFF — 2026-11-30 (Transfer Core v4 accepted; Lifecycle Reset Core candidate)
+
+**Current inspected source:** `EK ENB 3.0_src.zip`
+**SHA-256:** `24cbbd727ba5fec75673833afbf0e6d0a343ea2b00daa95703c5457e9faf6075`
+**Archive:** 5,018 entries; 4,795 Smali files; ZIP CRC passed.
+
+**Second uploaded archive (not the current patch target):** `EK ENB 3.0_src(20261129-164135).zip`, SHA-256 `56eec2264c15632d7443298ea55dce56f97c23b592b612078a977aebf7205703`, 5,017 entries / 4,794 Smali. Compared with the current source, it removes `ItemManagerRecordCreateReplaceCore.smali` and differs in five files, including `ItemStatusManager.smali`. Lifecycle candidate is based on the first archive and preserves its RecordCreateReplace Java-Core integration; do not apply to the alternate archive without a matching overlay.
+
+This cold-start handoff supersedes the older baseline/status statements below where explicitly noted.
 
 **Current user source:** `EK ENB 3.0_src.zip`
 **SHA-256:** `2490d16f53463284a9688dda85259d3f4c56a3467b73264b825474d08c39327c`
@@ -539,3 +547,21 @@ Patch: `ItemManager_IMJ5_v2_GroundLoot_LoadGuard_Combined_Hotfix.zip`, SHA-256 `
 ## 2026-11-30 — F-025 working disposition clarified
 
 F-025 is not an active routine ItemManager audit. Do not re-run its audit, gameplay scenarios, or patch work during ordinary development. For Java migration, the existing historical study is considered sufficient; only inspect a narrow detail if a concrete migration question cannot be answered from the archived research, or if new contradictory evidence appears. This refines the earlier “cancelled” wording without reopening the finding.
+
+
+## Latest accepted and pending ItemManager checkpoint — 2026-11-30
+
+### Transfer Core v4 Clean Current Baseline LoggingOnly — ACCEPTED
+
+User confirms patch `ItemManagerTransferCore_v4_Clean_CurrentBaseline_LoggingOnly.zip` was installed, Apktool APK build succeeded, and game launch was confirmed. SHA-256: `76a6845060d8193b32903065e27ee8d5765e5eb1c440fccbbb82d8335c2b5946`. This closes build/startup acceptance. Transfer scenarios were not repeated or newly claimed.
+
+### Lifecycle Reset Core v1 — CANDIDATE, STATIC ONLY
+
+Candidate archive: `ItemManager_LifecycleResetCore_v1_CurrentBaseline.zip`.
+SHA-256: `7099a406e5ffa02dd55069f0cc89a0f182a62b13281253e7d5235d3c6b04a1c3`.
+
+Based on current `EK ENB 3.0_src.zip` SHA `24cbbd727ba5fec75673833afbf0e6d0a343ea2b00daa95703c5457e9faf6075`. Five changed/new entries only: ItemStatusManager facade, GameData New Game hook, ItemManagerPersistence restore entry, new `smali_classes2/net/fdgames/mod/ItemManagerLifecycleResetCore.smali`, README.
+
+The candidate makes New Game and every persistence restore use one M-first lifecycle reset. It clears canonical records, resets IID counter, clears Registry tokens/bindings and seed cache, then advances lifecycle generation. Version-1 restore reconstructs saved records from the clean baseline; null/unknown-version restores remain clean. Static Python checks and 8-scenario/22-assertion lifecycle model PASS. No Smali assembly, Apktool build, install or runtime testing for this candidate.
+
+See [Lifecycle Reset Core v1 audit](audits/ITEMMANAGER_LIFECYCLE_RESET_CORE_V1_2026-11-30.md). Next: user build and focused New Game / v1 save / legacy null / unsupported version / consecutive-load tests.
