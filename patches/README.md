@@ -301,3 +301,16 @@ The patch ZIPs were supplied by the project owner in the current conversation; G
 - Base: current `EK ENB 3.0_src.zip`, SHA-256 `24cbbd727ba5fec75673833afbf0e6d0a343ea2b00daa95703c5457e9faf6075`.
 - Payload: ItemStatusManager, GameData, ItemManagerPersistence, new LifecycleResetCore in classes2, README. Changed-only patch.
 - Static Python checks PASS; model 8 scenarios / 22 assertions PASS. No assembly/APK build/runtime performed.
+
+
+## ItemManager Lifecycle Reset Core v1 — with logging — 2026-11-30
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `ItemManager_LifecycleResetCore_v1_CurrentBaseline_WithLogging.zip` | **Static candidate; build/runtime pending. Supersedes no-log v1.** | [Audit](../docs/audits/ITEMMANAGER_LIFECYCLE_RESET_CORE_V1_2026-11-30.md) |
+
+- SHA-256: `f9524e995893bec930a164b753ac7e833a1e6ed3c2007d2496ed410dd37987b2`.
+- Base SHA: `24cbbd727ba5fec75673833afbf0e6d0a343ea2b00daa95703c5457e9faf6075`.
+- Seven changed/new entries: Manager, GameData, Persistence, ContainerSeedRegistry, LifecycleResetCore, LifecycleDebugLog, README.
+- Log path: `Download/Log_ek/ItemManagerLifecycle_log_N.txt`; buffered and flushed after M monitor release.
+- Static ZIP/register/labels/overlay assertions PASS. No assembly/APK/runtime testing.
