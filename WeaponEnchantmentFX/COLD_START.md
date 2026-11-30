@@ -423,3 +423,12 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Preserve v1.6.2 as known-working rollback; procedural research is not implemented yet.
 - New dedicated cold start: `WeaponEnchantmentFX/PROCEDURAL_WEAPON_FX_COLD_START.md`.
 - First task in next dialogue: inventory/extract actual weapon sprites from current supplied assets, produce Python contact sheets, then prototype segmentation/weapon-axis detection and debug overlays. No patch/build/game test is claimed for this new direction.
+
+
+## Procedural pixel-analysis progress (2026-12-01)
+
+- Stage 0 inventory/contact sheets and alpha/component analyzer documented in `STAGE0_SPRITE_INVENTORY_2026-12-01.md`.
+- User priority clarified: **weapon silhouette vs shadow separation only**; blade/handle semantic split is not needed at this stage.
+- Added experimental Python candidate-mask tool `python/analyze_weapon_shadow.py` (alpha, luminance, chroma and adaptive threshold alternatives). Outputs are candidates, not validated masks.
+- Sample atlases reviewed: dagger, crossbow, axe, hammer, staff, wand. Sparse/low-contrast composite atlases require frame segmentation and improved diagnostics before selecting a classifier.
+- Current next step: infer frame layout, crop frames, compare alpha/RGB/shadow candidates across animation frames, and isolate weapon pixels. No runtime work; v1.6.2 untouched.
