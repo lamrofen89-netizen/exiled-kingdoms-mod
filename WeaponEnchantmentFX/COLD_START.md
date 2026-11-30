@@ -125,3 +125,12 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - Python preflight against exact baseline confirms Character render method .locals=14, only one final return, hook scratch v0-v3 fit, and required fields/methods exist.
 - Proposed descriptor: `draw(Character, Batch, float scale, float anchorX, float anchorY, float animationTime)`.
 - Anchor/centered strip placement is still a visual hypothesis; no runtime validation. Smali assembler/D8 integration is pending.
+
+
+## Runtime bridge audit tranche (2026-11-30, follow-up)
+- Reopened local current baseline `EK ENB 3.0_src(20261130-144338).zip` and re-verified render method structure with Python: target `Character.a(Batch)`, `.locals 14`, exactly one final return.
+- Confirmed `MapSprite.v()I` and `MapSprite.w()I` are public methods in MapSprite (not Character/MapActor); `Character.A0()I` and `Character.size:F` verified; `MapActor.stateRelativeTime:F` verified.
+- Verified nested DamageType descriptor: `Lnet/fdgames/GameEntities/Helpers/Damage$DamageType;`. Java source import is `net.fdgames.GameEntities.Helpers.Damage.DamageType`; test stubs now model this nested class shape, correcting prior stub mismatch.
+- Runtime logger source added: appends low-volume diagnostics to `Download/Log_ek/WeaponEnchantmentFX_log.txt`; classification changes and first exception only, not per-frame. Runtime bridge logs first render error once and catches it.
+- Local JDK 21 compile against test-only stubs completed with `javac -Xlint:all`: Core **10 PASS**, Runtime **3 PASS**.
+- This confirms source/test behavior only. Actual game DEX linkage, D8 conversion, hook assembly, APK integration and in-game visual placement remain unverified. Test stubs are excluded from any APK output.
