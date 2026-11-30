@@ -1,3 +1,15 @@
+## CURRENT HANDOFF UPDATE — 2026-11-30 (ItemManager runtime acceptance + MoveSlot Java-Core candidate)
+
+- Latest user source: `EK ENB 3.0_src.zip`; SHA-256 `11e113f0d34528a4f4966502153dcb2ee6123693a7c3e1e5b3ab30b08a342ea5`; ZIP CRC PASS; 150 mod Smali classes inspected; source layout `smali/` + `smali_classes2/`.
+- User confirms additional runtime tests PASS: drop window, storage containers, world containers, inventory-to-inventory transfer. Forge upgrade status writes/readbacks successfully. No new crashes reported.
+- These tested paths are accepted; do not repeat them absent regression.
+- Current candidate: `ItemManager_MoveSlot_JavaCore_v1_candidate.zip`, SHA-256 `9605ba1d853e67b56f72f934fafaf1928c05b663670dd1f8d9df40024eeb5fd2`.
+- Candidate delegates `ItemManagerMoveSlotAdapter.moveSlotRecordCore` to new `ItemManagerMoveSlotCore` in `smali_classes2`, preserving exact previous semantics: existing owner map only; source removal; exact record-reference move to destination; destination replacement; no identity/map creation.
+- Model tests: 5/5 PASS. ZIP CRC and static checks PASS. APK build/runtime pending user.
+- Next acceptance: Apktool M build; move a Forge-upgraded item between slots and verify InstanceId/status; optionally test occupied destination replacement. No need to rerun accepted drop/container/transfer tests.
+- D8 remains rejected. Keep migration Java-first with manually integrated Smali cores and thin facades.
+- Cold-start supplement: `docs/COLD_START_CURRENT_2026-11-30.md`; audit: `docs/audits/ITEMMANAGER_MOVESLOT_JAVA_CORE_V1_2026-11-30.md`.
+
 ## CURRENT HANDOFF UPDATE — 2026-11-30 (Status Mutation Core VerifyError correction)
 
 - User runtime crash while attempting Forge upgrade: `VerifyError` in `ItemManagerStatusMutationCore.constructor()`.
