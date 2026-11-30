@@ -412,3 +412,14 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - User confirms Fire FX is visible in-game after installation. This advances the animated/glow candidate from source-reviewed to user-confirmed build/runtime visibility.
 - Visual refinement remains open: calibrate placement/shape relative to character/weapon, assess glow intensity and idle animation quality. Current placement is still actor-relative, not verified hand/weapon attachment.
 - Do not claim precise weapon attachment or fully calibrated particle-like campfire glow until tested. Next visual pass should be incremental and preserve the confirmed working v1.6.2 baseline.
+
+
+## Procedural weapon pixel-analysis direction (2026-12-01)
+- User proposed replacing weak pre-authored/static flame animations with code-generated flame based on color pixels and geometry of the equipped weapon sprite.
+- Approved research direction: Python offline sprite analysis (alpha/silhouette, palette/color clustering, shape, dominant axis, likely blade/head regions) -> debug masks and anchor maps -> compact metadata/runtime geometry -> Java procedural FX runtime -> minimal Smali hooks.
+- Color-only classification is insufficient: use silhouette/shape/axis/palette scoring to distinguish metal, handle, outline, and flame-worthy regions. Validate on real assets across swords, daggers, axes, maces, bows, and unusual colored weapons.
+- Desired Fire simulation: continuous idle animation, upward tongues aligned with weapon orientation, turbulence, flicker, width/height variation, hot yellow/white core, orange/red outer layers, sparks, optional glow. Bounded particle count and no render-loop allocations.
+- Python is an offline analysis/prototyping tool; Python will not run inside the Android game. Runtime should be Java with narrow Smali integration.
+- Preserve v1.6.2 as known-working rollback; procedural research is not implemented yet.
+- New dedicated cold start: `WeaponEnchantmentFX/PROCEDURAL_WEAPON_FX_COLD_START.md`.
+- First task in next dialogue: inventory/extract actual weapon sprites from current supplied assets, produce Python contact sheets, then prototype segmentation/weapon-axis detection and debug overlays. No patch/build/game test is claimed for this new direction.
