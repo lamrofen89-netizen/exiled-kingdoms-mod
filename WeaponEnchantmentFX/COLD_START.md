@@ -188,3 +188,12 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - Python checks PASS: ZIP CRC; exactly one draw range call; no oversized ordinary invoke-interface register list; prior high-parameter checks and hook uniqueness retained.
 - v0.6 SHA-256: `a408da8edf5d6abf5a0089f4a55b543826c1129cffc33cf31868a52baef7cff4`.
 - **Not assembled/APK-built/game-tested; do not install.**
+
+
+## Smali draft v0.7 color-state correction (2026-11-30)
+- v0.7 adds exact packed Batch color preservation: read getPackedColor(), set neutral white for FX draw, then restore the packed color with setColor(float). This avoids character tinting the flame and avoids leaking render color state to subsequent draws.
+- The Batch receiver is retained in v6 through the draw and restore sequence. White constant uses v14 (within 35c register limit); packed color is held in v16 and restored through low-register invoke.
+- Baseline Batch API signatures verified in current source: getPackedColor()F, setColor(FFFF)V, setColor(F)V, and draw(TextureRegion;FFFF)V.
+- Draft ZIP v0.7 SHA-256: a3eaf282f0130408f72a4a34efba2545b92fa961fd4f6382b8f57bf76c0a244b.
+- Python checks: ZIP CRC PASS; helper label/branch references PASS; exact target hook still in Character.a(Batch); Batch color API signatures checked against baseline; color-save/white-draw/restore sequence present; range draw present; no v17 constrained operand remains.
+- Static checks only. Still not Smali-assembled, APK-built, installed, or game-tested. Do not install.
