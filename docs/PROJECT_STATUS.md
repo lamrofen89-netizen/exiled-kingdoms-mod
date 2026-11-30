@@ -1,4 +1,11 @@
-# CURRENT CHECKPOINT — 2026-11-30 (Quiet logging accepted; restore fallback audit)
+# CURRENT CHECKPOINT — 2026-11-30 (Transfer Core v4 accepted; Lifecycle Reset Core candidate)
+
+- Current inspected baseline: `EK ENB 3.0_src.zip`, SHA-256 `24cbbd727ba5fec75673833afbf0e6d0a343ea2b00daa95703c5457e9faf6075`; 5,018 entries / 4,795 Smali files; ZIP CRC PASS.
+- Alternate uploaded archive `EK ENB 3.0_src(20261129-164135).zip`: SHA-256 `56eec2264c15632d7443298ea55dce56f97c23b592b612078a977aebf7205703`; 5,017 entries / 4,794 Smali. It removes `ItemManagerRecordCreateReplaceCore.smali` and differs in five files; current patch target is the first archive.
+- Transfer Core v4 Clean Current Baseline LoggingOnly: user installed, APK build confirmed, game launch confirmed. Patch SHA `76a6845060d8193b32903065e27ee8d5765e5eb1c440fccbbb82d8335c2b5946`. Build/startup accepted; no new transfer-scenario test claimed.
+- Lifecycle Reset Core v1 candidate: `ItemManager_LifecycleResetCore_v1_CurrentBaseline.zip`, SHA `7099a406e5ffa02dd55069f0cc89a0f182a62b13281253e7d5235d3c6b04a1c3`. Static PASS, model 8 scenarios/22 assertions PASS. No build/install/runtime yet.
+- Next acceptance: build lifecycle patch; test version-1 save restoration, legacy/null restore after another save in same process, unsupported version, New Game reset, and consecutive save loads. See the dated lifecycle audit.
+
 
 - Latest user source `EK ENB 3.0_src.zip`: SHA-256 `2490d16f53463284a9688dda85259d3f4c56a3467b73264b825474d08c39327c`; 5,018 ZIP entries / 4,795 Smali files; ZIP integrity PASS.
 - User confirmed ItemManager inventory performance is now fast after Quiet Default Logging v2. Keep detailed logging disabled by default.
