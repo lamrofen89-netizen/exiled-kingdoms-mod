@@ -70,3 +70,30 @@ Android runtime (Java core; narrow Smali bridge):
 - The procedural pixel-analysis approach is approved as the next research direction.
 - No procedural sprite analyzer, masks, Java simulation, runtime hooks, or game patch have been implemented yet.
 - Next action: inspect and inventory real weapon sprite assets using Python, then create the first analyzer/debug visualizer.
+
+## Stage 0 — supplied sprite archive inventory and first analyzer (2026-12-01)
+
+User supplied `sprites.zip` (831 PNGs). Python inventory identified **193 composite weapon atlases** in `sprites/composite/*mainhand*` and `*offhand*`:
+- 162 files: 1260×1540 RGBA
+- 29 files: 560×700 RGBA
+- 2 files: 1260×1540 LA
+
+These are sparse character/weapon composite-animation atlas images, not isolated weapon crops. Whole-image alpha bounds therefore cannot be interpreted as a single weapon silhouette. We need identify frame layout and separate weapon pixels from body/hand pixels first. This also suggests the approach can later generalize to armor using atlas/frame analysis, but the first target remains weapon geometry.
+
+Python Stage-0 work completed locally:
+- extracted the 193 mainhand/offhand composite atlases;
+- generated 9 contact-sheet pages;
+- ran alpha-mask analysis on all 193 assets;
+- emitted per-image JSON, aggregate JSON and CSV, including alpha occupancy, bounding boxes, row/column occupancy runs, and connected-component geometry;
+- wrote the reusable analyzer `analyze_weapon_masks.py`.
+
+Local package: `ProceduralWeaponFX_Stage0_SpriteAnalyzer.zip` (includes extracted user-provided sprites, contact sheets, analyzer and baseline analysis). **Do not commit the extracted sprites to GitHub**; the repo receives code and analysis metadata/report only.
+
+Initial conclusion: alpha occupancy and connected components are useful for discovering frame bands and pixel clusters, but atlas segmentation is the next gate. Do not infer blade/head/shaft semantics or flame anchor accuracy yet. v1.6.2 remains untouched.
+
+Next:
+1. inspect atlas contact sheets and occupancy-run patterns to infer frame grid;
+2. crop individual frames and create alpha-mask/contour previews;
+3. test segmentation on sword, dagger, axe, mace, bow, and colored variants;
+4. establish weapon-specific vs character/hand pixel separation;
+5. only then estimate local axis and candidate FX anchor zones.
