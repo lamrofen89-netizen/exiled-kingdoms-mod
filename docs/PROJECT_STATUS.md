@@ -14,6 +14,9 @@ Next: focused legacy/unknown restore reset runtime check if a suitable save exis
 
 - Container membership boundary follow-up (2026-11-30): Map/World bridge validation gaps are static-confirmed (no exact current collection membership check); no runtime defect confirmed and no production patch. Requirements: exact current MapContainer object membership/current level; read-only WorldContainer membership+ID; preserve mismatch refusal; do not guard cleanup or Ground Loot constructor merge exception with generic membership. Audit `ITEMMANAGER_CONTAINER_MEMBERSHIP_BOUNDARY_FOLLOWUP_2026-11-30.md`.
 
+
+- Container TAKE/late-seed follow-up (2026-11-30): one-time Map/World seed mitigation is static; current-build runtime confirmation for MapContainer TAKE and WorldContainer TAKE remains open. Historical F-025 trace is pre-mitigation. Conditional gap: later dynamic-quest item insertion into an already-seeded MapContainer may bypass seeding; item eligibility unknown. Historical F-022 duplicate `alchemy_chest` construction/same owner-key collision is static, but reachability and runtime cross-talk unconfirmed. Audit `ITEMMANAGER_CONTAINER_TAKE_LATE_SEED_FOLLOWUP_2026-11-30.md`.
+
 ---
 
 
