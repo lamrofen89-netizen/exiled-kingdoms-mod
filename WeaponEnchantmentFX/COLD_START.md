@@ -118,3 +118,10 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - JDK 21 compile with test stubs: PASS; Core test 10 PASS; Runtime gate/draw geometry test 3 PASS.
 - Runtime bridge source has not yet been compiled against the actual game DEX/classpath. D8, Smali hook, APK integration and in-game draw/position testing are not done. Cosmetic bridge catches Throwable to avoid propagating render errors; dedicated logging still needs implementation.
 - Next: verify the exact DEX descriptor and Java-to-DEX pipeline using the user's Termux toolchain; then Python-validate minimal hook register pressure and integrate logging before patch packaging.
+
+
+## Hook preflight draft
+- Draft documented at `HOOK_DRAFT_2026-11-30.md`; not integrated.
+- Python preflight against exact baseline confirms Character render method .locals=14, only one final return, hook scratch v0-v3 fit, and required fields/methods exist.
+- Proposed descriptor: `draw(Character, Batch, float scale, float anchorX, float anchorY, float animationTime)`.
+- Anchor/centered strip placement is still a visual hypothesis; no runtime validation. Smali assembler/D8 integration is pending.
