@@ -71,3 +71,12 @@ Draft v0.2 was regenerated from the current baseline using exact method descript
 - Python checks: ZIP CRC PASS; helper branch labels PASS; color save/set/draw/restore sequence PASS; draw range invoke PASS; high register v17 removed from constrained operands. Character hook remains exactly once in the target render method.
 - v0.7 SHA-256: `a3eaf282f0130408f72a4a34efba2545b92fa961fd4f6382b8f57bf76c0a244b`.
 - Static review only. No Smali assembler/APK build/game test. Not install-ready.
+
+
+## v0.7 color-state risk and v0.8 exception containment
+- v0.7 neutralizes Batch color for FX and restores the packed color after drawing. Static checks passed, but the draw/restore sequence could still leak color if an exception occurred.
+- v0.8 wraps set-white/draw/restore in a catch-all. The handler attempts packed-color restoration, has a nested catch if restoration also fails, and logs one render error per process.
+- Added `WeaponEnchantmentFXLog.smali`: append-only UTF-8 output to `Download/Log_ek/WeaponEnchantmentFX_log.txt`; log-write failures are caught and sent to Android Log.e.
+- Final v0.8 static validation: ZIP CRC PASS; helper labels PASS; `.locals 19` accommodates all referenced v0-v18 registers; catch ranges and handler labels present; dedicated logger class present.
+- SHA-256: `783ced355049d19667c786f9538f293e52eb9bea8a7e3439daf966178490e5cc`.
+- This is not assembled/APK-built/game-tested. Do not install.
