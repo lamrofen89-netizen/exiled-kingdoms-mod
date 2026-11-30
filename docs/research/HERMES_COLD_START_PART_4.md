@@ -1,0 +1,174 @@
+# Hermes cold-start audit — Part 4
+
+Area/session lifecycle risks and corrections (passes 96–112)
+
+Split from the original cold-start on 2026-11-30. Research notes only; hypotheses are not confirmed findings or implementation decisions.
+
+## Pass 96: runtime binding tuple
+
+GameMap singleton persists across transitions; GameLevelData local IDs reset on level init and can reuse within same area reset. Use mod-side runtime tuple `(area/map ID, level-load generation, uniqueID)`; increment generation each verified GameLevel init/onLevelLoaded including same-map reload. Persistent profile identity remains marker descriptor/unique_tag/companion profile. Squad member/death dedup should use generation-qualified actor keys or reset/rebase on generation. Reset area-runtime roots each generation; preserve area/faction/evolution/player/adaptation. Bind after post-restore reconstruction. No patch/build/game test.
+
+
+## Pass 97: MutationEngine and SummonTactics also area-reset roots
+
+Map-node-bound root inventory expands to MutationEngine and SummonTactics. MutationEngine.cache key `groupKey|family|rankBucket`, 8-unit TTL, ActivePack depends on area alert/evolution/adaptation/rank; same GameMap node + groupKey collision can reuse old-area mutation pack up to8 units. SummonTactics.nextDoorStep keyed area-local summon ID, cooldown1.6, can carry across maps and suppress new summon doorway clear. Reset both on CurrentLevel generation alongside other area runtime roots, or area-key cache. No patch/build/game test.
+
+
+## Pass 98: exhaustive area-runtime root reset inventory
+
+Seven SimCore roots store GameMap node and reset only on node identity: HermesEncounter, SquadCommander, CompanionTactics, HermesEcosystem, HermesEcosystemExtended, MutationEngine, SummonTactics. All have static reset() methods but none compare CurrentLevel area. Normal transitions reuse GameMap node. Proposed AreaRuntimeState.reset(areaId,generation) invokes all seven at pre-cache onLevelLoaded boundary. Preserve global Area/Faction/Evolution, PlayerPatterns, HermesAdaptation, NemesisTactics; area-qualify SquadKnowledge rather than clearing blindly. No patch/build/game test.
+
+
+## Pass 99: full save-load misses several area runtime root resets
+
+SaveLoad117.hermesReset resets HermesEncounter, area/faction/squad memory, Tactics packs, PlayerPatterns and DynamicSpawn/HermesSession, but omits reset() for SquadCommander, CompanionTactics, HermesEcosystem, HermesEcosystemExtended, MutationEngine, SummonTactics. SessionStatics80 also omits them. SimulationPersistenceRules.load restores kernel clock but doesn't clear WorldRoots. GameMap.clearInstance isn't called on full load (new game/dispose only), so same map node can keep omitted roots across load. Risk: stale orders/corpse IDs/callout flags/scars/scan cooldowns/mutation pack/summon cooldown. New game clears GameMap singleton. Test populate session A→load save B in same process; reset all area-runtime roots. No patch/build/game test.
+
+
+## Pass 100: correction to pass 99, full-load reset cascade is complete
+
+Pass99 was a false positive. SaveLoad117.hermesReset calls HermesEncounter.reset(); this method cascades reset to SquadCommander, CompanionTactics, SummonTactics, MutationEngine, BossPhaseRules, NemesisTactics.resetLive, HermesEcosystem and HermesEcosystemExtended. Thus full-load runtime roots are reset. Confirmed unresolved boundary is ordinary area transition, where GameMap node reused and reset cascade is not called. No patch/build/game test.
+
+
+## Pass 101: area transition reset implementation surface
+
+HermesEncounter.reset() cascade clears HermesEncounter, SquadCommander, CompanionTactics, SummonTactics, MutationEngine, BossPhaseRules, Nemesis live, HermesEcosystem and Extended. Reuse it from onLevelLoaded after CurrentLevel set (pre-cache restore) for every area/load generation. It preserves Area/Faction/Evolution/PlayerPatterns/HermesAdaptation. Do not clear SquadKnowledge globally; fix area/generation-qualified group identity. Actor binding/refresh requires post-restore callback after GameLevelData.a/m/p. No patch/build/game test.
+
+
+## Pass 102: enable flags are not user-wired or persisted
+
+MemorySystemHooks.setEnabled and DynamicSpawnSystem.setEnabled have no production callsites/UI/console path found. Core gates read flags; defaults true. Flags are static/root state and absent from SaveLoad117/ GameVariables persistence. In-process load may preserve because hermesReset doesn't change toggles; process restart defaults. Configuration gap only if user toggle is required; separate gates mean define whether disabling memory also disables evolution. No patch/build/game test.
+
+
+## Pass 103: AreaRuntime reset module contract
+
+Existing ModHooks.onLevelLoaded fires each GameLevel.InitializeLevel after CurrentLevel set/map load but before saved cache/follower restore. It can reset area-runtime roots every load using HermesEncounter.reset() cascade; this is idempotent and already full-load reset. Preserve global Area/Faction/Evolution/PlayerPatterns/HermesAdaptation and SquadKnowledge. Module may track area/generation, but callback has no args; read CurrentLevel via verified bridge or add ModContext field. Reset on same-area reload too. Post-restore refresh hook after GameLevelData.p() separate. No patch/build/game test.
+
+
+## Pass 104: HermesAdaptation not reset on new game
+
+HermesAdaptation is world-rooted, saved per slot. Full load calls HermesAdaptation.load(null) then restores current slot. NewGame path calls SimulationPersistence.newGame + MemorySystemHooks.onNewGame; resetRuntimeState clears area/faction/squad/player/evolution memory but does not reset HermesAdaptation. WorldExtensions58.install doesn't clear WorldRoots; StateBindings54 uses current WorldState. GameMap.clearInstance only resets map-bound roots. Thus starting a new game in same process may carry previous character's adaptation history. Test save A with adaptation→new game→check empty before actions; likely fix call load(null)/reset in onNewGame. No patch/build/game test.
+
+
+## Pass 105: new-game reset coverage matrix
+
+MemorySystemHooks.onNewGame resets CombatHistory, AreaMemory, SquadKnowledge, FactionMemory, GroupCoordination→Tactics112 packs, PlayerPatterns, DynamicSpawnSystem→Evolution/HermesSession. GameDataCore91.newGame clears GameMap singleton, so map-node roots recreate. HermesAdaptation is the sole confirmed omitted persistent learning root (pass104). NemesisTactics live tracking weak actor nodes releases after actors/roots; full-load cascade resets explicitly. Test new game empties all learning including adaptation, settings policy separately. No patch/build/game test.
+
+
+## Pass 107: lastWitness generation risk
+
+History.record uses area + time gap + lastWitness runtime ID to classify new encounter. Same-area reset/reconstruction can reuse actor IDs; within <9 game-time units, lookup may resolve old ID to a new live actor and `previousAlive` suppresses newEncounter. New-game adaptation leak (pass104) can also retain lastWitness into same area/time/ID namespace. Conditional. Test same-area reset within gap and new game after history; reset runtime witness/encounter on generation/new game or stable binding. No patch/build/game test.
+
+
+## Pass 106: normal Party follower reconstruction drops personal memory
+
+Area cache load reconciliation removes saved NPC records matching Party followers (spawn_id+tag/CompanionAI), then GameLevelData.m() reconstructs non-active followers from Spawn + NPCSerializedSpawnData (conversation/wander/name/portrait/tag) and new NPC constructor default EnemyMemory(2). Snapshot has no EnemyMemory; no attach/restore call in normal transition. Saved follower memory node is discarded. Full save load later restores current-map personal memory by ID+spawn; ordinary area transition does not call restorePersonal. Active companion is different: Party.companions roster full NPC object retains memory through relocation. Test follower with observations→transition→return. Fix via follower profile registry or snapshot memory bridge. No patch/build/game test.
+
+
+## Pass 108: full-save follower personal-memory ID mismatch
+
+Personal-memory save records current NPCs by old runtime ID+spawn_id; restore matches only ID+spawn after fixIds. Full load reconciliation removes Party follower NPC records, then GameLevelData.m() reconstructs non-active followers as new NPCs with IDs allocated from retained saved-level lastID. IDs can differ, so personal-memory record won't bind and follower memory defaults/reconstructs. Active companion differs: roster NPC object retains EnemyMemory through relocation despite new ID. Test normal follower observations→full save/load. Fix stable follower key/profile bridge, not runtime ID-only. No patch/build/game test.
+
+
+## Pass 109: follower memory identity design
+
+Vanilla follower snapshot only spawn_id/tag/name, omits unique_tag/spawnerID/EnemyMemory; runtime IDs change on reconstruction/active relocation. Hermes profile key should be origin-specific: marker (area+explicit unique_tag collision-check or descriptor fingerprint), recruited follower (mod-side stable recruitment/profile ID in Party sidecar), active companion (same profile carried by roster object). unique_tag is supporting signal, not UUID. PersonalMemory records profileKey+schema+bytes; actor binding separate `(area,generation,ID)`. Restore by profile key after reconstruction/ID repair. Unknown-origin actors remain generation-ephemeral. No patch/build/game test.
+
+
+## Pass 110: memory intelligence by origin matrix
+
+Ordinary primary marker: evolution pre-construction + applyModifiers post-construction, spawn-derived level + alert/variant. Scripted/quest/event/unique/reward/tag/faction override: excluded, constructor default2 absent explicit assignment. Secondary event child/independent summon: default2; load refresh can bypass origin filter (pass71). Non-active follower reconstruction: default2, snapshot no memory; personal memory lost (passes106/108), possible load refresh depends tag/fixed. Active companion: roster object retains memory and companion guard skips. JSON/core restored: memory node preserved; full load refresh before personal restore (pass77), area cache no refresh (pass74). Required test and explicit origin assignment/refresh policy. No patch/build/game test.
+
+
+## Pass 111: NPC death entrypoint
+
+Active path: ComponentRules49.resolve death branch → ComponentExecution67.die → Ported114.die → NpcDeathRules50.die for NPC. NPC.java direct die() facade also emits death and calls NpcDeathRules50, but source callsite scan found no direct npc.die() use. Core evolution and squad casualty have their own dedup sets; HermesEncounter.casualty and battle-scar record have no top-level death latch. Duplicate service call could double morale/scar. Test double invocation. No patch/build/game test.
+
+
+## Pass 112: companionSpawn ≠ Party follower
+
+Smali writes companionSpawn false in NPC constructors; only true write found is special Adaon constructor when Party has not recruited him. NPC.z0() sets ai_type companion/faction but does not set companionSpawn; follower reconstruction does not restore it. NPC.E() recovery checks companionSpawn OR regen OR immortal; otherwise normal death path removes Party follower record by spawn_id+tag+name and proceeds DEAD/reward. Party follower status alone is not recover flag; normal followers can die permanently. Hermes memoryDeath records nonrecovering follower deaths. No patch/build/game test.
+
+
+## Pass 96: SquadCommander corpse and target IDs cross-area risk
+
+`discoveredCorpses` stores area-local runtime IDs and root persists across transitions due GameMap node reuse. Reused IDs may suppress discovery for a new corpse or alias old discovery state. Orders retain VIP/interceptor/harass IDs and tactical targetId, all area-local; no order retrieval/target validation equivalent to Encounter Mind prune found. Risk conditional on ID reuse, not guaranteed cross-map targeting. Test map A IDs/corpse→map B reused IDs/overlap. Reset area root and validate targets in CurrentLevel. No patch/build/game test.
+
+
+## Pass 97: other area-local cache/reset risks
+
+SummonTactics `nextDoorStep` keyed by summon runtime ID, root map-node-bound; reused IDs can suppress doorway-clear for 1.6 units. MutationEngine cache key `groupKey|family|rankBucket`, refresh 8 units; groupKey lacks area, root survives transitions, so same group/family/rank may reuse old mutations until refresh. BossPhaseRules phases are weak actor-node keyed, but `squadCounterAt` group-string cooldown persists and can suppress combos across areas. MobSkillCombat transient strike lists are map-node-rooted and not transition-cleared; exact owner registration checks `characterNode(id)==owner` mitigate stale hits, but nodes may be retained until tick. Test fast transition with reused IDs/groupKey; reset/area-qualify. No patch/build/game test.
+
+
+## Pass 98: correction to SquadKnowledge cross-area persistence
+
+GameLevel.InitializeLevel calls resetSquad → legacy `SquadKnowledge.clearAll()`. Its `squads` field is StateMapView54 over generated static State54 dictionary; Hermes116.squads() returns that same dictionary; adapter.clear() clears core dictionary. Therefore core SquadKnowledge (shared observations/memberIds/deathIds) is cleared on level entry/area transition. Correct passes75/76/79: cross-area SquadKnowledge key/member/death collisions are prevented at normal transition; same-area spawnerID0 faction-group collisions remain, and same-area reset/re-ID without InitializeLevel reset is narrower. Separate WorldRoots (Commander orders/corpses, Companion voice, Ecosystem caches, Encounter Minds, MutationEngine cache, BossPhaseRules squadCounterAt, SummonTactics cooldown) are NOT cleared by SquadKnowledge.clearAll and remain lifecycle issues. No patch/build/game test.
+
+
+## Pass 99: exact level-entry reset inventory
+
+WorldEntryRules50.initialize calls resetIntro, resetCompanion, resetPack, resetGroups, resetSquad, resetHistory before clearNewArea/pathfinder/ID reset/hero placement. EntryPort maps to MobIntro.reset, CompanionBrain.reset, PackBoard.clear, GroupCoordination.reset (delegates Tactics112.resetPacks clearing activePacks + lastUpdate), SquadKnowledge.clearAll (shared core dictionary), CombatHistory.reset. These shared core caches do reset. Separate Hermes WorldRoots do NOT: HermesEncounter, SquadCommander, CompanionTactics, SummonTactics, MutationEngine, BossPhaseRules, HermesEcosystem/Extended, NemesisTactics live, MobSkillCombat. CurrentLevel IDs reset at entry, so unreset ID/group-key caches need area/lifecycle qualification. No patch/build/game test.
+
+
+## Pass 100: PropThrottle squad cooldown cross-area
+
+Hermes116.PropThrottle is a separate WorldRoots root: weak npcAt by actor node, squadAt by unqualified groupKey, factionAt by `faction@areaId`. Level entry clears core SquadKnowledge dictionary but not PropThrottle. Same groupKey reused in another area can suppress squadTick/updateFromSquad for up to 2 game-time units; game-time remains continuous. Faction cooldown is area-qualified and NPC throttle weak node-keyed, so only squadAt has this issue. Test propagate group A→transition→same key B within 2; qualify key with area or clear at area entry. No patch/build/game test.
+
+
+## Pass 101: Encounter Mind pruning window and identity safety
+
+Frame114.updateActors calls MobSkillCombat.tick then HermesEncounter.maintain every frame. maintain prunes at 3 game-time cadence; removes dead/disabled or actor whose current `characterNode(uniqueID)` is not the exact same WorldNode. Map-node reuse keeps Encounter root after transition, so old node keys can remain until prune (bounded strong-reference retention). Exact node identity prevents new actor from inheriting Mind merely through reused ID. If area-cache restore returns exact actor node, its Mind may persist and needs design/test. No patch/build/game test.
+
+
+## Pass 102: SquadCommander cache capacity/expiry gap
+
+SquadCommander.orders HashMap and discoveredCorpses HashSet have no cap, age expiry or cleanup. Root survives area transitions (pass88/99). Orders may accumulate distinct area marker group keys; stale order/coords/targets already noted pass95/96. Corpse runtime IDs reset each level, but set persists and suppresses discovery in later areas with reused IDs. Other surveyed caches have caps (Ecosystem, EcosystemExtended, MutationEngine, BossPhaseRules, SummonTactics). Test many unique area group keys + corpse ID reuse. No patch/build/game test.
+
+
+## Pass 103: session fork carries non-session HERMES roots
+
+ProductionSession80.fork creates fresh WorldState/kernel but carries roots not classified as session (`game.data`, `level.data`, `world.messages`, `simulation.*` only). Thus ai.hermes roots are carried by reference. Full-load hermesReset/HermesEncounter.reset clears Encounter, Commander, CompanionTactics, SummonTactics, MutationEngine, BossPhaseRules, Nemesis live, Ecosystem/Extended, but misses Hermes116.PropThrottle and MobSkillCombat. MobSkillCombat is map-node-bound and drops old root on first mismatch tick/use; stale refs can survive until then. PropThrottle has no map binding: weak NPC timestamps, unqualified squad cooldown, area-qualified faction cooldown. Backward game-time bypasses stale cooldown, but same/later-time load may retain 2-unit squad/4-unit faction throttles. New game fork + onNewGame doesn't directly reset HermesEncounter; first maintain detects map mismatch and resets listed roots, again not PropThrottle/MobSkillCombat. Test same/later-time load with PropThrottle active; explicit reset or session/area qualification. No patch/build/game test.
+
+
+## Pass 104: adaptation root carryover is explicitly cleared on load
+
+ProductionSession80.fork carries ai.hermes roots, but SaveLoad117.loadAdaptation always calls HermesAdaptation.load; load starts `WorldRoots.set(ROOT,null)` and only installs a restored state if validated records exist. Missing/empty/invalid section therefore does not retain previous-session profiles. PlayerPatterns reset separately. PropThrottle remains the notable carried root without explicit reset; MobSkillCombat self-clears on map mismatch. Test absent/empty/malformed/valid adaptation sections after populated session. No patch/build/game test.
+
+
+## Pass 105: Arena S39 reset scope
+
+S39 room1-clear branch calls HermesEncounter.reset (resets Encounter, Commander, CompanionTactics, SummonTactics, MutationEngine, BossPhaseRules, Nemesis live, Ecosystem/Extended), then redundantly resets BossPhaseRules/MutationEngine/Nemesis and changes CurrentLevel to room2, adding actors in same arena world. It does NOT execute GameScreen transition, GameLevel.InitializeLevel/WorldEntryRules50, GameLevelData.clearAll, runtime ID reset, area cache save/restore, follower restore, map-node reuse/load, lifecycle callbacks, SquadKnowledge.clearAll callback or PropThrottle reset. S39 is tactical continuity with selected roots reset, not production area-transition test; valid for modeled scenario. No patch/build/game test.
+
+
+## Pass 106: MobSkillCombat lingering effects cross-area risk
+
+MobSkillCombat root is map-node-bound; normal transitions reuse same GameMap node (pass88), and neither GameLevel entry nor HermesEncounter.reset clears it. Acting/airborne strikes are removed by exact registered-owner check, but lingering effects are not uniformly validated: TRIPLINE continues scanning current actors and applying slow; hazardElement zone remains until release then burst scans current actors without owner registration (deathBurst duration .75); WOLF_WAVE calls wolfCall on current-area NPCs using old caller/coordinates. Conditional on transition during effect + overlapping coordinates/LOS. Add area generation/currentLevel binding and clear transient lists at transition, or owner-current-area validation for every lingering effect. Regression: A tripline/deathBurst/wolf wave → transition before release → no Room-B effects. No patch/build/game test.
+
+
+## Pass 107: global ecosystem decay cadence
+
+HermesEcosystem has one root-level `nextDecayAt`, not per-area. `tickAreaDecay` returns until timestamp, then sets `now+30` and decays only current AreaMemory. Root survives normal transitions, so entering a second alert area within the 30-game-time window can delay its natural decay until prior timer expires. WorldSleep separately iterates all stored areas and does not reset timer. Intended global performance cadence vs per-area semantics unclear. Test A tick→B alert at t10/29/30. No patch/build/game test.
+
+
+## Pass 108: EcosystemExtended exact cross-area cooldowns
+
+scarScanAt actor ID: 4-unit scan cooldown, 18 after finding scar; scars themselves expire at45. rallyCallAt survivor ID:10. ambushStageAt guard ID:14. Reused IDs across area entry can suppress new-area scans/rallies/ambush stages for remaining duration. Tables cap by wholesale clear >128 but are not area-reset; game time continuous. No patch/build/game test.
+
+
+## Pass 109: stale Commander orders have live consumers
+
+Order fields are directly consumed: HermesEncounter uses interceptor/harass IDs to assign roles, resolves healer by characterNode(harassTargetId), and navigates rally/choke coordinates; CompanionTactics/CompanionTandemMatrix compare self/enemy against stale interceptor/harass/VIP IDs; SummonTactics reads interceptor ID. Same group key + transition within 1.6 replan window + runtime-ID reuse can make unrelated actors adopt roles or resolve as healer; stale coords are guarded by current-map `inside` but provenance absent. Test area-A order→area-B same group/IDs before replan. No patch/build/game test.
+
+
+## Pass 110: same-area spawnerID0 group collision
+
+After pass98, normal area transition clears core SquadKnowledge, so cross-area group persistence is corrected. But groupKey remains `f<primaryFaction>_s<spawnerID>`; within one area, all same-faction spawnerID0 actors (secondary event children, independent summons, followers/unbound NPCs) merge into one group. Shared doctrine/observations/threat/member/death IDs; totalMembers/casualties may aggregate unrelated actors and structurally misrepresent PATROL_WIPED evolution. Test distinct origins with same faction/spawner0; group by origin/stable definition or explicit group token. No patch/build/game test.
+
+
+## Pass 111: stale transient strike contact-ID suppression
+
+TRIPLINE and WOLF_WAVE contacts sets store runtime integer IDs. Level entry resets IDs, but MobSkillCombat root remains because map node reused. New-area actor may reuse ID already in old strike contacts: TRIPLINE/wolf-wave skips it, while actors with other IDs may still be affected by stale effect. Secondary to pass106; reset whole MobSkillCombat transient root/lists at area boundary, not just owner-validation. No patch/build/game test.
+
+
+## Pass 112: consolidated area/session root matrix
+
+No area-entry reset found for HermesEncounter (Mind prune3), SquadCommander (orders/corpse IDs no cap), CompanionTactics (actor-ID state no cap), SummonTactics (ID cooldown cap128), MutationEngine (group/family/rank cache cap128, refresh8), BossPhaseRules (weak actor phases + group cooldown cap128), Ecosystem (cache caps + decay30), EcosystemExtended (8 scars + ID cooldown caps128), Nemesis live (weak actor map), MobSkillCombat transient lists, PropThrottle (weak NPC map + squad/faction maps cap128). Level-entry resets MobIntro, CompanionBrain, PackBoard, GroupCoordination activePacks/lastUpdate, SquadKnowledge, CombatHistory; clears NewArea and resets IDs. Full load/new game fork carries non-session roots; explicit Hermes reset misses PropThrottle/MobSkillCombat. Future fix should area-generation reset only transient roots, preserve persistent memory/adaptation/evolution. No patch/build/game test.
