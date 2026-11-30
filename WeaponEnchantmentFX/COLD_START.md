@@ -141,3 +141,11 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - It confirms existing Java-backed classes under `smali_classes2` and cross-dex calls from root Smali, but explicitly does **not** document the exact D8/DX conversion commands or tool versions. Thus we cannot honestly reconstruct a verified pipeline from repo docs alone.
 - The audit's prescribed integration sequence is: compile only new helper classes; convert to DEX; disassemble/inspect descriptors; place only required classes in classes2; add narrow root-Smali hooks; validate and build using user Apktool M environment.
 - Source-only runtime bundle created locally: `WeaponEnchantmentFX_JavaRuntime_Source_v0.1.zip` (four production Java files only; excludes tests/stubs). It is not an installable APK patch.
+
+
+## Smali runtime fallback draft (2026-11-30)
+- Toolchain search in current container confirmed no `d8`, `dx`, `smali`, `apktool`, or Android SDK tools. Java/Javac only. Repo ItemManager readiness audit confirms classes2 Java-backed precedents but no exact conversion command/tool version.
+- To continue without claiming DEX conversion, created `WeaponEnchantmentFX/SMALI_RUNTIME_DRAFT_2026-11-30.md` and draft ZIP `WeaponEnchantmentFX_SmaliRuntime_Draft_v0.1.zip`.
+- Alternative runtime helper uses direct Smali: master OFF by default, Fire sub-toggle ON, Player-only, primary DamageType ordinal 1 (Fire), existing GameAssets.s[12] fire_small animation, Batch draw. Character hook is at final return after Batch color restore and passes actor anchor/scale/time.
+- Python checks: ZIP CRC PASS; hook insertion count 1; structural assertions PASS. **No Smali assembly, APK build, install or in-game test**. This remains a draft and must not be called an installable patch.
+- The draft uses simple static toggles and does not yet include settings UI or the Java file logger. Actor-relative placement is not hand-calibrated.
