@@ -24,3 +24,9 @@ The current environment has Java/Javac but no D8, dx, smali, apktool, or Android
 
 ## SHA-256
 `WeaponEnchantmentFX_SmaliRuntime_Draft_v0.1.zip`: `c33b441bc82459fefcccdca5a6abb446b06fffcf4495ed80c96697bb158d127a`
+
+
+## Correction: draft v0.1 invalid; v0.2 structural correction
+A review of the exported v0.1 ZIP found that the hook had been inserted at the first `return-void` in the class, which was inside `<clinit>`, not in `Character.a(Batch)`. Do not install v0.1.
+
+Draft v0.2 was regenerated from the current baseline using exact method descriptor selection. Python structural checks pass: exactly one hook in `Character.a(Batch)`, none in `<clinit>`, target method's final return used, ZIP CRC passes. v0.2 SHA-256: `14c37f4e2bb6a86ba49fa37066642f1c76b5a9ad0db0a46a636242dd99a8b26e`. Still no Smali assembly/APK validation, so v0.2 is not install-ready.
