@@ -73,3 +73,12 @@ Research and runtime asset-loader tracing are complete for this tranche. No Weap
 - Reuse GameAssets.s; Fire candidate effect-strip indices are 9–14 (fire_1/2/3, fire_small, fire_small_2, fire_medium). Use loaded animation and avoid allocations in the render loop.
 - Master OFF short-circuit. Logs only for settings changes, first classification, and errors; never per-frame.
 - v0 position is actor-relative and requires visual calibration across all 8 facings. Accurate weapon attachment is not yet established.
+
+
+## Shader research note (2026-11-30)
+- User pointed to LibGDX `ShaderProgram.java`: https://github.com/libgdx/libgdx/blob/master/gdx/src/com/badlogic/gdx/graphics/glutils/ShaderProgram.java
+- `ShaderProgram` is a GPU shader lifecycle/parameter API (compile/link, bind, uniforms, vertex attributes, matrices), not an effect/particle system itself.
+- Future WeaponEnchantmentFX use cases: glow, animated pulse/intensity, color masks, fire heat-like flicker, cold tint/frost highlight, shock flicker. It modifies drawn content; it does not create particles or fire geometry by itself.
+- Proposed staged roadmap: v0.1 sprite-strip overlay; v0.2 particle integration; v0.3 shader-based glow/pulse/color modulation; v0.4 hybrid.
+- Shader work is explicitly deferred from the first Fire prototype. Risks to audit before use: SpriteBatch shader compatibility and state restoration, GPU/driver compatibility, shader/context loss after app resume, extra draw calls/flushes, and performance.
+- Future promising combination: existing fire strip as visual base + particle movement/sparks + shader glow/pulse. Do not let this detour block current implementation.
