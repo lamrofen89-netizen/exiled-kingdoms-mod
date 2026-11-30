@@ -37,3 +37,7 @@ New logger `ItemManagerStatusMutationDebugLog` writes to `Download/Log_ek/ItemMa
 6. Send `ItemManagerStatusMutation_log_N.txt` and result.
 
 No test should be repeated just to collect missing logs; the logging is included before the first user test.
+
+
+## Build-error correction (Apktool M register limit)
+The logging candidate initially failed Apktool M with `Invalid register count: 6. Must be between 0 and 5` at the non-range invoke to `ItemManagerStatusMutationCore.set`. Corrected archive: `ItemManagerStatusMutationCore_v1_WithLogging_registerfix.zip`, SHA-256 `487de7acab94c9a2ef23b4d0d19b1c330435a027582b3d06a1f07a90eca5c886`. `setStatus` now uses `.locals 6`, stages the six argument words into contiguous `v0..v5`, and calls `invoke-static/range {v0 .. v5}`. ZIP CRC PASS. No APK build performed by assistant; user should retry build with this corrected archive. This correction is the only functional integration change.
