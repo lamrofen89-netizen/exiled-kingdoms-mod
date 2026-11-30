@@ -183,3 +183,18 @@ Next transaction prototype: `swapSlotsAcrossOwnersValidated` mutation core extra
 - Alternate archive `EK ENB 3.0_src(20261129-164135).zip` is not the current patch target; it removes `ItemManagerRecordCreateReplaceCore.smali` and differs in five files.
 - Lifecycle Reset Core v1 candidate centralizes New Game and load reset under the synchronized M-first facade; clears records/IID counter, Registry tokens/bindings, seed cache and advances generation. Static PASS; 8 scenarios/22 assertions model PASS. Build/runtime pending.
 - Audit: `docs/audits/ITEMMANAGER_LIFECYCLE_RESET_CORE_V1_2026-11-30.md`.
+
+
+## Lifecycle Reset Core v1 — dedicated diagnostic logging candidate (2026-11-30)
+
+The no-log candidate is superseded. Use only `ItemManager_LifecycleResetCore_v1_CurrentBaseline_WithLogging.zip`.
+
+- ZIP SHA-256: `f9524e995893bec930a164b753ac7e833a1e6ed3c2007d2496ed410dd37987b2`; 7 entries; ZIP CRC PASS.
+- Current base: `EK ENB 3.0_src.zip`, SHA-256 `24cbbd727ba5fec75673833afbf0e6d0a343ea2b00daa95703c5457e9faf6075`.
+- Changed-only payload: ItemStatusManager, GameData, ItemManagerPersistence, ContainerSeedRegistry, new LifecycleResetCore and LifecycleDebugLog in classes2, README.
+- Dedicated numbered file: `Download/Log_ek/ItemManagerLifecycle_log_N.txt`.
+- Logs reset reason, pre-reset owner-map count/IID counter/Registry token count/bindings/seed cache size, reset result and generation; restore version, v1 restored owner-map count and next IID, null/legacy and unknown version, completion.
+- Logger buffers while M-first reset/restore is in progress and flushes only after `ItemStatusManager.class` is released. It is independent of ItemStatusDebugLog enable switches.
+- Static checks: ZIP CRC, changed Smali local-register bounds, branch/exception labels, descriptors/call-path assertions PASS. No Smali assembler, APK build, install or runtime test performed. The previous lifecycle model (8 scenarios/22 assertions) remains model-only.
+
+Runtime acceptance remains New Game, v1 restore, legacy/null restore after another save, unsupported version, consecutive loads, and checking the lifecycle log file.
