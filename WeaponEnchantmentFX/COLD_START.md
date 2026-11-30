@@ -223,3 +223,11 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - ZIP CRC, labels/branch references, exact target method placement and hook uniqueness PASS.
 - Candidate ZIP: `WeaponEnchantmentFX_SmaliRuntime_Candidate_v1.0.zip`; SHA-256 `e1f766b87f4ea38ba7320a2c5061c1c7b146bd4e8cb13e2467f435d36c3fa56a`.
 - This is a static-audit candidate for Apktool M assembly. Still not assembled, APK-built, installed, or game-tested. Master toggle remains OFF by default.
+
+
+## v1.0 Apktool M register failure / v1.1 correction (2026-11-30)
+- User build with Apktool M 2.4.0-261120 failed smaling two new classes: `Invalid register: v16. Must be between v0 and v15, inclusive.`
+- Root cause in runtime helper: constrained instructions (`move-result`, `move-exception`, `const/4`, `sget/sput boolean`, and one-operand logger invoke) referenced v16-v18. High registers are not valid for these formats. The logger was also flagged by the assembler; it was conservatively reduced from `.locals 7` to `.locals 6` so p0 maps to v6 and register footprint remains low.
+- v1.1 fixes runtime to `.locals 16` / v0-v15 only: packed color stored in v13; catch/error temporaries in v15. Logger `.locals 6`. Python scan found no register refs >v15 in either new class; ZIP CRC PASS.
+- v1.1 SHA-256 `be0cd10efbe79c2c7b99f11eff21dd76fda86142a014c71b414ecfed6f2c5b0d`.
+- This is a register-corrected candidate only. Not assembled or game-tested; user should retry Apktool M and send the next build output.
