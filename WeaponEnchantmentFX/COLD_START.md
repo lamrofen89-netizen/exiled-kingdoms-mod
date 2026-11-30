@@ -107,3 +107,14 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - First source tranche is now added under `WeaponEnchantmentFX/java-core/`: config and pure selector core plus 10-check regression test. `javac -Xlint:all` and test execution were performed in this environment: **10 PASS**.
 - Runtime selection currently: Master OFF by default; Fire toggle ON; Fire selects loaded effect strip index 12 (`fire_small`); all other types return no effect pending separate strip/placement calibration.
 - This core is game/LibGDX-independent and is designed to compile cleanly without game API classpath. Java-to-DEX conversion, renderer/bridge, Smali hook, APK integration and runtime tests remain unverified. Next: use the same user-side Termux/Android build environment used for Java prototypes to confirm D8 path, then implement the runtime bridge and hook.
+
+
+## Runtime bridge source tranche (2026-11-30)
+- Added `java-core/src/net/fdgames/mod/weaponfx/runtime/WeaponEnchantmentFXRuntime.java`.
+- Runtime gate: master toggle, non-null actor/batch, and `actor instanceof Final.Player`; NPC/companions excluded.
+- Classification reads `actor.sheet.L().damageType` (primary weapon type), maps verified enum names Normal/Fire/Cold/Shock/Death/Toxic/Spirit, then delegates to pure core.
+- Draws a centered `TextureRegion` frame from loaded `GameAssets.s[effectIndex].animation.getKeyFrame(animationTime)`; caller supplies scale and anchor. Fire offsets are isolated and initially 0.
+- Runtime test stubs are under Java Core `test-stubs/`; they are compile/test scaffolding and MUST NOT be included in APK/DEX.
+- JDK 21 compile with test stubs: PASS; Core test 10 PASS; Runtime gate/draw geometry test 3 PASS.
+- Runtime bridge source has not yet been compiled against the actual game DEX/classpath. D8, Smali hook, APK integration and in-game draw/position testing are not done. Cosmetic bridge catches Throwable to avoid propagating render errors; dedicated logging still needs implementation.
+- Next: verify the exact DEX descriptor and Java-to-DEX pipeline using the user's Termux toolchain; then Python-validate minimal hook register pressure and integrate logging before patch packaging.
