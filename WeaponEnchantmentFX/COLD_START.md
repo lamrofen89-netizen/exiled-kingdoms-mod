@@ -134,3 +134,10 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - Runtime logger source added: appends low-volume diagnostics to `Download/Log_ek/WeaponEnchantmentFX_log.txt`; classification changes and first exception only, not per-frame. Runtime bridge logs first render error once and catches it.
 - Local JDK 21 compile against test-only stubs completed with `javac -Xlint:all`: Core **10 PASS**, Runtime **3 PASS**.
 - This confirms source/test behavior only. Actual game DEX linkage, D8 conversion, hook assembly, APK integration and in-game visual placement remain unverified. Test stubs are excluded from any APK output.
+
+
+## Java-to-DEX precedent located
+- Retrieved and read repository audit `docs/audits/ITEMMANAGER_JAVA_TO_DEX_READINESS_2026-11-27.md`.
+- It confirms existing Java-backed classes under `smali_classes2` and cross-dex calls from root Smali, but explicitly does **not** document the exact D8/DX conversion commands or tool versions. Thus we cannot honestly reconstruct a verified pipeline from repo docs alone.
+- The audit's prescribed integration sequence is: compile only new helper classes; convert to DEX; disassemble/inspect descriptors; place only required classes in classes2; add narrow root-Smali hooks; validate and build using user Apktool M environment.
+- Source-only runtime bundle created locally: `WeaponEnchantmentFX_JavaRuntime_Source_v0.1.zip` (four production Java files only; excludes tests/stubs). It is not an installable APK patch.
