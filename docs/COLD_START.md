@@ -600,3 +600,7 @@ Runtime acceptance remains New Game, v1 restore, legacy/null restore after anoth
 - Static validation: changed-only ZIP, CRC PASS, new helper branch labels and register bounds checked. No APK build/install/runtime test by assistant.
 - User's first test should include build/start, Forge status set/overwrite, preservation of other statuses, save/load, and log retrieval. Do not repeat tests merely to collect missing logging.
 - Audit: `docs/audits/ITEMMANAGER_STATUS_MUTATION_CORE_V1_LOGGING_CORRECTION_2026-11-30.md`.
+
+
+## Build-error correction (Apktool M register limit)
+The logging candidate initially failed Apktool M with `Invalid register count: 6. Must be between 0 and 5` at the non-range invoke to `ItemManagerStatusMutationCore.set`. Corrected archive: `ItemManagerStatusMutationCore_v1_WithLogging_registerfix.zip`, SHA-256 `487de7acab94c9a2ef23b4d0d19b1c330435a027582b3d06a1f07a90eca5c886`. `setStatus` now uses `.locals 6`, stages the six argument words into contiguous `v0..v5`, and calls `invoke-static/range {v0 .. v5}`. ZIP CRC PASS. No APK build performed by assistant; user should retry build with this corrected archive. This correction is the only functional integration change.
