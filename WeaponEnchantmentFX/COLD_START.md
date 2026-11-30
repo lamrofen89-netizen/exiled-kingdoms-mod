@@ -172,3 +172,11 @@ Current Smali baseline `EK ENB 3.0_src(20261130-144338).zip` was re-opened and c
 - Python checks PASS: ZIP CRC, exact hook method uniqueness, no hook in class initializer, invoke-static/range argument range, target method locals count.
 - v0.4 SHA-256: `64419c954c587c5b4c10fe0b47dff5d1e48c73ed031870d9cedd23e81eb39816`.
 - Still not assembler or APK build validated. Do not install.
+
+
+## Smali draft v0.5 register-encoding audit (2026-11-30)
+- v0.4 helper used `.locals 16`, placing incoming parameters in v16-v21. Several constrained instructions referenced p-registers directly, which could exceed instruction encoding limits.
+- v0.5 copies p0-p5 immediately to low locals v0-v5 using `move-object/from16` and `move/from16`. Subsequent constrained field/type/call instructions use low locals.
+- Python static checks pass: ZIP CRC; copies before constrained operations; no direct high p-register references in constrained instruction families; hook still unique and uses `invoke-static/range`; enum Fire ordinal and GameAssets index guard checked.
+- Draft v0.5 SHA-256: `5c06bd84947bac98c4d5338b33b4171cf9744aa8a403926b52e541195c9b9a97`.
+- **Still not assembled, APK-built, or game-tested. Do not install.** Current environment lacks Smali assembler/apktool/D8.
