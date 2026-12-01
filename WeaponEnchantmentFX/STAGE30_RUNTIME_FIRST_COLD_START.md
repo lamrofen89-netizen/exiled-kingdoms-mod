@@ -34,3 +34,19 @@ No Smali assembly, APK build, install, or in-game test. Actor-relative placement
 
 ## Next
 Build in the user's Apktool M toolchain. Test hero with Fire weapon: master OFF/ON, idle, movement, 8 facings. Capture screenshots and `WeaponEnchantmentFX_log.txt`. Add glow only after the core overlay is proven.
+
+
+## Stage31 continuation — Procedural Fire Core (2026-12-01)
+Stage30 in-game sprite test was confirmed working by user video. This only proves the render hook can draw an overlay; it is not the final procedural fire and its position is actor-relative, not weapon-transform calibrated. Stop further sprite geometry tuning.
+
+Stage31 created an offline pure-Java generator:
+- `ProceduralFireCore.java`, dependency-free, 48x88 RGBA frame output (0xRRGGBBAA).
+- Tapered flame envelope, animated center drift, multi-frequency edge turbulence, tongue modulation, outer alpha and inner hot core.
+- Java compile and smoke test PASS (dimensions, non-empty, temporal change).
+- Python preview mirror generated contact sheet/sample. Offline only.
+
+Package: `WeaponEnchantmentFX_Stage31_ProceduralFireCore_v0.1.zip`
+SHA-256: `d230e59361d3b8bdbbfc5405e055bfd1b2e1568838d884251a8fa26ea8df25bb`
+Report: `WeaponEnchantmentFX/STAGE31_PROCEDURAL_FIRE_CORE_2026-12-01.md`
+
+Not yet: Smali bridge, Pixmap/Texture creation, runtime mask sampling, weapon anchor, APK build/install/in-game test. Stage32 should implement the smallest Pixmap RGBA8888 -> Texture cache -> Batch draw bridge, rate-limited, and test procedural output separately. Do not return to sprite geometry tuning.
