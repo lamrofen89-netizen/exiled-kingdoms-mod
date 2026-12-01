@@ -183,3 +183,12 @@ Thresholding reduces mask area/bbox; the biggest stability drop is 128→192. Co
 - This repeated displacement is only a hypothesis generator: independent pair selection, atlas/crop conventions, merges/splits, and false candidate associations can produce misleading stability. Crossbow-like atlases are outliers (~0.27 consistency, positive displacement). No shadow classifier accepted.
 - Report `STAGE9_TEMPORAL_OFFSET_REVIEW_2026-12-01.md`; ZIP `ProceduralWeaponFX_Stage9_TemporalOffsetReview.zip` contains analyzer, per-atlas/frame CSV, summary JSON, sample panel, report; no original sprites.
 - Next: track-aware validation of dark/bright candidate pairs and review outliers. No runtime/Java/Smali changes; v1.6.2 untouched.
+
+
+## Stage 10 — track-aware pair validation (2026-12-01)
+- Full batch: 193 atlases / 11,873 occupied cells. Hungarian component tracks; per-frame dark/bright candidate pairs ranked independently, recurrence then measured by track-pair IDs.
+- 192/193 atlases contain recurring selected track-pair candidates. Summary top-3 pair records per atlas: 521 recur ≥4 frames; median recurrence 8 frames. Median recurring track-pair count/atlas: 9.
+- Example female mainhand dagger tracks 3:1 recur 36 frames; median offset (-6.33,-14.74), gap 8.60 px, dark mean luminance 0, bright 78.7. Buckler pair examples recur 41 (female) / 29 (male) frames, offsets around (-7,-16).
+- Recurrence/offset consistency is stronger than Stage 9 independent-frame metrics but still heuristic: track association may fail at merges/splits; atlas row-major chronology is unverified; dark pixels may be shadow, weapon material, outline or other content. No accepted classifier.
+- Report/package: `STAGE10_TRACK_PAIR_VALIDATION_2026-12-01.md`, `ProceduralWeaponFX_Stage10_TrackPairValidation.zip`; no sprite source files.
+- Next: manually review persistent pair overlays/outliers and test candidate dark-track subtraction against weapon silhouette. Runtime/Java/Smali unchanged; v1.6.2 untouched.
