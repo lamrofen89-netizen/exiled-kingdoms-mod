@@ -238,3 +238,6 @@ No APK build/install/in-game test was performed here. No Java/Smali/runtime chan
 
 ### v4 iteration (current test package)
 v3 visual review exposed excessive background alpha. v4 gates noise to flame geometry, compacts the flame body, and strengthens soft glow modestly. v4 is the preferred user test package; v3 is retained as earlier iteration. Package `ProceduralWeaponFX_Stage16_InGameFlameTest_v4.zip`, CRC PASS, both strips 1680×140 RGBA / 12 cells. SHA-256 `da29e82deeaead2731de70b55e3242a66b8e3051b4afbce9bcaa5f950a21790e`. Report and source generator v4 are committed.
+
+## Stage 16 — v4 Asset Integration Patch Prepared (2026-12-01)
+Prepared texture-only package `WeaponEnchantmentFX_ProceduralFire_v4_AssetIntegration_patch.zip` containing replacement native strips `fire_small.png` and `fire_medium.png` at their exact asset paths. CRC PASS, both RGBA 1680×140 / 12 frames. Package SHA-256 `5502233e64543412849b7cc640e0a3fa7a9710a7d0041190576b76ebf47800bb`. Requires the existing v1.6.2 runtime and v1.5 Character hook/settings. Global texture replacement may affect other native uses. No Java/Smali changed; no APK/game test performed. Report: `STAGE16_PROCEDURAL_FIRE_V4_INTEGRATION_PATCH_2026-12-01.md`. Next: user install/runtime feedback, tune visuals.
