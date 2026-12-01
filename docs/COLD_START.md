@@ -1309,3 +1309,11 @@ Next: review component masks across more frames; assess temporal PCA stability; 
 - Adaptive effect scales down sparse dagger/small poses and up for large masks. Candidate only: dagger may become too small; large staff/axe can be dense. Need semantic-region tuning, no acceptance yet.
 - Package: `ProceduralWeaponFX_Stage23_AdaptiveFireScale.zip`; SHA-256 `13781759f4cb6551dc7d52384eda29dee4450e7f94d43c0f161790b855af8e2c`.
 - Offline only; no runtime chronology/frame index/draw transform, Java/Smali hook, APK build/install, or in-game test. Native textures unchanged.
+
+
+## Stage26 — rendered anchor comparison (2026-12-01)
+- Compared four real-weapon anchor strategies across 224 cells: Uniform, Broad-zone, Endpoint, Hybrid. Alpha-only mask threshold >8, components <3 pixels removed; Stage23 adaptive scale retained.
+- Mean per-cell overlay alpha/pixels alpha>8: Uniform 37,268 / 592; Broad 31,552 / 521; Endpoint 32,103 / 528; Hybrid 36,941 / 589. Density proxies only, not perceived quality.
+- Visual result: no universal winner. Dagger masks too sparse for robust differences; Broad may omit tiny parts. Staff broad-zone focuses wide areas but can miss narrow portions. Crossbow/battleaxe vary by pose. Uniform baseline; Hybrid candidate only.
+- Stage26 ZIP CRC PASS; SHA-256 `76ab354966873147e3a037aa6a059be32251033771aed435e3f71e3e9b5a58e1`.
+- No runtime/Java/Smali/APK/in-game changes or tests. Next: test lower-density hybrid ratios and sparse-mask glow-only fallback.
