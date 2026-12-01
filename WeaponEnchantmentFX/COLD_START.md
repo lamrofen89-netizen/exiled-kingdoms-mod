@@ -446,3 +446,9 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - 73.23% of occupied frames show both near-black and non-near-black components under the exploratory feature rule. This is a shadow clue, not a validated classifier; dark weapon materials remain a false-positive risk.
 - Detailed report: `STAGE3_COMPONENT_DIAGNOSTICS_2026-12-01.md`; local package includes six sample sheets and aggregate metrics. No original sprite files committed.
 - Next: component overlays and cross-frame comparison; confirmed v1.6.2 untouched.
+
+
+## Stage 4 overlay checkpoint — 2026-12-01
+- Added `python/make_weapon_component_overlays.py` for component-color overlay contact sheets. Colors are arbitrary per-frame component IDs, not semantic labels.
+- Six local sample sheets show spatially separate components in many frames, but components merge/split and single-component frames occur. Component count alone cannot classify shadow.
+- Local Stage 4 ZIP contains script and sample sheets; sprites not committed. Next: component geometry and cross-frame positional consistency. v1.6.2 preserved.
