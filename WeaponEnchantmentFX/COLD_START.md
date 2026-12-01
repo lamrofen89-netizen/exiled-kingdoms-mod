@@ -645,3 +645,14 @@ Minimum-anchor floor mostly affects dagger: at amplitude 1.0, dagger floor 3/5/8
 - Sweep: anchor floor 5/8/12/16; height multiplier 1.25/1.5/1.75; glow 1.0/1.5. Baseline min3/h1/g1 mean 5,712 alpha / 113 pixels>8. Highest min16/h1.75/g1.5: 18,562 / 321 (+225% alpha, +183% pixels), density proxy only.
 - Visual: more coverage, but still narrow strokes/glow, not convincing flame shape. No variant accepted. Candidate range for geometry work min8–12, height 1.5–1.75, glow 1.0–1.5. Stage30 should redesign tapered/curved tongue geometry, not only density.
 - Report `STAGE29_SMALL_WEAPON_MODEL_2026-12-01.md`, cold start `STAGE29_COLD_START.md`, full executable script `stage29_small_weapon_model.py`. ZIP CRC PASS, 29 entries; SHA-256 9ddc41fc03536bf4148de98dbdc9fa0ef789d49455d80aeb8edb21fe305b266. Offline only; no runtime/Java/Smali/APK/game changes.
+
+
+## Procedural atlas analysis first tranche (2026-12-01)
+- Python parsed the provided `graphics.zip` atlas `graphics/items.pack`: 1,190 region entries and 123 unique weapon-like names selected by broad weapon terms.
+- Weapon sprites are generally 64x64 RGBA atlas crops. Alpha threshold >16 produced clean silhouette masks in the representative samples.
+- Contact sheet includes base sprites and special elemental variants. Elemental variants often have baked background/glow/flame/ice/toxic/shock art; they are not ground truth for masks.
+- PCA dominant axis is useful for elongated sprites, but direction sign is ambiguous and branched shapes (bows/axes/hammers) lower confidence. PCA elongation is only a confidence feature, not a weapon-type classifier.
+- Alpha silhouette includes blade/head, handle, guard and ornaments; therefore next stage must combine geometry, projected width, palette and type-specific priors. Color-only heuristics are not trusted.
+- Added repo analyzer `WeaponEnchantmentFX/tools/analyze_weapon_atlas.py` and report `PROCEDURAL_ATLAS_ANALYSIS_2026-12-01.md`. Research ZIP/contact sheet/debug sample images were created locally for the user; no binary atlas content committed to repository.
+- Research artifacts ZIP CRC verified. No Java runtime, Smali patch, DEX conversion, APK build or game test in this tranche.
+- Next: connected components, skeleton/centerline, projected width profile and endpoint scoring. Treat sword/dagger/staff, axe/hammer and bow as separate geometry classes; create reviewable color-region overlays before flame-mask claims.
