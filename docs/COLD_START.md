@@ -1325,3 +1325,9 @@ Next: review component masks across more frames; assess temporal PCA stability; 
 - U8 reduces density ~16%; H50/H65 almost identical; H80 modestly lowers density. Glow-only too weak as standalone fallback at current settings, possible underlay only. No strategy accepted.
 - ZIP CRC PASS; SHA-256 `d8caa5e88022f35b15f19019423b00e3446e84c762bc1fbc0e4377bef50097db`.
 - No runtime/Java/Smali/APK/in-game changes or tests. Next: tune flame amplitude and minimum anchors for sparse masks.
+
+
+## WeaponEnchantmentFX Stage28 checkpoint (2026-12-01)
+- Amplitude/min-anchor sweep: 227 cells, 2,043 renders. Corrected atlas slicing to verified 140px grid (9x11 standard; crossbow 4x5); Stage27 dimensions were reversed, so no strict cross-stage metric comparison.
+- Amplitude mean alpha/pixels>8: 0.75 28,989/596; 1.00 38,805/612; 1.25 48,600/644. Minimum-anchor 3/5/8: 38,347/611; 38,730/616; 39,316/625.
+- No winner. High anchor floor modestly increases aggregate output. Visual review of sparse dagger/crossbow masks next. Research only; no runtime/Java/Smali/APK/game changes. Report `WeaponEnchantmentFX/STAGE28_AMPLITUDE_MIN_ANCHORS_2026-12-01.md`; ZIP CRC PASS, SHA-256 61d55fb705ccc1088567de06bbe5e084149c948131f8baba87bb957d06b431b1.
