@@ -102,3 +102,9 @@ User's Apktool M 2.4.0-261120 build reported `Invalid register: v16` in Procedur
 
 ## Stage33 v0.2 VerifyError / v0.3 fix
 User crash log reports VerifyError: v7 Float but expected Texture in `ProceduralFireRuntime.draw`. Cause: Batch.draw(Texture,FFFF) invoke range omitted Texture argument, passing Batch + 4 floats. v0.3 fixes invoke range to `{v6 .. v11}` with v6 Batch, v7 Texture, v8 x, v9 y, v10 width, v11 height. ZIP `WeaponEnchantmentFX_Stage33_ProceduralFireRuntime_SmaliCandidate_v0.3_drawfix.zip`, SHA-256 `992c7bb5a5c68287b4320378d592501f2aa551a0382d7d0ea397274b92d44aed`. ZIP CRC pass; explicit max register v11. Not assembled/APK built locally.
+
+
+## Stage33 v0.4 and v0.5 (2026-12-01)
+User corrected interpretation: v0.3 looked static; after v0.4 Pixmap transparent-clear patch, visible edge motion appeared. Confirmed baseline Pixmap methods `setColor(I)`, `fill()`, `drawPixel(III)`.
+
+v0.4 candidate ZIP CRC passed. v0.5 candidate fixes scanline center drift (`frame+y` to frame-only phase) to target staircase silhouette while preserving whole-flame animation. Candidate ZIP SHA-256 `d47c9c0e7141b8c4798d0e10e971ca897db57ee8e83284eaa7f3c6cb16bf5b14`. Source-only; assembly/APK/game test pending.
