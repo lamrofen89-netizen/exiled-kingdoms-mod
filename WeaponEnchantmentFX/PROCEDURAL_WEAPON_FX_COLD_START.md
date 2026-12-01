@@ -263,3 +263,15 @@ Added `weapon_fire_mask_generator_stage17_v2.py`: alpha-only mask extraction, la
 Package: `ProceduralWeaponFX_Stage17B_RealWeaponFireTest.zip`, ZIP CRC PASS, SHA-256 `f9018f065a5819917a83f4dd6afa72bf3e25bf3a6ee6d4f15f3c0edf7c073284`. Report: `STAGE17B_REAL_WEAPON_FIRE_TEST_2026-12-01.md`.
 
 Next: test multiple actual weapons/frames; develop weapon-axis orientation and more robust mask selection; then review overlay behavior in runtime. Stage16 native fire replacement patch remains NOT to be installed for this goal.
+
+
+## Stage 18 — multi-type real weapon mask test (2026-12-01)
+
+- Tested eight actual atlas samples: dagger, hammer, greatstaff, longsword, crossbow, maul, wand, battleaxe. Selected cells by highest alpha>8 pixel count; this is diagnostic only and does not prove chronology.
+- v2 diffuse pink/purple halo was judged too broad. v3 reduced glow/dilation and sampling, warmed the palette, and retained screen-up tongues.
+- v3 is visibly more localized; still not runtime-ready. Sparse dagger/wand masks and disconnected atlas fragments expose mask-selection limitations. No universal shadow/component classifier is established.
+- Generator: `WeaponEnchantmentFX/fire_generator_stage18_v3.py`; report: `WeaponEnchantmentFX/STAGE18_REAL_WEAPON_MULTI_TYPE_TEST_2026-12-01.md`; README: `WeaponEnchantmentFX/README_STAGE18.md`.
+- Native `fire_small.png`/`fire_medium.png` remain unchanged. No Java/Smali/runtime hook, APK build/install, or in-game test.
+- Local diagnostic package: `ProceduralWeaponFX_Stage18_MultiTypeTest.zip`; CRC PASS; SHA-256 `cedc9170d829f1268daf4d41de74771ee236e50d473a0a3d5b4d0f0bdc1e54b8`.
+
+Next: improve mask selection and inspect component-preserving masks on more weapon orientations, then prototype axis/pose-aware direction. Do not integrate runtime yet.
