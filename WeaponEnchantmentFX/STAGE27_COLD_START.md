@@ -16,3 +16,7 @@ Mean metrics per cell:
 
 Stage27 ZIP CRC PASS; SHA-256 d8caa5e88022f35b15f19019423b00e3446e84c762bc1fbc0e4377bef50097db.
 No runtime/Java/Smali/APK/in-game changes or tests.
+
+
+## Stage28 follow-up correction
+Stage28 re-sliced source atlases using verified 140px cells (9 columns x 11 rows for standard weapon atlases; crossbow 4x5). Stage27 script declared reversed row/column dimensions; Stage28 aggregate metrics are not strict continuation. Stage28 tests amplitude 0.75/1.00/1.25 and minimum anchors 3/5/8 on 227 cells. See `STAGE28_AMPLITUDE_MIN_ANCHORS_2026-12-01.md`. No runtime integration.
