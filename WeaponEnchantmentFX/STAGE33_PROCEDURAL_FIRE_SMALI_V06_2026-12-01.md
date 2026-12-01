@@ -38,3 +38,11 @@ User build log: `Invalid register count: 6. Must be between 0 and 5, inclusive.`
 User video shows v0.6.1 silhouette remains a trapezoid/cone with weak tongue separation and muddy color. Reject as visual progress. Static code review: body envelope overlaps tongue masks heavily; tongue helper returns nearly constant opaque alpha inside mask, and lower body is broad and flat-edged. Do not iterate this geometry further.
 
 Offline v0.7 Python visual prototype narrows the broad body to lower area, creates three independently oscillating narrow tongues with tapered tips, soft silhouette alpha and a hotter inner core. Preview artifact ZIP `WeaponEnchantmentFX_ProceduralFireGenerator_v0.7_VisualPrototype.zip`; SHA-256 `234ea0b35edc6404b05cb9f288c7692736ce63c0ef578f853d96cb9af460c908`. This is Python only, not a Smali/APK patch. Next: inspect preview and only then port geometry; keep runtime update/Texture path unchanged.
+
+
+## v0.7 visual review and v0.8 Python iteration (2026-12-01)
+Inspection of the v0.7 contact sheet showed repeated straight, narrow tongues and a broad triangular body; it still reads as stylized spikes rather than natural flame. Continued offline generator work only; no Smali port yet.
+
+v0.8 Python prototype changes: irregular tapered lower envelope, phase-driven center/edge wobble, four curved tongues with distinct lean/width, alpha union, inner hot channel. Fixed two prototype mask-direction bugs during iteration: body fade direction and tongue-tip fade direction. Final contact sheet shows connected flame with multiple moving tongues, though still stylized and pixel-art sharp; not yet approved for Smali port.
+
+ZIP `WeaponEnchantmentFX_ProceduralFireGenerator_v0.8_Prototype.zip`; SHA-256 `7be93e8ba8253ac07860c61f32b3353f3b5bde967d485db1c3b1832b6fcb344b`. Validation: 48x88 RGBA, deterministic same-phase output, phase variation, nonempty alpha PASS. Offline Python only; not Smali/APK/game-tested.
