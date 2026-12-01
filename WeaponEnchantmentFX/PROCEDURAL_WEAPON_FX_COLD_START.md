@@ -338,3 +338,10 @@ Next: review component masks across more frames; assess temporal PCA stability; 
 - U8 reduces density ~16%; H50/H65 almost identical; H80 modestly lowers density. Glow-only too weak as standalone fallback at current settings, possible underlay only. No strategy accepted.
 - ZIP CRC PASS; SHA-256 `d8caa5e88022f35b15f19019423b00e3446e84c762bc1fbc0e4377bef50097db`.
 - No runtime/Java/Smali/APK/in-game changes or tests. Next: tune flame amplitude and minimum anchors for sparse masks.
+
+
+## Stage28 amplitude/minimum-anchor sweep (2026-12-01)
+- Corrected 140px grid slicing (9x11 standard atlases; 4x5 crossbow); 227 cells/2,043 variants. Stage27 declared reversed dimensions, so no strict cross-stage numeric comparison.
+- Amplitude means: 0.75 = 28,989 alpha / 596 pixels>8; 1.00 = 38,805 / 612; 1.25 = 48,600 / 644.
+- Minimum anchors 3/5/8: 38,347/611; 38,730/616; 39,316/625. Floor increase modest (~2.5% alpha), no high floor accepted globally.
+- Review dagger/crossbow next; no runtime/Java/Smali/APK/game changes. Report: STAGE28_AMPLITUDE_MIN_ANCHORS_2026-12-01.md; ZIP CRC PASS, SHA-256 61d55fb705ccc1088567de06bbe5e084149c948131f8baba87bb957d06b431b1.
