@@ -144,3 +144,7 @@ After v0.1 broad column, v0.2 heat-cell update still looked scanline/column-like
 
 ## Fire particle simulation v0.4 (2026-12-01)
 Python-only iteration improves v0.3 sparse-speck result: distributed ignition, correlated plume-center wander, varied particle rise/life, vertical footprint, modest smoothing, restrained palette. Offline validation PASS (16 frames, deterministic same seed, phase variation). Still stylized/torch-like, not accepted for Smali. ZIP SHA-256 `3093693b5acb2100cc4920479278c17b1fde11d5a0324a8c230b52b67461905c`. Report appended to Stage33.
+
+
+## Noise-shaped flame candidate (research iteration v0.9; artifact filename v0.8) (2026-12-01)
+Inspected prior Stage16 generator source: coherent multi-scale noise + tapered body + moving separate tongues + hot core. Adapted to target 48x88 with 144x264 internal render, 16 deterministic phases, 6 tongues and palette/core. This preview is better than cellular/particle variants but not user-approved, no Smali port. ZIP SHA-256 `add53a8196048bb4d37a7c457850f04fee1ae6185c7dc69ebfeba13586a73585`; CRC PASS, 22 entries. Prior v0.5/v0.6/v0.7 field/cell attempts rejected due horizontal band/weak flame artifacts. See Stage33 report.
