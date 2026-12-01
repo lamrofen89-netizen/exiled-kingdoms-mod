@@ -46,3 +46,7 @@ Inspection of the v0.7 contact sheet showed repeated straight, narrow tongues an
 v0.8 Python prototype changes: irregular tapered lower envelope, phase-driven center/edge wobble, four curved tongues with distinct lean/width, alpha union, inner hot channel. Fixed two prototype mask-direction bugs during iteration: body fade direction and tongue-tip fade direction. Final contact sheet shows connected flame with multiple moving tongues, though still stylized and pixel-art sharp; not yet approved for Smali port.
 
 ZIP `WeaponEnchantmentFX_ProceduralFireGenerator_v0.8_Prototype.zip`; SHA-256 `7be93e8ba8253ac07860c61f32b3353f3b5bde967d485db1c3b1832b6fcb344b`. Validation: 48x88 RGBA, deterministic same-phase output, phase variation, nonempty alpha PASS. Offline Python only; not Smali/APK/game-tested.
+
+
+## Fire-cell simulation experiment v0.1 (2026-12-01)
+User agreed to try a fundamentally different generator. First offline Python heat-cell experiment uses a 96x176 grid rendered to 48x88: continuous bottom ignition, upward convection, lateral drift/diffusion, cooling, seeded random turbulence, and temperature-to-color mapping. ZIP `WeaponEnchantmentFX_FireCellSimulation_v0.1_Prototype.zip`; SHA-256 `d6cf8603d37ef92b488795528a1583d6a3a8072ae85ae4acd722b44a63db2795`. The first preview still trends toward a broad vertical column and is not accepted visually. This is a research prototype only, no Smali port/game test. Next experiment: improve branching/heat decay and palette, compare variants before considering runtime.
