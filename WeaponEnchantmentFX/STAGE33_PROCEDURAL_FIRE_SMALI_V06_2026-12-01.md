@@ -70,3 +70,9 @@ Prototype ZIP: `WeaponEnchantmentFX_FireGenerator_v0.8_NoiseShape.zip` (artifact
 
 ## Noise-shape iterations v0.9-v1.2 (2026-12-01)
 Continued offline iteration on the Stage16 noise model. v0.9 introduced uneven body/noise, 4 lobes and side branches; result became blob/smoke-like. v1.0 reduced fuzz and increased core/contrast; still narrow column. v1.1 reduced to 3 main lobes and broadened base; still torch-like. v1.2 broadened the body envelope further; still not visually accepted. Comparative ZIP `WeaponEnchantmentFX_NoiseShape_Compare_v0.9-v1.2.zip`, SHA-256 `bc37cba13eb5a5c098a236d2a3d5de1a6179b036322f022244fbe4c78345ce91`. Offline previews and Python scripts included. No Smali/APK integration. Conclusion: the current noise-shape approach is plateauing; pause parameter tweaking and research other silhouettes/target aspect or source flame assets.
+
+
+## v0.9d corrected-orientation noise flame (2026-12-01)
+Inspected v0.9 contact sheets and found coordinate-orientation mistakes in the attempted widened body/tongues: y=0 is top and y=1 is bottom. Earlier v0.9a/b drafts therefore inverted taper and/or core placement. v0.9d corrected mask/body taper and heat palette/core orientation. Preview is more readable as a flame than v0.8, with broad lower body, four irregular tongues, multi-scale noise, hot yellow lower core and red upper tips. Still stylized, not approved for runtime port.
+
+ZIP `WeaponEnchantmentFX_FireGenerator_v0.9d_NoiseShape.zip`; SHA-256 `fe7f3d5713992d3340f150494016283b79dc7cd9cd8884b727b9abda677aed42`; size 192,373 bytes; ZIP test PASS, 5 files. Python determinism check PASS (same phase identical; adjacent phase differs; 48x88 output). Python only; no Smali/APK/game test. Includes script, README, contact sheet, GIF, frame.
