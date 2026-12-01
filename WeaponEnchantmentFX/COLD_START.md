@@ -474,3 +474,12 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Alpha-only shadow segmentation remains rejected. Visual comparison is limited to first occupied frame of six sample weapon atlases.
 - Tool/report/package: `stage8_alpha_thresholds.py`, `STAGE8_ALPHA_THRESHOLD_REVIEW_2026-12-01.md`, `ProceduralWeaponFX_Stage8_AlphaThresholdReview.zip`; package contains code/CSV/JSON/visual panel/report, no sprites.
 - Next: temporal persistence and spatial-offset consistency; no runtime/Java/Smali changes; v1.6.2 untouched.
+
+
+## Procedural sprite-analysis Stage 9 (2026-12-01)
+- Batch: 193 weapon atlases / 11,873 occupied cells. Hungarian component tracks based on geometry/luminance are heuristic associations, not semantic IDs.
+- Candidate dark/bright pairs ranked independently per frame (component area≥4, bbox gap≤70, luminance contrast≥8): 192/193 atlases had at least three candidate frames; median 61 pair frames/atlas.
+- Median tracks persisting ≥3 cells: 14; median dark tracks (<30 mean luminance) persisting ≥3: 7. Median offset-consistency ratio 0.913 (mainhand 0.891, offhand 0.956), median vector about (-7,-15) px, bright centroid minus dark centroid.
+- High consistency is only a hypothesis generator because pairs are not track-identity-aware and atlas/crop geometry, component merges/splits, or ranking bias may cause it. Crossbow-like outliers ~0.27 with positive offsets. No shadow classifier accepted.
+- Report/package: `STAGE9_TEMPORAL_OFFSET_REVIEW_2026-12-01.md`, `ProceduralWeaponFX_Stage9_TemporalOffsetReview.zip`; package contains analyzer/CSVs/JSON/sample visual, no sprites.
+- Next: track-aware pair validation and outlier review. Runtime/Java/Smali unchanged; v1.6.2 untouched.
