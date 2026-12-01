@@ -37,3 +37,11 @@ Representative base sprites: `axe1`, `dirk`, `hammer1`, `longbow`, `weapon_longs
 7. Prototype procedural flame offline only on reviewed masks/anchor maps.
 
 No Android runtime code, Smali patch, DEX conversion, APK build, or in-game test was performed.
+
+
+## Projection/endpoint experiment (exploratory, not final classifier)
+- PCA-axis projection divided into coarse bins with a brown-pixel endpoint score was tested.
+- It produced plausible handle-end guesses on some examples (longsword/staff/axe) but weak or zero signal on dirk, short sword and dagger. Hammer/axe head geometry makes blade-style segmentation invalid.
+- Diagnostic overlays use orange for guessed handle, yellow for a guard band, cyan for candidate region. These are coarse debug labels only and must not be used as runtime masks.
+- Palette endpoint scoring is auxiliary, not primary segmentation. Next: width profiles, connected components, skeleton branch points, edge/guard detection, type-specific models and confidence/manual metadata for uncertain sprites.
+- Added exploratory script: `WeaponEnchantmentFX/tools/segmentation_projection_experiment.py`.
