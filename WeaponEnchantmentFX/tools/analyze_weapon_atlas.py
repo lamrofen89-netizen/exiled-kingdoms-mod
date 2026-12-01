@@ -66,5 +66,5 @@ def main():
             im=crops[name]; mask=Image.fromarray(np.where(np.asarray(im)[:,:,3]>16,255,0).astype('uint8')).convert('RGBA')
             bg=Image.new('RGBA',im.size,(48,48,48,255)); bg.alpha_composite(im)
             dbg=Image.new('RGBA',(im.width*2+8,im.height),(28,28,28,255)); dbg.alpha_composite(bg); dbg.alpha_composite(mask,(im.width+8,0))
-            im.save(samples/(name+'.png')); dbg.save(samples/(name+'_alpha_debug.png')
+            im.save(samples/(name+'.png')); dbg.save(samples/(name+'_alpha_debug.png'))
 if __name__=='__main__':main()
