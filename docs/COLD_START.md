@@ -1291,3 +1291,12 @@ Next: review component masks across more frames; assess temporal PCA stability; 
 - Standard mainhand sprites commonly share occupied-slot layout with actor atlases; ranged composites commonly use 5×4 grids. This supports slot correspondence but does not prove chronology, runtime current frame, draw transform, or render order.
 - Stage21 package: `ProceduralWeaponFX_Stage21_CompositeGridAudit.zip`; SHA-256 `e7535e26213f8d4a5365db94c05acd7991eded08537eee5e74f4af9644500d33`.
 - No Smali baseline archive was present in Stage21 workspace. Do not invent signatures. Next: inspect actual actor and weapon rendering/frame-selection code from current Smali baseline or runtime capture, then define narrow Java overlay hook. No runtime patch/build/install/test.
+
+
+## Procedural Weapon FX — Stage22 all-slot preview (2026-12-01)
+- Applied Stage19 v4 generator to all occupied slots in female dagger (69), female greatstaff (69), female crossbow (20), male battleaxe (69) composite atlases.
+- Threshold alpha >8; min component 3; PCA axis spreads anchors only; flames screen-up.
+- Mask retained-pixel medians/min/max: dagger 30/11/44; staff 252/69/390; crossbow 163.5/75/254; battleaxe 143/6/261. No empty masks in selected samples.
+- Dagger's sparse silhouette yields small flames; next tune weapon-scale-aware intensity/anchor strategy without RGB fallback. Broad generator coverage is demonstrated, but runtime attachment is not.
+- Package: `ProceduralWeaponFX_Stage22_AllSlotFirePreview.zip`; SHA-256 `b3fdb9e5eadd82db222053e67424d25251362abdd578625bff556ab6add46fe5`.
+- Runtime frame index/chronology, draw coordinates, and actor-to-weapon transform remain unknown; current Smali archive was not available. No Java/Smali hook, APK build/install, or game test.
