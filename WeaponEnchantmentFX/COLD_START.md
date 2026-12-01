@@ -515,3 +515,9 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Manual anchor candidate tracks visually selected for six sample atlases and highlighted blue. Persistence: dagger .6522, female buckler 1.0, male buckler .8841, axe .6957, hammer .4265, crossbow .9 (crossbow only 20 occupied frames). Local track IDs are not semantic IDs.
 - Nearest dark-component offsets median: dagger (+6.124,+14.373), female buckler (+5.593,+14.825), male buckler (+6.691,+16.295), axe (+5.851,+14.640), hammer (+4.330,+13.798). Crossbow only 5 pairs and weak/outlier geometry. Similar below/right offsets are exploratory; nearest-dark matches may be unrelated, tracks drift/split, chronology unverified.
 - No classifier or subtraction accepted. Report/package: `STAGE14_MANUAL_ANCHOR_TRACK_VALIDATION_2026-12-01.md`, `ProceduralWeaponFX_Stage14_ManualAnchorValidation.zip`. Next: object-relative mask alignment/shape validation with manual visual truth. Runtime/Java/Smali unchanged; v1.6.2 untouched.
+
+
+## Weapon FX research Stage 15 (2026-12-01)
+- Stage 14 nearest-dark centroid offsets normalized by manually selected anchor bbox width/height/diagonal. Median normalized distances: axe .7579 (46 paired), crossbow .4097 (5 only), dagger 1.5019 (45), female buckler 1.0120 (66), hammer 1.0923 (29), male buckler .9995 (60). IQR variable; no universal object-relative offset.
+- Dagger's anchor is tiny and magnifies normalized values. Crossbow too sparse. Nearest-dark may be unrelated; tracks drift/split; atlas chronology unvalidated. Visual sheets show anchor/candidate/vector.
+- Report/package: `STAGE15_OBJECT_RELATIVE_VALIDATION_2026-12-01.md`, `ProceduralWeaponFX_Stage15_ObjectRelativeValidation.zip`. No classifier/subtraction accepted. Next: larger object mask/silhouette anchor and validate against visible weapon geometry. Runtime/Java/Smali unchanged; v1.6.2 untouched.
