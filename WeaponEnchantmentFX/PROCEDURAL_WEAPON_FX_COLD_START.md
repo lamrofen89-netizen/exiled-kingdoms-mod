@@ -108,3 +108,15 @@ An experimental Python analyzer was added: `python/analyze_weapon_shadow.py`. It
 Stage-1 sample review used dagger, crossbow, axe, hammer, staff, and wand atlases. It confirmed the atlas pixels are very sparse and the low-contrast previews obscure visual interpretation. No reliable weapon-vs-shadow classifier has yet been selected. Next priority is frame segmentation and enhanced diagnostics, then comparative masks across frames to isolate the stable weapon pixels from cast-shadow/background pixels.
 
 The local sample diagnostics are in `procedural_weapon_fx_analysis/shadow_candidates_sample`; user asset pixels remain local and are not committed. v1.6.2 remains untouched.
+
+
+## Stage 2 — atlas grid discovery and frame crops (2026-12-01)
+
+Python inspection of six representative atlases found a strong, repeatable **140×140 cell grid hypothesis**:
+- 1260×1540 atlases divide into 9 columns × 11 rows (99 frame cells; observed occupied counts 68–69 in the sample).
+- 560×700 atlases divide into 4 columns × 5 rows (20 cells; the crossbow sample had all 20 occupied).
+- The 140-pixel periodicity is supported by alpha occupancy projection bands and visual frame contact sheets. Treat it as empirically discovered for this archive, not as a guaranteed format for every future asset.
+
+New reusable tool: `WeaponEnchantmentFX/python/analyze_weapon_atlas_grid.py`. It slices the atlas grid, records per-cell alpha occupancy/bounds and threshold counts, emits alpha>=64/128/192 masks, and creates per-atlas contact sheets. It does **not** label weapon vs shadow. Sample run matched 20 atlases because substring filters also selected related weapon variants; this is useful for batch inspection, not a full 193-atlas run.
+
+Local outputs: `/mnt/data/pwfx_stage2/sample` and six representative grid sheets in `/mnt/data/pwfx_stage2/stage2_grid`. Source PNGs remain local and are not committed. Review showed individual weapon pixels are still small and low-contrast within cells; threshold masks alone cannot safely classify dark weapons. The next step is cross-frame registration/comparison within each animation atlas, evaluating high-alpha/high-contrast pixels against low-alpha shadow candidates and producing visual overlays for manual validation. No classifier is accepted yet. v1.6.2 remains untouched.
