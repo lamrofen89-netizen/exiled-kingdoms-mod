@@ -1166,3 +1166,8 @@ Static checks: ZIP CRC PASS; exactly 3 entries/no duplicates; `.locals 11`; no `
 - Added `WeaponEnchantmentFX/python/make_weapon_component_overlays.py`, creating boosted/colorized connected-component contact sheets for manual review.
 - Colors are arbitrary component IDs, not semantic classifications. Visual samples show separated dark/bright components often, but merges/splits and single-component frames prohibit a simple component-count rule.
 - Report: `WeaponEnchantmentFX/STAGE4_COMPONENT_OVERLAYS_2026-12-01.md`; local package includes six sample sheets and script. No original sprites committed. Next: geometry and cross-frame positional consistency; v1.6.2 untouched.
+
+
+## Side research checkpoint — Procedural Weapon FX Stage 6 (2026-12-01)
+
+Branch `weapon-enchantment-fx`. Stage 6 added `WeaponEnchantmentFX/python/stage6_temporal_review.py`: component descriptors and Hungarian-assignment matching across adjacent occupied atlas cells using centroid, area, aspect and luminance; heuristic dark/bright pair ranking; tightly cropped zoom sheets (neutral composite, alpha, RGB enhancement, overlay). Six sample counts: dagger 68 cells/14 tracks; crossbow ranged 20/17; axe 69/20; hammer 68/16; greatstaff 69/35; wand 68/12. Row-major occupied-cell sequence is only a diagnostic hypothesis; tracks are not semantic labels and scores are not confidence. Tiny sparse sprite pixels require tight crops. Package `ProceduralWeaponFX_Stage6_TemporalReview.zip` (190 entries, CRC PASS) contains tool, descriptors and review sheets, no original sprites. Report `WeaponEnchantmentFX/STAGE6_TEMPORAL_REVIEW_2026-12-01.md`. No runtime/Java/Smali changes; v1.6.2 untouched. Detailed cold start: `WeaponEnchantmentFX/PROCEDURAL_WEAPON_FX_COLD_START.md`.
