@@ -432,3 +432,9 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Added experimental Python candidate-mask tool `python/analyze_weapon_shadow.py` (alpha, luminance, chroma and adaptive threshold alternatives). Outputs are candidates, not validated masks.
 - Sample atlases reviewed: dagger, crossbow, axe, hammer, staff, wand. Sparse/low-contrast composite atlases require frame segmentation and improved diagnostics before selecting a classifier.
 - Current next step: infer frame layout, crop frames, compare alpha/RGB/shadow candidates across animation frames, and isolate weapon pixels. No runtime work; v1.6.2 untouched.
+
+
+## Procedural pixel-analysis update — 2026-12-01
+- Stage 0 inventory and Stage 1 shadow-mask exploration are documented in `PROCEDURAL_WEAPON_FX_COLD_START.md`.
+- Stage 2 empirically found a 140×140 grid in representative weapon atlases: large atlases 9×11; smaller atlases 4×5. New Python tool: `python/analyze_weapon_atlas_grid.py`, which crops frame cells, generates alpha-threshold masks/contact sheets, and records cell occupancy metadata.
+- This is grid segmentation only. Weapon silhouette vs shadow is still unresolved; alpha/luminance/chroma candidate masks remain diagnostic and unvalidated. Next: cross-frame comparison and overlay visualization. Confirmed v1.6.2 untouched.
