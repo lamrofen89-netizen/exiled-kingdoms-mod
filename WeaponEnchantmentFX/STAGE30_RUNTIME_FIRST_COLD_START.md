@@ -112,3 +112,9 @@ v0.4 candidate ZIP CRC passed. v0.5 candidate fixes scanline center drift (`fram
 
 ## Generator v0.6 prototype (2026-12-01)
 Video confirms v0.5 still has a cone/block silhouette; it is not a visual success. Offline Python prototype v0.6 preserves 48x88 RGBA and proposes a connected lower body plus three independently animated tongues (different heights/offsets/oscillation), deterministic frame-index phase, warm palette, transparent edges. Prototype ZIP SHA-256 `7df871e6774add5b06bc37e7cfc8f973936f9d3001440b6defea7bd1a8ab48de`. This is Python preview only, not Smali, not assembled, not game-tested. Next port geometry to low-register-safe Smali helpers and retain texture cache/clear path. Report: `STAGE33_PROCEDURAL_FIRE_GENERATOR_V06_2026-12-01.md`.
+
+
+## v0.6 Smali port candidate (2026-12-01)
+Ported a simplified integer tongue mask into existing ProceduralFireRuntime Smali: lower body from y=22, expanding base, three separate tongue helper calls with different centers/top thresholds/widths, deterministic 16-phase animation. Only colorAt() replaced and tongueAlpha() added. Existing Pixmap clear, Texture cache/update, Batch draw, hooks/gates unchanged.
+
+Candidate ZIP `WeaponEnchantmentFX_Stage33_ProceduralFireRuntime_SmaliCandidate_v0.6_tongues.zip`, SHA-256 `5f32e11800633d8044497771fe22d8932d7c4c4019e10653283453617b55d924`. Static ZIP CRC/labels/branch targets/register bounds pass. Offline mirror preview exists, but not assembled or APK/game-tested. Report: `STAGE33_PROCEDURAL_FIRE_SMALI_V06_2026-12-01.md`.
