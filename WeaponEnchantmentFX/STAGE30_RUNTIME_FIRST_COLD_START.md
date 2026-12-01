@@ -94,3 +94,7 @@ Static checks: archive CRC PASS; duplicate labels none; unresolved branches none
 
 Gate audit: master/fire gates and secondary Fire checks are correct. Prior inversion claims were false positives; leave logic unchanged.
 Report: `WeaponEnchantmentFX/STAGE33_PROCEDURAL_RUNTIME_SMALI_CANDIDATE_2026-12-01.md`.
+
+
+## Apktool M register error and corrected candidate v0.2
+User's Apktool M 2.4.0-261120 build reported `Invalid register: v16` in ProceduralFireRuntime.smali. v0.1 used `.locals 16`; parameter aliases mapped above v15. The intermediate .locals 14 version was not guaranteed safe. Corrected candidate v0.2 uses `.locals 12` (16 total registers, p0-p3 mapped v12-v15), and loop variables use v11/v8. ZIP CRC PASS; explicit local max in draw v11; no v12+ explicit references. SHA-256 `51e7a95cdac843a1c738b18ead61cb68737626c59f02e854988e7f7c95e666d0`. Try candidate `WeaponEnchantmentFX_Stage33_ProceduralFireRuntime_SmaliCandidate_v0.2_registersafe.zip`; still source-only and not assembled in this environment.
