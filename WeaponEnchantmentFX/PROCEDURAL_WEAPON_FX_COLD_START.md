@@ -131,3 +131,10 @@ A diagnostic pattern appeared in 8,695 frames (73.23%): at least one component w
 Added tool: `python/analyze_weapon_components.py`. Local package `ProceduralWeaponFX_Stage3_ComponentDiagnostics.zip` contains analyzer, aggregate JSON/CSV and six enhanced sample contact sheets; original sprites are not included. Detailed report: `STAGE3_COMPONENT_DIAGNOSTICS_2026-12-01.md`.
 
 Next: component ID overlays; geometry/offset features; cross-frame temporal comparison; manually review false positives, especially dark weapons. v1.6.2 untouched, no runtime/Smali/Java changes.
+
+
+## Stage 4 — connected-component overlay sheets (2026-12-01)
+
+Added `python/make_weapon_component_overlays.py`, which boosts RGB and colors connected alpha components for manual inspection. Labels report atlas cell row/column and component count. Colors are arbitrary per-frame component IDs; they are not semantic weapon/shadow labels. Six sample sheets (dagger, crossbow, axe, hammer, staff, wand) were generated locally and packaged as `ProceduralWeaponFX_Stage4_ComponentOverlays.zip` without original sprites.
+
+Visual review confirms that many frames contain spatially separated dark and brighter components, but components can merge/split and some frames have only one component. Component count alone is not a segmentation rule. Next: geometry and cross-frame positional consistency to score shadow candidates, followed by dark weapon false-positive review. No accepted classifier; v1.6.2 untouched.
