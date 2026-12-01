@@ -152,3 +152,9 @@ Inspected prior Stage16 generator source: coherent multi-scale noise + tapered b
 
 ## Noise-shape iterations v0.9-v1.2 (2026-12-01)
 Further offline iterations on Stage16 noise model: v0.9 uneven/noisy body and branch side tongues became blob/smoke-like; v1.0 contrast/core improved but remained narrow; v1.1 three lobes/base widened; v1.2 wider body still torch-like. None accepted or ported. Comparative archive SHA-256 `bc37cba13eb5a5c098a236d2a3d5de1a6179b036322f022244fbe4c78345ce91`. Conclusion: stop blind parameter tuning of this model; research target proportions or original/source assets. Report updated.
+
+
+## Flamberg weapon-aligned prototype target (2026-12-01)
+Prior mask analysis contact sheets show candidate atlases `female_mainhand_zweihander.png` and `female_mainhand_zweihander2.png` (contact sheet 03). This is a plausible two-handed/wavy-blade source for a flamberg-like weapon, but exact item name-to-atlas mapping is not verified. Current workspace contains contact sheets and analysis outputs only; the original graphics atlas PNGs are missing, and Stage0 analyzer archive copy is truncated/corrupt. ENB source ZIP search did not find literal Flamberg/Flamberge name.
+
+Do not infer exact mask from low-resolution contact sheet. Need original graphics/assets archive or the two atlas PNGs to crop real frames and alpha masks. Planned test once source restored: extract idle/attack frames, select sword mask, skeleton/axis, build weapon-local flame strips around blade (not a vertical column), 3-5 small hot zones, edge leakage and sparse particles; render at actual game sprite size before runtime port.
