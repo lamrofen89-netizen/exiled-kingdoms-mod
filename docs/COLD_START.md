@@ -1222,3 +1222,6 @@ Normalized Stage 14 nearest-dark centroid offsets by manually selected anchor bb
 
 ## Procedural Weapon FX Stage 16 — In-Game Flame Texture Test (2026-12-01)
 User approved testing procedural flame in-game while delaying shadow separation. Native strip mapping verified from prior Smali audit: GameAssets.s index 12 = fire_small, index 14 = fire_medium; 12 frames at 140×140 and 0.1s/frame. v1.6.2 uses these for core/glow. Generator v3 and report are in WeaponEnchantmentFX. Experimental texture-only patch replaces the two native PNGs; global effects may change too. ZIP CRC PASS, dimensions verified; SHA-256 `786c3fdcc33d5a5e735afd98ad98afb6fb3d8310b4fa2c25019d0491017627a1`. No APK build/install/game test, no Java/Smali changes, v1.6.2 preserved. Next: user tests patch and feedback drives visual tuning; only afterward resume shadow/silhouette research.
+
+### Stage 16 current candidate update — v4
+v3 visual review found excessive background alpha. v4 gates texture noise to the flame shape, compacts the body, and slightly strengthens glow. Preferred test package: `ProceduralWeaponFX_Stage16_InGameFlameTest_v4.zip`, CRC PASS, 1680×140 strips, 12 frames; SHA-256 `da29e82deeaead2731de70b55e3242a66b8e3051b4afbce9bcaa5f950a21790e`. v3 is preserved. No APK/game test yet.
