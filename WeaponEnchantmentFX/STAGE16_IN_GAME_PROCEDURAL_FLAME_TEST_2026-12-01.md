@@ -35,3 +35,8 @@ This is a global texture replacement for the two native effects. Other game uses
 
 ## Next
 User installs the texture patch alongside v1.6.2 and reports in-game appearance. Tune procedural flame shape, movement speed, alpha, color/core, and glow independently. Only after the visual model is satisfactory return to weapon-pixel mask extraction and shadow separation.
+
+## Iteration v4 (current test candidate)
+Visual review found v3 had excessive background alpha. v4 gates texture noise to the flame shape, compacts the flame body, and slightly strengthens the soft glow. Contact-sheet review shows a more defined flame with transparent background and clearer tongues.
+
+Current package: `ProceduralWeaponFX_Stage16_InGameFlameTest_v4.zip`. ZIP CRC PASS; both strips verified 1680×140 RGBA with 12 140×140 frames. SHA-256: `da29e82deeaead2731de70b55e3242a66b8e3051b4afbce9bcaa5f950a21790e`. v3 remains preserved as an earlier iteration. The user should test v4 first.
