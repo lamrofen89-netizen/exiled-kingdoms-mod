@@ -313,3 +313,12 @@ Next: review component masks across more frames; assess temporal PCA stability; 
 - Dagger's sparse silhouette yields small flames; next tune weapon-scale-aware intensity/anchor strategy without RGB fallback. Broad generator coverage is demonstrated, but runtime attachment is not.
 - Package: `ProceduralWeaponFX_Stage22_AllSlotFirePreview.zip`; SHA-256 `b3fdb9e5eadd82db222053e67424d25251362abdd578625bff556ab6add46fe5`.
 - Runtime frame index/chronology, draw coordinates, and actor-to-weapon transform remain unknown; current Smali archive was not available. No Java/Smali hook, APK build/install, or game test.
+
+
+## Procedural Weapon FX — Stage23 adaptive flame scale (2026-12-01)
+- Tested mask-area adaptive parameters against Stage22 fixed flame settings across 227 occupied cells: dagger 69, staff 69, crossbow 20, battleaxe 69.
+- Formula candidate: height clamp(8+1.25√A,8,30); spread clamp(1+0.35√A,2,8); intensity clamp(0.72+0.18√(A/250),0.72,0.90), where A is retained alpha mask pixels (>8 threshold, component min 3).
+- Area min/median/max: dagger 11/30/44; staff 69/252/390; crossbow 75/167/254; battleaxe 6/143/261.
+- Adaptive effect scales down sparse dagger/small poses and up for large masks. Candidate only: dagger may become too small; large staff/axe can be dense. Need semantic-region tuning, no acceptance yet.
+- Package: `ProceduralWeaponFX_Stage23_AdaptiveFireScale.zip`; SHA-256 `13781759f4cb6551dc7d52384eda29dee4450e7f94d43c0f161790b855af8e2c`.
+- Offline only; no runtime chronology/frame index/draw transform, Java/Smali hook, APK build/install, or in-game test. Native textures unchanged.
