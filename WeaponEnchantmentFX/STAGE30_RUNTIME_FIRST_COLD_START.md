@@ -148,3 +148,7 @@ Python-only iteration improves v0.3 sparse-speck result: distributed ignition, c
 
 ## Noise-shaped flame candidate (research iteration v0.9; artifact filename v0.8) (2026-12-01)
 Inspected prior Stage16 generator source: coherent multi-scale noise + tapered body + moving separate tongues + hot core. Adapted to target 48x88 with 144x264 internal render, 16 deterministic phases, 6 tongues and palette/core. This preview is better than cellular/particle variants but not user-approved, no Smali port. ZIP SHA-256 `add53a8196048bb4d37a7c457850f04fee1ae6185c7dc69ebfeba13586a73585`; CRC PASS, 22 entries. Prior v0.5/v0.6/v0.7 field/cell attempts rejected due horizontal band/weak flame artifacts. See Stage33 report.
+
+
+## Noise-shape iterations v0.9-v1.2 (2026-12-01)
+Further offline iterations on Stage16 noise model: v0.9 uneven/noisy body and branch side tongues became blob/smoke-like; v1.0 contrast/core improved but remained narrow; v1.1 three lobes/base widened; v1.2 wider body still torch-like. None accepted or ported. Comparative archive SHA-256 `bc37cba13eb5a5c098a236d2a3d5de1a6179b036322f022244fbe4c78345ce91`. Conclusion: stop blind parameter tuning of this model; research target proportions or original/source assets. Report updated.
