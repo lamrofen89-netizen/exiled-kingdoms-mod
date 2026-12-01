@@ -252,3 +252,14 @@ Stage17 prototype added: `WeaponEnchantmentFX/weapon_fire_mask_generator_stage17
 Local package: `ProceduralWeaponFX_Stage17_MaskDrivenPrototype.zip`, SHA-256 `41302a044b5b3b4129aa24a01401405195fe75762dfa24f2e7e8e15b5e0fdb85`, ZIP CRC PASS. Report: `STAGE17_MASK_DRIVEN_FIRE_PROTOTYPE_2026-12-01.md`.
 
 Next: use a real extracted weapon frame; verify or manually correct weapon-only mask; generate overlay and review on original sprite; tune tongues/halo/core; only then design runtime overlay hook. Native fire assets remain untouched.
+
+
+## Stage 17B — Real weapon sprite fire proof (2026-12-01)
+
+Stage17B supersedes the synthetic-only visual test with a real frame from the provided `sprites.zip`: `sprites/composite/female_mainhand_axe.png`, row 2 / col 3 (140x140). Mask used alpha threshold 8 and largest connected component (77 pixels, bbox x=76..101, y=101..106). Other disconnected components were excluded in this controlled sample, not universally classified.
+
+Added `weapon_fire_mask_generator_stage17_v2.py`: alpha-only mask extraction, largest-component/keep-components option, wider flame envelope, tapered tongues and separate glow. Generated 12-frame overlay strip/GIF and zoomed composited preview. Flame is visibly attached and flickers, but is stylized and screen-up, not weapon-axis aware. No runtime, Smali/Java, APK build/install/game test.
+
+Package: `ProceduralWeaponFX_Stage17B_RealWeaponFireTest.zip`, ZIP CRC PASS, SHA-256 `f9018f065a5819917a83f4dd6afa72bf3e25bf3a6ee6d4f15f3c0edf7c073284`. Report: `STAGE17B_REAL_WEAPON_FIRE_TEST_2026-12-01.md`.
+
+Next: test multiple actual weapons/frames; develop weapon-axis orientation and more robust mask selection; then review overlay behavior in runtime. Stage16 native fire replacement patch remains NOT to be installed for this goal.
