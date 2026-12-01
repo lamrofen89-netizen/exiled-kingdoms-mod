@@ -128,3 +128,7 @@ Apktool M rejected candidate v0.6: `Invalid register count: 6. Must be between 0
 User video: v0.6.1 remains a trapezoid/cone, tongues do not separate, color muddy. Reject v0.6 visual design. Static review found broad body overlaps tongue masks and tongueAlpha is nearly constant opaque within shape.
 
 Offline v0.7 prototype: lower-only body + three independent tapered tongues, softer silhouette alpha and hot inner core, 16 deterministic phases. ZIP SHA-256 `234ea0b35edc6404b05cb9f288c7692736ce63c0ef578f853d96cb9af460c908`. Python preview only; not Smali/APK. Next inspect silhouette before porting.
+
+
+## Procedural generator v0.8 (2026-12-01)
+Reviewed v0.7 contact sheet; it remained spiky/stylized, so continued offline Python iteration. v0.8 changes body envelope and tongue geometry: irregular tapered lower body, phase wobble, four curved tongues, alpha union, inner hot channel. Fixed body-fade and tongue-tip-fade direction bugs. Preview is more connected and animated but remains stylized; not yet approved for Smali port. ZIP SHA-256 `7be93e8ba8253ac07860c61f32b3353f3b5bde967d485db1c3b1832b6fcb344b`. Validation PASS: 48x88 RGBA, deterministic repeat, phase variation, nonempty alpha. Python prototype only, no game test. Report details appended to Stage33 v0.6 report.
