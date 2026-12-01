@@ -32,3 +32,9 @@ User should build/test candidate. If the silhouette remains too conical, adjust 
 
 ## Apktool M build failure and v0.6.1 fix
 User build log: `Invalid register count: 6. Must be between 0 and 5, inclusive.` Root cause is the three ordinary `invoke-static` calls to `tongueAlpha(IIIIII)I`, which pass six argument words; non-range invoke supports at most five. v0.6.1 changes only those calls to `invoke-static/range {v1 .. v6}`. ZIP CRC PASS; three range calls confirmed; no remaining six-word ordinary invokes. Candidate ZIP SHA-256 `48cb81fa0d2efc5e3909165331ecc213e9958bfcd3dda1cbae3037dd2dc36c4e`. No local assembly; user should rebuild with Apktool M.
+
+
+## v0.6.1 visual rejection and v0.7 geometry prototype
+User video shows v0.6.1 silhouette remains a trapezoid/cone with weak tongue separation and muddy color. Reject as visual progress. Static code review: body envelope overlaps tongue masks heavily; tongue helper returns nearly constant opaque alpha inside mask, and lower body is broad and flat-edged. Do not iterate this geometry further.
+
+Offline v0.7 Python visual prototype narrows the broad body to lower area, creates three independently oscillating narrow tongues with tapered tips, soft silhouette alpha and a hotter inner core. Preview artifact ZIP `WeaponEnchantmentFX_ProceduralFireGenerator_v0.7_VisualPrototype.zip`; SHA-256 `234ea0b35edc6404b05cb9f288c7692736ce63c0ef578f853d96cb9af460c908`. This is Python only, not a Smali/APK patch. Next: inspect preview and only then port geometry; keep runtime update/Texture path unchanged.
