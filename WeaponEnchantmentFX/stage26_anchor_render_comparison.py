@@ -1,0 +1,1 @@
+Stage26 render comparison source is included in the Stage26 ZIP. The full script was locally run to generate metrics and visuals; this repository copy is intentionally a stub pending source cleanup.
