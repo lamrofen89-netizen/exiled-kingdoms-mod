@@ -438,3 +438,11 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Stage 0 inventory and Stage 1 shadow-mask exploration are documented in `PROCEDURAL_WEAPON_FX_COLD_START.md`.
 - Stage 2 empirically found a 140×140 grid in representative weapon atlases: large atlases 9×11; smaller atlases 4×5. New Python tool: `python/analyze_weapon_atlas_grid.py`, which crops frame cells, generates alpha-threshold masks/contact sheets, and records cell occupancy metadata.
 - This is grid segmentation only. Weapon silhouette vs shadow is still unresolved; alpha/luminance/chroma candidate masks remain diagnostic and unvalidated. Next: cross-frame comparison and overlay visualization. Confirmed v1.6.2 untouched.
+
+
+## Procedural sprite analysis Stage 3 — 2026-12-01
+- Full batch: 193 atlases, 11,873 occupied 140×140 cells, 33,246 connected components.
+- New Python analyzer: `python/analyze_weapon_components.py`, records component geometry/color/alpha and creates enhanced RGB contact sheets.
+- 73.23% of occupied frames show both near-black and non-near-black components under the exploratory feature rule. This is a shadow clue, not a validated classifier; dark weapon materials remain a false-positive risk.
+- Detailed report: `STAGE3_COMPONENT_DIAGNOSTICS_2026-12-01.md`; local package includes six sample sheets and aggregate metrics. No original sprite files committed.
+- Next: component overlays and cross-frame comparison; confirmed v1.6.2 untouched.
