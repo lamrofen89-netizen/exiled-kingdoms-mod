@@ -565,3 +565,14 @@ Next: test multiple actual weapons/frames; develop weapon-axis orientation and m
 - Local diagnostic package: `ProceduralWeaponFX_Stage18_MultiTypeTest.zip`; CRC PASS; SHA-256 `cedc9170d829f1268daf4d41de74771ee236e50d473a0a3d5b4d0f0bdc1e54b8`.
 
 Next: improve mask selection and inspect component-preserving masks on more weapon orientations, then prototype axis/pose-aware direction. Do not integrate runtime yet.
+
+
+## Stage 19 — component-mask/PCA audit (2026-12-01)
+
+- Audited 759 occupied cells across 12 weapon atlases with alpha threshold >8. Largest connected component had median 54.3% of alpha pixels (quartiles 48.3%–64.7%), meaning largest-only frequently drops disconnected sprite parts.
+- Controlled comparisons on dagger, greatstaff, crossbow, battleaxe suggest min component size 3 pixels preserves meaningful separated pieces better than largest-only for these samples; it is only a heuristic, not a universal classifier.
+- Added `weapon_fire_mask_generator_stage19_v4.py`: min-component filtering, largest-only comparison mode, PCA axis/elongation diagnostics, and optional anchor spread along PCA axis. Flame tongues still rise screen-up; axis is not used as flame direction.
+- Report and README added. Local package `ProceduralWeaponFX_Stage19_ComponentAxisAudit.zip`: CRC PASS, 30 entries, SHA-256 `72e5f120e7ea5aecb227ef3fed1145fc442cbbf2782c965757cf23c8c1c40c8e`.
+- No Java/Smali/runtime hooks, APK build/install, or in-game test. Native `fire_small.png`/`fire_medium.png` unchanged.
+
+Next: review component masks across more frames; assess temporal PCA stability; only then consider compact runtime metadata.
