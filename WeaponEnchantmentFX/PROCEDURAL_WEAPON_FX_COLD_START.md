@@ -167,3 +167,10 @@ Full batch across 193 mainhand/offhand atlases and 11,873 occupied cells: 1,774,
 This confirms alpha is broadly distributed; it does not prove low alpha is shadow. Low alpha may be shadow, anti-aliasing or translucent weapon material, and high-alpha pixels may also be non-weapon composite content. No alpha-threshold silhouette accepted.
 
 Tool `python/analyze_weapon_alpha_distribution.py`; report `STAGE7_ALPHA_DISTRIBUTION_2026-12-01.md`; package `ProceduralWeaponFX_Stage7_AlphaDistribution.zip` (4 entries, CRC PASS, ~186 KB) includes analyzer, frame-level CSV, summary JSON, README; no sprites. Next: visually compare alpha-threshold masks in tightly cropped frames and test mask stability/offset consistency. No runtime/Java/Smali changes; v1.6.2 untouched.
+
+
+## Stage 8 — alpha-threshold mask comparison (2026-12-01)
+
+Full batch across 193 mainhand/offhand atlases and 11,873 occupied cells; compared alpha thresholds 1, 32, 64, 96, 128, 192. Median frame mask pixels/bbox/components: alpha>=1 136/25×31/3; >=32 96/23×29/3; >=64 77/22×29/4; >=96 62/20×28/5; >=128 49/19×26/5; >=192 28/13×14/4. Median adjacent-mask IoU: 1↔32 0.722; 32↔64 0.823; 64↔96 0.813; 96↔128 0.804; 128↔192 0.574.
+
+Thresholding reduces mask area/bbox; the biggest stability drop is 128→192. Component count is non-monotonic because thresholding can split faint bridges and then remove fragments. Similarity/stability does not imply semantic weapon/shadow correctness. Alpha-only separation remains rejected. Visual comparison panel covers dagger, crossbow, axe, hammer, greatstaff, wand (first occupied frame per sample only). Tool `python/stage8_alpha_thresholds.py`; report `STAGE8_ALPHA_THRESHOLD_REVIEW_2026-12-01.md`; ZIP `ProceduralWeaponFX_Stage8_AlphaThresholdReview.zip` includes analyzer, CSV, summary JSON, visual panel and report, no original sprites. Next: temporal persistence and spatial-offset consistency; no runtime/Java/Smali changes, v1.6.2 untouched.
