@@ -1225,3 +1225,6 @@ User approved testing procedural flame in-game while delaying shadow separation.
 
 ### Stage 16 current candidate update — v4
 v3 visual review found excessive background alpha. v4 gates texture noise to the flame shape, compacts the body, and slightly strengthens glow. Preferred test package: `ProceduralWeaponFX_Stage16_InGameFlameTest_v4.zip`, CRC PASS, 1680×140 strips, 12 frames; SHA-256 `da29e82deeaead2731de70b55e3242a66b8e3051b4afbce9bcaa5f950a21790e`. v3 is preserved. No APK/game test yet.
+
+## Weapon FX Stage 16 v4 Asset Integration Patch
+Prepared texture-only package for the existing v1.6.2 runtime. Replaces native `fire_small.png` and `fire_medium.png` (1680×140 RGBA, 12 frames). ZIP CRC PASS; SHA-256 `5502233e64543412849b7cc640e0a3fa7a9710a7d0041190576b76ebf47800bb`. Requires current v1.6.2 runtime plus v1.5 Character hook/settings. Global texture replacement can alter other game uses. No Java/Smali, APK build, install or in-game test. Report: `WeaponEnchantmentFX/STAGE16_PROCEDURAL_FIRE_V4_INTEGRATION_PATCH_2026-12-01.md`.
