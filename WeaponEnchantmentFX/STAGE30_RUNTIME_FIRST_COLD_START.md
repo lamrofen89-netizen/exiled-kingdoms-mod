@@ -98,3 +98,7 @@ Report: `WeaponEnchantmentFX/STAGE33_PROCEDURAL_RUNTIME_SMALI_CANDIDATE_2026-12-
 
 ## Apktool M register error and corrected candidate v0.2
 User's Apktool M 2.4.0-261120 build reported `Invalid register: v16` in ProceduralFireRuntime.smali. v0.1 used `.locals 16`; parameter aliases mapped above v15. The intermediate .locals 14 version was not guaranteed safe. Corrected candidate v0.2 uses `.locals 12` (16 total registers, p0-p3 mapped v12-v15), and loop variables use v11/v8. ZIP CRC PASS; explicit local max in draw v11; no v12+ explicit references. SHA-256 `51e7a95cdac843a1c738b18ead61cb68737626c59f02e854988e7f7c95e666d0`. Try candidate `WeaponEnchantmentFX_Stage33_ProceduralFireRuntime_SmaliCandidate_v0.2_registersafe.zip`; still source-only and not assembled in this environment.
+
+
+## Stage33 v0.2 VerifyError / v0.3 fix
+User crash log reports VerifyError: v7 Float but expected Texture in `ProceduralFireRuntime.draw`. Cause: Batch.draw(Texture,FFFF) invoke range omitted Texture argument, passing Batch + 4 floats. v0.3 fixes invoke range to `{v6 .. v11}` with v6 Batch, v7 Texture, v8 x, v9 y, v10 width, v11 height. ZIP `WeaponEnchantmentFX_Stage33_ProceduralFireRuntime_SmaliCandidate_v0.3_drawfix.zip`, SHA-256 `992c7bb5a5c68287b4320378d592501f2aa551a0382d7d0ea397274b92d44aed`. ZIP CRC pass; explicit max register v11. Not assembled/APK built locally.
