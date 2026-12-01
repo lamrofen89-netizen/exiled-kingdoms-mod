@@ -656,3 +656,11 @@ Minimum-anchor floor mostly affects dagger: at amplitude 1.0, dagger floor 3/5/8
 - Added repo analyzer `WeaponEnchantmentFX/tools/analyze_weapon_atlas.py` and report `PROCEDURAL_ATLAS_ANALYSIS_2026-12-01.md`. Research ZIP/contact sheet/debug sample images were created locally for the user; no binary atlas content committed to repository.
 - Research artifacts ZIP CRC verified. No Java runtime, Smali patch, DEX conversion, APK build or game test in this tranche.
 - Next: connected components, skeleton/centerline, projected width profile and endpoint scoring. Treat sword/dagger/staff, axe/hammer and bow as separate geometry classes; create reviewable color-region overlays before flame-mask claims.
+
+
+### Projection segmentation prototype update (2026-12-01)
+- Tested a coarse PCA-axis projection with endpoint brown-pixel scoring on dirk, longsword, short sword, dagger, staff, axe and hammer.
+- Some samples yield plausible handle-end direction, but several have weak/no brown signal; axes/hammers/bows are not suitable for a sword-style one-axis mask.
+- Diagnostic overlays are deliberately coarse: orange=handle-end guess, yellow=guard band, cyan=candidate region. They are NOT production masks.
+- This confirms palette endpoint scoring can only be an auxiliary cue. Next work should add local width profile, skeleton/branch points, connected components, guard detection, type-specific geometry and confidence/manual fallback.
+- Exploratory script added: `tools/segmentation_projection_experiment.py`. No runtime patch or game test.
