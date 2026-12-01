@@ -118,3 +118,7 @@ Video confirms v0.5 still has a cone/block silhouette; it is not a visual succes
 Ported a simplified integer tongue mask into existing ProceduralFireRuntime Smali: lower body from y=22, expanding base, three separate tongue helper calls with different centers/top thresholds/widths, deterministic 16-phase animation. Only colorAt() replaced and tongueAlpha() added. Existing Pixmap clear, Texture cache/update, Batch draw, hooks/gates unchanged.
 
 Candidate ZIP `WeaponEnchantmentFX_Stage33_ProceduralFireRuntime_SmaliCandidate_v0.6_tongues.zip`, SHA-256 `5f32e11800633d8044497771fe22d8932d7c4c4019e10653283453617b55d924`. Static ZIP CRC/labels/branch targets/register bounds pass. Offline mirror preview exists, but not assembled or APK/game-tested. Report: `STAGE33_PROCEDURAL_FIRE_SMALI_V06_2026-12-01.md`.
+
+
+## v0.6 Smali build error and v0.6.1 fix (2026-12-01)
+Apktool M rejected candidate v0.6: `Invalid register count: 6. Must be between 0 and 5, inclusive.` Cause: three non-range `invoke-static` calls to six-parameter tongueAlpha. Corrected to `invoke-static/range {v1 .. v6}` in v0.6.1. ZIP CRC PASS; three range calls verified. Patch SHA-256 `48cb81fa0d2efc5e3909165331ecc213e9958bfcd3dda1cbae3037dd2dc36c4e`. Build not performed here; user should retry.
