@@ -66,3 +66,16 @@ Patch: `WeaponEnchantmentFX_Stage32_ProceduralRuntimeBridge_v0.1.zip`
 SHA-256: `ecdf03a2b11549b90544a4cb9d23fff51f1ad7f60353ffd9821bc14fa6cd06be`
 
 Not verified: bridge Java compile with GDX classpath, D8, Smali assembly, APK build/install/in-game. Test only after user/toolchain builds it. Next: compile/merge Java bridge, build, test generated flame with toggle, idle/movement/facings. Do not return to sprite geometry.
+
+
+## Stage32 crash and recovery (2026-12-01)
+User reported crash after Stage32 patch. Exact crash log `crash_1796141919067.txt` shows `NoClassDefFoundError` / `ClassNotFoundException` for `net.fdgames.mod.weaponfx.procedural.ProceduralFireRuntime`, called by `WeaponEnchantmentFXSmaliRuntime.draw` in the render loop.
+
+Root cause: Smali bridge call was added, but Java bridge was not compiled/D8-merged into the APK. Source-only Java in patch is not runtime-visible.
+
+Recovery archive: `WeaponEnchantmentFX_Stage32_CrashRecovery_v0.1.zip`, SHA-256 `6fddcd9ff3a328e4b80408d8d823856af6c01237615fe97eece3b457163ce5f9`. It restores Stage30 Fire-only Smali, no procedural Java reference. Only one Smali replacement + README.
+
+No local apktool/smali/d8 executables detected, so assembly/build/install not verified.
+
+Stage33 must: compile Java against exact GDX/game classpath; D8; merge dex; verify class descriptor in dex; then and only then introduce Smali call. Never ship a source-only Java bridge referenced by active Smali.
+Report: `WeaponEnchantmentFX/STAGE32_CRASH_RECOVERY_2026-12-01.md`.
