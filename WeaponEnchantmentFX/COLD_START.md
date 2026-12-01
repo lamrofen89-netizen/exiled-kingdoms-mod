@@ -465,3 +465,12 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Full batch: 193 weapon atlases, 11,873 occupied cells, 1,774,439 nonzero-alpha pixels. Alpha bins: 1–63 39.84%; 64–127 19.44%; 128–191 16.00%; 192–255 24.72%. Median per-frame low-alpha share 40.60%, high alpha>=128 share 37.96%, p90 low-alpha 61.82%.
 - Alpha is broadly distributed; low-alpha may be shadow, anti-aliasing or translucent weapon pixels. No threshold segmentation accepted.
 - Tool `python/analyze_weapon_alpha_distribution.py`; report `STAGE7_ALPHA_DISTRIBUTION_2026-12-01.md`; ZIP `ProceduralWeaponFX_Stage7_AlphaDistribution.zip` includes analyzer, CSV/JSON diagnostics, no sprites. Next: cropped threshold-mask visual comparisons and spatial stability analysis. v1.6.2/runtime untouched.
+
+
+## Procedural sprite-analysis Stage 8 (2026-12-01)
+- Compared alpha thresholds 1/32/64/96/128/192 across 193 weapon atlases and 11,873 occupied cells.
+- Median mask pixels/bbox/components: >=1 136/25×31/3; >=32 96/23×29/3; >=64 77/22×29/4; >=96 62/20×28/5; >=128 49/19×26/5; >=192 28/13×14/4.
+- Median adjacent-mask IoU: 0.722, 0.823, 0.813, 0.804, 0.574. Sharpest stability drop occurs at 128→192. Thresholding can split faint bridges and then remove fragments, so component count is non-monotonic.
+- Alpha-only shadow segmentation remains rejected. Visual comparison is limited to first occupied frame of six sample weapon atlases.
+- Tool/report/package: `stage8_alpha_thresholds.py`, `STAGE8_ALPHA_THRESHOLD_REVIEW_2026-12-01.md`, `ProceduralWeaponFX_Stage8_AlphaThresholdReview.zip`; package contains code/CSV/JSON/visual panel/report, no sprites.
+- Next: temporal persistence and spatial-offset consistency; no runtime/Java/Smali changes; v1.6.2 untouched.
