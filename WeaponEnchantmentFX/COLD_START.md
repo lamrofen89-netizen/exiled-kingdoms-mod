@@ -459,3 +459,9 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Six sample atlas metrics: dagger 68 cells/14 tracks; crossbow ranged 20/17; axe 69/20; hammer 68/16; greatstaff 69/35; wand 68/12. Track IDs are diagnostic only. Row-major occupied-cell sequence is unverified as animation order.
 - ZIP `ProceduralWeaponFX_Stage6_TemporalReview.zip`: analyzer, six sample JSON descriptor sets and zoom review sheets; no original sprites; CRC PASS. Report `STAGE6_TEMPORAL_REVIEW_2026-12-01.md`.
 - Tiny sparse pixels need tight crop/zoom; pair hypotheses remain unreliable. No accepted classifier, runtime/Java/Smali changes; v1.6.2 untouched.
+
+
+## Procedural sprite-analysis Stage 7 (2026-12-01)
+- Full batch: 193 weapon atlases, 11,873 occupied cells, 1,774,439 nonzero-alpha pixels. Alpha bins: 1–63 39.84%; 64–127 19.44%; 128–191 16.00%; 192–255 24.72%. Median per-frame low-alpha share 40.60%, high alpha>=128 share 37.96%, p90 low-alpha 61.82%.
+- Alpha is broadly distributed; low-alpha may be shadow, anti-aliasing or translucent weapon pixels. No threshold segmentation accepted.
+- Tool `python/analyze_weapon_alpha_distribution.py`; report `STAGE7_ALPHA_DISTRIBUTION_2026-12-01.md`; ZIP `ProceduralWeaponFX_Stage7_AlphaDistribution.zip` includes analyzer, CSV/JSON diagnostics, no sprites. Next: cropped threshold-mask visual comparisons and spatial stability analysis. v1.6.2/runtime untouched.
