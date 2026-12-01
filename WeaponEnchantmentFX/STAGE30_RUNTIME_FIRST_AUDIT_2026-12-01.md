@@ -24,10 +24,11 @@ Prepared a source patch:
 - Changed file only: `WeaponEnchantmentFXSmaliRuntime.smali`
 - Active glow call removed; initial runtime test is core fire only.
 - Dormant glow method's X/color register collision corrected and best-effort exception-safe restoration added.
+- Follow-up Python review corrected the patched coordinate arithmetic to use low local registers only.
 - Character hook, settings, logger, assets, and other classes are unchanged.
 
 ZIP CRC: PASS.
-SHA-256: `e568bd95a69977ab9155bab967d791bc5c2768f5a6a9f024baa1e3f9ae8fc801`
+SHA-256: `a553619df105360bb291539c898b45a484aca873fa53edbf4c6b7a4b664d1a9b`
 
 ## Static validation
 Python checks PASS:
@@ -36,6 +37,7 @@ Python checks PASS:
 - Master gate and Player gate retained.
 - Secondary Fire classification retained.
 - Packed Batch color captured for core draw.
+- Glow X and packed-color storage no longer collide; arithmetic uses low local registers.
 
 ## Remaining
 No Smali assembly, APK build, install, or in-game test. The hook remains actor-relative, not weapon-transform calibrated. Next gate is user-side assembly/build with Apktool M; after build, test Fire weapon on hero with master ON/OFF, idle, walking, and all 8 facings. Do not claim runtime success until observed.
