@@ -235,3 +235,6 @@ Generator v3 is committed as `procedural_flame_generator_v3.py`; Stage16 report:
 Experimental package: `ProceduralWeaponFX_Stage16_InGameFlameTest_v3.zip`. Replaces only `assets/data/sprites/effects/fire_small.png` and `fire_medium.png`, and includes generator, contact sheets, GIFs, README. ZIP CRC PASS; dimensions and 12 frames verified; SHA-256 `786c3fdcc33d5a5e735afd98ad98afb6fb3d8310b4fa2c25019d0491017627a1`. This is a global texture replacement and may alter other native uses of these effects.
 
 No APK build/install/in-game test was performed here. No Java/Smali/runtime changes; v1.6.2 remains unchanged. Shadow separation, silhouette recognition, and weapon-specific geometry are deferred. Next: user tests texture patch with v1.6.2, then tune flame shape, movement, alpha, color/core, and glow from in-game feedback before resuming mask analysis.
+
+### v4 iteration (current test package)
+v3 visual review exposed excessive background alpha. v4 gates noise to flame geometry, compacts the flame body, and strengthens soft glow modestly. v4 is the preferred user test package; v3 is retained as earlier iteration. Package `ProceduralWeaponFX_Stage16_InGameFlameTest_v4.zip`, CRC PASS, both strips 1680×140 RGBA / 12 cells. SHA-256 `da29e82deeaead2731de70b55e3242a66b8e3051b4afbce9bcaa5f950a21790e`. Report and source generator v4 are committed.
