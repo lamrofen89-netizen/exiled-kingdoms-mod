@@ -628,3 +628,10 @@ Next: review component masks across more frames; assess temporal PCA stability; 
 - U8 reduces density ~16%; H50/H65 almost identical; H80 modestly lowers density. Glow-only too weak as standalone fallback at current settings, possible underlay only. No strategy accepted.
 - ZIP CRC PASS; SHA-256 `d8caa5e88022f35b15f19019423b00e3446e84c762bc1fbc0e4377bef50097db`.
 - No runtime/Java/Smali/APK/in-game changes or tests. Next: tune flame amplitude and minimum anchors for sparse masks.
+
+
+## Procedural Weapon FX Stage28 — amplitude/minimum anchors (2026-12-01)
+- Corrected-grid sweep: 227 occupied cells, 2,043 variants. Verified 140px slicing: 9x11 standard atlases; 4x5 crossbow. Stage27 declared reversed grid dimensions, so metrics are not strict cross-stage comparison.
+- Amplitude means: 0.75 = 28,989 alpha sum / 596 pixels>8; 1.00 = 38,805 / 612; 1.25 = 48,600 / 644 (~±25%).
+- Minimum-anchor means: 3 = 38,347 / 611; 5 = 38,730 / 616; 8 = 39,316 / 625. Raising 3→8 modest (~2.5% alpha sum), not accepted globally.
+- No variant accepted; inspect dagger/crossbow visuals. Research-only; native fire textures and runtime/Java/Smali/APK unchanged. Report: STAGE28_AMPLITUDE_MIN_ANCHORS_2026-12-01.md. ZIP CRC PASS; SHA-256 61d55fb705ccc1088567de06bbe5e084149c948131f8baba87bb957d06b431b1.
