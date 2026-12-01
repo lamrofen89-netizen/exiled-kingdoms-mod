@@ -35,3 +35,13 @@ Stage28 uses atlas dimensions and verified 140px cell size. Stage27 script had r
 
 ## Status
 Research only. No runtime, Java, Smali, native fire texture, APK, installation, or in-game changes/tests.
+
+## Per-weapon detail (amplitude 1.00; varying minimum anchors)
+| Weapon | Min 3 alpha/pixels>8 | Min 5 | Min 8 |
+|---|---:|---:|---:|
+| Battleaxe | 35,096 / 561 | 35,095 / 561 | 35,157 / 562 |
+| Crossbow | 37,058 / 598 | 37,058 / 598 | 37,058 / 598 |
+| Dagger | 5,712 / 113 | 6,974 / 131 | 8,840 / 158 |
+| Greatstaff | 74,628 / 1,146 | 74,628 / 1,146 | 74,628 / 1,146 |
+
+Minimum-anchor floor primarily affects dagger masks. At floor 8 its visible-pixel count is about 40% higher than floor 3, while battleaxe/crossbow/staff are effectively unchanged. Dagger still looks sparse in the contact sheets, so simply increasing anchor floor is not enough to accept a small-weapon model.
