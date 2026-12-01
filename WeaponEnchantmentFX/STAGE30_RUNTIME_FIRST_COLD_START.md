@@ -108,3 +108,7 @@ User crash log reports VerifyError: v7 Float but expected Texture in `Procedural
 User corrected interpretation: v0.3 looked static; after v0.4 Pixmap transparent-clear patch, visible edge motion appeared. Confirmed baseline Pixmap methods `setColor(I)`, `fill()`, `drawPixel(III)`.
 
 v0.4 candidate ZIP CRC passed. v0.5 candidate fixes scanline center drift (`frame+y` to frame-only phase) to target staircase silhouette while preserving whole-flame animation. Candidate ZIP SHA-256 `d47c9c0e7141b8c4798d0e10e971ca897db57ee8e83284eaa7f3c6cb16bf5b14`. Source-only; assembly/APK/game test pending.
+
+
+## Generator v0.6 prototype (2026-12-01)
+Video confirms v0.5 still has a cone/block silhouette; it is not a visual success. Offline Python prototype v0.6 preserves 48x88 RGBA and proposes a connected lower body plus three independently animated tongues (different heights/offsets/oscillation), deterministic frame-index phase, warm palette, transparent edges. Prototype ZIP SHA-256 `7df871e6774add5b06bc37e7cfc8f973936f9d3001440b6defea7bd1a8ab48de`. This is Python preview only, not Smali, not assembled, not game-tested. Next port geometry to low-register-safe Smali helpers and retain texture cache/clear path. Report: `STAGE33_PROCEDURAL_FIRE_GENERATOR_V06_2026-12-01.md`.
