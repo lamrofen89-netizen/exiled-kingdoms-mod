@@ -158,3 +158,12 @@ Added Python analyzer `python/stage6_temporal_review.py`. It computes component 
 Six-atlas sample: dagger 68 cells/14 tracks/34 sheets; crossbow ranged 20/17/10; axe 69/20/35; hammer 68/16/34; greatstaff 69/35/35; wand 68/12/34. The tiny sparse pixel regions inside 140x140 cells require tight crop and nearest-neighbor magnification. Candidate pairs still include small specks; no classifier accepted.
 
 Report: `STAGE6_TEMPORAL_REVIEW_2026-12-01.md`. ZIP `ProceduralWeaponFX_Stage6_TemporalReview.zip` (190 entries, CRC PASS, ~5.7 MB) contains analyzer, descriptors, and review sheets for six samples; original sprites are excluded. Next: manual review and better mask/temporal feature analysis before expanding to all atlases. No Java/Smali/runtime changes; v1.6.2 untouched.
+
+
+## Stage 7 — alpha distribution diagnostics (2026-12-01)
+
+Full batch across 193 mainhand/offhand atlases and 11,873 occupied cells: 1,774,439 nonzero-alpha pixels. Distribution: alpha 1–63 706,956 (39.84%); 64–127 344,965 (19.44%); 128–191 283,841 (16.00%); 192–255 438,677 (24.72%). Median per-frame low-alpha share is 40.60%; median alpha>=128 share 37.96%; p90 low-alpha share 61.82%.
+
+This confirms alpha is broadly distributed; it does not prove low alpha is shadow. Low alpha may be shadow, anti-aliasing or translucent weapon material, and high-alpha pixels may also be non-weapon composite content. No alpha-threshold silhouette accepted.
+
+Tool `python/analyze_weapon_alpha_distribution.py`; report `STAGE7_ALPHA_DISTRIBUTION_2026-12-01.md`; package `ProceduralWeaponFX_Stage7_AlphaDistribution.zip` (4 entries, CRC PASS, ~186 KB) includes analyzer, frame-level CSV, summary JSON, README; no sprites. Next: visually compare alpha-threshold masks in tightly cropped frames and test mask stability/offset consistency. No runtime/Java/Smali changes; v1.6.2 untouched.
