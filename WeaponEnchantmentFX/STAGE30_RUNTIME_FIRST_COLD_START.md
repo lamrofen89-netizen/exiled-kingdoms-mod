@@ -140,3 +140,7 @@ User approved trying a fundamentally different generator. First Python prototype
 
 ## Fire generator experiments v0.2/v0.3 (2026-12-01)
 After v0.1 broad column, v0.2 heat-cell update still looked scanline/column-like and was rejected. v0.3 particle plume: patchy ignition base, rising particles, velocity/lifetime variance, lateral turbulence, expanding/fading anisotropic footprints and intensity-buffer palette. Preview more flame-like but still short/spiky; not accepted, no Smali port. ZIP SHA-256 `719eaa7020f962a54ef5d6b3d7ec26aaff7c3a4b87f053924c1758824065feb5`.
+
+
+## Fire particle simulation v0.4 (2026-12-01)
+Python-only iteration improves v0.3 sparse-speck result: distributed ignition, correlated plume-center wander, varied particle rise/life, vertical footprint, modest smoothing, restrained palette. Offline validation PASS (16 frames, deterministic same seed, phase variation). Still stylized/torch-like, not accepted for Smali. ZIP SHA-256 `3093693b5acb2100cc4920479278c17b1fde11d5a0324a8c230b52b67461905c`. Report appended to Stage33.
