@@ -50,3 +50,9 @@ ZIP `WeaponEnchantmentFX_ProceduralFireGenerator_v0.8_Prototype.zip`; SHA-256 `7
 
 ## Fire-cell simulation experiment v0.1 (2026-12-01)
 User agreed to try a fundamentally different generator. First offline Python heat-cell experiment uses a 96x176 grid rendered to 48x88: continuous bottom ignition, upward convection, lateral drift/diffusion, cooling, seeded random turbulence, and temperature-to-color mapping. ZIP `WeaponEnchantmentFX_FireCellSimulation_v0.1_Prototype.zip`; SHA-256 `d6cf8603d37ef92b488795528a1583d6a3a8072ae85ae4acd722b44a63db2795`. The first preview still trends toward a broad vertical column and is not accepted visually. This is a research prototype only, no Smali port/game test. Next experiment: improve branching/heat decay and palette, compare variants before considering runtime.
+
+
+## Fire generator experiments v0.2/v0.3 (2026-12-01)
+Continued after user approval. v0.2 revised cellular heat propagation but preview remained a broad, scanline-like column/low flame; rejected. v0.3 pivots to a particle plume: patchy continuous base ignition, rising particles with varied velocity/life, turbulent lateral drift, expanding/fading anisotropic blobs accumulated into an intensity buffer, then palette/alpha mapping. Preview is more broken and flame-like but still short/spiky at 48x88; not visually accepted, no Smali port.
+
+Prototype ZIP: `WeaponEnchantmentFX_FireParticleSimulation_v0.3_Prototype.zip`; SHA-256 `719eaa7020f962a54ef5d6b3d7ec26aaff7c3a4b87f053924c1758824065feb5`. Python-only; NumPy/Pillow; deterministic seed.
