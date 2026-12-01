@@ -138,3 +138,14 @@ Next: component ID overlays; geometry/offset features; cross-frame temporal comp
 Added `python/make_weapon_component_overlays.py`, which boosts RGB and colors connected alpha components for manual inspection. Labels report atlas cell row/column and component count. Colors are arbitrary per-frame component IDs; they are not semantic weapon/shadow labels. Six sample sheets (dagger, crossbow, axe, hammer, staff, wand) were generated locally and packaged as `ProceduralWeaponFX_Stage4_ComponentOverlays.zip` without original sprites.
 
 Visual review confirms that many frames contain spatially separated dark and brighter components, but components can merge/split and some frames have only one component. Component count alone is not a segmentation rule. Next: geometry and cross-frame positional consistency to score shadow candidates, followed by dark weapon false-positive review. No accepted classifier; v1.6.2 untouched.
+
+
+## Stage 5 — exploratory pair geometry diagnostics (2026-12-01)
+
+Added python/analyze_weapon_pair_geometry.py to rank plausible dark/brighter connected-component pairs using luminance contrast, candidate darkness, spatial proximity and area balance. The tool records component bboxes, centroids, pair gap and centroid offset. It does **not** classify weapon/shadow, and its scores are heuristic, not confidence.
+
+Sample run on dagger, crossbow ranged, axe, hammer, greatstaff and wand: occupied frames = 68, 20, 69, 68, 69, 68 respectively; retained pair candidates = 127, 46, 137, 154, 158, 86. Mean best-pair scores = 85.9, 71.6, 78.7, 79.3, 71.5, 59.6. High scores are not proof: visual review showed tiny specks can score highly, dark weapon pixels may be mistaken for shadow, and connected components merge/split across frames.
+
+Stage 5 report: STAGE5_GEOMETRY_DIAGNOSTICS_2026-12-01.md. Local package ProceduralWeaponFX_Stage5_GeometryDiagnostics.zip contains analyzer, per-atlas JSON/CSV and overlay sheets for six samples; no original sprite PNGs.
+
+Next: improve manual review with zoomed frame crops, neutral-background alpha-mask visualization, top-pair alternatives, and temporal matching based on spatial/shape similarity (not component IDs). No accepted classifier. No Java/Smali/runtime changes; confirmed v1.6.2 untouched.
