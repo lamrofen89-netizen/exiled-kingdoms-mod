@@ -1283,3 +1283,11 @@ Next: review component masks across more frames; assess temporal PCA stability; 
 - No Java/Smali hooks, APK build/install, or runtime test. Native fire textures remain unchanged.
 - Stage20 ZIP: `ProceduralWeaponFX_Stage20_TemporalMaskStabilityAudit.zip`; SHA-256 `5082bf30b17fde505fe99a9445dab486ddd4f6a1d90514a33cba2cd40eac14d0`.
 - Next gate: verify animation frame chronology from metadata/runtime capture, then rerun temporal stability before any runtime overlay prototype.
+
+
+## Procedural Weapon FX — Stage21 composite-grid correspondence (2026-12-01)
+- Audited 402 PNGs under `sprites/composite/` in `sprites.zip`, using alpha occupancy per 140×140 cell.
+- 281 composites use standard 11×9 layout; 257 exactly match the actor atlas occupied-cell pattern (69 cells). 23 standard-grid composites have 68 occupied cells, one has 71 and differs. 118 use 5×4/20-cell grids; 2 slash assets use 5×5/15 cells; one anomalous file is 1460×1540.
+- Standard mainhand sprites commonly share occupied-slot layout with actor atlases; ranged composites commonly use 5×4 grids. This supports slot correspondence but does not prove chronology, runtime current frame, draw transform, or render order.
+- Stage21 package: `ProceduralWeaponFX_Stage21_CompositeGridAudit.zip`; SHA-256 `e7535e26213f8d4a5365db94c05acd7991eded08537eee5e74f4af9644500d33`.
+- No Smali baseline archive was present in Stage21 workspace. Do not invent signatures. Next: inspect actual actor and weapon rendering/frame-selection code from current Smali baseline or runtime capture, then define narrow Java overlay hook. No runtime patch/build/install/test.
