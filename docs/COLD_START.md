@@ -1145,3 +1145,11 @@ Static checks: ZIP CRC PASS; exactly 3 entries/no duplicates; `.locals 11`; no `
 - Experimental candidate-mask analyzer: `WeaponEnchantmentFX/python/analyze_weapon_shadow.py`. Alpha/luminance/chroma/adaptive masks are alternatives and are not yet validated. Dark materials make brightness-only segmentation unsafe.
 - Next: atlas frame-grid inference, per-frame crops, high-contrast alpha/RGB/shadow diagnostics, cross-frame mask comparison, and silhouette extraction. No Smali/Java/runtime changes in this research tranche.
 - Detailed handoff: `WeaponEnchantmentFX/PROCEDURAL_WEAPON_FX_COLD_START.md`.
+
+
+## WeaponEnchantmentFX procedural sprite-analysis checkpoint (2026-12-01)
+- Work is on branch `weapon-enchantment-fx`; preserve confirmed v1.6.2.
+- User-provided `sprites.zip`: inventory of 193 composite mainhand/offhand atlases. Stage 0 contact sheets/alpha metadata generated; Stage 1 candidate shadow masks are exploratory and unvalidated.
+- Stage 2 Python tool `WeaponEnchantmentFX/python/analyze_weapon_atlas_grid.py` detects/crops an empirical 140×140 grid (representative large atlases: 9×11; small: 4×5), emits threshold masks and cell diagnostics. Grid is a hypothesis for this archive, not a universal asset-format claim.
+- Priority: full weapon silhouette separated from shadow and other composite pixels. Blade/handle semantics are not required at this stage. Next: cross-frame comparison, alignment/overlay, and validated silhouette-vs-shadow candidates. No runtime, Smali or Java change made in this sprite-analysis tranche.
+- Detailed cold start: `WeaponEnchantmentFX/PROCEDURAL_WEAPON_FX_COLD_START.md`.
