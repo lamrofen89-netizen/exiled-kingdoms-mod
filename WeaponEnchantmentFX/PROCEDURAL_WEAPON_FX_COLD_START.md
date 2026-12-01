@@ -241,3 +241,14 @@ v3 visual review exposed excessive background alpha. v4 gates noise to flame geo
 
 ## Stage 16 — v4 Asset Integration Patch Prepared (2026-12-01)
 Prepared texture-only package `WeaponEnchantmentFX_ProceduralFire_v4_AssetIntegration_patch.zip` containing replacement native strips `fire_small.png` and `fire_medium.png` at their exact asset paths. CRC PASS, both RGBA 1680×140 / 12 frames. Package SHA-256 `5502233e64543412849b7cc640e0a3fa7a9710a7d0041190576b76ebf47800bb`. Requires the existing v1.6.2 runtime and v1.5 Character hook/settings. Global texture replacement may affect other native uses. No Java/Smali changed; no APK/game test performed. Report: `STAGE16_PROCEDURAL_FIRE_V4_INTEGRATION_PATCH_2026-12-01.md`. Next: user install/runtime feedback, tune visuals.
+
+
+## Stage 17 — Mask-Driven Weapon Fire Prototype (2026-12-01)
+
+**Important correction:** do NOT install the Stage16 native fire texture-replacement integration patch for this weapon-fire goal. It globally replaces native fire textures and does not make weapon sprites burn. Keep `fire_small`/`fire_medium` unchanged. The Stage16 replacement patch is discarded for this task.
+
+Stage17 prototype added: `WeaponEnchantmentFX/weapon_fire_mask_generator_stage17.py`. It accepts a weapon RGBA sprite or mask and produces a separate 12-frame RGBA fire overlay, GIF preview, and extracted mask. Synthetic sample only; not an actual EK weapon. The visual proof shows attached screen-up flame tongues but remains stylized/rough. No shadow separation, weapon-axis orientation, runtime hook, Smali/Java changes, APK build, install, or game test.
+
+Local package: `ProceduralWeaponFX_Stage17_MaskDrivenPrototype.zip`, SHA-256 `41302a044b5b3b4129aa24a01401405195fe75762dfa24f2e7e8e15b5e0fdb85`, ZIP CRC PASS. Report: `STAGE17_MASK_DRIVEN_FIRE_PROTOTYPE_2026-12-01.md`.
+
+Next: use a real extracted weapon frame; verify or manually correct weapon-only mask; generate overlay and review on original sprite; tune tongues/halo/core; only then design runtime overlay hook. Native fire assets remain untouched.
