@@ -122,3 +122,9 @@ Candidate ZIP `WeaponEnchantmentFX_Stage33_ProceduralFireRuntime_SmaliCandidate_
 
 ## v0.6 Smali build error and v0.6.1 fix (2026-12-01)
 Apktool M rejected candidate v0.6: `Invalid register count: 6. Must be between 0 and 5, inclusive.` Cause: three non-range `invoke-static` calls to six-parameter tongueAlpha. Corrected to `invoke-static/range {v1 .. v6}` in v0.6.1. ZIP CRC PASS; three range calls verified. Patch SHA-256 `48cb81fa0d2efc5e3909165331ecc213e9958bfcd3dda1cbae3037dd2dc36c4e`. Build not performed here; user should retry.
+
+
+## v0.6.1 visual rejection and v0.7 prototype (2026-12-01)
+User video: v0.6.1 remains a trapezoid/cone, tongues do not separate, color muddy. Reject v0.6 visual design. Static review found broad body overlaps tongue masks and tongueAlpha is nearly constant opaque within shape.
+
+Offline v0.7 prototype: lower-only body + three independent tapered tongues, softer silhouette alpha and hot inner core, 16 deterministic phases. ZIP SHA-256 `234ea0b35edc6404b05cb9f288c7692736ce63c0ef578f853d96cb9af460c908`. Python preview only; not Smali/APK. Next inspect silhouette before porting.
