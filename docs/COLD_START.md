@@ -1160,3 +1160,9 @@ Static checks: ZIP CRC PASS; exactly 3 entries/no duplicates; `.locals 11`; no `
 - 73.23% of occupied frames show a near-black and a non-near-black component under an exploratory feature test. This suggests shadow components may often be separable, but dark weapon material is a known counterexample; classifier not accepted.
 - Tool: `WeaponEnchantmentFX/python/analyze_weapon_components.py`; report: `WeaponEnchantmentFX/STAGE3_COMPONENT_DIAGNOSTICS_2026-12-01.md`. Original sprites remain local.
 - Next: component overlays and cross-frame comparison; no runtime/Smali/Java changes, v1.6.2 preserved.
+
+
+## Weapon FX Stage 4 overlay diagnostics (2026-12-01)
+- Added `WeaponEnchantmentFX/python/make_weapon_component_overlays.py`, creating boosted/colorized connected-component contact sheets for manual review.
+- Colors are arbitrary component IDs, not semantic classifications. Visual samples show separated dark/bright components often, but merges/splits and single-component frames prohibit a simple component-count rule.
+- Report: `WeaponEnchantmentFX/STAGE4_COMPONENT_OVERLAYS_2026-12-01.md`; local package includes six sample sheets and script. No original sprites committed. Next: geometry and cross-frame positional consistency; v1.6.2 untouched.
