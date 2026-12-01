@@ -136,3 +136,7 @@ Reviewed v0.7 contact sheet; it remained spiky/stylized, so continued offline Py
 
 ## Fire-cell simulation v0.1 experiment (2026-12-01)
 User approved trying a fundamentally different generator. First Python prototype uses 96x176 heat grid, 48x88 output, bottom ignition, upward convection, lateral diffusion/drift, cooling and seeded turbulence. ZIP SHA-256 `d6cf8603d37ef92b488795528a1583d6a3a8072ae85ae4acd722b44a63db2795`. Preview still broad-column shaped, rejected as visual result. Python experiment only; no Smali or game integration. Continue iterating heat model before any port.
+
+
+## Fire generator experiments v0.2/v0.3 (2026-12-01)
+After v0.1 broad column, v0.2 heat-cell update still looked scanline/column-like and was rejected. v0.3 particle plume: patchy ignition base, rising particles, velocity/lifetime variance, lateral turbulence, expanding/fading anisotropic footprints and intensity-buffer palette. Preview more flame-like but still short/spiky; not accepted, no Smali port. ZIP SHA-256 `719eaa7020f962a54ef5d6b3d7ec26aaff7c3a4b87f053924c1758824065feb5`.
