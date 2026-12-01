@@ -509,3 +509,9 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Shape diagnostic batch: 193 atlases / 11,873 cells / 4,664 component tracks. Added exploratory PCA elongation/axis, convex-hull pixel solidity, contour perimeter/compactness, bbox aspect, area, luminance, persistence. Top-track per-atlas medians: persistence 0.1594 (p90 0.5319), area 46.5 px, elongation 3.512, solidity 1.0 (small components may trivially score 1), compactness 0.406 (pixel-scale sensitive), bbox aspect 1.0075, luminance 20.62.
 - Visual/tight-crop review shows ranked tracks can be sparse/tiny or disappear; no weapon-object classifier accepted. Tracking IDs may drift/split/merge; chronology unverified.
 - Report/package: `STAGE13_SHAPE_ANALYSIS_2026-12-01.md`, `ProceduralWeaponFX_Stage13_ShapeDiagnostics.zip`. Next: manual object anchors and validated mask/temporal correspondence. Runtime/Java/Smali unchanged; v1.6.2 untouched.
+
+
+## Weapon FX research Stage 14 (2026-12-01)
+- Manual anchor candidate tracks visually selected for six sample atlases and highlighted blue. Persistence: dagger .6522, female buckler 1.0, male buckler .8841, axe .6957, hammer .4265, crossbow .9 (crossbow only 20 occupied frames). Local track IDs are not semantic IDs.
+- Nearest dark-component offsets median: dagger (+6.124,+14.373), female buckler (+5.593,+14.825), male buckler (+6.691,+16.295), axe (+5.851,+14.640), hammer (+4.330,+13.798). Crossbow only 5 pairs and weak/outlier geometry. Similar below/right offsets are exploratory; nearest-dark matches may be unrelated, tracks drift/split, chronology unverified.
+- No classifier or subtraction accepted. Report/package: `STAGE14_MANUAL_ANCHOR_TRACK_VALIDATION_2026-12-01.md`, `ProceduralWeaponFX_Stage14_ManualAnchorValidation.zip`. Next: object-relative mask alignment/shape validation with manual visual truth. Runtime/Java/Smali unchanged; v1.6.2 untouched.
