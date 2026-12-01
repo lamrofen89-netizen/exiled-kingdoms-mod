@@ -120,3 +120,14 @@ Python inspection of six representative atlases found a strong, repeatable **140
 New reusable tool: `WeaponEnchantmentFX/python/analyze_weapon_atlas_grid.py`. It slices the atlas grid, records per-cell alpha occupancy/bounds and threshold counts, emits alpha>=64/128/192 masks, and creates per-atlas contact sheets. It does **not** label weapon vs shadow. Sample run matched 20 atlases because substring filters also selected related weapon variants; this is useful for batch inspection, not a full 193-atlas run.
 
 Local outputs: `/mnt/data/pwfx_stage2/sample` and six representative grid sheets in `/mnt/data/pwfx_stage2/stage2_grid`. Source PNGs remain local and are not committed. Review showed individual weapon pixels are still small and low-contrast within cells; threshold masks alone cannot safely classify dark weapons. The next step is cross-frame registration/comparison within each animation atlas, evaluating high-alpha/high-contrast pixels against low-alpha shadow candidates and producing visual overlays for manual validation. No classifier is accepted yet. v1.6.2 remains untouched.
+
+
+## Stage 3 — full-atlas component/color diagnostics (2026-12-01)
+
+All 193 atlases were processed with `python/analyze_weapon_components.py`, using the empirical 140×140 grid. Batch results: 11,873 occupied frame cells; 33,246 connected components. Component metadata includes area, bbox, mean RGB/luminance, median luminance, alpha, near-black fraction and low-luminance fraction. RGB-boosted contact sheets make weapon pixels much easier to see.
+
+A diagnostic pattern appeared in 8,695 frames (73.23%): at least one component with mean luminance <=8 and one component >8 (both area >=3). In many reviewed frames, the near-black component is spatially offset below/bracketing the brighter weapon and is a plausible shadow candidate. This is only a clue: black weapon materials can share the same features. No classifier/mask is accepted.
+
+Added tool: `python/analyze_weapon_components.py`. Local package `ProceduralWeaponFX_Stage3_ComponentDiagnostics.zip` contains analyzer, aggregate JSON/CSV and six enhanced sample contact sheets; original sprites are not included. Detailed report: `STAGE3_COMPONENT_DIAGNOSTICS_2026-12-01.md`.
+
+Next: component ID overlays; geometry/offset features; cross-frame temporal comparison; manually review false positives, especially dark weapons. v1.6.2 untouched, no runtime/Smali/Java changes.
