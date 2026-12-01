@@ -88,7 +88,7 @@ Correction report: `WeaponEnchantmentFX/STAGE33_AUDIT_CORRECTION_2026-12-01.md`.
 
 
 ## Stage33 procedural Smali candidate (2026-12-01)
-Candidate ZIP: `WeaponEnchantmentFX_Stage33_ProceduralFireRuntime_SmaliCandidate_v0.1.zip`, SHA-256 `ba5fe2cf09a35d3f7bd245e7a62dcad8bd5a22114bf644abcfec5bb6605e89ae`. Adds new `smali_classes2/net/fdgames/mod/weaponfx/procedural/ProceduralFireRuntime.smali` only; no hook/gate changes. 48x88 RGBA Pixmap/Texture, tapered animated pixel mask, upload throttle 25fps, scaled centered Batch draw.
+Candidate ZIP: `WeaponEnchantmentFX_Stage33_ProceduralFireRuntime_SmaliCandidate_v0.1.zip`, SHA-256 `f83c383d9fa160eb464ff74648d30b1d7099e2e5ab82b7792eb1ddf20d6b619b`. Adds new `smali_classes2/net/fdgames/mod/weaponfx/procedural/ProceduralFireRuntime.smali` only; no hook/gate changes. 48x88 RGBA Pixmap/Texture, tapered animated pixel mask (narrow top, broad base), upload throttle 25fps, scaled centered Batch draw.
 
 Static checks: archive CRC PASS; duplicate labels none; unresolved branches none; max explicit local v13 with 16 locals declared. GDX signatures checked against current uploaded baseline. Not assembled or APK-built: assembler/apktool absent. Treat as candidate only, do not install until assembled and verified.
 
