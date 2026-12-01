@@ -525,3 +525,6 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 
 ## Procedural Weapon FX Stage 16 — In-Game Flame Texture Test (2026-12-01)
 The user chose to postpone shadow separation and test procedural generation in-game first. Native effect mapping already audited: `GameAssets.s[12]` is `fire_small`, `s[14]` is `fire_medium`; 12 frames at 140×140 per frame, 0.1s loop. v1.6.2 draws these as core + glow. Generator v3 and Stage16 report are committed in `WeaponEnchantmentFX/`. Texture-only test package replaces `assets/data/sprites/effects/fire_small.png` and `fire_medium.png`; CRC and dimensions pass. Global texture replacement may alter other native uses. No runtime/Smali/Java changes and no APK/game test performed. User-side test is the next gate; v1.6.2 stays rollback baseline.
+
+### Stage 16 current candidate update — v4
+v3 had excessive background alpha; v4 gates noise to the flame shape, compacts the flame body, and slightly strengthens glow. Current test package is `ProceduralWeaponFX_Stage16_InGameFlameTest_v4.zip` (CRC PASS; 1680×140 strips, 12 frames). SHA-256 `da29e82deeaead2731de70b55e3242a66b8e3051b4afbce9bcaa5f950a21790e`. v3 remains preserved. No game testing yet.
