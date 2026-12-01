@@ -348,3 +348,7 @@ Next: review component masks across more frames; assess temporal PCA stability; 
 
 ### Stage28 per-weapon note
 Minimum-anchor floor mainly changes dagger: at amplitude 1.0, floor 3/5/8 produces 5,712/113; 6,974/131; 8,840/158 (alpha sum/pixels>8). Battleaxe/crossbow/staff metrics are nearly unchanged. Dagger still looks sparse; anchor floor alone is not a solution.
+
+
+## Stage29 small-weapon model
+69 dagger cells, 25 variants, 1,725 renders. Anchor floors 5/8/12/16, height x1.25/1.5/1.75, glow x1/1.5. Baseline 5,712 alpha/113 pixels>8; strongest 18,562/321 (+225%/+183%), density metrics only. Visual output still narrow strokes/glow rather than convincing flames; no winner. Stage30 should redesign flame geometry/taper/curvature. Candidate min8–12, height1.5–1.75, glow1–1.5. Full source `stage29_small_weapon_model.py`; report and cold start in repo. ZIP CRC PASS, SHA-256 9ddc41fc03536bf4148de98dbdc9fa0ef789d49455d80aeb8edb21fe305b266. No runtime integration.
