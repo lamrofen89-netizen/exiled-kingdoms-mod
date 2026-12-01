@@ -452,3 +452,10 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Added `python/make_weapon_component_overlays.py` for component-color overlay contact sheets. Colors are arbitrary per-frame component IDs, not semantic labels.
 - Six local sample sheets show spatially separate components in many frames, but components merge/split and single-component frames occur. Component count alone cannot classify shadow.
 - Local Stage 4 ZIP contains script and sample sheets; sprites not committed. Next: component geometry and cross-frame positional consistency. v1.6.2 preserved.
+
+
+## Procedural sprite-analysis Stage 6 (2026-12-01)
+- Added `stage6_temporal_review.py`: component descriptors and Hungarian frame-to-frame matching by centroid/area/aspect/luminance, pair hypothesis ranking, tightly cropped nearest-neighbor zoom sheets.
+- Six sample atlas metrics: dagger 68 cells/14 tracks; crossbow ranged 20/17; axe 69/20; hammer 68/16; greatstaff 69/35; wand 68/12. Track IDs are diagnostic only. Row-major occupied-cell sequence is unverified as animation order.
+- ZIP `ProceduralWeaponFX_Stage6_TemporalReview.zip`: analyzer, six sample JSON descriptor sets and zoom review sheets; no original sprites; CRC PASS. Report `STAGE6_TEMPORAL_REVIEW_2026-12-01.md`.
+- Tiny sparse pixels need tight crop/zoom; pair hypotheses remain unreliable. No accepted classifier, runtime/Java/Smali changes; v1.6.2 untouched.
