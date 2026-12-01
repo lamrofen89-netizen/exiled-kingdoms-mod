@@ -635,3 +635,6 @@ Next: review component masks across more frames; assess temporal PCA stability; 
 - Amplitude means: 0.75 = 28,989 alpha sum / 596 pixels>8; 1.00 = 38,805 / 612; 1.25 = 48,600 / 644 (~±25%).
 - Minimum-anchor means: 3 = 38,347 / 611; 5 = 38,730 / 616; 8 = 39,316 / 625. Raising 3→8 modest (~2.5% alpha sum), not accepted globally.
 - No variant accepted; inspect dagger/crossbow visuals. Research-only; native fire textures and runtime/Java/Smali/APK unchanged. Report: STAGE28_AMPLITUDE_MIN_ANCHORS_2026-12-01.md. ZIP CRC PASS; SHA-256 61d55fb705ccc1088567de06bbe5e084149c948131f8baba87bb957d06b431b1.
+
+### Stage28 per-weapon note
+Minimum-anchor floor mostly affects dagger: at amplitude 1.0, dagger floor 3/5/8 gives 5,712/113; 6,974/131; 8,840/158 (alpha sum/pixels>8). Other weapons are essentially unchanged. Dagger remains visually sparse; minimum anchors alone are insufficient to accept a special model.
