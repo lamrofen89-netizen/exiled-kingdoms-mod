@@ -23,3 +23,9 @@ This is source-only candidate. No smali assembler/apktool available here; assemb
 
 ## Gate logic
 Reinspection confirms existing gates are correct: false master/fire toggles exit, and secondary path requires has_secondary_damage, positive amount, non-null Fire type. Earlier claims of inverted gates were false positives; leave gates unchanged.
+
+
+## User build feedback / register correction
+Apktool M 2.4.0-261120 reported: `Invalid register: v16. Must be between v0 and v15, inclusive` in the candidate draw() method. Candidate v0.1 used `.locals 16`, causing p0-p3 to map beyond v15. The attempted intermediate .locals 14 was not sufficient guarantee.
+
+Corrected candidate v0.2: `WeaponEnchantmentFX_Stage33_ProceduralFireRuntime_SmaliCandidate_v0.2_registersafe.zip`, SHA-256 `51e7a95cdac843a1c738b18ead61cb68737626c59f02e854988e7f7c95e666d0`. draw() now uses `.locals 12` (16 total registers incl. p0-p3); pixel loop uses v11 for x and v8 for width. Static check: max explicit local v11, no explicit v12+ references in draw, ZIP CRC passes. This directly addresses the reported register-range failure, but assembly has not been run here; user should try this candidate.
