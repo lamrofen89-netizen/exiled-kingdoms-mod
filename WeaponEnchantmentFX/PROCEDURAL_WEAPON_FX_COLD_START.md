@@ -223,3 +223,15 @@ Thresholding reduces mask area/bbox; the biggest stability drop is 128→192. Co
 - Stage 14 nearest-dark centroid offsets normalized by manually selected anchor bbox width/height/diagonal. Six sample results: median normalized distance axe .7579 (46 frames), crossbow .4097 (5 only), dagger 1.5019 (45), female buckler 1.0120 (66), hammer 1.0923 (29), male buckler .9995 (60). IQRs are variable; no universal offset.
 - Dagger's tiny anchor magnifies normalized values; anchor quality is critical. Crossbow sample too sparse. Visual sheets show green anchor, dark candidate box, centroid vector; nearest-dark may be unrelated, tracks drift/split, atlas chronology unverified.
 - Report/package: `STAGE15_OBJECT_RELATIVE_VALIDATION_2026-12-01.md`, `ProceduralWeaponFX_Stage15_ObjectRelativeValidation.zip`. Conclusion: no universal object-relative shadow offset, no classifier/subtraction accepted. Next: larger object mask/silhouette anchors, validate against visible weapon geometry. Runtime/Java/Smali unchanged; v1.6.2 untouched.
+
+
+## Stage 16 — Procedural Flame Texture / In-Game Test (2026-12-01)
+User approved testing procedural generation in-game while postponing shadow separation. We are deliberately testing the generated effect shape as-is: flame motion, flicker, color, glow, and how the existing actor-relative v1.6.2 overlay renders it.
+
+Verified native strip mapping from existing Smali audit: GameAssets.s index 12 = fire_small; index 14 = fire_medium. EffectAnimation loads 12 frames from 140×140 strip cells and loops at 0.1 s/frame. v1.6.2 already uses those two strips for core and glow, so a texture-only replacement can test procedural output without runtime code changes.
+
+Generator v3 is committed as `procedural_flame_generator_v3.py`; Stage16 report: `STAGE16_IN_GAME_PROCEDURAL_FLAME_TEST_2026-12-01.md`. It produces 1680×140 RGBA strips for fire_small and fire_medium using multiscale noise, center drift, edge turbulence, rising tongues, heat gradient/core, and a low-alpha glow. v1/v2 visual prototypes are preserved locally; v3 is the in-game test candidate.
+
+Experimental package: `ProceduralWeaponFX_Stage16_InGameFlameTest_v3.zip`. Replaces only `assets/data/sprites/effects/fire_small.png` and `fire_medium.png`, and includes generator, contact sheets, GIFs, README. ZIP CRC PASS; dimensions and 12 frames verified; SHA-256 `786c3fdcc33d5a5e735afd98ad98afb6fb3d8310b4fa2c25019d0491017627a1`. This is a global texture replacement and may alter other native uses of these effects.
+
+No APK build/install/in-game test was performed here. No Java/Smali/runtime changes; v1.6.2 remains unchanged. Shadow separation, silhouette recognition, and weapon-specific geometry are deferred. Next: user tests texture patch with v1.6.2, then tune flame shape, movement, alpha, color/core, and glow from in-game feedback before resuming mask analysis.
