@@ -56,3 +56,7 @@ User agreed to try a fundamentally different generator. First offline Python hea
 Continued after user approval. v0.2 revised cellular heat propagation but preview remained a broad, scanline-like column/low flame; rejected. v0.3 pivots to a particle plume: patchy continuous base ignition, rising particles with varied velocity/life, turbulent lateral drift, expanding/fading anisotropic blobs accumulated into an intensity buffer, then palette/alpha mapping. Preview is more broken and flame-like but still short/spiky at 48x88; not visually accepted, no Smali port.
 
 Prototype ZIP: `WeaponEnchantmentFX_FireParticleSimulation_v0.3_Prototype.zip`; SHA-256 `719eaa7020f962a54ef5d6b3d7ec26aaff7c3a4b87f053924c1758824065feb5`. Python-only; NumPy/Pillow; deterministic seed.
+
+
+## Fire particle simulation v0.4 (2026-12-01)
+Continued particle-plume experiments. v0.4 increases particle density and makes ignition more distributed, adds a correlated wandering plume center, vertically anisotropic footprints, modest smoothing and a restrained palette to reduce v0.3 sparse speck appearance. Offline tests PASS: 16 phases, deterministic seed output, phase variation, expected 264x144 supersampled field. Preview is more coherent but still torch/stylized, not visually approved. ZIP `WeaponEnchantmentFX_FireParticleSimulation_v0.4_Prototype.zip`; SHA-256 `3093693b5acb2100cc4920479278c17b1fde11d5a0324a8c230b52b67461905c`. Python-only; no Smali port/game test.
