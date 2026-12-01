@@ -1,0 +1,1 @@
+Exploratory temporal mask stability audit. See ZIP locally and this report. Row-major occupied atlas cells are provisional, not verified chronology. Four weapons audited; threshold alpha > 8; components min 3 pixels. Low adjacent mask IoU and PCA swings indicate per-frame masks and fixed screen-up flame direction are safer than PCA direction. No runtime integration.
