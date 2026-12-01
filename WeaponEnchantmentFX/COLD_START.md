@@ -620,3 +620,11 @@ Next: review component masks across more frames; assess temporal PCA stability; 
 - Visual result: no universal winner. Dagger masks too sparse for robust differences; Broad may omit tiny parts. Staff broad-zone focuses wide areas but can miss narrow portions. Crossbow/battleaxe vary by pose. Uniform baseline; Hybrid candidate only.
 - Stage26 ZIP CRC PASS; SHA-256 `76ab354966873147e3a037aa6a059be32251033771aed435e3f71e3e9b5a58e1`.
 - No runtime/Java/Smali/APK/in-game changes or tests. Next: test lower-density hybrid ratios and sparse-mask glow-only fallback.
+
+
+## Stage27 — hybrid density and sparse glow (2026-12-01)
+- Tested uniform anchor density 8% vs 12%, Hybrid broad-zone ratio 50/65/80, and sparse glow-only on 224 cells.
+- Mean alpha sum / pixels alpha>8: U8 31,354/520; U12 37,268/592; H50 36,696/586; H65 36,941/589; H80 35,926/574; glow-only 10,071/302.
+- U8 reduces density ~16%; H50/H65 almost identical; H80 modestly lowers density. Glow-only too weak as standalone fallback at current settings, possible underlay only. No strategy accepted.
+- ZIP CRC PASS; SHA-256 `d8caa5e88022f35b15f19019423b00e3446e84c762bc1fbc0e4377bef50097db`.
+- No runtime/Java/Smali/APK/in-game changes or tests. Next: tune flame amplitude and minimum anchors for sparse masks.
