@@ -1153,3 +1153,10 @@ Static checks: ZIP CRC PASS; exactly 3 entries/no duplicates; `.locals 11`; no `
 - Stage 2 Python tool `WeaponEnchantmentFX/python/analyze_weapon_atlas_grid.py` detects/crops an empirical 140×140 grid (representative large atlases: 9×11; small: 4×5), emits threshold masks and cell diagnostics. Grid is a hypothesis for this archive, not a universal asset-format claim.
 - Priority: full weapon silhouette separated from shadow and other composite pixels. Blade/handle semantics are not required at this stage. Next: cross-frame comparison, alignment/overlay, and validated silhouette-vs-shadow candidates. No runtime, Smali or Java change made in this sprite-analysis tranche.
 - Detailed cold start: `WeaponEnchantmentFX/PROCEDURAL_WEAPON_FX_COLD_START.md`.
+
+
+## WeaponEnchantmentFX procedural sprite-analysis Stage 3 (2026-12-01)
+- Python component/color diagnostic batch processed all 193 composite mainhand/offhand atlases: 11,873 occupied 140×140 frames, 33,246 connected components.
+- 73.23% of occupied frames show a near-black and a non-near-black component under an exploratory feature test. This suggests shadow components may often be separable, but dark weapon material is a known counterexample; classifier not accepted.
+- Tool: `WeaponEnchantmentFX/python/analyze_weapon_components.py`; report: `WeaponEnchantmentFX/STAGE3_COMPONENT_DIAGNOSTICS_2026-12-01.md`. Original sprites remain local.
+- Next: component overlays and cross-frame comparison; no runtime/Smali/Java changes, v1.6.2 preserved.
