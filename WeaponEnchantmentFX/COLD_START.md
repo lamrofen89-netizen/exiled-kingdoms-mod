@@ -490,3 +490,10 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Example female mainhand dagger track pair 3:1 recurs 36 frames, offset median (-6.33,-14.74), gap 8.60 px, dark luma 0, brighter luma 78.7. Buckler examples recur 41 female / 29 male frames around (-7,-16).
 - This improves recurrence evidence but remains heuristic: pair selected per frame, Hungarian track association can break at merges/splits, atlas chronology is unverified, and dark pixels are not proven shadow. No accepted mask/classifier.
 - Report/package: `STAGE10_TRACK_PAIR_VALIDATION_2026-12-01.md`, `ProceduralWeaponFX_Stage10_TrackPairValidation.zip`. Next: visual review of persistent pair overlays/outliers and candidate dark-track subtraction. Runtime/Java/Smali unchanged; v1.6.2 preserved.
+
+
+## Procedural sprite-analysis Stage 11 (2026-12-01)
+- Visual review of four selected cells each from six recurring track pairs: female dagger, female/male bucklers, female axe, male hammer, female crossbow.
+- Sheets compare composite crop, dark candidate mask (blue), bright candidate mask (red), and diagnostic removal of dark candidate.
+- Several candidate tracks do not align with apparent weapon pixels; removing the dark candidate leaves the apparent weapon unchanged. Recurrence/offset metrics do not establish shadow identity. Crossbow pair recurrence is short and geometry differs.
+- Current pair-to-shadow interpretation rejected for implementation. Keep track system diagnostic-only. Next: weapon-object silhouette/shape continuity, actual visible alignment, frame registration; candidate scoring needs a weapon anchor. Report/package: `STAGE11_VISUAL_TRACK_REVIEW_2026-12-01.md`, `ProceduralWeaponFX_Stage11_VisualTrackReview.zip`, no source sprites. Runtime/Java/Smali unchanged; v1.6.2 preserved.
