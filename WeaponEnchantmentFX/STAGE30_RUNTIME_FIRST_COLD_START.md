@@ -50,3 +50,19 @@ SHA-256: `d230e59361d3b8bdbbfc5405e055bfd1b2e1568838d884251a8fa26ea8df25bb`
 Report: `WeaponEnchantmentFX/STAGE31_PROCEDURAL_FIRE_CORE_2026-12-01.md`
 
 Not yet: Smali bridge, Pixmap/Texture creation, runtime mask sampling, weapon anchor, APK build/install/in-game test. Stage32 should implement the smallest Pixmap RGBA8888 -> Texture cache -> Batch draw bridge, rate-limited, and test procedural output separately. Do not return to sprite geometry tuning.
+
+
+## Stage32 continuation — Procedural Runtime Bridge (2026-12-01)
+Stage32 source patch routes Fire classification to Stage31 algorithm-generated RGBA, bypassing native Fire sprite rendering in active path.
+
+New Java bridge `ProceduralFireRuntime.java`: Pixmap RGBA8888; cached Texture; generated texture update every >=40ms; Batch.draw(Texture); packed color restored in finally. Stage31 `ProceduralFireCore.java` included unchanged.
+Modified runtime Smali: low-register v0-v3 bridge call after Fire classification; existing gates/classification retained; returns instead of native sprite path. Actor-relative anchor only.
+
+Baseline exact APIs verified: Pixmap ctor/drawPixel; Texture(Pixmap)/draw(Pixmap,int,int); Batch getPackedColor/setColor/draw(Texture,float,float,float,float).
+
+Tests: Stage31 javac + smoke test PASS; static Smali checks PASS (bridge, low regs, retained gates/classification, unique labels).
+
+Patch: `WeaponEnchantmentFX_Stage32_ProceduralRuntimeBridge_v0.1.zip`
+SHA-256: `ecdf03a2b11549b90544a4cb9d23fff51f1ad7f60353ffd9821bc14fa6cd06be`
+
+Not verified: bridge Java compile with GDX classpath, D8, Smali assembly, APK build/install/in-game. Test only after user/toolchain builds it. Next: compile/merge Java bridge, build, test generated flame with toggle, idle/movement/facings. Do not return to sprite geometry.
