@@ -21,12 +21,13 @@ Uploaded `EK ENB 3.0_src.zip` inspected with Python (5,035 ZIP entries).
 Only changed file: `smali/net/fdgames/mod/weaponfx/runtime/WeaponEnchantmentFXSmaliRuntime.smali`.
 - Active glow removed from first test path (core fire only).
 - Dormant glow method's X/packed-color register collision corrected; best-effort color restoration added.
+- Follow-up Python review corrected coordinate arithmetic to use low locals.
 - No other Smali files changed.
 
-ZIP CRC PASS. SHA-256 `e568bd95a69977ab9155bab967d791bc5c2768f5a6a9f024baa1e3f9ae8fc801`.
+ZIP CRC PASS. SHA-256 `a553619df105360bb291539c898b45a484aca873fa53edbf4c6b7a4b664d1a9b`.
 
 ## Static checks
-Python structural checks pass for glow removal, Fire index, Player/master gates, secondary Fire route, and packed-color capture.
+Python structural checks pass for glow removal, Fire index, Player/master gates, secondary Fire route, packed-color capture, and low-local coordinate arithmetic.
 
 ## Not verified
 No Smali assembly, APK build, install, or in-game test. Actor-relative placement is not yet a true weapon transform.
