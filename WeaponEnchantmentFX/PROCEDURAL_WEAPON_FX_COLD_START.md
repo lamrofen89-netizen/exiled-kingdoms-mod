@@ -345,3 +345,6 @@ Next: review component masks across more frames; assess temporal PCA stability; 
 - Amplitude means: 0.75 = 28,989 alpha / 596 pixels>8; 1.00 = 38,805 / 612; 1.25 = 48,600 / 644.
 - Minimum anchors 3/5/8: 38,347/611; 38,730/616; 39,316/625. Floor increase modest (~2.5% alpha), no high floor accepted globally.
 - Review dagger/crossbow next; no runtime/Java/Smali/APK/game changes. Report: STAGE28_AMPLITUDE_MIN_ANCHORS_2026-12-01.md; ZIP CRC PASS, SHA-256 61d55fb705ccc1088567de06bbe5e084149c948131f8baba87bb957d06b431b1.
+
+### Stage28 per-weapon note
+Minimum-anchor floor mainly changes dagger: at amplitude 1.0, floor 3/5/8 produces 5,712/113; 6,974/131; 8,840/158 (alpha sum/pixels>8). Battleaxe/crossbow/staff metrics are nearly unchanged. Dagger still looks sparse; anchor floor alone is not a solution.
