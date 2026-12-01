@@ -60,3 +60,9 @@ Prototype ZIP: `WeaponEnchantmentFX_FireParticleSimulation_v0.3_Prototype.zip`; 
 
 ## Fire particle simulation v0.4 (2026-12-01)
 Continued particle-plume experiments. v0.4 increases particle density and makes ignition more distributed, adds a correlated wandering plume center, vertically anisotropic footprints, modest smoothing and a restrained palette to reduce v0.3 sparse speck appearance. Offline tests PASS: 16 phases, deterministic seed output, phase variation, expected 264x144 supersampled field. Preview is more coherent but still torch/stylized, not visually approved. ZIP `WeaponEnchantmentFX_FireParticleSimulation_v0.4_Prototype.zip`; SHA-256 `3093693b5acb2100cc4920479278c17b1fde11d5a0324a8c230b52b67461905c`. Python-only; no Smali port/game test.
+
+
+## Noise-shaped flame prototype v0.9 (2026-12-01)
+Continued and inspected the earlier Stage16 generator embedded in `ProceduralWeaponFX_Stage16_InGameFlameTest_v4.zip`. Its multi-scale coherent noise, tapered body, separate tongue sway and hot core produced a visibly better shape than the recent cellular/particle attempts. Adapted this model to 48x88 target via 144x264 render and downsample, with six phased tongues, multi-scale noise, center drift, core/palette, 16 phases.
+
+Prototype ZIP: `WeaponEnchantmentFX_FireGenerator_v0.8_NoiseShape.zip` (artifact version label v0.8 in filename; project iteration called v0.9 to avoid confusion with earlier v0.8 geometry prototype). SHA-256 `add53a8196048bb4d37a7c457850f04fee1ae6185c7dc69ebfeba13586a73585`. ZIP CRC PASS; 22 entries; Python-only preview, not Smali/APK/game-tested. Preview looks more flame-like but still stylized and not user-approved. Important: v0.5 field advection, v0.6 noise plume and v0.7 cell experiment were rejected internally due to thin horizontal bands/weak flame shape; no patch produced from those.
