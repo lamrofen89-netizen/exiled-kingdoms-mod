@@ -28,3 +28,7 @@ No Smali assembler/Apktool available in this environment. Not assembled, APK-bui
 
 ## Next
 User should build/test candidate. If the silhouette remains too conical, adjust tongue centers/top/width and body envelope based on screenshot/video. Then replace wall-clock phase with audited ENB game-time source; do not combine this with geometry validation.
+
+
+## Apktool M build failure and v0.6.1 fix
+User build log: `Invalid register count: 6. Must be between 0 and 5, inclusive.` Root cause is the three ordinary `invoke-static` calls to `tongueAlpha(IIIIII)I`, which pass six argument words; non-range invoke supports at most five. v0.6.1 changes only those calls to `invoke-static/range {v1 .. v6}`. ZIP CRC PASS; three range calls confirmed; no remaining six-word ordinary invokes. Candidate ZIP SHA-256 `48cb81fa0d2efc5e3909165331ecc213e9958bfcd3dda1cbae3037dd2dc36c4e`. No local assembly; user should rebuild with Apktool M.
