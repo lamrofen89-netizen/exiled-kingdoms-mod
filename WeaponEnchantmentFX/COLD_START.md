@@ -497,3 +497,9 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - Sheets compare composite crop, dark candidate mask (blue), bright candidate mask (red), and diagnostic removal of dark candidate.
 - Several candidate tracks do not align with apparent weapon pixels; removing the dark candidate leaves the apparent weapon unchanged. Recurrence/offset metrics do not establish shadow identity. Crossbow pair recurrence is short and geometry differs.
 - Current pair-to-shadow interpretation rejected for implementation. Keep track system diagnostic-only. Next: weapon-object silhouette/shape continuity, actual visible alignment, frame registration; candidate scoring needs a weapon anchor. Report/package: `STAGE11_VISUAL_TRACK_REVIEW_2026-12-01.md`, `ProceduralWeaponFX_Stage11_VisualTrackReview.zip`, no source sprites. Runtime/Java/Smali unchanged; v1.6.2 preserved.
+
+
+## Weapon FX research update — Stage 11 correction / Stage 12 (2026-12-01)
+- Corrected Stage 11 visual masks are full-frame coordinate-consistent. The reviewed dagger recurring pair is separate from apparent weapon pixels; removing its dark component leaves the apparent weapon. Pair recurrence is not semantic shadow proof. Earlier tight-crop interpretation superseded. Report/package: `STAGE11_CORRECTED_REVIEW_2026-12-01.md`, `ProceduralWeaponFX_Stage11_CorrectedReview.zip`.
+- Stage 12 batch: 193 atlases / 11,873 cells. Exploratory track-ranking metrics: median top-track persistence 0.5797 (p90 0.90, minimum 0.1884), median area 68 (p90 119), median luminance 48.25 (range 0–137.8). No object classifier accepted. Report/package: `STAGE12_TRACK_OBJECT_CANDIDATES_2026-12-01.md`, `ProceduralWeaponFX_Stage12_TrackCandidates.zip`.
+- Next: shape/axis/silhouette continuity and verified track matching; no runtime/Java/Smali changes, v1.6.2 untouched.
