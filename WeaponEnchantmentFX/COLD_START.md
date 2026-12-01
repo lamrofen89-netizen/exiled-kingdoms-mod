@@ -483,3 +483,10 @@ Current baseline LibGDX Smali confirms `ParticleEmitter.isComplete()`: it return
 - High consistency is only a hypothesis generator because pairs are not track-identity-aware and atlas/crop geometry, component merges/splits, or ranking bias may cause it. Crossbow-like outliers ~0.27 with positive offsets. No shadow classifier accepted.
 - Report/package: `STAGE9_TEMPORAL_OFFSET_REVIEW_2026-12-01.md`, `ProceduralWeaponFX_Stage9_TemporalOffsetReview.zip`; package contains analyzer/CSVs/JSON/sample visual, no sprites.
 - Next: track-aware pair validation and outlier review. Runtime/Java/Smali unchanged; v1.6.2 untouched.
+
+
+## Procedural sprite-analysis Stage 10 (2026-12-01)
+- Track-aware recurrence diagnostic: 193 atlases / 11,873 occupied cells. 192/193 atlases have recurring selected dark/bright track-pairs. Summary top-3 pair records per atlas: 521 recur ≥4 frames; median recurrence 8; median recurring pairs/atlas 9.
+- Example female mainhand dagger track pair 3:1 recurs 36 frames, offset median (-6.33,-14.74), gap 8.60 px, dark luma 0, brighter luma 78.7. Buckler examples recur 41 female / 29 male frames around (-7,-16).
+- This improves recurrence evidence but remains heuristic: pair selected per frame, Hungarian track association can break at merges/splits, atlas chronology is unverified, and dark pixels are not proven shadow. No accepted mask/classifier.
+- Report/package: `STAGE10_TRACK_PAIR_VALIDATION_2026-12-01.md`, `ProceduralWeaponFX_Stage10_TrackPairValidation.zip`. Next: visual review of persistent pair overlays/outliers and candidate dark-track subtraction. Runtime/Java/Smali unchanged; v1.6.2 preserved.
