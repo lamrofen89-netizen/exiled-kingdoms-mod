@@ -638,3 +638,10 @@ Next: review component masks across more frames; assess temporal PCA stability; 
 
 ### Stage28 per-weapon note
 Minimum-anchor floor mostly affects dagger: at amplitude 1.0, dagger floor 3/5/8 gives 5,712/113; 6,974/131; 8,840/158 (alpha sum/pixels>8). Other weapons are essentially unchanged. Dagger remains visually sparse; minimum anchors alone are insufficient to accept a special model.
+
+
+## Stage29 — Small-weapon fire model (2026-12-01)
+- Tested real dagger atlas: 69 occupied cells, 25 variants, 1,725 renders; verified 9x11 grid, alpha >8, min component 3.
+- Sweep: anchor floor 5/8/12/16; height multiplier 1.25/1.5/1.75; glow 1.0/1.5. Baseline min3/h1/g1 mean 5,712 alpha / 113 pixels>8. Highest min16/h1.75/g1.5: 18,562 / 321 (+225% alpha, +183% pixels), density proxy only.
+- Visual: more coverage, but still narrow strokes/glow, not convincing flame shape. No variant accepted. Candidate range for geometry work min8–12, height 1.5–1.75, glow 1.0–1.5. Stage30 should redesign tapered/curved tongue geometry, not only density.
+- Report `STAGE29_SMALL_WEAPON_MODEL_2026-12-01.md`, cold start `STAGE29_COLD_START.md`, full executable script `stage29_small_weapon_model.py`. ZIP CRC PASS, 29 entries; SHA-256 9ddc41fc03536bf4148de98dbdc9fa0ef789d49455d80aeb8edb21fe305b266. Offline only; no runtime/Java/Smali/APK/game changes.
