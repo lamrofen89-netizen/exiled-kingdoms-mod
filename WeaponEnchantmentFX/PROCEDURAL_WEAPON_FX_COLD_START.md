@@ -149,3 +149,12 @@ Sample run on dagger, crossbow ranged, axe, hammer, greatstaff and wand: occupie
 Stage 5 report: STAGE5_GEOMETRY_DIAGNOSTICS_2026-12-01.md. Local package ProceduralWeaponFX_Stage5_GeometryDiagnostics.zip contains analyzer, per-atlas JSON/CSV and overlay sheets for six samples; no original sprite PNGs.
 
 Next: improve manual review with zoomed frame crops, neutral-background alpha-mask visualization, top-pair alternatives, and temporal matching based on spatial/shape similarity (not component IDs). No accepted classifier. No Java/Smali/runtime changes; confirmed v1.6.2 untouched.
+
+
+## Stage 6 — temporal component review (2026-12-01)
+
+Added Python analyzer `python/stage6_temporal_review.py`. It computes component geometry/luminance descriptors and associates components between adjacent occupied atlas cells using centroid, area, aspect ratio and luminance cost with Hungarian assignment. It also ranks dark/bright pair hypotheses and generates tightly cropped magnified review sheets: neutral composite, alpha mask, RGB-enhanced composite, candidate overlay. This is diagnostic only; row-major occupied-cell order is a working hypothesis, not verified animation sequencing. Component tracks are not semantic weapon/shadow labels, and pair score is not confidence.
+
+Six-atlas sample: dagger 68 cells/14 tracks/34 sheets; crossbow ranged 20/17/10; axe 69/20/35; hammer 68/16/34; greatstaff 69/35/35; wand 68/12/34. The tiny sparse pixel regions inside 140x140 cells require tight crop and nearest-neighbor magnification. Candidate pairs still include small specks; no classifier accepted.
+
+Report: `STAGE6_TEMPORAL_REVIEW_2026-12-01.md`. ZIP `ProceduralWeaponFX_Stage6_TemporalReview.zip` (190 entries, CRC PASS, ~5.7 MB) contains analyzer, descriptors, and review sheets for six samples; original sprites are excluded. Next: manual review and better mask/temporal feature analysis before expanding to all atlases. No Java/Smali/runtime changes; v1.6.2 untouched.
