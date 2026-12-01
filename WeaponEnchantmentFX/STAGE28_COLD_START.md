@@ -18,3 +18,7 @@ Amplitude strongly controls density (~±25%). Raising minimum anchor floor 3→8
 
 Package ZIP CRC PASS; SHA-256 61d55fb705ccc1088567de06bbe5e084149c948131f8baba87bb957d06b431b1.
 No runtime/Java/Smali/native texture/APK/in-game modifications or tests.
+
+
+## Stage29 follow-up
+Stage29 tested 69 real dagger cells with 25 anchor/height/glow variants. Small-mask coverage increases substantially, but visual output still resembles narrow strokes/glow. No variant accepted. Next: Stage30 geometry-focused flame-tongue shapes. See `STAGE29_COLD_START.md` and report.
