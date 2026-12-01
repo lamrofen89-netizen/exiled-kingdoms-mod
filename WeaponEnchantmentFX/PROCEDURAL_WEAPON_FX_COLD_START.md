@@ -192,3 +192,10 @@ Thresholding reduces mask area/bbox; the biggest stability drop is 128→192. Co
 - Recurrence/offset consistency is stronger than Stage 9 independent-frame metrics but still heuristic: track association may fail at merges/splits; atlas row-major chronology is unverified; dark pixels may be shadow, weapon material, outline or other content. No accepted classifier.
 - Report/package: `STAGE10_TRACK_PAIR_VALIDATION_2026-12-01.md`, `ProceduralWeaponFX_Stage10_TrackPairValidation.zip`; no sprite source files.
 - Next: manually review persistent pair overlays/outliers and test candidate dark-track subtraction against weapon silhouette. Runtime/Java/Smali unchanged; v1.6.2 untouched.
+
+
+## Stage 11 — visual track-pair review (2026-12-01)
+- Reviewed four selected cells each from six recurring track-pair examples: female dagger, female/male bucklers, female axe, male hammer, female crossbow.
+- Visual sheets show dark (blue) and bright (red) candidate tracks alongside tight composite crop and diagnostic dark-track subtraction.
+- In several samples, candidate tracks do not align with the apparent weapon pixels; subtracting dark candidate leaves the apparent weapon unchanged. Recurrence/offset metrics therefore do not establish shadow identity. Crossbow remains an outlier with short recurrence and different geometry.
+- Stage 11 blocks current track-pair-to-shadow classifier. Keep tracking diagnostic-only; future candidate scoring needs a weapon-object/silhouette anchor and visual alignment. Report/package `STAGE11_VISUAL_TRACK_REVIEW_2026-12-01.md`, `ProceduralWeaponFX_Stage11_VisualTrackReview.zip` (no source sprites). No runtime/Java/Smali changes; v1.6.2 untouched.
