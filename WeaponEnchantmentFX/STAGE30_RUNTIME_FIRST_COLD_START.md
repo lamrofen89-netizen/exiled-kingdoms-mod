@@ -132,3 +132,7 @@ Offline v0.7 prototype: lower-only body + three independent tapered tongues, sof
 
 ## Procedural generator v0.8 (2026-12-01)
 Reviewed v0.7 contact sheet; it remained spiky/stylized, so continued offline Python iteration. v0.8 changes body envelope and tongue geometry: irregular tapered lower body, phase wobble, four curved tongues, alpha union, inner hot channel. Fixed body-fade and tongue-tip-fade direction bugs. Preview is more connected and animated but remains stylized; not yet approved for Smali port. ZIP SHA-256 `7be93e8ba8253ac07860c61f32b3353f3b5bde967d485db1c3b1832b6fcb344b`. Validation PASS: 48x88 RGBA, deterministic repeat, phase variation, nonempty alpha. Python prototype only, no game test. Report details appended to Stage33 v0.6 report.
+
+
+## Fire-cell simulation v0.1 experiment (2026-12-01)
+User approved trying a fundamentally different generator. First Python prototype uses 96x176 heat grid, 48x88 output, bottom ignition, upward convection, lateral diffusion/drift, cooling and seeded turbulence. ZIP SHA-256 `d6cf8603d37ef92b488795528a1583d6a3a8072ae85ae4acd722b44a63db2795`. Preview still broad-column shaped, rejected as visual result. Python experiment only; no Smali or game integration. Continue iterating heat model before any port.
