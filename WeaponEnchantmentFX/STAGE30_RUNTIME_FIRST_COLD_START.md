@@ -79,3 +79,9 @@ No local apktool/smali/d8 executables detected, so assembly/build/install not ve
 
 Stage33 must: compile Java against exact GDX/game classpath; D8; merge dex; verify class descriptor in dex; then and only then introduce Smali call. Never ship a source-only Java bridge referenced by active Smali.
 Report: `WeaponEnchantmentFX/STAGE32_CRASH_RECOVERY_2026-12-01.md`.
+
+
+## Stage33 audit correction
+Earlier note about master/fire and secondary Fire gates being inverted was a false positive. Actual conditions correctly require masterEnabled=true, fireEnabled=true, and for secondary path has_secondary_damage=true with positive secondary_Damage and Fire secondary type. Do not modify these gates.
+Recovery archive verified against uploaded baseline: CRC valid; one runtime Smali + README; zero ProceduralFireRuntime refs; native sprite path retained. Runtime Smali SHA-256 `6951a6b36624e338792089dfb054832d3c0029a086f573c00f11f5207ca4538c`. Assembly/APK build not performed.
+Correction report: `WeaponEnchantmentFX/STAGE33_AUDIT_CORRECTION_2026-12-01.md`.
