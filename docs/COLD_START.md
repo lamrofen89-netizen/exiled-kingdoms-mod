@@ -1273,3 +1273,13 @@ Next: improve mask selection and inspect component-preserving masks on more weap
 - No Java/Smali/runtime hooks, APK build/install, or in-game test. Native `fire_small.png`/`fire_medium.png` unchanged.
 
 Next: review component masks across more frames; assess temporal PCA stability; only then consider compact runtime metadata.
+
+
+## Procedural Weapon FX — Stage20 temporal-mask audit (2026-12-01)
+- Four atlases (dagger, greatstaff, crossbow, battleaxe) audited using alpha threshold >8 and min-component size 3.
+- Occupied cells traversed row-major **provisionally; animation chronology is not verified**.
+- Adjacent-mask overlap is low (median IoU: dagger 0.000, staff 0.099, crossbow 0.139, battleaxe 0.062). PCA orientation can swing widely; do not use PCA as universal flame direction.
+- Direction remains screen-up. PCA is diagnostic or cautiously useful for anchor spread only. Re-extract per-frame alpha masks; keep component filter configurable, avoid largest-only universal mode.
+- No Java/Smali hooks, APK build/install, or runtime test. Native fire textures remain unchanged.
+- Stage20 ZIP: `ProceduralWeaponFX_Stage20_TemporalMaskStabilityAudit.zip`; SHA-256 `5082bf30b17fde505fe99a9445dab486ddd4f6a1d90514a33cba2cd40eac14d0`.
+- Next gate: verify animation frame chronology from metadata/runtime capture, then rerun temporal stability before any runtime overlay prototype.
