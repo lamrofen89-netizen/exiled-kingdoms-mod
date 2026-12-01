@@ -5,12 +5,13 @@ User-provided current source: `EK ENB 3.0_src.zip` (5,035 entries). Active runti
 
 ## Candidate
 Archive: `WeaponEnchantmentFX_Stage33_ProceduralFireRuntime_SmaliCandidate_v0.1.zip`
-SHA-256: `ba5fe2cf09a35d3f7bd245e7a62dcad8bd5a22114bf644abcfec5bb6605e89ae`
+SHA-256: `f83c383d9fa160eb464ff74648d30b1d7099e2e5ab82b7792eb1ddf20d6b619b`
 Contains only new Smali class in `smali_classes2` and README. No hook/gate changes.
 
-Implementation: 48x88 RGBA8888 Pixmap/Texture, tapered pixel mask with animated center/tongue modulation, frame upload throttled to ~25 FPS, scaled centered Batch texture draw.
+Implementation: 48x88 RGBA8888 Pixmap/Texture, tapered pixel mask (narrow top, broad base) with animated center/tongue modulation, frame upload throttled to ~25 FPS, scaled centered Batch texture draw.
 
 ## Static checks
+- Corrected radius gradient: narrow top (y=0), broad base (y=87); vertical color gradient updated.
 - ZIP CRC: PASS
 - duplicate labels: none
 - unresolved branch labels: none
