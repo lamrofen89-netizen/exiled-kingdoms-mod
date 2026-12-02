@@ -776,3 +776,17 @@ Only mark a component implemented when the file/method exists in the delivered a
 - Public descriptors and WFXM format unchanged.
 - Still only a MaskCache component. No particle motion, weapon-layer renderer, Character hook integration, legacy actor-anchor removal, Smali assembly, DEX/APK build or device FX test.
 - Report: `STAGE51_2_MASKCACHE_SCAN_OPTIMIZATION_2026-12-02.md`.
+
+
+## Stage52 — mask-bound renderer prototype (2026-12-02)
+
+- Local archive: `WeaponFX_Stage52_MaskBoundRenderer_Prototype.zip`.
+- SHA-256: `39ae24b5f9362ce9a96e2f9f74b2665f53cf1d620d5613bab5cc38d71e8df9b8`.
+- Added a layer-bound renderer for the single verified neutral asset `composite/male_mainhand_zweihander`, hero Player only.
+- Both normal and mirrored `Character.a(Batch)` layer paths now pass Batch, TextureRegion, and exact draw rectangle to the helper. The 8-argument hook uses `invoke-static/range`.
+- Renderer resolves the WFXM frame, samples opaque points, and draws 12 animated `glowing_ashes` regions at those points. Particle phase uses `System.nanoTime()`; mask Y is inverted into LibGDX draw coordinates; negative draw width is preserved for mirrored placement.
+- Existing master setting and Fire toggle gate the renderer. Batch packed color is restored after drawing. Legacy actor-anchor renderer call removed from Character render method.
+- Confirmed source descriptors for Batch draw/color, Animation.getKeyFrame, GameAssets.b(String), Character.j0(), and CharacterSheet.A().
+- Bundled Python validator passed; ZIP CRC passed. No Smali assembler/D8/Apktool available here; no Smali assembly, DEX conversion, APK build, install or in-game visual test.
+- Limitations: only male neutral zweihander; 12 glowing-ash sprites, not volumetric flames; row-major point traversal can jump across disconnected mask regions; no companion, female, other weapon, attack burst, or +1/+6 tiers.
+- Detailed report: `STAGE52_MASK_BOUND_RENDERER_2026-12-02.md`.
