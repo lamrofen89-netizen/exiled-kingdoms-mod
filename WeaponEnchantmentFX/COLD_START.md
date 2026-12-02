@@ -873,3 +873,18 @@ Only mark a component implemented when the file/method exists in the delivered a
 - First log event in a process scans `Download/Log_ek/` and selects the first unused `WeaponEnchantmentFX_log_N.txt` starting at N=1. The selected name is cached in a static field, and all later writes in that process append to that same file. Next launch selects the next unused number. Existing unnumbered log is left untouched.
 - Python structural checks: labels unique, all branch targets resolve, `.locals 8`, ZIP CRC PASS. Static validation only; Smali assembly, APK build, and device test have not been performed.
 - Install: replace only the logger Smali file, rebuild APK, then launch game twice. Expected files: `WeaponEnchantmentFX_log_1.txt` and `WeaponEnchantmentFX_log_2.txt`, each containing only one process session.
+
+
+## Diagnostic logging patch v2 — MaskCache trace (2026-12-02)
+
+- User confirmed that the earlier video and `WeaponEnchantmentFX_log.txt` were recorded after installing Stage60 HeaderFix v1. The earlier recommendation to repeat that same test was incorrect; HeaderFix v1 is not being treated as an untested control point.
+- New archive: `WeaponEnchantmentFX_DiagnosticLogging_patch_v2.zip`; SHA-256 `08bbb5d4a65debd6f997bd2f2e1c545718559dfa36a2f50fca16b72607585ccd`.
+- Replaces only:
+  - `smali/net/fdgames/mod/weaponfx/runtime/WeaponEnchantmentFXLog.smali`
+  - `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXMaskCache.smali`
+- Logger uses the already prepared per-process numbered-file behavior: `Download/Log_ek/WeaponEnchantmentFX_log_N.txt`. Existing log files are preserved; each process chooses the first unused number.
+- MaskCache diagnostics now report load entry, cached-data path, Gdx.files null, internal handle acquisition/null handle, readBytes null, actual resource length, header mismatch plus actual 12-byte header, successful load, sticky failure state, caught Throwable, per-frame point-array construction and point count, and getOpaquePoints failure reason.
+- Cached point-array hits are not logged to avoid render-loop spam. WFXM validation values, mask decoding, frame resolution, and renderer logic are unchanged.
+- Static Python checks: unique labels and resolved branch targets; ZIP integrity PASS. No Smali assembler is installed in this environment, so this patch has **not** been assembled, APK-built, or device-tested. User-side Apktool M build is required before testing.
+- Test: install both replacement Smali files, rebuild, fully force-stop the game, launch once, reproduce the same zweihander facing/pose test, then send the highest-numbered `WeaponEnchantmentFX_log_N.txt` and a short video/screenshot. Do not reinstall HeaderFix or change the WFXM asset as part of this logging test.
+- Diagnostic interpretation: if the new log shows `MASKLOAD SUCCESS` and `MASKPOINTS built frame=9 count=122`, loading and point extraction passed. If it reports a failure, the reason and actual header/length are now explicit. If points succeed but no particles appear, the next investigation moves to renderer gates/draw calls rather than the loader.
