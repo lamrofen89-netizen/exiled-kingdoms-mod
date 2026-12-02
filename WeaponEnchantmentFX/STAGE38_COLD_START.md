@@ -80,9 +80,8 @@ The corrected working mask includes the 90 px blade/body plus the 15 px compact 
 ## Important limitation
 Frame 09's component interpretation is asset- and pose-specific. The next mask pass must compare several frames and classify each component by shape, orientation, proximity to the blade root, and parallel offset. Do not blindly include the third-largest component on every frame.
 
-
-## Continuous elemental motion requirement (new)
-User explicitly wants elemental pixels to move continuously and chaotically over the weapon even while the hero is standing still. This is now a core design requirement, not an optional idle animation.
+## Continuous elemental motion requirement (user-confirmed)
+User explicitly wants elemental pixels to move continuously and chaotically over the weapon even while the hero is standing still. This is a core design requirement.
 
 ### Runtime behavior
 - FX animation clock must be independent of ActorState, walking, attack, and character stateRelativeTime.
@@ -114,23 +113,32 @@ User explicitly wants elemental pixels to move continuously and chaotically over
 - Seed by stable equipped item identity where available; if item identity is not stable, use a stable owner + slot + sprite key. Verify exact APIs before Smali/Java implementation.
 - Animation must remain visibly alive at idle, but avoid chaotic full-frame flicker and avoid excessive CPU/GPU work.
 
-## Offline animated preview
-- File generated: `Stage39_ContinuousElementalMotion.gif`
-- Uses plain zweihander frame 09, mask of 105 weapon pixels, and five side-by-side elemental panels.
-- 36 frames, 90 ms/frame (~11.1 fps preview).
-- Demonstrates persistent particle tracks moving independently of character movement.
-- This is a concept preview only; the final runtime target is 20–30 updates/sec with interpolation or equivalent smooth timing.
-- The preview's current particle path is a simple ordered mask traversal, not the final physical simulation or final element-specific motion implementation.
+## Offline animated previews
+
+### First preview (superseded)
+- File: `Stage39_ContinuousElementalMotion.gif`
+- Used a simple ordered traversal of mask pixels. It demonstrated the idea but is not a good final motion model.
+
+### Second preview (current)
+- File: `Stage39_ContinuousElementalMotion_v2.gif`
+- Uses plain zweihander frame 09, a 107-pixel alpha-derived mask including the main blade and compact hilt component while excluding the lower parallel shadow.
+- Five side-by-side panels, one per element; 48 frames at 80 ms/frame (12.5 fps preview).
+- Each element has nine persistent particles with independent velocity, phase, pulse and short trail.
+- Particle positions update by a momentum-biased random walk constrained to neighboring pixels in the weapon mask. This is more spatially coherent than the first preview's ordered list traversal.
+- The simulation advances independently of actor movement, so it remains active while the hero is idle.
+- This is still a concept preview on one static weapon frame. It does NOT yet animate the weapon's own atlas frames, use the actual in-game draw transform, or establish final in-game appearance/performance.
+- The final runtime target remains 20–30 updates/sec with interpolation or equivalent smooth timing.
 
 ## Next steps
 1. Inspect multiple poses from the plain zweihander atlas; confirm weapon-vs-shadow components in each frame.
 2. Build robust per-frame mask extraction; avoid hardcoding frame 09 topology.
-3. Improve animated preview to use multiple particle paths and per-element motion patterns; evaluate visual density at actual in-game scale.
-4. Choose runtime architecture for persistent particle state and independent FX clock. Prefer a new Java helper/core with a narrow Smali hook if feasible.
-5. Verify how runtime identifies the currently equipped main-hand region and tier without fixed layer indices.
-6. Only after mask extraction and temporal behavior are stable, implement the helper/runtime path and surgical draw-loop hook.
-7. Keep existing WeaponEnchantmentFX master toggle default OFF and logging bounded.
-8. Do not claim Smali assembly, APK build, install or in-game testing unless actually performed.
+3. Extend the particle simulation to move between corresponding masks as the weapon animation changes, preserving particle continuity and avoiding flicker.
+4. Review the motion at actual in-game scale; tune particle count, speeds, trails and element signatures.
+5. Choose runtime architecture for persistent particle state and independent FX clock. Prefer a new Java helper/core with a narrow Smali hook if feasible.
+6. Verify how runtime identifies the currently equipped main-hand region and tier without fixed layer indices.
+7. Only after mask extraction and temporal behavior are stable, implement the helper/runtime path and surgical draw-loop hook.
+8. Keep existing WeaponEnchantmentFX master toggle default OFF and logging bounded.
+9. Do not claim Smali assembly, APK build, install or in-game testing unless actually performed.
 
 ## No claims
 This stage is offline Python image analysis and GIF prototyping only. No Smali files were modified, no DEX/APK was built, and no in-game test was performed.
