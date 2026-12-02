@@ -813,3 +813,14 @@ Only mark a component implemented when the file/method exists in the delivered a
 - Keep Character.smali from RegisterFix v1; v2 only replaces WeaponFXLayerRenderer.smali.
 - Python static checks and ZIP CRC PASS. No Smali assembly/APK build/device test has been performed here.
 - Detailed report: `STAGE52_REGISTER_FIX_V2_2026-12-02.md`.
+
+
+## Stage52 RegisterFix v3 — signed literal correction (2026-12-02)
+
+- User-reported Apktool M error: `Invalid literal value: 65535. Must be between -32768 and 32767`.
+- Cause: `and-int/lit16` accepts a signed 16-bit literal; `0xffff` is 65535 and rejected.
+- Replacement: `const v2, 0xffff` followed by `and-int v2, v9, v2`. Packed coordinate in v9 is retained for upper-bit Y extraction.
+- Local archive: `WeaponFX_Stage52_RegisterFix_v3.zip`.
+- SHA-256: `8b98c2c799c9c8fd2557f4c1a9eac178fe10eae31c60627691ed446a0122e82c`.
+- Python literal-range, register-range (v0-v9), and ZIP CRC checks PASS. Smali assembly/APK build not performed here.
+- Report: `STAGE52_REGISTER_FIX_V3_2026-12-02.md`.
