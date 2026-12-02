@@ -912,3 +912,27 @@ Only mark a component implemented when the file/method exists in the delivered a
 - Prepared local patch `WeaponFX_Stage61_MathUtils_CompatibilityFix_v1.zip`: replaces both calls with `WeaponFXMath.sin(F)F` and adds a minimal helper implemented through Android's standard `java.lang.Math.sin(D)D`. Particle count, timing phase, mask, UV mapping, and geometry are unchanged. WFXM and MaskCache are not included.
 - Python checks: exactly two replacement calls, zero MathUtils references in patched renderer, helper descriptor and conversion sequence inspected, ZIP CRC PASS. Archive SHA-256: `4b28724e15b0ebf118439bcfdbbe7fbe019efa18ae0d4a8d856ffa9a7f6bd919`.
 - **Not yet assembled, APK-built, or device-tested.** Install over the Stage61 renderer only while retaining the current Stage60 WFXM and MaskCache. If Apktool M reports an assembly/register error, stop and send the exact error before changing other components.
+
+
+## Native TMX light system audit (2026-12-02)
+
+### Confirmed implementation
+- The supplied source baseline contains a native LibGDX 2D dynamic-lighting subsystem. Relevant classes: `c/f.smali` (`RayHandler`), `c/c.smali` (`LightMap`), `c/b.smali` (`Light` base), `c/e.smali` (`PositionalLight`), `c/d.smali` (`PointLight`), and `net/fdgames/TiledMap/Objects/MapLight.smali` (game/TMX wrapper).
+- `RayHandler` owns active/pending light collections, a Box2D world reference, camera bounds, shader programs, and a `LightMap`. It computes light geometry and renders light meshes with a shader, then composes the light map through framebuffer passes. This is a genuine dynamic-light system, not a sprite overlay.
+- `LightMap` creates two RGBA8888 framebuffers, a quad mesh, and several ShaderProgram instances. Its fragment shaders combine the light texture with an ambient color. Additional shader source performs blur/softening passes (the generated shader uses neighbouring texture samples and FBO dimensions).
+- `PointLight` is the concrete positional light used by `MapLight`. The wrapper constructs it with 8 ray samples, a color, configured radius, and initial position; `PositionalLight` stores world position and builds light geometry meshes.
+
+### TMX/game behavior
+- `MapLight` stores position, radius, type, optional owner, nocturnal flag, and lifetime. The default radius is 300 when the supplied radius is zero.
+- The wrapper's update checks `GameData.night` when `nocturnal=true`. During daytime it sets the native PointLight distance/radius to zero and exits; otherwise it proceeds with normal updates.
+- Dynamic map lights are updated only when the player exists and the light is within a distance threshold of 480 game units. Their update cadence is throttled to roughly 0.14 seconds. Owner-bound lights follow the owner's map-object position.
+- `MapLight.a(RayHandler)` constructs and registers a `PointLight`, resolves owner position when applicable, converts map coordinates to isometric light coordinates, and assigns a color based on light type.
+- Observed type colors in the wrapper include warm orange/yellow for torch/fire, yellow for aura_yellow, red for flash_red, white for flash_white, blue for flash_blue, and blue-toned aura_blue. Some transient flash types animate radius/alpha and self-destruct.
+- The game renderer (`e/a/a/a.smali`, source `GameLevelRenderer`) owns the RayHandler instance, creates MapLight instances, updates/removes them, and invokes `RayHandler.a()` after preparing the camera. Thus map lighting is part of the level render pipeline.
+- In `H10.tmx` specifically, XML inspection found three objects with name `Light`, type `light`, at (373.667,178.333), (657.25,1774.08), and (1167.92,78.7497). They have no per-object `<properties>` in this file. The previously noted three `flame` / `mapeffect` objects are separate effects; proximity does not prove they drive the Light objects.
+
+### WeaponEnchantmentFX implications
+- Reusing the existing native lighting pipeline is technically plausible, but it is not equivalent to drawing a glow sprite: a light must be registered with the current level's RayHandler, positioned in the same isometric coordinate space, updated, and removed/disposed correctly.
+- The current `MapLight` wrapper is tightly coupled to global game-level collections and lifecycle. Do not instantiate it directly for weapon particles without auditing registration, cleanup, map transitions, and ownership.
+- Next research gate: inspect the exact TMX object parser path that calls `GameLevelRenderer` light creation methods, confirm how the `night/nocturnal` flag is supplied, and trace the final LightMap composite relative to Batch/world rendering. Then prototype a single temporary PointLight attached to the hero mainhand with strict lifecycle cleanup. Keep it separate from the existing mask-bound particle renderer.
+- No Smali or runtime files were changed in this audit. No APK build or device test was performed. Findings are static analysis of the supplied `EK ENB 3.0_src.zip` and `tmx.zip` only.
