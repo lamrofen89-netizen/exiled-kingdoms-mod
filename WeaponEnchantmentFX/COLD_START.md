@@ -888,3 +888,16 @@ Only mark a component implemented when the file/method exists in the delivered a
 - Static Python checks: unique labels and resolved branch targets; ZIP integrity PASS. No Smali assembler is installed in this environment, so this patch has **not** been assembled, APK-built, or device-tested. User-side Apktool M build is required before testing.
 - Test: install both replacement Smali files, rebuild, fully force-stop the game, launch once, reproduce the same zweihander facing/pose test, then send the highest-numbered `WeaponEnchantmentFX_log_N.txt` and a short video/screenshot. Do not reinstall HeaderFix or change the WFXM asset as part of this logging test.
 - Diagnostic interpretation: if the new log shows `MASKLOAD SUCCESS` and `MASKPOINTS built frame=9 count=122`, loading and point extraction passed. If it reports a failure, the reason and actual header/length are now explicit. If points succeed but no particles appear, the next investigation moves to renderer gates/draw calls rather than the loader.
+
+
+## Device test after DiagnosticLogging v2 — WFXM replacement not active (2026-12-02)
+
+- User supplied `WeaponEnchantmentFX_log_1.txt` from the new diagnostic build.
+- Renderer path is reached: matching male zweihander, mask-bound renderer active, UV rect logged, draw entry reached, settings/fire gates pass, and frame index 9 resolves.
+- Loader obtains an internal file handle, then rejects the resource header.
+- Expected 12-byte header: `57 46 58 4D 01 09 0B 8C 00 8C 09 92`.
+- Actual runtime header: `57 46 58 4D 01 09 0B 00 00 8C 00 8C`.
+- Therefore the runtime resource is not the Stage60 HeaderFix v1 binary. This is a resource packaging/replacement/install problem, not evidence of a renderer or UV defect. Do not modify renderer or mask decoding on the basis of this log.
+- Once the first header check fails, the cache sets sticky `failed=true`; later calls in the same process return false without retry. This is expected cache behavior.
+- Logging issue: the current diagnostic patch emits repeated `MASKPOINTS build` / sticky-load-failure messages on render callbacks, producing a 144 KB log. Before the next diagnostic run, suppress repeated failure output (log the first failure only) to avoid render-loop spam.
+- Next action: inspect the built APK's exact `assets/weaponfx/male_mainhand_zweihander.wfxm` entry and compare its first 12 bytes and SHA-256 with HeaderFix v1. The expected patched header is above. Also verify the asset is in the actual APK asset root, not merely present in the working folder or patch ZIP. Keep Smali renderer/cache unchanged until this resource check passes.
