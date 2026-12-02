@@ -824,3 +824,14 @@ Only mark a component implemented when the file/method exists in the delivered a
 - SHA-256: `8b98c2c799c9c8fd2557f4c1a9eac178fe10eae31c60627691ed446a0122e82c`.
 - Python literal-range, register-range (v0-v9), and ZIP CRC checks PASS. Smali assembly/APK build not performed here.
 - Report: `STAGE52_REGISTER_FIX_V3_2026-12-02.md`.
+
+
+## Stage60 — baked weapon-shadow exclusion (2026-12-02)
+- Device evidence from Stage59: `fire_small` is selected from `GameAssets.s[12]`; the old “index 22” log line was stale diagnostic text, not the selected array index.
+- Runtime UV `U=0..1/9`, `V=1/11..2/11` selects WFXM frame 9 after Stage58's UV-row fix.
+- Neutral atlas frame 9 contains 243 alpha-positive pixels: 102 in the mixed-color blade component, 20 in the mixed-color guard/hilt component, and 121 in a separate fully black RGB(0,0,0) component (baked shadow). Alpha-only Stage49 mask therefore included the shadow.
+- Stage60 rebuilds WFXM by 8-neighbour connected-component analysis per atlas cell. Pure-black pixels in components at least 90% black are excluded; mixed-color components are preserved, including their dark weapon details. Frame 9 becomes 122 points (121 shadow pixels removed).
+- Local patch: `WeaponFX_Stage60_ShadowIsolatedMask.zip`; WFXM SHA-256 `376027899a93b49129a83c089221c81c105bb34dbbba1c4f96420d389f28e1d5`. It includes the filtered asset and a renderer file based on Stage59 with diagnostic strings corrected from index 22 to index 12 only.
+- Python validation: all 99 frames decoded and per-frame point counts matched; WFXM size 242562 bytes; ZIP CRC PASS. Alpha-only total 9730, filtered total 5979.
+- Install over Stage58 + Stage59: replace `assets/weaponfx/male_mainhand_zweihander.wfxm` and `WeaponFXLayerRenderer.smali`; retain Stage58 `WeaponFXMaskCache.smali`.
+- No Smali assembly/APK build or Stage60 device test yet. Next: verify no particles on baked shadow, then calibrate any remaining blade-only offset. Detailed report: `STAGE60_SHADOW_ISOLATION_2026-12-02.md`.
