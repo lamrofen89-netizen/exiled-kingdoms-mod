@@ -854,3 +854,13 @@ Only mark a component implemented when the file/method exists in the delivered a
 - Current accepted test point remains Stage60 HeaderFix v1 layered over Stage58 MaskCache + current Character/renderer hooks. Only replace the WFXM asset with HeaderFix v1; do not add fallback hooks.
 - Next gate: user device test with HeaderFix v1. Capture a fresh log from a clean app launch and test the same zweihander pose/facing. Verify `load()` succeeds, `getOpaquePoints(frame 9)` returns 122 points, and the renderer draws FX. Then inspect whether particles avoid the baked shadow and whether any blade-only offset remains.
 - No new runtime patch is authorized by this audit. Keep the existing Stage60/HeaderFix artifacts and cold-start as the source of truth until device evidence arrives.
+
+
+## Stage60 log forensics — session ambiguity (2026-12-02)
+- Re-read the supplied `WeaponEnchantmentFX_log.txt` against the exact `WeaponFXMaskCache.smali` in `EK ENB 3.0_src.zip`.
+- The log contains two renderer entries: first `getOpaquePoints` succeeds and 36 particles + 5 markers are drawn; the later entry resolves frame 9 but returns null.
+- This cannot be treated as proof of a failure occurring later in the *same initialized cache instance*: `WeaponFXMaskCache.load()` immediately returns true once static `data` is non-null, and a failed load sets static `failed=true` so later attempts fail without retry. There is no code path in the inspected class that changes a successfully populated `data` back to null.
+- The supplied log has no timestamps, process/session markers, or explicit cache reset markers. It may contain appended output from separate launches/builds. Do not infer a single continuous sequence from its line order.
+- The second entry is consistent with the malformed Stage60 WFXM header being rejected by `load()`, but this diagnosis must be rechecked against a fresh log after installing HeaderFix v1.
+- Renderer source also contains stale diagnostic strings (e.g. old effect index text) in branches that are not necessarily the active Stage59 draw path. Trust actual selected array index and device behavior over stale message text.
+- No runtime code was changed in this forensic pass. Current next gate remains the clean-launch HeaderFix v1 device test, with a freshly cleared log or a uniquely named per-run log.
