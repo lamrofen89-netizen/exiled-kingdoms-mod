@@ -901,3 +901,14 @@ Only mark a component implemented when the file/method exists in the delivered a
 - Once the first header check fails, the cache sets sticky `failed=true`; later calls in the same process return false without retry. This is expected cache behavior.
 - Logging issue: the current diagnostic patch emits repeated `MASKPOINTS build` / sticky-load-failure messages on render callbacks, producing a 144 KB log. Before the next diagnostic run, suppress repeated failure output (log the first failure only) to avoid render-loop spam.
 - Next action: inspect the built APK's exact `assets/weaponfx/male_mainhand_zweihander.wfxm` entry and compare its first 12 bytes and SHA-256 with HeaderFix v1. The expected patched header is above. Also verify the asset is in the actual APK asset root, not merely present in the working folder or patch ZIP. Keep Smali renderer/cache unchanged until this resource check passes.
+
+
+## Stage61 MathUtils compatibility fix — source audit (2026-12-02)
+
+- Re-opened the exact local Stage61 renderer (`WeaponFXLayerRenderer_Stage61.smali`) and compared it with the Stage60 renderer.
+- Found exactly two new direct calls to `Lcom/badlogic/gdx/math/MathUtils;->sin(F)F` in the Stage61 particle-motion block: one for lateral flutter and one for vertical drift.
+- Scanned all 4,814 Smali files in the supplied `EK ENB 3.0_src.zip`: no `MathUtils` references and no `MathUtils.smali` class. This confirms the direct dependency is not provided by this source baseline.
+- Root cause of the device error `NoClassDefFoundError: com/badlogic/gdx/math/MathUtils` is therefore the two new Stage61 renderer invocations, not WFXM or MaskCache. Device log independently confirmed WFXM load success, mask point extraction, and `fire_small` TextureRegion availability before the exception.
+- Prepared local patch `WeaponFX_Stage61_MathUtils_CompatibilityFix_v1.zip`: replaces both calls with `WeaponFXMath.sin(F)F` and adds a minimal helper implemented through Android's standard `java.lang.Math.sin(D)D`. Particle count, timing phase, mask, UV mapping, and geometry are unchanged. WFXM and MaskCache are not included.
+- Python checks: exactly two replacement calls, zero MathUtils references in patched renderer, helper descriptor and conversion sequence inspected, ZIP CRC PASS. Archive SHA-256: `4b28724e15b0ebf118439bcfdbbe7fbe019efa18ae0d4a8d856ffa9a7f6bd919`.
+- **Not yet assembled, APK-built, or device-tested.** Install over the Stage61 renderer only while retaining the current Stage60 WFXM and MaskCache. If Apktool M reports an assembly/register error, stop and send the exact error before changing other components.
