@@ -765,3 +765,14 @@ Only mark a component implemented when the file/method exists in the delivered a
 - This remains a MaskCache component only. UV frame resolver and opaque-point cache are present in this local replacement, but persistent particles, layer renderer, Character hook integration, legacy actor-anchor removal and unified patch are still not delivered.
 - No Smali assembly, DEX conversion, APK build or in-game FX test.
 - Detailed report: `STAGE51_1_MASKCACHE_CORRECTION_2026-12-02.md`.
+
+
+## Stage51.2 — MaskCache scan optimization (2026-12-02)
+
+- Local archive: `WeaponFX_Stage51_2_MaskCache_Optimized.zip`.
+- SHA-256: `99f252a014df145d14828ee5dc02180c815738bddfe214511188d90b2db5dd5b`.
+- Stage51.1's point enumeration called `isOpaque()` for every pixel in two passes; each call entered synchronized `load()`. Stage51.2 now calls `load()` once and scans packed bits directly in both passes.
+- Validator PASS: all 1,940,400 mask bits; 9,730 points; 69 non-empty frames; frame 54 has 171 points. Static checks confirm unique field/method, zero-based fill cursor, and no per-pixel `isOpaque()` call.
+- Public descriptors and WFXM format unchanged.
+- Still only a MaskCache component. No particle motion, weapon-layer renderer, Character hook integration, legacy actor-anchor removal, Smali assembly, DEX/APK build or device FX test.
+- Report: `STAGE51_2_MASKCACHE_SCAN_OPTIMIZATION_2026-12-02.md`.
