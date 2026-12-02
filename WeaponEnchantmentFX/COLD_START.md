@@ -750,3 +750,18 @@ Stop creating numbered audit stages. Build the actual runtime implementation aga
 
 ### Reporting rule
 Only mark a component implemented when the file/method exists in the delivered artifact and its stated validation was actually run. Distinguish offline Python validation, static Smali inspection, assembly, APK build, and device test as separate levels.
+
+
+---
+
+## Stage51.1 — MaskCache source correction (2026-12-02)
+
+- Local archive: `WeaponFX_Stage51_1_MaskCache_Fix.zip`.
+- SHA-256: `fd4e872c3befc7ee4a6aca4cee0833eb31d8ff093603717ed3d3cd9c702b52e7`.
+- Review of Stage51 found a duplicate `pointCache` field and a broken output-array cursor in `getOpaquePoints(I)[I`. The latter started writing at the pixel count instead of index zero and could throw an array-bounds exception.
+- Stage51.1 removes the duplicate field and uses a separate zero-based output cursor.
+- `load()` is synchronized. If `Gdx.files` is not initialized, it returns false without setting the permanent failure latch, so a later render call may retry.
+- Packaged validator executed: 1,940,400 mask bits compared with the neutral source atlas, zero mismatches; 69/99 frames non-empty. ZIP CRC PASS.
+- This remains a MaskCache component only. UV frame resolver and opaque-point cache are present in this local replacement, but persistent particles, layer renderer, Character hook integration, legacy actor-anchor removal and unified patch are still not delivered.
+- No Smali assembly, DEX conversion, APK build or in-game FX test.
+- Detailed report: `STAGE51_1_MASKCACHE_CORRECTION_2026-12-02.md`.
