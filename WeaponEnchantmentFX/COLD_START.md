@@ -864,3 +864,12 @@ Only mark a component implemented when the file/method exists in the delivered a
 - The second entry is consistent with the malformed Stage60 WFXM header being rejected by `load()`, but this diagnosis must be rechecked against a fresh log after installing HeaderFix v1.
 - Renderer source also contains stale diagnostic strings (e.g. old effect index text) in branches that are not necessarily the active Stage59 draw path. Trust actual selected array index and device behavior over stale message text.
 - No runtime code was changed in this forensic pass. Current next gate remains the clean-launch HeaderFix v1 device test, with a freshly cleared log or a uniquely named per-run log.
+
+
+## Numbered per-launch diagnostic logs — patch v1 (2026-12-02)
+- User requested a distinct WeaponEnchantmentFX log for every game launch to prevent concatenated sessions.
+- Patch archive: `WeaponEnchantmentFX_NumberedLogs_patch_v1.zip`; SHA-256 `2c65c1c6c72adf3ea29f4fca6c5d98faa5f53b27dc51f8c9c3a5bf949bb9319e`.
+- Replaces only `smali/net/fdgames/mod/weaponfx/runtime/WeaponEnchantmentFXLog.smali`; no call-site edits. Existing `WeaponEnchantmentFXLog.log(String)` calls automatically use the per-process filename.
+- First log event in a process scans `Download/Log_ek/` and selects the first unused `WeaponEnchantmentFX_log_N.txt` starting at N=1. The selected name is cached in a static field, and all later writes in that process append to that same file. Next launch selects the next unused number. Existing unnumbered log is left untouched.
+- Python structural checks: labels unique, all branch targets resolve, `.locals 8`, ZIP CRC PASS. Static validation only; Smali assembly, APK build, and device test have not been performed.
+- Install: replace only the logger Smali file, rebuild APK, then launch game twice. Expected files: `WeaponEnchantmentFX_log_1.txt` and `WeaponEnchantmentFX_log_2.txt`, each containing only one process session.
