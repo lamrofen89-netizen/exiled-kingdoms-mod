@@ -664,3 +664,89 @@ Minimum-anchor floor mostly affects dagger: at amplitude 1.0, dagger floor 3/5/8
 - Diagnostic overlays are deliberately coarse: orange=handle-end guess, yellow=guard band, cyan=candidate region. They are NOT production masks.
 - This confirms palette endpoint scoring can only be an auxiliary cue. Next work should add local width profile, skeleton/branch points, connected components, guard detection, type-specific geometry and confidence/manual fallback.
 - Exploratory script added: `tools/segmentation_projection_experiment.py`. No runtime patch or game test.
+
+
+---
+
+## Reconciliation update — 2026-12-02 (source-of-truth)
+
+This section supersedes any conversational claim that a Stage45–Stage50 runtime renderer is already implemented.
+
+### Repository state
+- Branch: `weapon-enchantment-fx`
+- Verified branch HEAD at audit time: `a0b4a3e94bd2a89d1ea3840d55b1b1f8a2ca26b0`
+- HEAD commit message: `Document safe draw-loop index and mirrored weapon layer probe design`
+- The committed WeaponEnchantmentFX directory contains documentation through Stage42 plus earlier prototypes/tools. It does **not** contain committed Stage43–Stage50 runtime implementation or a particle renderer.
+- Local Stage43/44 patch ZIPs and Stage45–Stage50 audit/component ZIPs exist in the working conversation files, but were not committed to this branch at the time of this reconciliation.
+
+### Exact source baseline
+- `EK ENB 3.0_src.zip`
+- SHA-256: `0938556013632406b9ca66dd15e068f34baa935f51a947274223c2a3a3a10177`
+- ZIP integrity: PASS.
+
+### Stage44 — what is actually implemented and device-confirmed
+- Local archive: `WeaponFX_LayerGeometry_Stage44_register_fix.zip`
+- Entries:
+  - `smali/net/fdgames/GameEntities/Character.smali`
+  - `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXLayerProbe.smali`
+- The hook is injected after the per-layer Batch.draw in both normal and mirrored branches.
+- Probe descriptor matches both call sites exactly:
+  `inspect(Character, TextureRegion, I, F, F, F, F)V`.
+- Probe resolves the expected main-hand asset ID and compares it with `Character.spriteIndex[index]`; it logs only the first match.
+- User confirmed that the game starts successfully with the register-fix patch. No visible FX change was expected because this is diagnostic-only.
+- User-provided `WeaponEnchantmentFX_log.txt` contains `LAYER_PROBE_MATCH` for index 2 / assetId 22, with a 140x140 region and normal/mirrored observations. This confirms layer identification and draw-rectangle capture, not particle rendering.
+- The Stage44 patch has not been assembled in this environment. Device startup is user-confirmed; do not claim a local APK build.
+
+### Stage49 — what is actually implemented
+- Local archive: `WeaponFX_Stage49_PackedMaskData.zip`
+- Binary: `male_mainhand_zweihander.wfxm`
+- Header: 12 bytes, big-endian `>4sBBBBHH`.
+- Values: magic WFXM, version 1, grid 9x11, cell 140x140, 2450 bytes/frame.
+- Total length: 242562 bytes.
+- Frame masks are top-to-bottom row-major, continuous bitstream per frame, MSB-first; bit=1 iff source alpha > 0.
+- Binary SHA-256: `33dd56c6f84f0aba91db864b4798a5e46775a15f96a2f1cc9b9b20c45551a5c9`.
+- Offline Python validator compared all 1,940,400 mask bits with the neutral source atlas: 0 mismatches; 69 non-empty frames; 9,730 opaque pixels. Frame 54 contains 171 opaque pixels.
+- This is offline data and generator only; it is not connected to the game renderer.
+
+### Stage50 — actual component status (important correction)
+- Two local archives exist:
+  - `WeaponFX_Stage50_MaskCache_Component.zip`
+  - `WeaponFX_Stage50_MaskCache_headerfix.zip` (use this as the later header-validation variant).
+- The contained `WeaponFXMaskCache.smali` currently implements only:
+  - `isOpaque(frameIndex, x, y):Z`
+  - `load():Z`
+- It validates WFXM magic/version/header dimensions/byte length and reads the internal asset `weaponfx/male_mainhand_zweihander.wfxm`.
+- Python validator passes against the source atlas: 0 mismatches, 69/99 non-empty frames, 9,730 opaque pixels.
+- It does **not** implement `frameIndex(TextureRegion)`, `getOpaquePoints(frame)`, a cached point list, a particle system, or a renderer. Earlier conversational statements saying those methods had been added were premature and are superseded by this audit.
+- It is not hooked into `Character.a(Batch)`; it does not draw any visible effect.
+- `load()` is not synchronized. Its `failed` latch is permanent after the first failed attempt. These lifecycle/concurrency semantics must be reviewed before runtime integration.
+- The Stage50 ZIP stores files under a `stage50/` wrapper directory. Its README documents the intended destination paths, but the ZIP is not yet a drop-in patch archive without flattening.
+
+### Current implementation matrix
+
+| Component | State | Evidence |
+|---|---|---|
+| Main-hand layer identification | Implemented; user device log confirms | Stage44 patch + user log |
+| Normal/mirrored draw geometry capture | Implemented diagnostically | Stage44 Character hook |
+| Neutral zweihander atlas masks | Generated and exhaustively Python-validated | Stage49 WFXM + validator |
+| Runtime mask loader | Local component only; static Smali not assembled | Stage50.1 ZIP |
+| UV-to-frame resolver | Not implemented in delivered MaskCache | Method inventory |
+| Opaque-point enumeration/cache | Not implemented | Method inventory |
+| Persistent particle state/update | Not implemented | No class/file exists in supplied artifacts |
+| Weapon-layer particle renderer | Not implemented | No class/file exists in supplied artifacts |
+| Legacy actor-anchor Fire path disabled | Not implemented/verified | Existing runtime remains in source |
+| Unified game patch | Not available | No complete ZIP exists |
+| DEX/APK build in this environment | Not performed | No assembler/apktool available |
+| In-game visible weapon FX | Not tested; current Stage44 test showed no visible change | User report |
+
+### Correct next engineering action
+Stop creating numbered audit stages. Build the actual runtime implementation against this exact baseline:
+1. Extend the mask cache with a verified UV/region-to-frame mapping and one-time opaque-point extraction/cache; fix initialization failure/retry semantics and avoid render-thread allocation.
+2. Implement persistent particle state with a monotonic time source and normalized weapon-local coordinates.
+3. Implement a renderer that receives Batch + Character + TextureRegion + exact draw transform from the existing per-layer hook, and draws only mask-constrained particles over the held weapon.
+4. Preserve existing weapon classification/settings gates but remove the old actor-anchor procedural flame call from the active Fire path.
+5. Produce one flattened patch ZIP containing only changed/new Smali and the WFXM asset, plus a concise README and Python static checks.
+6. Do not claim Smali assembly/APK build here. User performs the APK build and in-game tests after receiving the unified patch.
+
+### Reporting rule
+Only mark a component implemented when the file/method exists in the delivered artifact and its stated validation was actually run. Distinguish offline Python validation, static Smali inspection, assembly, APK build, and device test as separate levels.
