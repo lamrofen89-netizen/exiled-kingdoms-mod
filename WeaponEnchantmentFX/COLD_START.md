@@ -801,3 +801,15 @@ Only mark a component implemented when the file/method exists in the delivered a
 - Archive contains only replacement `Character.smali`, README and validator. Replace that file while retaining Stage52 helper classes and WFXM asset.
 - ZIP CRC and bundled Python static validator PASS. Smali assembly/APK build not performed here; await user's Apktool M rebuild result.
 - Report: `STAGE52_REGISTER_FIX_2026-12-02.md`.
+
+
+## Stage52 RegisterFix v2 (2026-12-02)
+
+- User-reported Apktool M error: `WeaponFXLayerRenderer.smali: Invalid register: v17`.
+- Root cause: Stage52 renderer had `.locals 32` and high locals in four-bit-register instruction forms.
+- Local replacement archive: `WeaponFX_Stage52_RegisterFix_v2.zip`, SHA-256 `366d61b83a1b338aedc8d9b4c764087214580b1e9a69b34202afe427048447bf`.
+- Contains only replacement `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXLayerRenderer.smali` and README.
+- Renderer rewritten with `.locals 10`; explicit locals limited to v0-v9. Parameters are read with `move/from16`; Batch.draw uses `invoke-interface/range {v0 .. v5}`. Corrected 1/140 float constant to `0x3bea0ea1`.
+- Keep Character.smali from RegisterFix v1; v2 only replaces WeaponFXLayerRenderer.smali.
+- Python static checks and ZIP CRC PASS. No Smali assembly/APK build/device test has been performed here.
+- Detailed report: `STAGE52_REGISTER_FIX_V2_2026-12-02.md`.
