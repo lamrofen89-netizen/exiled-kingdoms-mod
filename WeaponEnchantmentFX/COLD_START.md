@@ -936,3 +936,33 @@ Only mark a component implemented when the file/method exists in the delivered a
 - The current `MapLight` wrapper is tightly coupled to global game-level collections and lifecycle. Do not instantiate it directly for weapon particles without auditing registration, cleanup, map transitions, and ownership.
 - Next research gate: inspect the exact TMX object parser path that calls `GameLevelRenderer` light creation methods, confirm how the `night/nocturnal` flag is supplied, and trace the final LightMap composite relative to Batch/world rendering. Then prototype a single temporary PointLight attached to the hero mainhand with strict lifecycle cleanup. Keep it separate from the existing mask-bound particle renderer.
 - No Smali or runtime files were changed in this audit. No APK build or device test was performed. Findings are static analysis of the supplied `EK ENB 3.0_src.zip` and `tmx.zip` only.
+
+
+## Light system deep trace — TMX ingestion and runtime lifecycle (2026-12-02)
+
+### TMX parser: object layer
+- `smali/e/a/c/b.smali` scans map object entries and checks object property `type` for exact string `light`.
+- It reads optional `conditions`, constructs `net/fdgames/GameLogic/ConditionsSet`, and only proceeds when `ConditionsSet.a()` returns true.
+- It reads `id` (default `fire`), `x`, `y`, and optional `distance`; missing distance defaults to the parser's local fallback value. Coordinates are parsed as floats then converted to integers.
+- It constructs `MapLight(x, y, id, distance, 0, false)` and adds it to map collection `F`.
+
+### TMX parser: tile properties
+- The same parser scans tile properties for key `light`. Its value is used as the light id.
+- Tile coordinates are derived from tile indices multiplied by 32. The parser sets `nocturnal=true` when the light id string contains `lamp`; other ids in this path are not marked nocturnal by that condition.
+- It constructs `MapLight` and adds it to the same `F` collection. The tile path also separately handles `torch` by creating a `Coords` entry for its associated map particle effect; this is a parallel visual effect, not the PointLight itself.
+- Thus TMX object-layer lights and tile-property lights converge on the same MapLight runtime type, but their parameter defaults and nocturnal flag differ.
+
+### MapLight construction and behavior
+- `MapLight.<init>(IILjava/lang/String;IFZ)` stores `nocturnal` from its final boolean argument. It initializes x/y with a +64 offset, maps ids such as `torch` and `fire` to the default warm light type, and assigns a default radius of 300 when radius is zero.
+- `MapLight.a(Lc/f;)` creates a `PointLight` (`Lc/d`) with 8 rays, the selected Color and radius, then registers it with the RayHandler through the PointLight superclass constructor.
+- `MapLight.a()` updates an owner-bound source position, checks timed destruction, applies the nocturnal/day gate, and updates active lights only when a Player exists and the source is within 480 units. Position refresh is performed for owner-bound sources. Animated light variants update on a 0.14-second game-time cadence.
+- Nocturnal gate is explicit: when `nocturnal` is true and `GameData.night` is false, it sets PointLight distance/radius to 0 and returns. The current source does not show a symmetric restoration in that branch; the later normal update path for active lights sets radius according to type. Verify actual behavior in a fresh runtime before assuming all transitions are symmetrical.
+- Renderer `e/a/a/a.smali` iterates the map's `F` list each frame, removes destroyed/null entries and calls `MapLight.a()` on live entries. It then invokes `RayHandler.a()` after the update loop.
+- `RayHandler.a(OrthographicCamera)` sets its camera/projection and renders each registered light mesh into the LightMap framebuffer, then runs the LightMap composition/blur path. `LightMap` owns two RGBA8888 framebuffers and shader programs including a multi-sample blur pass.
+
+### Implications for WeaponEnchantmentFX
+- Reusing the real PointLight is technically plausible, but creating a MapLight directly per frame is not acceptable: its constructor registers a mesh-backed light with RayHandler and its `b()` cleanup removes/disposes it. A weapon source needs one persistent instance and explicit lifecycle cleanup.
+- The current `MapLight` is coupled to map collection `F`, map renderer update cadence, map-local coordinates and map unload/reload. A dedicated lightweight weapon-light manager should own a persistent PointLight and update its position/radius/color, or integrate a single MapLight instance into the existing map lifecycle with safe removal.
+- `PointLight` constructor takes RayHandler, ray count, Color, distance, x, y. Its superclass registers itself in RayHandler. `MapLight` uses 8 rays.
+- The light renderer runs as a separate LightMap pass. Need still verify exact composition ordering relative to the world Batch and the weapon overlay hook in the live render method before integrating; source inspection of the RayHandler method alone does not establish whether the weapon overlay is illuminated or occluded by the light pass.
+- No code patch created in this research step. No Smali assembly, APK build or device test.
