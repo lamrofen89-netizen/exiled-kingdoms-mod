@@ -844,3 +844,13 @@ Only mark a component implemented when the file/method exists in the delivered a
 - Hotfix archive: `WeaponFX_Stage60_HeaderFix_v1.zip`; contains only the replacement WFXM asset and README. Binary SHA-256: `abecf39ba89574baca83c50748ab9c2ebbb9b398f7095a763cf501d8e1555ff9`; ZIP CRC PASS.
 - Python validation: exact header bytes match the source loader; 99 frames decode; frame 9 has 122 points; total 5979 points over 69 non-empty frames.
 - Install: replace only `assets/weaponfx/male_mainhand_zweihander.wfxm`. Keep Stage58 MaskCache and current Character/renderer hooks. No Smali/APK build or device retest yet.
+
+
+## Stage60 follow-up audit — Stage61 fallback proposal withdrawn (2026-12-02)
+- Re-opened the live branch HEAD and the exact `WeaponFXMaskCache.smali` from the user-provided `EK ENB 3.0_src.zip`.
+- The source archive is a Smali/source baseline; it does not bundle the separately delivered WFXM asset. Its absence from that ZIP is **not** evidence that the runtime asset is missing. The loader expects the asset at `assets/weaponfx/male_mainhand_zweihander.wfxm`, supplied by the Stage60 mask patch / HeaderFix patch.
+- Confirmed loader contract from Smali: 12-byte header `5746584d01090b8c008c0992`; total file length `0x3b382` `(242562)`; 99 frames × 2450 bytes. HeaderFix v1 documents this exact header and the corrected asset SHA-256 `abecf39ba89574baca83c50748ab9c2ebbb9b398f7095a763cf501d8e1555ff9`.
+- Therefore the previous Stage61 ProceduralFallback proposal was based on a false premise (asset absent) and is withdrawn. Do **not** install `WeaponEnchantmentFX_Stage61_ProceduralFallback_patch.zip`. It has not been assembled, APK-built, or device-tested and is not part of the accepted patch chain.
+- Current accepted test point remains Stage60 HeaderFix v1 layered over Stage58 MaskCache + current Character/renderer hooks. Only replace the WFXM asset with HeaderFix v1; do not add fallback hooks.
+- Next gate: user device test with HeaderFix v1. Capture a fresh log from a clean app launch and test the same zweihander pose/facing. Verify `load()` succeeds, `getOpaquePoints(frame 9)` returns 122 points, and the renderer draws FX. Then inspect whether particles avoid the baked shadow and whether any blade-only offset remains.
+- No new runtime patch is authorized by this audit. Keep the existing Stage60/HeaderFix artifacts and cold-start as the source of truth until device evidence arrives.
