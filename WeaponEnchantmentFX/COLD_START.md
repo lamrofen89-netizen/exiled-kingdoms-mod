@@ -835,3 +835,12 @@ Only mark a component implemented when the file/method exists in the delivered a
 - Python validation: all 99 frames decoded and per-frame point counts matched; WFXM size 242562 bytes; ZIP CRC PASS. Alpha-only total 9730, filtered total 5979.
 - Install over Stage58 + Stage59: replace `assets/weaponfx/male_mainhand_zweihander.wfxm` and `WeaponFXLayerRenderer.smali`; retain Stage58 `WeaponFXMaskCache.smali`.
 - No Smali assembly/APK build or Stage60 device test yet. Next: verify no particles on baked shadow, then calibrate any remaining blade-only offset. Detailed report: `STAGE60_SHADOW_ISOLATION_2026-12-02.md`.
+
+
+## Stage60 HeaderFix v1 — runtime mask-load failure (2026-12-02)
+- User device log after Stage60: frame index resolves, then `getOpaquePoints()` returns null. Renderer correctly exits before drawing particles. Thus the absence of all FX is a mask-load failure, not a result of shadow filtering.
+- Compared Stage60 WFXM with the current source `WeaponFXMaskCache.load()` checks. The loader expects header bytes: offset 7 = 0x8c (cell width 140), offsets 8..9 = 0x008c (cell height 140), offsets 10..11 = 0x0992 (2450 bytes/frame). Stage60 had malformed bytes at offsets 7..11 and was rejected.
+- Corrected only the 12-byte WFXM header; all 242550 payload bytes (99 × 2450) remain byte-for-byte unchanged from Stage60. Correct header hex: `5746584d01090b8c008c0992`.
+- Hotfix archive: `WeaponFX_Stage60_HeaderFix_v1.zip`; contains only the replacement WFXM asset and README. Binary SHA-256: `abecf39ba89574baca83c50748ab9c2ebbb9b398f7095a763cf501d8e1555ff9`; ZIP CRC PASS.
+- Python validation: exact header bytes match the source loader; 99 frames decode; frame 9 has 122 points; total 5979 points over 69 non-empty frames.
+- Install: replace only `assets/weaponfx/male_mainhand_zweihander.wfxm`. Keep Stage58 MaskCache and current Character/renderer hooks. No Smali/APK build or device retest yet.
