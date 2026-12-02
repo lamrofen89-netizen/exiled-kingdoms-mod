@@ -50,7 +50,7 @@ Sources:
 - `AnimationSet$SpriteFacing.smali`
 - `MapActor$ActorState.smali`
 
-The facing enum contains exactly five sprite rows: U, RU, R, RD, D. The game-facing enum has eight directions and maps them onto these five sprite facings (the remaining directions reuse mirrored counterparts in the renderer). The AnimationSet helper advances the row once per SpriteFacing and extracts the configured number of frames horizontally.
+The facing enum contains exactly five sprite rows: U, RU, R, RD, D. The game-facing enum has eight directions and maps them onto these five SpriteFacing entries. This mapping alone does not establish whether/how horizontal mirroring is applied; that must be traced separately in the region/draw path. The AnimationSet helper advances the row once per SpriteFacing and extracts the configured number of frames horizontally.
 
 For the ordinary 140×140 atlas, the constructor configures these frame groups:
 - MOVING: rows 1–5, columns 2–9 (8 frames per facing).
