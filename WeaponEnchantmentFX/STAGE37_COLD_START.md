@@ -41,3 +41,17 @@ The neutral/dark shadow pixels are excluded from this weapon mask. This is a fir
 3. Build five restrained elemental overlays on this same mask sequence: Fire, Lightning, Poison, Ice, Shadow.
 4. Evaluate base, +1, +6 on several distinct poses and directions.
 5. Only after visual approval, design a cached per-frame mask representation and add a minimal runtime helper. Keep master toggle OFF by default and use bounded logging.
+
+## First five-element visual prototype on the equipped weapon
+
+- Test frame: atlas cell index 10 (row 2, column 2, zero-based indexing), a broad horizontal zweihander pose.
+- Weapon mask pixels in this frame: 359.
+- One-pixel dilated contour outside the weapon mask: 137 pixels.
+- Generated visual comparison: `Stage37_ZweihanderRD1_ElementalPrototype.png`.
+- The comparison includes Fire, Lightning, Poison, Ice, Shadow across base, +1, +6 tiers.
+- The prototype keeps the original sprite underneath and adds sparse color pixels clipped to the actual weapon mask, with a thin one-pixel outer contour for +1/+6.
+- These are visual design probes, not runtime effects. Pixel patterns are deterministic test patterns, not time-based animations.
+- The five elements currently share the same mask geometry; only palette and sparse accent treatment differ. Element-specific motion/noise behavior remains future work.
+
+### Visual review caveat
+This frame is small within its 140×140 cell and the weapon mask has only 359 pixels. The prototype is useful for judging palette, density and readability, but it does not yet prove the effect quality at the final in-game display scale. Need inspect more poses and render at actual game scale before tuning density.
