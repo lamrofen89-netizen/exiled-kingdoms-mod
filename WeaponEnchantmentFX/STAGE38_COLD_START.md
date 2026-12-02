@@ -56,3 +56,26 @@ The plain zweihander is predominantly dark/neutral. For this asset, segmentation
 
 ## No claims
 This stage is offline Python image analysis only. No Smali files were modified, no DEX/APK was built, and no in-game test was performed.
+
+## Follow-up refinement: preserve hilt, exclude shadow
+
+The first mask draft used only the largest connected component (90 px) and omitted a small detached hilt/guard component. A component diagnostic showed three components in frame 09:
+- 90 px main blade/body (x=78, y=99, 29 x 14)
+- 71 px long lower parallel shadow (x=74, y=114, 39 x 12)
+- 15 px compact component near the blade root (x=68, y=109, 7 x 4)
+
+The corrected working mask includes the 90 px blade/body plus the 15 px compact guard/grip component, for 105 pixels total. The 71 px parallel lower shadow remains excluded.
+
+## Refined effect prototype
+- File: `Stage38_PlainZweihander_ElementalTests_v3.png`
+- The five effects now have distinct pixel signatures rather than only different colors:
+  - Fire: warm orange points with hot yellow accents.
+  - Lightning: broken cyan/white trace.
+  - Poison: concentrated green nodes and short veins.
+  - Ice: pale blue crystal-like glints.
+  - Shadow: restrained violet internal marks and rim accents.
+- Tiers remain Base / +1 / +6.
+- This remains a static visual study on one frame. It is not a complete effect design approval and not runtime code.
+
+## Important limitation
+Frame 09's component interpretation is asset- and pose-specific. The next mask pass must compare several frames and classify each component by shape, orientation, proximity to the blade root, and parallel offset. Do not blindly include the third-largest component on every frame.
