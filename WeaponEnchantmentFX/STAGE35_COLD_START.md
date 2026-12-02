@@ -64,6 +64,27 @@ For male main-hand longsword sample:
 - Rows 6–11 have shorter frame sequences, with transparent cells where no frame exists.
 - Per-frame alpha silhouettes vary with pose, so mask extraction must be per actual atlas cell, not a single static sword silhouette reused for every direction/pose.
 
+
+## Additional verified details from the draw-loop and AnimationSet audit
+
+### Exact layer draw location
+- In `Character.a(Batch)`, the shared `GameAssets.a` TextureRegion list is iterated at lines 4945–5031.
+- The current region is held in `v1`.
+- Its draw transform is computed immediately before `Batch.draw(region, x, y, width, height)`:
+  - x = `MapSprite.v() + Character.A0()`
+  - y = `MapSprite.w() - 8 * Character.size`
+  - width = `region.getRegionWidth() * Character.size`
+  - height = `region.getRegionHeight() * Character.size`
+- The most reliable surgical insertion candidate is immediately after this per-layer `Batch.draw`, guarded so it runs only for the current main-hand region. This makes the overlay share the exact same transform as the equipped weapon and avoids the actor-anchor approximation.
+- Do not use a fixed layer index. Determine the main-hand resource ID from `CharacterSheet.A()` and match it against the parallel `Character.spriteIndex` list; then use the corresponding region in `GameAssets.a`. Confirm array/list APIs and null cases before writing Smali.
+
+### Optional ranged atlas
+- `AnimationSet.<init>(String)` always loads the base texture using `Assets.j(name)`.
+- It checks whether `data/sprites/<name>_ranged.png` exists. If present, it loads `texture_ranged`.
+- For ActorState `l`, the animation is built from `texture_ranged` when available; otherwise it falls back to the base texture.
+- Other states use the base texture in the inspected constructor paths.
+- Therefore the mask/overlay source must account for the actual texture used by the current frame, including the optional `_ranged` atlas. Do not assume one base atlas covers every weapon pose.
+
 ## Implications for WeaponEnchantmentFX
 1. The preferred source for the live weapon mask is the actual current main-hand TextureRegion already selected by the game's animation pipeline.
 2. Avoid estimating a grip point or translating the weapon from the actor center. The region already has the correct actor-relative position and dimensions when drawn.
