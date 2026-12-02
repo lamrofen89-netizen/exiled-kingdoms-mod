@@ -790,3 +790,14 @@ Only mark a component implemented when the file/method exists in the delivered a
 - Bundled Python validator passed; ZIP CRC passed. No Smali assembler/D8/Apktool available here; no Smali assembly, DEX conversion, APK build, install or in-game visual test.
 - Limitations: only male neutral zweihander; 12 glowing-ash sprites, not volumetric flames; row-major point traversal can jump across disconnected mask regions; no companion, female, other weapon, attack burst, or +1/+6 tiers.
 - Detailed report: `STAGE52_MASK_BOUND_RENDERER_2026-12-02.md`.
+
+
+## Stage52 Register Fix v1 (2026-12-02)
+
+- User-reported Apktool M 2.4.0-261120 error: `Character.smali: Invalid register: v16`.
+- Root cause: Stage52 changed `Character.a(Batch)` from `.locals 15` to `.locals 16`, shifting `p0` to physical `v16`; original narrow-register instructions in this method cannot encode that shifted alias.
+- Fix archive: `WeaponFX_Stage52_RegisterFix_v1.zip`, SHA-256 `fe0c0f2dbeb49a0b76e5760a124c520b19c03f22eb7b5e8c76420be3eb5cf8d1`.
+- Restore `.locals 15`. Both hook calls now use contiguous `v7..v14`; iterator, Boolean, offset constant and loop index are saved/restored around the call. Helper descriptor and runtime classes unchanged.
+- Archive contains only replacement `Character.smali`, README and validator. Replace that file while retaining Stage52 helper classes and WFXM asset.
+- ZIP CRC and bundled Python static validator PASS. Smali assembly/APK build not performed here; await user's Apktool M rebuild result.
+- Report: `STAGE52_REGISTER_FIX_2026-12-02.md`.
