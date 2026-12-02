@@ -37,6 +37,40 @@ From `AnimationSet.smali`:
 - `AnimationSet.a(ActorState, Facing)` maps Facing ordinals to SpriteFacing enum entries. Direction mirroring/mapping must be followed from the actual enum and constructor data.
 - The optional `_ranged` texture path remains a separate atlas source for relevant ranged states.
 
+
+## Full atlas occupancy audit
+Using the same `alpha > 16` threshold:
+- Male atlas: 68/99 cells contain visible pixels; 3,467 pixels satisfy the candidate non-black weapon rule; 2,478 thresholded pixels are black and remain candidates for shadow/black details.
+- Female atlas: 69/99 cells contain visible pixels; 3,484 pixels satisfy the candidate non-black weapon rule; 2,562 thresholded pixels are black and remain candidates for shadow/black details.
+- These counts confirm the atlas is sparse and that a cell-by-cell mask is necessary. They do not prove every black pixel is shadow; black weapon details may exist in other sprite families.
+
+## State/facing atlas layout decoded from Smali
+Sources:
+- `AnimationSet.smali`
+- `AnimationSet$SpriteFacing.smali`
+- `MapActor$ActorState.smali`
+
+The facing enum contains exactly five sprite rows: U, RU, R, RD, D. The game-facing enum has eight directions and maps them onto these five sprite facings (the remaining directions reuse mirrored counterparts in the renderer). The AnimationSet helper advances the row once per SpriteFacing and extracts the configured number of frames horizontally.
+
+For the ordinary 140×140 atlas, the constructor configures these frame groups:
+- MOVING: rows 1–5, columns 2–9 (8 frames per facing).
+- IDLE: rows 1–5, column 1 (single frame per facing).
+- PUSHED: rows 1–5, column 1 (single frame per facing).
+- ATTACKING: rows 6–10, columns 1–4 (4 frames per facing).
+- ACTING: rows 6–10, columns 1–4 (ping-pong).
+- SKILL_CHARGE: rows 6–10, columns 1–4.
+- PARALIZED: rows 1–5, column 1.
+- FIRING: if a `_ranged` atlas exists, rows 1–5, columns 1–4 in that ranged texture; otherwise rows 6–10, columns 1–4 in the base texture.
+- The constructor also creates a generic 4-frame animation from row 11, columns 1–4, assigned to shared states including DEAD and DISABLED.
+
+Important: the grid is not one 99-frame animation. It is a structured layout with 5 facing rows for directional groups, separate movement/attack row bands, and a final generic row. Empty cells beyond a state's configured range are not animation frames.
+
+## Enlarged visual preview
+- `WeaponFX_Stage36_ElementalMask_Enlarged.png` is a close-up contact sheet of the first female `longswordfr` frame.
+- It includes all five elements and the three requested tiers.
+- The grey shadow below the weapon remains untouched, which is useful for judging whether the mask classifier excludes it.
+- This remains a one-frame diagnostic prototype; no claim is made that the palette/density is final.
+
 ## Important limitations / no premature generalization
 1. The first mask uses color separation specific to this atlas. A general pipeline must inspect connected components, color/alpha distribution, and frame geometry per sprite family.
 2. Do not assume a universal blue/non-black rule. For weapons whose real pixels are gray/black, separate shadow removal needs a different method.
