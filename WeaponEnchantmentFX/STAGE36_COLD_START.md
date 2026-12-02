@@ -71,6 +71,31 @@ Important: the grid is not one 99-frame animation. It is a structured layout wit
 - The grey shadow below the weapon remains untouched, which is useful for judging whether the mask classifier excludes it.
 - This remains a one-frame diagnostic prototype; no claim is made that the palette/density is final.
 
+
+## Cross-family classifier test — RGB threshold rejected as universal rule
+The same frame-0 test was repeated on:
+- `female_mainhand_shortsword.png`
+- `female_mainhand_greatsword.png`
+- `female_mainhand_axe.png`
+- `female_mainhand_staff.png`
+- `male_mainhand_shortsword.png`
+- `male_mainhand_longswordlg.png`
+
+Findings:
+- The blue/non-black rule works for the special blue `longswordfr` sample but fails as a universal classifier.
+- The ordinary shortsword is mostly neutral/dark and its weapon and shadow have similar RGB values.
+- Greatsword and axe likewise contain neutral/dark weapon pixels; deleting black/near-black pixels would damage the real weapon mask.
+- Staff frames can contain several disconnected weapon components (shaft/head details) plus separate lower shadow components.
+- In the inspected frame-0 examples, the weapon components occupy the upper region while a thin, low-contrast ground shadow lies below them. This is a useful geometric clue, but it is not yet validated across every pose/frame.
+
+### Revised mask extraction direction
+- Preserve the source alpha mask first.
+- Extract connected components per 140×140 frame.
+- Classify likely ground-shadow components using geometry and position (lower centroid, thin elongated shape, low contrast/alpha), not RGB alone.
+- Keep all likely weapon components, including small disconnected hilt/shaft details.
+- Treat uncertain components as ambiguous rather than deleting them.
+- Validate the classifier across all animation frames and multiple weapon families before exporting runtime masks.
+
 ## Important limitations / no premature generalization
 1. The first mask uses color separation specific to this atlas. A general pipeline must inspect connected components, color/alpha distribution, and frame geometry per sprite family.
 2. Do not assume a universal blue/non-black rule. For weapons whose real pixels are gray/black, separate shadow removal needs a different method.
