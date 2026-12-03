@@ -46,3 +46,10 @@ Static source audit only. No Smali edits, DEX build, APK build, or device test.
 
 ## Next concrete action
 Inspect `GameAssets.b(String)`, atlas/TextureRegion creation and existing `FXGEOM` logs. Establish exact UV-to-frame mapping and flip behavior, then extend the mask format to hold per-frame masks and segment profiles. Do not generalize runtime rendering until those two mappings are proven.
+
+
+## Addendum — flip behavior verified
+- `AnimationSet` creates the directional TextureRegions from `frameInfo`; the `flipped` flag changes the sign of the source-region width passed to the `TextureRegion(Texture,x,y,width,height)` constructor.
+- The bundled LibGDX `TextureRegion.setRegion(int,int,int,int)` converts the signed width into UV endpoints, while storing absolute region width. Therefore the horizontal flip is encoded in the UV ordering (`u2 < u` for negative width), not by changing the destination draw rectangle.
+- Runtime mask sampling must respect UV direction. A local mask cannot be mapped by frame index alone; it must also account for the actual region U/V endpoints.
+- The remaining uncertainty is which exact source cell each directional TextureRegion selects, plus any vertical row/origin convention. Flip itself is no longer an unknown.
