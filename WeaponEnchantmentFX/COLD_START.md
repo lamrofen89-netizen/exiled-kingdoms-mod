@@ -1017,3 +1017,8 @@ Only mark a component implemented when the file/method exists in the delivered a
 - Static structural inspection performed with Python. Smali assembly, Apktool M build, installation and device test have NOT been performed. Treat as a diagnostic candidate, not a verified installable patch.
 - Expected capture: clear Logcat, activate Arbenos Might, wait for effect expiry, then export lines matching `ArbenosDiag`. Also record whether the broad ground illumination follows the active interval and whether it changes with map/time of day.
 - Next research step: inspect the consumer of the `GameAssets.a` effect-region list populated by `Character.b0()V`, then trace the actual draw call and any particle/light registration. Compare this against the RayHandler map-light pass before deciding how to attach weapon illumination.
+
+
+### Arbenos rank table correction
+- Exact source lines in `Character.z0()V` show rank 1 -> bonus 4 / 20.0 s; rank 2 -> bonus 8 / 25.0 s; rank 3 -> bonus 12 / 25.0 s. The skill is then decremented through `SkillSet.k("arbenos_might")`.
+- All three branches also call `Character.f(F)V` with the same duration, so that method must be traced separately; do not assume it is only a cosmetic timer.
