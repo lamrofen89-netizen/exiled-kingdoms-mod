@@ -71,3 +71,8 @@ Next ItemManager task: F-005 RestoreNull/Unknown-Version cleanup. The previous m
 ## ItemManager Java migration research checkpoint — 2026-11-27
 
 Latest transaction audit: [bridge lifecycle, transfer contract and Java migration preparation](docs/audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md). The cold-start and ItemManager status documents were updated in the same session.
+
+
+## WeaponFX glow checkpoint — 2026-12-03
+
+Stage 1 v1.4 is the user-confirmed visual rollback point; Stage 2 dual-halo is an unbuilt experiment. See [WeaponFX Glow Stage 1/2 audit](docs/audits/WEAPONFX_GLOW_STAGE1_STAGE2_2026-12-03.md).
