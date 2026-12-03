@@ -273,3 +273,16 @@ Implement a small Java/Python-independent runtime data contract for mask lookup 
 
 ## Next concrete action
 Design the emission-mask generator separately from raw alpha extraction: start with Stage 6 segment profiles, define per-segment selection rules (blade/shaft/head/grip), and compare generated candidate masks to the existing curated zweihander WFXM. Before runtime changes, implement UV flip-aware point mapping in a helper-level prototype and validate all four combinations of UV flip and signed destination width mathematically/offline.
+
+
+## Stage 14 UV + signed-destination transform validation — 2026-12-03
+- Added `docs/weaponfx/WEAPONFX_STAGE14_UV_DESTINATION_TRANSFORM_VALIDATION_2026-12-03.md`.
+- Reopened the accepted source archive and confirmed the exact renderer equations: `x = dstX + (localX/140)*dstWidth`; `y = dstY + (1-localY/140)*dstHeight`. The renderer preserves signed destination dimensions and inverts local Y.
+- Added offline Python validator `validate_uv_destination_transforms.py`. It compares UV flip applied to source-local mask coordinates plus the original signed rectangle against a normalized positive rectangle with the combined orientation applied once.
+- Exhaustively tested 16 combinations (flipU, flipV, negative width, negative height) using 7 points each: 112/112 point checks pass; maximum coordinate error is ~`7.1e-15` from floating-point round-off.
+- For normalized positive bounds, combined reverse flags are X = `negativeDstWidth XOR flipU`; Y = `negativeDstHeight XOR NOT flipV` (existing renderer inverts local Y).
+- Bundle: `WEAPONFX_Stage14_UV_Destination_Transform_Validation.zip`, SHA-256 `68ced23bb3545aabcb215d98de3e11eda0de2d7406f9619e4beea06a5dec36ca`; ZIP CRC PASS.
+- Static/offline validation only. No Smali/Java changes, APK build, or device test. Descending-U/V still needs a live capture.
+
+## Next concrete action
+Implement a helper-level transform prototype and unit tests for pixel-center handling. Capture a live descending-U sample, then compare helper output with the actual renderer before adding any narrow runtime hook.
