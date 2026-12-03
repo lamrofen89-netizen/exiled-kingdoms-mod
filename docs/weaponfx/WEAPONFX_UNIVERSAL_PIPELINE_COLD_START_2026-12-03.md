@@ -337,3 +337,16 @@ Build with Apktool M, then run one male zweihander direction/attack sweep and on
 
 ## Next concrete action
 Apply Stage17.2 over the working Stage17.1 installation by replacing only `WeaponFXJointDiagnostic.smali`. Build with Apktool M, equip the shortbow on the male player, capture idle/ready and attacks in all eight directions through release, then send the full `WeaponEnchantmentFX_log.txt`. Confirm both shortbow overlay and body produce 560x700 actor records before changing the runtime renderer.
+
+
+## Stage 17.3 joint zweihander + shortbow diagnostic — 2026-12-03
+- User explicitly clarified that the zweihander and shortbow must coexist. Do not switch/replace the sword branch with the bow branch. Continue the remaining sword elemental/effect investigation while adding shortbow support.
+- Scope correction: only the weapon sprite layer is relevant. Body, clothes, and head are not targets; those sprites are already positioned by the game and must not consume diagnostic samples.
+- Prepared `WeaponFX_Stage17_3_Joint_Sword_Shortbow_Diagnostic_Patch.zip`, SHA-256 `00c567ea26d9f469f7c795fbfac0d662a40aa769846b9f95b2d48fa34d1d4265`, ZIP CRC PASS.
+- Patch replaces only `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXJointDiagnostic.smali`. It observes AnimationSet keys containing `zweihander` and `shortbow`, with independent 256-record counters. Log prefix distinguishes `FXACTOR weapon=zweihander` and `FXACTOR weapon=shortbow`. The previous body-sheet branch is removed. Projectile observer is unchanged.
+- Keep Stage17.1 `WeaponFXLayerProbe.smali` and `Projectile.smali` hooks. The probe's legacy zweihander-only render gate remains unchanged; it is not replaced by the shortbow filter. Stage17.3 expands diagnostic observation, not runtime renderer behavior.
+- Static Python structural/register-window checks and ZIP CRC passed. No Smali assembler/Apktool available here; no APK build, install, or device test is claimed.
+- Full report: `docs/weaponfx/WEAPONFX_STAGE17_3_JOINT_SWORD_SHORTBOW_2026-12-03.md`.
+
+## Next concrete action
+Install the Stage17.3 helper over the Stage17.1/17.2 diagnostic installation while retaining the existing probe and projectile hooks. Capture male zweihander for the remaining elemental/effect scenarios, then male shortbow ranged animation, covering all eight directions and representative idle/ready/attack/release states. Send the complete log. Do not alter `WeaponFXLayerRenderer` until both weapon streams have been reviewed.
