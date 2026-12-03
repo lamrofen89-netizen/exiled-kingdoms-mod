@@ -223,3 +223,10 @@ Obtain a successful Apktool M assembly of the bounded diagnostic candidate and a
   
 ## Next concrete action
 Extend UV diagnostic dedup key to include destination width/height signs, then capture a negative-width draw and any descending-U sample. Add action/facing state labels if available. Only after both mirror mechanisms are observed should the multi-cell cache and mask mirroring logic be implemented.
+
+
+### Stage 10 diagnostic follow-up candidate
+- Prepared replacement archive `WEAPONFX_Stage10_UV_Diagnostic_DstSign_candidate.zip` (one file: `WeaponFXLayerProbe.smali`), SHA-256 `af09d593a85e8ee73266d33196a966c25821bcf2236e345078756f10739df2de`.
+- Retains the 12-sample cap and UV logging, but extends the deduplication key with destination width/height signs. A positive-to-negative draw size transition will now be logged even if UV endpoints remain identical.
+- Static checks: baseline archive hash matches this Cold Start; one-file ZIP CRC passes; branch labels resolve; local register range is unchanged.
+- Not assembled or device-tested. Apply as a replacement for the previous diagnostic probe file, not as an additional overlay.
