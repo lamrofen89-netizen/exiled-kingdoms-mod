@@ -375,3 +375,17 @@ Install only the Stage17.4 helper replacement over the existing Stage17.1/17.3 d
 - Next: add isolated `ShortbowMaskCache` that handles both live texture dimensions and atlas grids, then `ShortbowFireRenderer` and an exact-key probe branch. Preserve all sword classes and behavior. After that, add a separate projectile-fire helper after verifying sprite identity.
 - Static Python validation only. No Smali assembly, APK build, install, launch, or device test.
 - Full report: `docs/weaponfx/WEAPONFX_STAGE18A_SHORTBOW_MASK_CANDIDATES_2026-12-03.md`.
+
+
+## Stage18B shortbow fire renderer integration candidate — 2026-12-03
+- Reopened the exact accepted baseline (`EK ENB 3.0_src(20261203-153045).zip`, SHA-256 `b25908cd278a13ad922c7a39c8735baaa45f89ae613cb53c0a08e0725b303c00`).
+- Confirmed two existing `Character.smali` call sites invoke `WeaponFXLayerProbe.inspect(Character, Batch, TextureRegion, index, x, y, width, height)` after both weapon draw variants. No Character hook modification is needed.
+- Existing probe matches only the male zweihander asset key and exact GameAssets composite index. Existing mask cache is hard-coded to 9×11/1260×1540.
+- Prepared `WeaponFX_Stage18B_Shortbow_Fire_Renderer_Patch.zip`, SHA-256 `9a2590c4e1a64905f7d0f49124b763e5135e9ef760f995cb43f99afe2fc9a3`. Seven files: modified `WeaponFXLayerProbe.smali`; new `ShortbowFireRenderer.smali`, `ShortbowMaskCache.smali`, independent 9×11 main and 4×5 ranged cache classes; and the two WFXM assets.
+- Probe adds an exact male `mainhand_shortbow` / `composite/male_mainhand_shortbow` asset-index branch, then dispatches to `ShortbowFireRenderer`. Original zweihander branch remains in place.
+- Renderer is an isolated adaptation of the existing mask-bound particle renderer. It reuses `fire_small` animation and existing subtle `WeaponFXGlow`; it deliberately omits the sword's shared `WeaponFXDynamicLight.updateFromMask` call to avoid both renderers competing for the same static PointLight.
+- Main WFXM: 1260×1540, 9×11, 99 cells, 3,578 alpha-derived points, 242,562 bytes. Ranged WFXM: 560×700, 4×5, 20 cells, 1,254 points, 49,012 bytes. Both v1 WFXM headers and frame packing verified.
+- Python static scan: all branch targets resolve; cache counts and byte sizes match; renderer has no reference to sword cache or DynamicLight update; ZIP CRC PASS.
+- This is an integration candidate only. No Smali assembly, Apktool build, install, launch, or device test. Bow fire is not yet confirmed in-game.
+- Projectile rendering is separate. `Projectile.smali` exposes the projectile sprite field and angle and draws via the rotated Batch overload. Next Stage18C: exact arrow-sprite gate and separate angle-aligned flame trail. Never apply the trail to arbitrary projectile types.
+- Full report: `docs/weaponfx/WEAPONFX_STAGE18B_SHORTBOW_FIRE_RENDERER_2026-12-03.md`.
