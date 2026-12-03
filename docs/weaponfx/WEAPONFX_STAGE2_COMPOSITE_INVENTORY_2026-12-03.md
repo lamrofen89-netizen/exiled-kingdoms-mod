@@ -36,7 +36,7 @@
 - Confirmed DamageType enum: Normal, Fire, Cold, Shock, Death, Toxic, Spirit.
 - Weaponstats token frequencies in item data: fire=78, ice=120, shock=102, death=96, toxic=42, spirit=36, poison=24, tesla=12.
 - Tesla is present as a weaponstats family but is not a separate DamageType enum value in the audited enum.
-- Effect families to investigate/design: Fire, Cold/Ice, Shock/electrical, Toxic (poison/corrosion family), Death and Spirit.
+- Item data contains both `poison` and `toxic` weaponstats identifiers. Their exact runtime mapping to DamageType still needs to be traced; do not merge them based on naming alone.
 - Holy appears in item traits/attributes; do not equate it to Spirit without tracing the actual damage path.
 
 ## Project and Library search
@@ -48,6 +48,6 @@
 1. Review experimental core masks against raw alpha and actual in-game weapon frames.
 2. Find an external/mod-added flamberge sprite only if that exact silhouette is required; it is absent from the current item table/composite inventory.
 3. Compare generated masks with the existing zweihander WFXM and verify the runtime binary contract before writing WFXM.
-4. Continue elemental ID-to-weaponstats tracing before designing all visual profiles.
+4. Trace weaponstats identifiers through the actual parser and DamageType assignment before finalizing elemental profiles.
 
 No APK build or device test was performed during this inventory stage.
