@@ -389,3 +389,20 @@ Install only the Stage17.4 helper replacement over the existing Stage17.1/17.3 d
 - This is an integration candidate only. No Smali assembly, Apktool build, install, launch, or device test. Bow fire is not yet confirmed in-game.
 - Projectile rendering is separate. `Projectile.smali` exposes the projectile sprite field and angle and draws via the rotated Batch overload. Next Stage18C: exact arrow-sprite gate and separate angle-aligned flame trail. Never apply the trail to arbitrary projectile types.
 - Full report: `docs/weaponfx/WEAPONFX_STAGE18B_SHORTBOW_FIRE_RENDERER_2026-12-03.md`.
+
+
+## Stage18C-Diag — shortbow mask/runtime diagnostics (2026-12-03)
+
+Prepared logging-only patch: `WeaponFX_Stage18C_Shortbow_Mask_Diagnostics_Patch.zip`.
+
+Baseline: `EK ENB 3.0_src.zip`, SHA-256 `b25908cd278a13ad922c7a39c8735baaa45f89ae613cb53c0a08e0725b303c00`.
+Stage18B source patch SHA-256: `9a259362c4e1a64905f7d0f49124b763e5135e9ef760f995cb43f99afe2fc9a3`.
+Stage18C-Diag patch SHA-256: `57d8e6f5be33dbeda6b9a3dad7b91c6e5a985696750015b5494551dee64a6e44`.
+
+Replaces only `ShortbowFireRenderer.smali` and adds `ShortbowMaskDiagnostics.smali`. Rendering behavior, masks, sword path, and attack-time fire are unchanged.
+
+New `FXBOW_FRAME` records are emitted only when the observed signature changes, with an 80-transition cap. Each record includes frame index, opaque point count (0 means null/empty result in this call path), live texture dimensions, TextureRegion dimensions, and all four UV endpoints. Destination coordinates are intentionally omitted from the deduplication signature so walking does not consume the log budget with per-tick position changes.
+
+Test sequence: idle, walk in four directions, aim/draw, release shot, repeat facing the opposite direction. Inspect transitions around draw/release and verify both texture sizes (1260x1540 and 560x700) where the game uses them.
+
+Static checks: labels resolve, invoke 35c registers stay within v0-v15, ZIP CRC passes. No Smali assembler/Apktool build, APK install, launch, or device test performed. Stage18C-Diag is a diagnostic patch only, not a rendering fix.
