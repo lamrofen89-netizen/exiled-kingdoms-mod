@@ -95,3 +95,18 @@ Do not assume JSON or arbitrary external-file loading is already supported by th
 - Do not claim APK build/device tests unless actually performed.
 - Patch archives contain only changed/new files.
 - Keep the cold-start document updated with accepted decisions, artifact hashes, and the next concrete action.
+
+
+## Stage 2 inventory update — 2026-12-03
+- Added `docs/weaponfx/WEAPONFX_STAGE2_COMPOSITE_INVENTORY_2026-12-03.md`.
+- Inspected uploaded `composite.zip` with Python: SHA-256 `6606bb74b4da4b21bd80ab7a0f8a0d108c1ead31574381bd4004eba45ab5f797`; 406 ZIP entries; CRC PASS; 402 PNGs.
+- Cross-checked Library `items.txt`: 1,179 WEAPON rows and 62 unique weapon sprite IDs. All 62 have male mainhand composite PNGs; 60 have female equivalents. Female composite exceptions: `dualas`, `zweihanderdual`.
+- Mainhand composite layout verified as 9x11 frames of 140x140 (1260x1540); runtime diagnostic UVs independently support 1/9 x 1/11 regions. Ranged sheets include 4x5 frames of 140x140.
+- Python generated six representative 99-frame alpha-mask atlases: straight longsword, zweihander, axe, staff, hammer and dagger. Raw masks preserve source alpha (threshold >=16); experimental core masks apply provisional detached-dark-shadow rejection. No WFXM export yet.
+- Flamberge not found: no literal `flamberge` in item table; `longswordfr` is used by ice weapons and visually has straight geometry. Do not treat it as a wavy blade. No verified wavy-blade asset exists in the current 62 sprite IDs.
+- Confirmed DamageType enum remains: Normal, Fire, Cold, Shock, Death, Toxic, Spirit. Item data weaponstats token counts: fire 78, ice 120, shock 102, death 96, toxic 42, spirit 36, poison 24, tesla 12. Tesla is not a separate DamageType enum value. Holy traits must not be equated to Spirit without tracing damage semantics.
+- Library search found `items.txt` and FX diagnostic logs but no additional WeaponFX design doc or separate mask collection.
+- Local generated review bundle: `WEAPONFX_Stage2_Composite_Inventory.zip` (includes raw/core masks, frame CSVs, contact sheet and report). No APK/device tests performed.
+
+## Next concrete action
+Review the six representative raw/core masks against actual in-game frames, especially the provisional shadow removal. Then compare a generated zweihander mask against the current WFXM and document the runtime binary contract before implementing an exporter. If a flamberge silhouette is required, supply a separate external/mod-added flamberge sprite because it is absent from the current item table/composite inventory.
