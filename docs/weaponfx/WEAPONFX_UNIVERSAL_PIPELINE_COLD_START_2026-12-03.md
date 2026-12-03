@@ -149,3 +149,16 @@ Find a more weapon-local cold candidate and a higher-contrast Death treatment am
 
 ## Next concrete action
 Build per-component/per-segment geometry profiles for sword, axe, staff and hammer. Search verified assets for smaller Cold and brighter Death primitives; then prototype particles distributed along the weapon centerline, clipped to the silhouette, with an independent edge aura. Do not integrate the current color glazes into runtime.
+
+
+## Stage 6 geometric segment profiles — 2026-12-03
+- Added `docs/weaponfx/WEAPONFX_STAGE6_GEOMETRIC_SEGMENT_PROFILES_2026-12-03.md`.
+- Python reused the Stage 2 140×140 core masks and defined provisional grip-to-tip axes plus normalized segment masks for six forms: longsword, zweihander, axe, staff, hammer and dagger.
+- Segment definitions: longsword grip/blade (0.00–0.20 / 0.20–1.00); zweihander grip/blade (0.00–0.16 / 0.16–1.00); axe shaft/head (0.00–0.78 / 0.78–1.00); staff shaft/head (0.00–0.72 / 0.72–1.00); hammer shaft/head (0.00–0.78 / 0.78–1.00); dagger grip/blade (0.00–0.22 / 0.22–1.00).
+- Segment pixels are intersected with the source core mask; no geometry is invented in empty pixels. Profiles include endpoints, axis length, selected frame index and pixel counts.
+- Endpoints are manually oriented using visual geometry and PCA-informed axes. Intervals are provisional. One pose per weapon is not enough to claim animation-stable geometry; dagger's core mask is only 24 pixels.
+- Local bundle: `WEAPONFX_Stage6_Geometric_Segment_Profiles.zip`; SHA-256 `87785f2536ed31bb729fce2b34dd608ce897c0d54ecd328ca45d1715b0370a04`.
+- No Smali/Java changes, APK build or device tests.
+
+## Next concrete action
+Trace composite weapon frame selection and draw transforms through the actual game runtime. Verify whether the renderer exposes a stable sprite transform or weapon draw origin. Validate grip/tip and segment masks over multiple animation frames before defining runtime profile serialization or adding hooks.
