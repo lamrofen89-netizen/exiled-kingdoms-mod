@@ -96,7 +96,6 @@ Do not assume JSON or arbitrary external-file loading is already supported by th
 - Patch archives contain only changed/new files.
 - Keep the cold-start document updated with accepted decisions, artifact hashes, and the next concrete action.
 
-
 ## Stage 2 inventory update — 2026-12-03
 - Added `docs/weaponfx/WEAPONFX_STAGE2_COMPOSITE_INVENTORY_2026-12-03.md`.
 - Inspected uploaded `composite.zip` with Python: SHA-256 `6606bb74b4da4b21bd80ab7a0f8a0d108c1ead31574381bd4004eba45ab5f797`; 406 ZIP entries; CRC PASS; 402 PNGs.
@@ -108,5 +107,16 @@ Do not assume JSON or arbitrary external-file loading is already supported by th
 - Library search found `items.txt` and FX diagnostic logs but no additional WeaponFX design doc or separate mask collection.
 - Local generated review bundle: `WEAPONFX_Stage2_Composite_Inventory.zip` (includes raw/core masks, frame CSVs, contact sheet and report). No APK/device tests performed.
 
+## Stage 3 effects/projectile audit — 2026-12-03
+- Added `docs/weaponfx/WEAPONFX_STAGE3_EFFECTS_PROJECTILE_AUDIT_2026-12-03.md`.
+- Inspected `effects.zip`: SHA-256 `67b681a134abf35a6bb44158bece4617111ce906c700936371b69867a5721df9`; 58 entries; CRC PASS.
+- Found 48 RGBA effect strips, each 1680×140, 12 frames of 140×140: 576 indexed frames total. No `.atlas` files in this archive.
+- Parsed `rules/map_effects.txt`: 65 rows directly associate named sprites with world/map effects and damage-type abbreviations. Confirmed direct links include fire families, toxic gas, death gas, blizzard, beam/beam_blue, Spirit-tagged `fire_medium_purple`, smoke, gate, glowing_ashes, resist and shield.
+- 15 effect strips have no direct sprite-name match in `map_effects.txt`; this does not prove they are unused.
+- Five projectile PNG pages exist (each 1024×128). `projectiles.pack` has 73 region entries. Its fifth page section repeats the name `projectiles.png` and contains only `arrow5`; based on order and the existence of `projectiles4.png`, the intended page is probably `projectiles4.png`. This remains an inference until runtime or original metadata confirms it.
+- `weapons.txt` contains 1,217 rows; `offhand_weapons.txt` 136; projectile IDs include `b_magic`, `arrow1`–`arrow5`, `fire1`, `death1`, `w_magic`, `ice1`, `ion`, `ion_single`, `lightning`, `acid1`, `black_magic`, `g_magic`, `r_magic`, `dagger1`.
+- `proc_type` values (stun, emp, paralysis, slow) are gameplay proc categories, not element IDs. Weapon rules separately store `damage_type`, `secondary type`, and `proc_type`; do not conflate them.
+- Stage 3 local bundle: `WEAPONFX_Stage3_Effects_Projectiles_Audit.zip`. Includes frame index, pack region audit, visual-link CSVs, contact sheets and report. No APK build or device test performed.
+
 ## Next concrete action
-Review the six representative raw/core masks against actual in-game frames, especially the provisional shadow removal. Then compare a generated zweihander mask against the current WFXM and document the runtime binary contract before implementing an exporter. If a flamberge silhouette is required, supply a separate external/mod-added flamberge sprite because it is absent from the current item table/composite inventory.
+Trace weapon damage abbreviations and projectile sprite IDs through the parser/runtime; resolve the fifth projectile-page metadata mismatch; then build per-frame alpha bounds/centroids and test small fire, cold, shock, toxic and Spirit overlays on the six representative weapon masks. Do not infer Death or Spirit mappings from colors or filenames.
