@@ -362,3 +362,16 @@ Install the Stage17.3 helper over the Stage17.1/17.2 diagnostic installation whi
 
 ## Next concrete action
 Install only the Stage17.4 helper replacement over the existing Stage17.1/17.3 diagnostic setup. Repeat a shorter controlled capture only if needed to ensure both weapons are exercised, then send the full log. Analyze coverage by weapon, UV cell, destination sign, and animation/facing state; keep the proven zweihander fire renderer unchanged while deciding how to generalize the same mask-bound pipeline to shortbow.
+
+
+## Stage18A shortbow mask candidates — 2026-12-03
+- Reopened the accepted baseline and exact runtime classes. `WeaponFXLayerProbe.inspect(Character, Batch, TextureRegion, spriteIndex, x, y, width, height)` is called from two `Character.smali` draw paths; the existing probe remains male zweihander-only. `WeaponFXMaskCache` is hard-coded to the 9×11 zweihander mask and asset path. The current sword implementation is left untouched.
+- Confirmed the projectile draw path separately in `Projectile.a(Batch)`: native projectile draw uses its live TextureRegion and `angle`. The arrow effect must be a separate helper and must be gated by the exact projectile sprite identity.
+- Generated `WeaponFX_Stage18A_Shortbow_Mask_Candidates.zip`, SHA-256 `b6dea53c2f40264a6067cc18408421eeff59b9bec63e309fe6999aaa9d105365`.
+- Main shortbow atlas: 1260×1540, 9×11, 99 frames; mask `male_mainhand_shortbow.wfxm`, 69 non-empty frames, 3,578 points, SHA-256 `9b7c5f4aa955eca0d2ce0571553c19ddaad6a4c31992baea271b9953a205fd3d`.
+- Ranged shortbow atlas: 560×700, 4×5, 20 frames; mask `male_mainhand_shortbow_ranged.wfxm`, 20 non-empty frames, 1,254 points, SHA-256 `b854a8b5aec3e6150078cdc2067c761f23b808f1d7903b81c5b37f2f55c7fda5`.
+- Both use 140×140 cells and alpha threshold >=32. WFXM byte layout matches the existing 12-byte v1 header and 2,450-byte frames. ZIP CRC PASS.
+- These are raw alpha-derived candidate masks, not tuned emission masks. The current sword mask is curated/sparse; do not assume the same particle density. Stage18A is asset preparation only; it is not wired into runtime and does not make the bow burn.
+- Next: add isolated `ShortbowMaskCache` that handles both live texture dimensions and atlas grids, then `ShortbowFireRenderer` and an exact-key probe branch. Preserve all sword classes and behavior. After that, add a separate projectile-fire helper after verifying sprite identity.
+- Static Python validation only. No Smali assembly, APK build, install, launch, or device test.
+- Full report: `docs/weaponfx/WEAPONFX_STAGE18A_SHORTBOW_MASK_CANDIDATES_2026-12-03.md`.
