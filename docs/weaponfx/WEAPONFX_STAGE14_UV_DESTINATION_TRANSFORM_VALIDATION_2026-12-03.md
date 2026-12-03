@@ -32,3 +32,7 @@ If the original signed destination rectangle is retained, do not normalize it an
 
 ## Next concrete action
 Implement a small helper-level transform prototype that accepts `(localX, localY, flipU, flipV, dstX, dstY, dstWidth, dstHeight)` and returns a point using the source signed-rectangle convention. Then add focused unit tests for pixel-center handling and compare helper output against a live descending-U sample before introducing a narrow runtime hook.
+
+
+## Stage 15 follow-up: deterministic descending-U capture targets
+Reopened Stage 8's `animationset_b_path_frame_map.csv`. Its private `AnimationSet.b()` path constructs horizontal flips using a negative source width. Nine mapped flipped frame slots exist across five `SpriteFacing` values: U frame 4; RU frames 3 and 7; R frames 2 and 6; RD frames 1 and 5; D frames 0 and 4. These are source-map indices, not direction labels observed in the live diagnostic. A separate capture plan is recorded in `WEAPONFX_STAGE15_DESCENDING_U_CAPTURE_PLAN_2026-12-03.md`.
