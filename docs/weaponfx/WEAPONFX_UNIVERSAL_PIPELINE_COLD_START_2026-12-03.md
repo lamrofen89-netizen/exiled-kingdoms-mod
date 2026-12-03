@@ -230,3 +230,16 @@ Extend UV diagnostic dedup key to include destination width/height signs, then c
 - Retains the 12-sample cap and UV logging, but extends the deduplication key with destination width/height signs. A positive-to-negative draw size transition will now be logged even if UV endpoints remain identical.
 - Static checks: baseline archive hash matches this Cold Start; one-file ZIP CRC passes; branch labels resolve; local register range is unchanged.
 - Not assembled or device-tested. Apply as a replacement for the previous diagnostic probe file, not as an additional overlay.
+
+
+## Stage 11 per-cell raw alpha mask atlases — 2026-12-03
+- Added `docs/weaponfx/WEAPONFX_STAGE11_PER_CELL_ALPHA_MASK_ATLASES_2026-12-03.md`.
+- Reopened verified `composite.zip` (SHA-256 `6606bb74b4da4b21bd80ab7a0f8a0d108c1ead31574381bd4004eba45ab5f797`).
+- Python/Pillow extracted six male mainhand composite alpha atlases: longsword, zweihander, axe, staff, hammer and dagger.
+- Each mask atlas is 1260×1540, preserving the source alpha exactly across 99 cells (9×11, 140×140); CSV has 594 cell records. No thresholding or shadow-removal heuristic is applied.
+- Lookup key is (asset ID, row, column). Runtime UV orientation and destination rectangle signs remain independent transform properties; do not duplicate masks for mirror variants.
+- Local bundle: `WEAPONFX_Stage11_PerCell_Alpha_Mask_Atlases.zip`, SHA-256 `d55d32073e9de0a0dfcd138f47f27560c68d61581f34300195cd6b2014ebbdfc`; ZIP CRC PASS.
+- PNG/CSV/JSON research artifacts only; not WFXM or runtime-loadable data. No Smali/Java changes, APK build or device tests.
+
+## Next concrete action
+Capture a negative destination-width FXUV sample with Stage 10 candidate. Build an offline Python validator to decode UV row/column and both mirror states, extract the corresponding mask cell, and compare it pixel-for-pixel against the source atlas cell. Only then specify the runtime cache/serialization.
