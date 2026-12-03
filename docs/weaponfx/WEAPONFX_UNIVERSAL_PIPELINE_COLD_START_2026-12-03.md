@@ -175,3 +175,9 @@ Trace composite weapon frame selection and draw transforms through the actual ga
 
 ## Next concrete action
 Inspect `GameAssets.b(String)`, atlas/TextureRegion creation and existing `FXGEOM` diagnostics. Prove UV-to-frame mapping and flip behavior, then extend the mask format to store per-frame masks and segment profiles. Keep runtime changes out until this contract is verified.
+
+
+### Stage 7 addendum — flip behavior verified
+- `AnimationSet` passes a signed source width to the TextureRegion constructor when `frameInfo.flipped=true`.
+- Bundled LibGDX `TextureRegion.setRegion(IIII)` stores absolute region dimensions but preserves signed U endpoint ordering. Thus horizontal mirroring is represented in UV orientation (`u2 < u`), not destination rectangle width.
+- The runtime renderer already supplies the exact TextureRegion; mask mapping must use its U/V endpoints, including reversed U. Exact directional source-cell selection and vertical origin convention still need tracing.
