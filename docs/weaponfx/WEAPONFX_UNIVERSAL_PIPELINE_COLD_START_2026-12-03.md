@@ -286,3 +286,14 @@ Design the emission-mask generator separately from raw alpha extraction: start w
 
 ## Next concrete action
 Implement a helper-level transform prototype and unit tests for pixel-center handling. Capture a live descending-U sample, then compare helper output with the actual renderer before adding any narrow runtime hook.
+
+
+## Stage 15 descending-U capture plan — 2026-12-03
+- Reopened Stage 8's verified `animationset_b_path_frame_map.csv`. The private `AnimationSet.b()` path creates horizontal flips using negative source width. Nine `flip_x=true` slots are mapped across five `SpriteFacing` values: U frame 4; RU frames 3/7; R frames 2/6; RD frames 1/5; D frames 0/4.
+- These are source-map frame indices, not facing labels observed in the live log. They provide deterministic capture targets if the tested male zweihander follows this path.
+- Added `docs/weaponfx/WEAPONFX_STAGE15_DESCENDING_U_CAPTURE_PLAN_2026-12-03.md` with a device capture procedure and acceptance criteria.
+- Local bundle: `WEAPONFX_Stage15_Descending_U_Capture_Plan.zip`, SHA-256 `f4a8fe5a5c1c421a285b47433fc91d6096de90470074a7ec137b0db63e026903`.
+- No Smali changes, APK build, or device tests.
+
+## Next concrete action
+Run the Stage 15 capture on device using the already-tested Stage 10 diagnostic candidate. Obtain at least one FXUV record with descending U, preserving destination width sign separately. Then compare actual live particle placement against the validated transform before preparing a minimal runtime helper/hook.
