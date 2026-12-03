@@ -17,8 +17,8 @@ The accepted Stage 1 patch contains the renderer, glow helper and `assets/weapon
 
 ## Stage 2 experiment: dual halo
 
-Artifact: `WeaponFX_GlowStage2_DualHalo_v1.zip`  
-SHA-256: `c11d1c9f0438bc56fd734d16467d9d2383f2b74593f5f5ebbf2a1e91c4235356`
+Artifact: `WeaponFX_GlowStage2_DualHalo_v1_1_Clean.zip`  
+SHA-256: `607e517c8e2928791d35e03fa5454863ef8fa9a6982d98a3457ea460d0ea7cc9`
 
 Stage 2 retains the accepted Stage 1 core and adds a broader, weaker radial halo at the same particle coordinates:
 - Outer halo: 22x22, alpha 0.008
@@ -33,7 +33,7 @@ Stable user-restored source archive used for the surrounding WeaponFX investigat
 - `EK ENB 3.0_src.zip`
 - SHA-256: `2ce4c4ee68a1d0c11ff8034c98fd3a9a3bf6b62e14715499ed3aa0ba0de2a01b`
 
-The Stage 2 ZIP was statically inspected with Python:
+The clean Stage 2 ZIP contains only the two changed Smali files, the shared PNG asset and the Stage 2 README. The obsolete Stage 1 v1.1 README was excluded. The Stage 2 ZIP was statically inspected with Python:
 - ZIP contents limited to the two Smali files, shared PNG asset and README files
 - No ordinary invoke argument list exceeding five register words was found in either Smali file
 - No Apktool assembly, APK build, install or runtime test was performed
