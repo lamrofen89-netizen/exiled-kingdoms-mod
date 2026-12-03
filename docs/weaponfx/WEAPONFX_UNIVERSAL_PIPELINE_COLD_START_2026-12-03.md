@@ -258,3 +258,18 @@ Capture a negative destination-width FXUV sample with Stage 10 candidate. Build 
 
 ## Next concrete action
 Implement a small Java/Python-independent runtime data contract for mask lookup only after checking how the existing WeaponFX renderer samples mask pixels. Prefer loading one 1260×1540 alpha atlas per weapon or a packed equivalent, then selecting a 140×140 cell by UV-derived row/column. Keep destination sign handling in the draw transform, not duplicated in mask data. Before writing Smali, inspect the current renderer and mask cache in the accepted source archive and confirm texture/mesh lifecycle and GL upload constraints.
+
+
+## Stage 13 WFXM semantics and runtime mirror audit — 2026-12-03
+- Added `docs/weaponfx/WEAPONFX_STAGE13_MASK_SEMANTICS_MIRROR_AUDIT_2026-12-03.md`.
+- Audited current `WeaponFXMaskCache`, `WeaponFXLayerRenderer`, `WeaponFXDynamicLight`, and `WeaponFXLayerProbe` in the accepted Smali archive.
+- Compared authoritative WFXM (`weaponfx/male_mainhand_zweihander.wfxm`, SHA-256 `abecf39ba89574baca83c50748ab9c2ebbb9b398f7095a763cf501d8e1555ff9`) to Stage 11 raw source alpha. WFXM has 5,979 selected points; source alpha has 9,730 nonzero pixels; every WFXM point lies inside source alpha, selecting 61.45% of it. WFXM is a curated sparse particle/emission mask, not a full silhouette. Do not generate future WFXM by copying all raw alpha pixels.
+- Runtime WFXM contract: 12-byte v1 header, 9×11 frames, 140×140 pixels, 2,450 bytes/frame, MSB-first; total 242,562 bytes. Loader path is hard-coded to `weaponfx/male_mainhand_zweihander.wfxm`.
+- Current frameIndex derives row/column from min(U,U2), min(V,V2) but discards UV endpoint order. Renderer maps local mask X using signed destination width, so the Stage 12 negative-destination-width sample is compatible when U ascends. A descending-U region with positive destination width would not mirror particle X correctly; DynamicLight centroid mapping has the same missing UV-flip input.
+- Stage 7 source audit confirmed AnimationSet can create a horizontally flipped region by negative source width. Stage 12 did not capture descending U/V, so this runtime path remains untested on device.
+- Generalized architecture must keep raw alpha, curated emission mask, and runtime UV/destination transform as separate layers. Asset identity and texture dimensions must be part of profile validation.
+- Stage 13 bundle: `WEAPONFX_Stage13_Mask_Semantics_Mirror_Audit.zip`, SHA-256 `c9aaca758f6ff20483ce0a01fbfaed8c47f28a391a372bdaa40d8ff9c3c1a610`; CRC PASS.
+- No Smali/Java changes, APK build, or device tests.
+
+## Next concrete action
+Design the emission-mask generator separately from raw alpha extraction: start with Stage 6 segment profiles, define per-segment selection rules (blade/shaft/head/grip), and compare generated candidate masks to the existing curated zweihander WFXM. Before runtime changes, implement UV flip-aware point mapping in a helper-level prototype and validate all four combinations of UV flip and signed destination width mathematically/offline.
