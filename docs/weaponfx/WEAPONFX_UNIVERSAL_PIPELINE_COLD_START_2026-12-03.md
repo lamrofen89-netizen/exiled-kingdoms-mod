@@ -209,3 +209,17 @@ Use a temporary low-volume diagnostic in the existing WeaponFX probe to record a
 
 ## Next concrete action
 Obtain a successful Apktool M assembly of the bounded diagnostic candidate and a short runtime log. Use Python to reconstruct each live source cell/flip from UVs and compare to the 9×11 composite atlas. Only after that data matches should the multi-cell mask cache be implemented.
+
+
+## Stage 10 live UV reconstruction — 2026-12-03
+- Added `docs/weaponfx/WEAPONFX_STAGE10_LIVE_UV_RECONSTRUCTION_2026-12-03.md`.
+- Parsed user-provided `WeaponEnchantmentFX_log.txt` with Python: 40 lines, 12 FXUV samples.
+- All 12 samples: spriteIndex 2, texture 1260×1540, region 140×140. Reconstructed source cells are grid-aligned: sample 1 = row 3/column 0; samples 2–9 = row 4/columns 1–8; samples 10–12 repeat row 4/columns 1–3. Each decoded source rectangle is exactly 140×140.
+- No UV flip appears in the 12 FXUV samples; their U/V endpoints ascend and destination rectangles are positive.
+- Critical additional evidence in earlier FXGEOM lines: a draw has destination width -140 while U endpoints still ascend. Therefore mirror state cannot be inferred only from UV order. Runtime mapping must preserve both UV orientation and destination rectangle signs. A negative-width sample was not captured by the FXUV logger itself yet.
+- Log also reports 108 animated mask-bound particles drawn. It does not label samples as idle/walk/attack, and does not prove full direction/row coverage.
+- Python artifact: `weaponfx_stage9_uv_reconstruction.csv` with decoded sample-to-cell mapping.
+- No new Smali changes or APK build by assistant. User's candidate is confirmed to have produced live UV samples.
+  
+## Next concrete action
+Extend UV diagnostic dedup key to include destination width/height signs, then capture a negative-width draw and any descending-U sample. Add action/facing state labels if available. Only after both mirror mechanisms are observed should the multi-cell cache and mask mirroring logic be implemented.
