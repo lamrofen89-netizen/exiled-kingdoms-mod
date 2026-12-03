@@ -135,3 +135,17 @@ Damage abbreviations and proc parsing are now verified. Next, trace the projecti
 
 ## Next concrete action
 Find a more weapon-local cold candidate and a higher-contrast Death treatment among verified game textures; keep Fire, Shock and Spirit as leading candidates. Then compare PCA aura placement against alpha-modulated particles constrained by the raw weapon masks. Do not start runtime integration until visual candidates are reviewed.
+
+
+## Stage 5 mask-constrained overlays — 2026-12-03
+- Added `docs/weaponfx/WEAPONFX_STAGE5_MASK_CONSTRAINED_OVERLAYS_2026-12-03.md`.
+- Python extracted six representative weapon frames (longsword, zweihander, axe, staff, hammer, dagger), selecting max alpha occupancy. A provisional filter removes detached near-black pixels (mean RGB <=8) from the mask; do not treat this heuristic as production-ready.
+- Tested separate layers: element-color core glaze modulated by source effect alpha and a soft external ring derived from dilated/blurred weapon silhouette.
+- Candidate strips retained: Fire `fire_medium`, Cold `blizzard`, Shock `1shock`, Toxic `gas_weak`, Death `gas_death`, Spirit `fire_medium_purple`.
+- Finding: core/edge separation better follows weapon geometry than PCA-sized clouds. Fire, Shock and Spirit remain the clearest. Toxic should be sparse. Cold remains unsuitable as a direct source (blizzard is area-scale). Death's grey-violet override is a design experiment, not an existing game particle.
+- Staff and axe need component/segment anchors; one bounding box is insufficient. Pose selection remains max alpha occupancy, not a verified idle/equip state.
+- Local review bundle: `WEAPONFX_Stage5_MaskConstrained_Overlays.zip`, SHA-256 `06e66ace69fd56cc5a26dea13747887eadbdb2ce55cb8b441a4e9db0678cf9ca`.
+- No Smali/APK changes, build or device tests.
+
+## Next concrete action
+Build per-component/per-segment geometry profiles for sword, axe, staff and hammer. Search verified assets for smaller Cold and brighter Death primitives; then prototype particles distributed along the weapon centerline, clipped to the silhouette, with an independent edge aura. Do not integrate the current color glazes into runtime.
