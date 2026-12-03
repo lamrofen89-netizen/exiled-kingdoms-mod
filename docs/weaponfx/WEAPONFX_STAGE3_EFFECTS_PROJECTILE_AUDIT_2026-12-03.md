@@ -36,20 +36,37 @@ This does not prove they are unused; they may be referenced by status/equipment 
 - Smali `Assets.smali` explicitly loads `data/sprites/projectiles/projectiles.pack` as a LibGDX `TextureAtlas` and stores it in the runtime `projectiles` field.
 - Pack declares RGBA8888, Nearest/Nearest, repeat none. Coordinates use the LibGDX bottom-left convention; Pillow crops require Y conversion.
 
-## 3. Weapon rules linkage
+## 3. Runtime-confirmed damage and proc parsing
+The Smali source confirms the abbreviations used by both `WeaponStats` and `MapEffectData`:
+
+| Rules token | Runtime DamageType |
+|---|---|
+| `f` | Fire |
+| `s` | Shock |
+| `c` | Cold |
+| `d` | Death |
+| `t` | Toxic |
+| `sp` or `p` | Spirit |
+| empty/other | Normal |
+
+The enum order is Normal, Fire, Cold, Shock, Death, Toxic, Spirit. The damage display/icon method maps these to UI regions `fire`, `cold`, `shock`, `death`, `poison`, `holy` respectively. These UI icons do not prove that the same region is the correct weapon-mounted animation.
+
+`WeaponStats` parses primary and secondary damage through `Damage.a(String)` separately. It parses `proc_type` through a different method into `DamageEffect$EffectType`: `stun` → STUN, `slow` → SLOW, `emp` → EMP, and any string containing `paralysis` → PARALYZE. The enum also contains CRUSADER, but this parser method does not assign it. Keep proc effects separate from elemental damage profiles.
+
+## 4. Weapon rules linkage
 - `weapons.txt`: 1,217 rows; `offhand_weapons.txt`: 136 rows; `map_effects.txt`: 65 rows.
 - Projectile sprite IDs include `b_magic`, `arrow1`–`arrow5`, `fire1`, `death1`, `w_magic`, `ice1`, `ion`, `ion_single`, `lightning`, `acid1`, `black_magic`, `g_magic`, `r_magic`, `dagger1`.
 - `proc_type` values include `stun`, `emp`, `paralysis`, `slow`. These are proc categories, not element identifiers.
 - Weapon rules separately store `damage_type`, `secondary type`, and `proc_type`; do not conflate them.
 - Abbreviations seen in weapon rules: `f`, `s`, `c`, `d`, `t`, `p`. Verify their mapping through the actual parser before assigning all six names.
 
-## 4. WeaponFX implications
+## 5. WeaponFX implications
 - Candidate small/local overlays for controlled tests: `fire_small`, `fire_small_2`, `fire_medium`, `fire_medium_blue`, `fire_medium_purple`, `glowing_ashes`, `shock`, `1shock`, `2shock`.
 - Large-area effects (`blizzard`, `gas_*`, `gas_death`, `gate`, `smoke`, `effect*`) should not automatically be transplanted onto a weapon; their scale and anchor may be world-space.
 - Projectile sprites are projectile visuals, not blade overlays. Treat them as a separate rendering class.
 - Keep source alpha as the authoritative silhouette. Shadow-filtered/core masks remain experimental pending visual review.
 
-## 5. Next steps
+## 6. Next steps
 1. Trace weapon damage abbreviations and projectile sprite IDs through the parser/runtime.
 2. Determine whether `projectiles4.png` is intentionally unused, legacy, or loaded through an unobserved code path. Do not edit the atlas descriptor based only on the repeated page name.
 3. Build per-frame alpha bounds/centroids for candidate effects and test one fire, cold, shock, toxic and Spirit overlay on representative weapon masks.
