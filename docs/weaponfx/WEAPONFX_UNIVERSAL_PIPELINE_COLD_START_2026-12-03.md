@@ -325,3 +325,15 @@ Prepare a separate bounded diagnostic for `male_mainhand_longbow_ranged` (560×7
  
 ## Next concrete action
 Build with Apktool M, then run one male zweihander direction/attack sweep and one male longbow ranged attack sweep. Confirm `FXACTOR` shows 560x700 / 4x5 for the bow and ranged body, and `FXPROJECTILE` shows the arrow sprite moving. Send the full `WeaponEnchantmentFX_log.txt`; inspect any `flipUV=1` or negative `dstSign` records to close the Stage 10 mirror gap.
+
+
+## Stage 17.2 shortbow-specific ranged diagnostic — 2026-12-03
+- User clarified the ranged test weapon is a shortbow, not a longbow.
+- Stage 16 verified `male_mainhand_shortbow_ranged.png` and `male_naked_ranged.png` as separate 560x700 RGBA sheets, each 4x5 cells of 140x140.
+- Prepared `WeaponFX_Stage17_2_Shortbow_Diagnostic_Patch.zip`, SHA-256 `3d3e169afe86eb9213f43d12e29a9190401008f5a75d1435ee0a7a1be6629234`, ZIP CRC PASS.
+- Patch replaces only `WeaponFXJointDiagnostic.smali`. Keep Stage17.1 `WeaponFXLayerProbe.smali` and `Projectile.smali` hooks. Actor filter targets AnimationSet keys containing `shortbow`; the separate `naked` body is accepted only when the live texture is exactly 560x700. Actor cap is 256. Projectile observer remains unchanged.
+- Static register-window check passed (`.locals 8`, scratch v0-v7, parameters p0..p7). No Smali assembler/Apktool was available here; no APK build or device test is claimed.
+- Full report: `docs/weaponfx/WEAPONFX_STAGE17_2_SHORTBOW_DIAGNOSTIC_2026-12-03.md`.
+
+## Next concrete action
+Apply Stage17.2 over the working Stage17.1 installation by replacing only `WeaponFXJointDiagnostic.smali`. Build with Apktool M, equip the shortbow on the male player, capture idle/ready and attacks in all eight directions through release, then send the full `WeaponEnchantmentFX_log.txt`. Confirm both shortbow overlay and body produce 560x700 actor records before changing the runtime renderer.
