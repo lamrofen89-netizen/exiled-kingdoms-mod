@@ -162,3 +162,16 @@ Build per-component/per-segment geometry profiles for sword, axe, staff and hamm
 
 ## Next concrete action
 Trace composite weapon frame selection and draw transforms through the actual game runtime. Verify whether the renderer exposes a stable sprite transform or weapon draw origin. Validate grip/tip and segment masks over multiple animation frames before defining runtime profile serialization or adding hooks.
+
+
+## Stage 7 runtime draw contract audit — 2026-12-03
+- Added `docs/weaponfx/WEAPONFX_STAGE7_RUNTIME_DRAW_CONTRACT_2026-12-03.md`.
+- Static source trace confirms Player builds `Character.spriteIndex` from the equipment sprite key `composite/{gender}_mainhand_{spriteId}` via `GameAssets.b(String)`.
+- `Character.a(Batch)` iterates the GameAssets TextureRegion collection, computes the actual draw rectangle, calls `Batch.draw(region,x,y,w,h)`, then invokes the existing `WeaponFXLayerProbe.inspect(..., spriteIndex, x,y,w,h)` hook.
+- The current probe gates on Player/male/`mainhand_zweihander`, verifies the sprite index against the resolved composite asset, and passes the actual per-frame TextureRegion plus exact draw rectangle to the renderer.
+- This is a much stronger anchor than character-center estimates: the existing post-draw hook already receives placement, scale and current atlas UV-bearing TextureRegion. A universal solution should generalize this helper, not add a hook per weapon.
+- Remaining unknowns: exact UV-to-9×11-frame mapping, flip/mirroring behavior, coordinate orientation/origin, GameAssets index contract, and multi-frame mask-cache format. Current mask cache remains hard-coded to male zweihander.
+- Static source audit only; no Smali/DEX/APK changes or device tests.
+
+## Next concrete action
+Inspect `GameAssets.b(String)`, atlas/TextureRegion creation and existing `FXGEOM` diagnostics. Prove UV-to-frame mapping and flip behavior, then extend the mask format to store per-frame masks and segment profiles. Keep runtime changes out until this contract is verified.
