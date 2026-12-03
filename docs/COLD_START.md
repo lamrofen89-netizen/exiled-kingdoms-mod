@@ -1135,3 +1135,14 @@ Candidate v4 prepared:
 - Source snapshot restoration to `v0` after Core remains intact.
 
 Static checks: ZIP CRC PASS; exactly 3 entries/no duplicates; `.locals 11`; no `logText` call uses `v8`; eight `logText` calls use `v6`; Core still in DEX2. This candidate has **not** been assembled, built, installed, or runtime-tested. v3 is superseded; use v4 for the next test.
+
+## WeaponFX dynamic-light removal fix — accepted runtime checkpoint (2026-12-03)
+
+- **Accepted:** user confirmed the dynamic-light unequip/removal fix works (“Все отлично. Фиксируем.”); follow-up source archive and gameplay video supplied.
+- Current supplied source: `EK ENB 3.0_src.zip`, SHA-256 `b25908cd278a13ad922c7a39c8735baaa45f89ae613cb53c0a08e0725b303c00` (5,046 ZIP entries). This supersedes older source hashes for future WeaponFX work.
+- Root cause: `Lc/b;->dispose()V` only disposed meshes and left the Light linked in RayHandler's active/inactive collection. RayHandler could render a disposed PointLight after unequip, consistent with the native crash.
+- **Accepted correction:** `WeaponFXDynamicLight.clearPointLight()` must call `invoke-virtual {v0}, Lc/b;->b()V`. This is the box2dlights removal path: unlink first, then dispose. Do not replace it with direct `dispose()`.
+- Lifecycle order in current source: `e/a/a/a.f()V` calls `WeaponFXDynamicLight.reset()` before RayHandler disposal; `a(F)V` calls `tick()`; `c()V` registers the newly created RayHandler.
+- Visual checkpoint: spiral particles retained; Stage 1 glow accepted at alpha 0.04 and 12×12; Stage 2 broad dual halo discarded. Dynamic light is a real PointLight, distinct from the decorative glow sprite.
+- Runtime status is user-confirmed; assistant did not independently build or test an APK. The Logcat capture diagnostic v1 produced zero-byte files on the user's Android 16 device and is not accepted. Use host-side ADB capture for future native-crash diagnostics.
+- Detailed record: [WeaponFX Dynamic Light removal fix — accepted checkpoint](audits/WEAPONFX_DYNAMIC_LIGHT_REMOVE_FIX_ACCEPTED_2026-12-03.md).
