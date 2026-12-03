@@ -297,3 +297,16 @@ Implement a helper-level transform prototype and unit tests for pixel-center han
 
 ## Next concrete action
 Run the Stage 15 capture on device using the already-tested Stage 10 diagnostic candidate. Obtain at least one FXUV record with descending U, preserving destination width sign separately. Then compare actual live particle placement against the validated transform before preparing a minimal runtime helper/hook.
+
+
+## Stage 16 ranged longbow animation audit — 2026-12-03
+- Analyzed the latest user log (SHA-256 `dc7a5ec003b8a2d77fac5fb5b2dc6ecd801dad71e21bd42f9ba25222624e840f`): 24 FXUV records, all still `spriteIndex=2`, texture 1260×1540, region 140×140; all U/V endpoints ascend. Negative destination width occurs, but no descending UV. The diagnostic remains limited to the male zweihander gate and has no facing/action labels.
+- Reopened verified `composite.zip` (SHA-256 `6606bb74b4da4b21bd80ab7a0f8a0d108c1ead31574381bd4004eba45ab5f797`). Verified `male_naked_ranged.png` and `male_mainhand_longbow_ranged.png` are separate 560×700 RGBA sheets, each 4×5 cells of 140×140, all 20 cells non-empty. This is the ranged actor/body plus bow overlay test pair.
+- `male_mainhand_longbow.png` is a distinct 1260×1540 9×11/99-cell sheet; do not mix it with the dedicated ranged 4×5 sheet. Shortbow, greatbow and crossbow ranged overlays also use 560×700 4×5 layouts.
+- Projectile is separate: Stage 3 traced `Projectile` sprite resolution through `WeaponStats.sprite` and `projectiles.findRegion(name)`. Bow overlay follows the actor's ranged animation; arrow travels as a separate projectile.
+- Existing `Character.a(Batch)` has two probe call sites (normal destination and negative-width draw), but current probe output does not identify the ranged bow overlay. Next diagnostic must resolve its asset identity and dimensions, decode 4×5 cells, record state/facing, and trace projectile draw separately.
+- Added `docs/weaponfx/WEAPONFX_STAGE16_RANGED_LONGBOW_AUDIT_2026-12-03.md` and local bundle `WEAPONFX_Stage16_Ranged_Longbow_Audit.zip`, SHA-256 `da666a3ce0f92cecc28860b1bd9b30d11a0259d8f3b4b5661aa663257ae545da`, ZIP CRC PASS.
+- Static/Python asset audit only. No Smali/Java changes, APK build, or device test.
+
+## Next concrete action
+Prepare a separate bounded diagnostic for `male_mainhand_longbow_ranged` (560×700, 4×5) plus actor body and projectile tracing. Do not reuse the melee 9×11 frame decoder or ask for another zweihander directional run.
