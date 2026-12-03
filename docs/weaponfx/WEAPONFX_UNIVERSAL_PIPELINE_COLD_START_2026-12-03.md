@@ -195,3 +195,17 @@ Inspect `GameAssets.b(String)`, atlas/TextureRegion creation and existing `FXGEO
 
 ## Next concrete action
 Use a temporary low-volume diagnostic in the existing WeaponFX probe to record asset ID, texture dimensions, U/V/U2/V2, recovered pixel rectangle, flip flags and destination rectangle for a few idle/walk/attack frames. Compare to the offline grid, then implement multi-cell mask lookup. Keep logging gated and avoid per-frame log flooding.
+
+
+## Stage 9 bounded UV diagnostic candidate — 2026-12-03
+- Added `docs/weaponfx/WEAPONFX_STAGE9_BOUNDED_UV_DIAGNOSTIC_2026-12-03.md`.
+- Python modified only `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXLayerProbe.smali` in candidate archive `WEAPONFX_Stage8_UV_Diagnostic_Patch_candidate.zip`.
+- Existing male-player/zweihander gate remains unchanged. Existing one-time `FXGEOM` line remains. New `FXUV` diagnostics log only when the live U/V/U2/V2 tuple changes, with a hard cap of 12 samples per process.
+- Each sample includes spriteIndex, texture dimensions, region dimensions, UV endpoints and destination rectangle. No new class/hook and no rendering/gameplay behavior changes.
+- SHA-256: `58a092bf8bac1ddcba5e7b150fdc310bd8fd0f5736229fde44cebf058acb3c55`.
+- Static checks: getter descriptors verified against baseline; branch labels checked; ZIP CRC passed.
+- IMPORTANT: no Smali assembler/Apktool available in this environment. This candidate has NOT been assembled, built, installed or device-tested. Treat as unverified diagnostic candidate only.
+- Test procedure: apply to accepted baseline, build with Apktool M; if build succeeds, capture male zweihander idle/walk/attack until 12 unique samples; send `WeaponEnchantmentFX_log.txt`. If assembly fails, send exact error and line; do not install.
+
+## Next concrete action
+Obtain a successful Apktool M assembly of the bounded diagnostic candidate and a short runtime log. Use Python to reconstruct each live source cell/flip from UVs and compare to the 9×11 composite atlas. Only after that data matches should the multi-cell mask cache be implemented.
