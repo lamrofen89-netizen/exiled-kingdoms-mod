@@ -350,3 +350,15 @@ Apply Stage17.2 over the working Stage17.1 installation by replacing only `Weapo
 
 ## Next concrete action
 Install the Stage17.3 helper over the Stage17.1/17.2 diagnostic installation while retaining the existing probe and projectile hooks. Capture male zweihander for the remaining elemental/effect scenarios, then male shortbow ranged animation, covering all eight directions and representative idle/ready/attack/release states. Send the complete log. Do not alter `WeaponFXLayerRenderer` until both weapon streams have been reviewed.
+
+
+## Stage 17.4 joint capture budget increased — 2026-12-03
+- User confirmed the directional sweep was already performed; the prior 256-record per-weapon cap truncated the capture. Do not ask for another full directional sweep solely to compensate for the old cap.
+- Accepted baseline remains `EK ENB 3.0_src(20261203-153045).zip`, SHA-256 `b25908cd278a13ad922c7a39c8735baaa45f89ae613cb53c0a08e0725b303c00`.
+- Prepared `WeaponFX_Stage17_4_Joint_Capture_800_Per_Weapon.zip`, SHA-256 `5d1590fe3476958a3bd977ed9bfa2b816892cb1832156f91a4f00e7eb3b05511`. Replaces only `WeaponFXJointDiagnostic.smali`.
+- Independent caps are now 800 records for zweihander and 800 for shortbow (`0x320` each). The projectile observer remains unchanged at 48 records. Body/clothes/head remain excluded.
+- Explicitly preserve the working zweihander fire-effect foundation: no changes to `WeaponFXLayerProbe`, `WeaponFXLayerRenderer`, `WeaponFXMaskCache`, `WeaponFXDynamicLight`, `WeaponFXGlow`, `WeaponEnchantmentFXSmaliRuntime`, Character hooks, or projectile hooks. The legacy zweihander render gate remains as-is; shortbow is diagnostic-only at this stage.
+- Python diff confirms exactly two limit changes (256 -> 800); helper retains `.locals 8`; ZIP CRC PASS. No Smali assembly, Apktool build, APK launch, install, or device test performed here.
+
+## Next concrete action
+Install only the Stage17.4 helper replacement over the existing Stage17.1/17.3 diagnostic setup. Repeat a shorter controlled capture only if needed to ensure both weapons are exercised, then send the full log. Analyze coverage by weapon, UV cell, destination sign, and animation/facing state; keep the proven zweihander fire renderer unchanged while deciding how to generalize the same mask-bound pipeline to shortbow.
