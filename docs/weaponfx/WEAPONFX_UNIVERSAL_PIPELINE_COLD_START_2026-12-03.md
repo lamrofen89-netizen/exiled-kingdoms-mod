@@ -1,0 +1,97 @@
+# WeaponFX Universal Pipeline — sprite-derived masks and elemental effects
+
+## Goal
+Replace the current one-off, manually authored weapon-mask workflow with a repeatable Python pipeline that derives weapon geometry and visual metadata from the game's actual sprite assets. Extend the effect system to cover the remaining elemental damage/enchantment types after auditing the exact current source and assets.
+
+## Accepted starting point
+- Current accepted WeaponFX source archive: `EK ENB 3.0_src.zip`
+- SHA-256: `b25908cd278a13ad922c7a39c8735baaa45f89ae613cb53c0a08e0725b303c00`
+- 5,046 ZIP entries; source archive CRC was verified.
+- Runtime-confirmed dynamic-light removal fix: `WeaponFXDynamicLight.clearPointLight()` must call `Lc/b;->b()V` (unlink from RayHandler, then dispose), not direct `dispose()`.
+- Current accepted visual baseline: spiral particles; Stage 1 glow alpha 0.04, 12x12; Stage 2 broad dual halo rejected; PointLight 8 rays, nominal radius 80 with breathing.
+- Current implementation is deliberately narrow: male player, `mainhand_zweihander`; current WFXM is a single manually prepared mask. Do not describe it as universal.
+- Release bundle: `WeaponFX_WeaponMountedLight_Release_v1.zip`; README: `README_WeaponFX_WeaponMountedLight_v1.md`.
+
+## Workstream A — representative weapon geometry (first)
+Use Python to inspect the actual sprite atlas/assets in the accepted source archive and select representative silhouettes:
+1. Straight long sword.
+2. Flamberge / wavy blade.
+3. Axe.
+4. Staff.
+5. At least one additional distinct silhouette if the asset set supports it.
+
+For each, identify the exact source asset, atlas region/frame layout, transparency/alpha behavior, scale, and animation frames. Do not infer asset paths or names; verify them from the archive. Produce contact sheets and intermediate previews for review.
+
+## Workstream B — automatic mask generator
+Build a Python tool that:
+- extracts sprite regions/frames from verified source assets;
+- derives alpha/opacity masks without hand-tracing;
+- preserves per-frame geometry and alignment;
+- computes silhouette centroid and useful geometry metadata;
+- exports the existing WFXM-compatible format only after its binary format is verified, or defines a versioned new format with an explicit compatibility plan;
+- validates dimensions, frame count, empty frames, point counts, bounds, and deterministic output;
+- emits diagnostic PNG previews and a machine-readable report.
+
+Compare generated masks against the existing zweihander mask and the actual rendered weapon. Manual correction may exist as an optional per-asset override, not as the default workflow.
+
+## Workstream C — elemental effect families
+Audit the current source, item data, damage-type enums, enchantment identifiers, and existing WeaponFX hooks to establish the exact supported elemental types. Do not invent a list from generic RPG conventions.
+
+For every confirmed type, design a distinct but restrained effect language, including:
+- particle shape and motion;
+- glow/light color and intensity;
+- animation cadence;
+- weapon-mask adherence;
+- performance limits and cleanup behavior.
+
+At minimum, investigate the game's fire, cold/ice, electrical, poison/acid, and any additional types actually present in source/data. These are investigation targets, not a claim that every type exists.
+
+Create preview renders for all confirmed elements, preferably using the same representative weapon silhouettes so geometry and elemental appearance can be evaluated separately. Avoid simply recoloring identical sparks: each element should have a recognizable motion/shape signature.
+
+## Workstream D — color extraction and profile overrides
+For newly added weapons and recolored sprites:
+- support AUTO mode deriving a base palette from opaque sprite pixels;
+- support explicit per-weapon/per-enchantment OVERRIDE colors;
+- do not assume sprite material color equals enchantment color;
+- keep geometry mask generation independent from color/profile selection;
+- ensure a new sprite can be processed without writing a new Smali class.
+
+Suggested data layout (to be finalized against runtime asset-loading constraints):
+```
+weaponfx/
+  masks/
+  profiles/
+  previews/
+  reports/
+  textures/
+```
+Do not assume JSON or arbitrary external-file loading is already supported by the game. Verify asset access and choose a format compatible with the existing Android runtime.
+
+## Work sequence and acceptance gates
+1. Inspect the exact archive and extract a verified weapon/element asset inventory.
+2. Generate contact sheets and select the representative silhouettes.
+3. Prototype Python alpha-mask extraction and compare output to the current WFXM.
+4. Verify WFXM binary format and runtime loading contract.
+5. Produce and review masks for the selected weapons.
+6. Audit actual elemental IDs and map each to a distinct visual design.
+7. Render static/animated previews for all confirmed elements and representative weapons.
+8. Implement profile lookup and runtime integration only after the offline pipeline is accepted.
+9. Preserve the accepted dynamic-light lifecycle cleanup fix.
+10. Package only changed/new files plus README; document hashes, validation, and unperformed tests.
+
+## Required tests
+- Straight blade, flamberge, axe, staff.
+- Original and newly added weapon sprite.
+- Same geometry with a different sprite color.
+- AUTO palette vs explicit OVERRIDE palette.
+- Every confirmed elemental profile.
+- Equip, attack/idle animation, movement, unequip, re-equip, map transition, RayHandler replacement/disposal.
+- No orphaned PointLights, disposed meshes retained in RayHandler, stale particles, or regressions to current zweihander effect.
+
+## Constraints
+- Python for image/sprite/mask analysis and generation.
+- Prefer helper classes and narrow Smali hooks; avoid broad original-code rewrites.
+- Verify every Smali descriptor and asset path against the exact current archive.
+- Do not claim APK build/device tests unless actually performed.
+- Patch archives contain only changed/new files.
+- Keep the cold-start document updated with accepted decisions, artifact hashes, and the next concrete action.
