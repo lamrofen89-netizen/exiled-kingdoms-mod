@@ -243,3 +243,18 @@ Extend UV diagnostic dedup key to include destination width/height signs, then c
 
 ## Next concrete action
 Capture a negative destination-width FXUV sample with Stage 10 candidate. Build an offline Python validator to decode UV row/column and both mirror states, extract the corresponding mask cell, and compare it pixel-for-pixel against the source atlas cell. Only then specify the runtime cache/serialization.
+
+
+## Stage 12 live UV + raw-mask validation — 2026-12-03
+- User confirmed Stage 10 test and supplied a 61-line `WeaponEnchantmentFX_log.txt`.
+- Python parsed 24 FXUV records in two groups of 12. All records use spriteIndex 2, texture 1260×1540 and region 140×140. All 24 UV rectangles map to exact 140×140 cells on the 9×11 grid; 19 unique cells sampled.
+- A negative destination width was captured directly in FXUV: line 43, second group sample 1, `dst=1083,-150,-140,140`, source cell row 3/column 0. UV endpoints still ascend. No descending U/V was captured.
+- Reopened verified source `composite/male_mainhand_zweihander.png` and compared the full alpha channel against Stage 11 `zweihander_alpha_9x11.png`: exact pixel-for-pixel equality. All 24 sampled cell comparisons also pass.
+- Mirror contract: keep UV endpoint orientation and destination signs separate. If overlay uses normalized positive destination bounds, apply horizontal mask mirror when destination width is negative. If overlay uses the same signed width as the base draw, do not mirror a second time.
+- `FXDIAG STAGE61` reports 108 animated mask-bound particles. Log does not label idle/walk/attack, so no state classification claimed. `Settings.load() returned false` appears despite earlier settings=true gates and successful draw path; recorded but not diagnosed as a fault.
+- Added reusable `validate_fxuv_masks.py` and a self-contained validation bundle with CSV, contact sheets, source/mask pair and report.
+- Bundle `WEAPONFX_Stage12_Live_UV_Mask_Validation.zip`, SHA-256 `232b316a9db95f6a4bbb6fefd798dc952d0e052b53af6f57b804bbfd37b12ceb`; ZIP CRC PASS.
+- No Smali/Java or runtime changes, APK build, or device test by assistant.
+
+## Next concrete action
+Implement a small Java/Python-independent runtime data contract for mask lookup only after checking how the existing WeaponFX renderer samples mask pixels. Prefer loading one 1260×1540 alpha atlas per weapon or a packed equivalent, then selecting a 140×140 cell by UV-derived row/column. Keep destination sign handling in the draw transform, not duplicated in mask data. Before writing Smali, inspect the current renderer and mask cache in the accepted source archive and confirm texture/mesh lifecycle and GL upload constraints.
