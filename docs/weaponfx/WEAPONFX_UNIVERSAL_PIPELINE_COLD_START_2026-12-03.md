@@ -181,3 +181,17 @@ Inspect `GameAssets.b(String)`, atlas/TextureRegion creation and existing `FXGEO
 - `AnimationSet` passes a signed source width to the TextureRegion constructor when `frameInfo.flipped=true`.
 - Bundled LibGDX `TextureRegion.setRegion(IIII)` stores absolute region dimensions but preserves signed U endpoint ordering. Thus horizontal mirroring is represented in UV orientation (`u2 < u`), not destination rectangle width.
 - The runtime renderer already supplies the exact TextureRegion; mask mapping must use its U/V endpoints, including reversed U. Exact directional source-cell selection and vertical origin convention still need tracing.
+
+
+## Stage 8 exact UV-to-mask mapping — 2026-12-03
+- Added `docs/weaponfx/WEAPONFX_STAGE8_UV_MASK_MAPPING_2026-12-03.md`.
+- Reopened the accepted source archive (SHA-256 `b25908cd278a13ad922c7a39c8735baaa45f89ae613cb53c0a08e0725b303c00`) and traced `AnimationSet.<init>`, `Assets.j(String)`, `TextureRegion.setRegion(IIII)`, and region getters.
+- Confirmed mainhand sheets are 1260×1540 with 140×140 cells (9×11). `TextureRegion.setRegion` encodes source coordinates directly as U/V endpoints divided by texture dimensions.
+- Critical correction for flipped regions: `getRegionX()` returns `u*textureWidth`, which is the right edge when source width is negative. Runtime mapper must use `min(u,u2)` for left and preserve flipX from endpoint ordering.
+- AnimationSet has multiple frame-building paths. Private `b()` uses a fixed physical source column (x=280..420) with optional negative-width horizontal flip and varying rows; public static `a()` builds horizontal frame sequences from caller-supplied frame dimensions. There is no single hard-coded sequence valid for every actor state.
+- Live TextureRegion UVs are the authoritative frame selector. Proposed mapper: recover physical rectangle from min/max UV × texture dimensions, validate 140×140/grid alignment, derive row/column, preserve flip flags, then map local mask to the existing hook's destination rectangle.
+- Generated `composite_uv_cell_map.csv` (99 cells) and `animationset_b_path_frame_map.csv` (40 entries for the five SpriteFacing variants of the private b path). Axe grid diagnostic: `weaponfx_stage7_axe_grid.png`.
+- No live UV logs or runtime code changes in Stage 8; no DEX/APK build or device tests.
+
+## Next concrete action
+Use a temporary low-volume diagnostic in the existing WeaponFX probe to record asset ID, texture dimensions, U/V/U2/V2, recovered pixel rectangle, flip flags and destination rectangle for a few idle/walk/attack frames. Compare to the offline grid, then implement multi-cell mask lookup. Keep logging gated and avoid per-frame log flooding.
