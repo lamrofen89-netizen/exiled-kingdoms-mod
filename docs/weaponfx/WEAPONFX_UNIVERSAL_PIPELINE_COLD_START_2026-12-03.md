@@ -310,3 +310,18 @@ Run the Stage 15 capture on device using the already-tested Stage 10 diagnostic 
 
 ## Next concrete action
 Prepare a separate bounded diagnostic for `male_mainhand_longbow_ranged` (560×700, 4×5) plus actor body and projectile tracing. Do not reuse the melee 9×11 frame decoder or ask for another zweihander directional run.
+
+
+## Stage 17 joint melee/ranged/projectile diagnostic — 2026-12-03
+- Added `docs/weaponfx/WEAPONFX_STAGE17_JOINT_MELEE_RANGED_DIAGNOSTIC_2026-12-03.md`.
+- Reopened the accepted source archive (`EK ENB 3.0_src(20261203-153045).zip`, SHA-256 `b25908cd278a13ad922c7a39c8735baaa45f89ae613cb53c0a08e0725b303c00`), Stage 10 candidate (SHA-256 `af09d593a85e8ee73266d33196a966c25821bcf2236e345078756f10739df2de`) and Stage 16 longbow audit (SHA-256 `da666a3ce0f92cecc28860b1bd9b30d11a0259d8f3b4b5661aa663257ae545da`).
+- Prepared `WeaponFX_Stage17_Joint_Melee_Ranged_Diagnostic_Patch.zip`, SHA-256 `456d827d55d33d9a1ef2328df45e10c96acdd2ce133f47b7e57c066bf0fc05ad`, 10,678 bytes, ZIP CRC PASS.
+- Patch replaces Stage 10's `WeaponFXLayerProbe.smali` with its existing destination-sign diagnostic plus a call to a new helper; replaces `Projectile.smali` with one observer call after the native draw; adds `WeaponFXJointDiagnostic.smali`.
+- `FXACTOR` records resolve the actual AnimationSet key from Character.spriteIndex and log asset/index, ActorState, Facing, actual texture dimensions, decoded cell, UV flip flags, destination signs, UV and destination rectangle. Covers 1260x1540 / 9x11 melee sheets and 560x700 / 4x5 ranged mainhand/body textures. Cap 128 unique records.
+- Verified in `AnimationSet.<init>`: base AnimationSet keys may load a separate `name+"_ranged"` texture. The live texture dimensions are therefore essential; the base key alone does not identify whether the ranged variant is active.
+- `FXPROJECTILE` logs actual projectile sprite ID, object identity, position, angle, velocity, texture/region dimensions, UV and projectile type. It samples first draw and subsequent positions after >=8 world units, cap 48 records.
+- Static register/label/signature checks passed. No Smali assembler or Apktool is available here, so no assembly, APK build, install or device test is claimed.
+- Important: apply Stage 17 as a replacement for the Stage 10 Probe, not as an additional overlay. Apply all three Smali files together to the exact accepted baseline.
+ 
+## Next concrete action
+Build with Apktool M, then run one male zweihander direction/attack sweep and one male longbow ranged attack sweep. Confirm `FXACTOR` shows 560x700 / 4x5 for the bow and ranged body, and `FXPROJECTILE` shows the arrow sprite moving. Send the full `WeaponEnchantmentFX_log.txt`; inspect any `flipUV=1` or negative `dstSign` records to close the Stage 10 mirror gap.
