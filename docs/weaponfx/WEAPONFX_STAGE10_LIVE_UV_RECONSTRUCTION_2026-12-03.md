@@ -49,3 +49,15 @@ Extend the diagnostic deduplication key to include destination width/height sign
 
 ## Runtime changes and validation
 No new Smali changes were made in this analysis. The user had already applied and run the bounded diagnostic candidate. This report is based on the returned runtime log. No APK rebuild or device test was performed by the assistant.
+
+
+## Diagnostic follow-up candidate
+After reviewing the negative-width `FXGEOM` line, a replacement diagnostic candidate was prepared:
+- Archive: `WEAPONFX_Stage10_UV_Diagnostic_DstSign_candidate.zip`.
+- SHA-256: `af09d593a85e8ee73266d33196a966c25821bcf2236e345078756f10739df2de`.
+- Contains only the same `WeaponFXLayerProbe.smali` file.
+- Retains the 12-sample cap and existing UV logging. The deduplication key now also compares the signs of destination width and height, so a change from positive to negative draw dimensions is logged even when UVs stay unchanged.
+- The emitted `dst=x,y,w,h` fields already preserve the actual signed values.
+- Static checks performed: source archive SHA matched the Cold Start; one-file ZIP CRC passed; all branch labels resolve; new code uses only the existing `.locals 8` range and declared parameters.
+- Not assembled: no Smali assembler/Apktool available here. Do not treat this candidate as build-verified.
+- Apply as a replacement for the previous diagnostic `WeaponFXLayerProbe.smali`, not as an additional patch to be overlaid blindly.
