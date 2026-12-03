@@ -123,3 +123,15 @@ Do not assume JSON or arbitrary external-file loading is already supported by th
 
 ## Next concrete action
 Damage abbreviations and proc parsing are now verified. Next, trace the projectile sprite IDs to their firing/rendering call sites; determine whether `projectiles4.png` is intentionally unused or loaded through an unobserved path; then build per-frame alpha bounds/centroids and test small fire, cold, shock, toxic and Spirit overlays on the six representative weapon masks. Do not infer Death or Spirit mappings from colors or filenames.
+
+## Stage 4 elemental overlay prototypes — 2026-12-03
+- Added `docs/weaponfx/WEAPONFX_STAGE4_ELEMENTAL_PROTOTYPES_2026-12-03.md`.
+- Python/Pillow indexed geometry for all 576 frames: alpha pixel count/sum, alpha-weighted centroid, bbox, and alpha-weighted mean RGB. Local CSV: `effect_frame_geometry.csv`.
+- Generated static PCA-aligned aura prototypes for six representative weapon forms (straight longsword, zweihander, axe, staff, hammer, dagger) and six candidates: Fire `fire_medium`, Cold `blizzard`, Shock `1shock`, Toxic `gas_weak`, Death `gas_death`, Spirit `fire_medium_purple`.
+- Generated six 12-frame GIF diagnostics over the zweihander pose. These are offline previews only, not production assets or runtime behavior.
+- Assessment: Fire, Shock and Spirit are the strongest current weapon-local candidates. Toxic is recognizable but should be sparse wisps, not a filled gas cloud. Cold `blizzard` is too diffuse/large (mean alpha bbox ~135×140; mean 13,813 alpha pixels/frame) and reads as an area effect. Death `gas_death` is very dark (mean alpha-weighted RGB ~45,45,45) and has poor contrast on dark backgrounds.
+- PCA placement is heuristic; selected poses use maximum alpha occupancy, not a verified game animation-state label. Source composite shadows remain present. No APK modifications/build/device tests.
+- Local review bundle: `WEAPONFX_Stage4_Elemental_Prototypes.zip`, SHA-256 `f517ea184592d51f774ae0c030ec931e4e9ee833cb65d19f02358e604771ab76`.
+
+## Next concrete action
+Find a more weapon-local cold candidate and a higher-contrast Death treatment among verified game textures; keep Fire, Shock and Spirit as leading candidates. Then compare PCA aura placement against alpha-modulated particles constrained by the raw weapon masks. Do not start runtime integration until visual candidates are reviewed.
