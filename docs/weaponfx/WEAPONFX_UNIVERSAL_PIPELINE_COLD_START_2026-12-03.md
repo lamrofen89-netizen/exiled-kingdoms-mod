@@ -118,6 +118,7 @@ Do not assume JSON or arbitrary external-file loading is already supported by th
 - `proc_type` values (stun, emp, paralysis, slow) are gameplay proc categories, not element IDs. Weapon rules separately store `damage_type`, `secondary type`, and `proc_type`; do not conflate them.
 - Runtime mapping verified in `Damage.smali`: `f` Fire, `s` Shock, `c` Cold, `d` Death, `t` Toxic, `sp`/`p` Spirit; empty/unknown maps to Normal. Enum order is Normal, Fire, Cold, Shock, Death, Toxic, Spirit.
 - Runtime proc parser in `WeaponStats.smali` is separate: `stun` → STUN, `slow` → SLOW, `emp` → EMP, strings containing `paralysis` → PARALYZE. The enum has CRUSADER, but this parser does not assign it. Damage UI regions map enum types to `fire`, `cold`, `shock`, `death`, `poison`, `holy`; these UI icons are not necessarily WeaponFX animation assets.
+- Projectile path is verified: `Projectile` copies `WeaponStats.sprite`, then calls `Assets.i(String)`; `Assets.i` resolves that name with `projectiles.findRegion(name)`. Projectile sprite IDs in `weapons.txt` are actual runtime atlas region names.
 - Stage 3 local bundle: `WEAPONFX_Stage3_Effects_Projectiles_Audit.zip`. Includes frame index, pack region audit, visual-link CSVs, contact sheets and report. No APK build or device test performed.
 
 ## Next concrete action
