@@ -78,3 +78,54 @@ Not performed:
 - Do not mix it with Stage62 RayHandler hooks.
 - Do not combine `WeaponFX_ParticleDrift_v1.zip` or `WeaponFX_ParticleDrift_v1_1_RegisterFix.zip` with the spiral restore patch.
 - Back up the installed renderer before replacing it.
+
+
+---
+
+# Stage32 — Additive weapon glow pass
+Date: 2026-12-03
+
+## Goal
+Add a soft halo around the existing spiral particles without changing their positions, phase formula, or the `fire_small` animation.
+
+## Implementation candidate
+Patch: `WeaponFX_GlowStage1_Integration_v1.zip`
+
+Files:
+- `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXLayerRenderer.smali`
+- `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXGlow.smali`
+- `assets/weaponfx/weapon_glow_radial_128.png`
+
+## Design
+- A 128x128 RGBA radial orange texture with smooth alpha falloff.
+- LibGDX `Texture(String)` loads the texture lazily from internal path `weaponfx/weapon_glow_radial_128.png`.
+- Texture and TextureRegion are cached.
+- Linear texture filtering is selected.
+- Each of the 108 spiral particles receives an 18x18 halo centered at its existing computed position, before the original fire sprite is drawn.
+- Glow blend: `GL_SRC_ALPHA, GL_ONE`.
+- Initial tint: RGB (1.0, 0.42, 0.20), alpha 0.22.
+- The helper snapshots and restores Batch color and all four RGB/alpha blend factors.
+- If texture loading throws, the helper logs once and disables the glow pass instead of retrying every frame.
+
+## Install notes
+Copy the PNG to the Apktool project's `assets/weaponfx/` directory and copy both Smali files to their matching paths. Do not install ParticleDrift. This patch is based on the spiral renderer.
+
+## Validation
+Verified against the supplied stable Smali baseline:
+- Batch exposes `getBlendSrcFunc()`, `getBlendDstFunc()`, alpha blend getters, `getColor()`, `setBlendFunction(II)V`, `setBlendFunctionSeparate(IIII)V`, and the required draw/setColor overloads.
+- Texture(String), TextureRegion(Texture), and GLTexture.setFilter(Linear, Linear) signatures exist.
+- No invoke argument list in the changed files uses a register above v15.
+
+Not performed:
+- Smali assembly;
+- APK build;
+- installation/device test.
+
+The per-particle glow currently performs a state save/restore for each halo. This is intentionally a first visual integration candidate, not a final performance-optimized renderer. If frame time or batching becomes an issue, refactor into a dedicated glow pass with one state transition per frame.
+
+## Test checklist
+1. Confirm the game launches with the PNG at the required internal path.
+2. Confirm the spiral remains unchanged and glow is centered on each particle.
+3. Check all 8 facings.
+4. Check for texture-load failure messages and any Batch color/blend leakage.
+5. Evaluate brightness and frame rate before increasing intensity or halo size.
