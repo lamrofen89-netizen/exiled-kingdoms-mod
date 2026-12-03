@@ -978,3 +978,42 @@ Only mark a component implemented when the file/method exists in the delivered a
 - Position currently uses weapon layer rectangle center, not a calibrated grip or blade hotspot. This is a first test position only. The light pass is before the main world Batch; this adds world illumination but does not guarantee post-light shading of the weapon sprite itself. Verify on device before adjusting composition order.
 - Static Python checks: exact hook counts, no remaining MathUtils reference in renderer, expected PointLight constructor/removal descriptors, timeout constant, and ZIP CRC PASS. **No Smali assembly, APK build, install or device test has been performed.** Treat as experimental; keep Stage60 WFXM and MaskCache unchanged.
 - Installation overlays the archive on Stage61 MathUtils CompatibilityFix: replace `smali/c/f.smali` and WeaponFXLayerRenderer; add WeaponFXLightRuntime and WeaponFXMath. Rebuild with Apktool M before any device test. If assembly fails, capture exact file/line and do not install.
+
+
+## Stable rollback checkpoint and Stage62 withdrawal (2026-12-03)
+
+- User restored the game from a known-good backup after the experimental Stage62 v1 caused immediate process exit on launch.
+- The newly supplied stable source archive is `EK ENB 3.0_src.zip`, SHA-256:
+  `2ce4c4ee68a1d0c11ff8034c98fd3a9a3bf6b62e14715499ed3aa0ba0de2a01b`.
+- Treat this archive as the current user-confirmed stable source checkpoint for subsequent work. It contains 5,042 ZIP entries. Do not mix Stage62 files into this baseline unless individually re-audited.
+- Stage62 `WeaponFX_RayHandlerLightHook_v1.zip` remains withdrawn. Its known defects include unreachable `publishPosition(FF)V` in the renderer and unverified startup behavior. The diagnostic rollback-A patch was a test artifact only; user has since restored the stable backup. Do not treat Stage62 as installed or active.
+- Previous bugreport analysis found an ANR dated 2026-11-24 in GLSurfaceView surface resize synchronization, but it does not establish the cause of the later Stage62 launch failure.
+
+## Arbenos Might visual-effect investigation (2026-12-03)
+
+### Supplied video observations
+- User supplied `786163.mp4` (23.95 s, ~59.87 fps). The displayed sequence shows the skill activation notification, then a bright golden/orange character effect and a broad warm illuminated patch around the character in nighttime scenes.
+- This is a visual observation only. The video does not prove whether the ground illumination is a native RayHandler PointLight, a large additive sprite/particle, or a combination.
+
+### Source findings in the stable baseline
+- `Character.z0()V` handles spell/skill identifier `arbenos_might`. It reads the skill rank and calls `Character.d(IF)V` with rank-dependent bonuses/durations:
+  - rank branch 1: bonus 4, duration 20.0;
+  - next rank branch: bonus 8, duration 25.0;
+  - higher rank branch continues in the same method and must be transcribed from the exact Smali before changing mechanics.
+- `Character.d(IF)V` sets `CharacterEffects.might_arbenos=true`, stores `mightBonus_arbenos`, and schedules `UNMIGHT_ARBENOS` using the actor's current time and supplied duration.
+- `CharacterEffects` stores the active flag and bonus. Its strength aggregation includes `mightBonus_arbenos`; `SheetBonus` also applies it conditionally to a weapon-type branch. This is gameplay/stat logic, not lighting.
+- `Character.b0()V` assembles transient actor effect regions. When `might_arbenos` or `might_prayer` is active, it obtains the loaded `damage` animation frame and adds its TextureRegion to the actor effect list. This is a confirmed sprite/effect rendering path. It is not evidence of a dynamic light object.
+- `e/a/d/m1.smali` skill UI recognizes strings containing `arbenos`; this is UI classification and not the lighting implementation.
+- No direct RayHandler/PointLight construction was found in the direct Arbenos state-setting path during this pass. Further trace is needed from the actor effect list consumer and particle/effect update path to determine the source of the broad illumination.
+
+### Diagnostic patch
+- Prepared `ArbenosMight_Diagnostic_v1.zip`, SHA-256:
+  `d262bfa7a37a5d26ea4ee368f7e391332d89e5ea9dec5277812ca3a0594ff8b7`.
+- Contains only:
+  - `smali/net/fdgames/GameEntities/Character.smali`
+  - `smali/net/fdgames/mod/weaponfx/runtime/ArbenosMightDiag.smali`
+- Adds Logcat tag `ArbenosDiag` at `Character.d(IF)V` activation (bonus and duration) and at `Character.b0()V` when the Arbenos effect active state changes.
+- No gameplay values, effect animation, particle, lighting or RayHandler logic are modified.
+- Static structural inspection performed with Python. Smali assembly, Apktool M build, installation and device test have NOT been performed. Treat as a diagnostic candidate, not a verified installable patch.
+- Expected capture: clear Logcat, activate Arbenos Might, wait for effect expiry, then export lines matching `ArbenosDiag`. Also record whether the broad ground illumination follows the active interval and whether it changes with map/time of day.
+- Next research step: inspect the consumer of the `GameAssets.a` effect-region list populated by `Character.b0()V`, then trace the actual draw call and any particle/light registration. Compare this against the RayHandler map-light pass before deciding how to attach weapon illumination.
