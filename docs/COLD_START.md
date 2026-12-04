@@ -1392,3 +1392,17 @@ Fix:
 - Must be applied together with the previously supplied A56 Shortbow asset replacement.
 - Static label/register checks and ZIP CRC pass. No assembly/build/device test.
 - Detailed audit: `docs/weaponfx/WEAPONFX_SHORTBOW_RANGED_HEADER_FIX_2026-12-04.md`.
+
+## WeaponFX mass mask integration — latest checkpoint (2026-12-04)
+
+**Current active WeaponFX source:** user-provided `EK ENB 3.0_src.zip`, SHA-256 `4a5861c51588dd225eb53fadf81581f04788d9b9350d5467cf4a6f02851a370c` (5,052 ZIP entries; 4,825 Smali files; CRC PASS). This is a separate workstream baseline; do not replace the ItemManager source/hash recorded at the top of this document.
+
+- Mass batch: `WeaponFX_WFXM_Batch_161_A56_2026-12-04.zip`, SHA-256 `c25e8aaee1f832c63aab05426febb1e845fa9b0ec33f12974e150f6d2f5430d6`. 161 masks structurally PASS: 139 Main 9×11, 22 Ranged 4×5; all 161 exact same-stem composite PNG mappings; 9,298 active frames and 339,031 set bits.
+- Candidate helpers: `WeaponFXAssetResolver` SHA `497c92f39d0dc0cf834bf0149c7d0d6d0a6baa4722af60d9035242b10df39de0`; `WeaponFXFrameMapper` SHA `8520269c76e2c2af22f6b0abeb2cf396322ac16827074f25727c6c78e5df118c`; GenericMaskCache Stage20A R2 SHA `3ba52d691988d1cd32311aaa6eef4311dfcd06cfeba0e24662c5945e5b8e8b95`.
+- Python UV/layout model: 56,804 cell/orientation cases across all 14,201 cells and four UV orientations; 0 failures. This does not execute Smali.
+- Shortbow R1 HeaderFix was user-tested successfully. Latest supplied log confirms Main and Ranged masks load, Ranged cache hits, and nonzero points on Ranged frames 8–11. Earlier header-validation failure in the same log is pre-fix history. Do not modify the working combat/movement state switching.
+- Generic runtime integration is NOT complete. Existing Probe only dispatches dedicated Shortbow and Zweihander paths; existing LayerRenderer is coupled to the old fixed Zweihander cache. Next: generic coordinate transform + renderer, then minimal Probe fallback, initially test male mainhand battleaxe. Offhand follows after mainhand.
+- Keep Shortbow and Zweihander specialized paths unchanged until generic regression tests pass. Do not claim all 161 masks are runtime-integrated.
+- No generic Smali assembly, DEX/APK build, install or device test has been performed.
+- Full checkpoint: [WeaponFX generic mask integration status](weaponfx/WEAPONFX_GENERIC_MASK_INTEGRATION_STATUS_2026-12-04.md).
+
