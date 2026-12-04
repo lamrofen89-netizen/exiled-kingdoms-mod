@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-11-30  
+**Last updated:** 2026-12-04  
 **Current audit source:** `EK ENB 3.0_src(5).zip` (2026-11-27; ItemManager Java migration research)
 **Source SHA-256:** `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`
 **Archive:** 5,004 ZIP entries; 4,781 Smali files; ZIP CRC passed. This is the exact source inspected for the latest transfer/lock/lifecycle audits; it should not be described as byte-identical to the prior `smali.zip` baseline.
@@ -1146,3 +1146,29 @@ Static checks: ZIP CRC PASS; exactly 3 entries/no duplicates; `.locals 11`; no `
 - Visual checkpoint: spiral particles retained; Stage 1 glow accepted at alpha 0.04 and 12×12; Stage 2 broad dual halo discarded. Dynamic light is a real PointLight, distinct from the decorative glow sprite.
 - Runtime status is user-confirmed; assistant did not independently build or test an APK. The Logcat capture diagnostic v1 produced zero-byte files on the user's Android 16 device and is not accepted. Use host-side ADB capture for future native-crash diagnostics.
 - Detailed record: [WeaponFX Dynamic Light removal fix — accepted checkpoint](audits/WEAPONFX_DYNAMIC_LIGHT_REMOVE_FIX_ACCEPTED_2026-12-03.md).
+
+
+# COLD START UPDATE — 2026-12-04: WeaponFX Termux full geometry generation
+
+Read the detailed record first: [WeaponFX Termux full mask generation and validation](weaponfx/WEAPONFX_TERMUX_FULL_GENERATION_2026-12-04.md).
+
+## Accepted offline generation checkpoint
+
+- The Windows `WeaponFX_Mask_Generator_v2` was preserved; a separate Termux adaptation was run on Android.
+- Composite input used: `~/WeaponFX/assets/composite`; full output: `~/output`; control samples retained in `~/output/weaponfx`.
+- Full generation command used explicit paths:
+  ```bash
+  COMPOSITE_DIR="$HOME/WeaponFX/assets/composite" OUT_DIR="$HOME/output" ./generate.sh
+  ```
+- Full-run summary: 60 selected registry families; 49 processed/generated; 161 sheets; 11 unsupported/excluded; 0 errors.
+- Authoritative full-run reports: `output/generation_report.json` and `output/generation_report.csv`. CSV contains 49 `generated` and 11 `excluded` rows. The nested `output/weaponfx/generation_report.json` is only the earlier GEO-032 control-run report; do not mistake it for the full-run report.
+- Full-run PNG/TXT pairs are at the root of `output/` (161 each); 161 matching contact sheets are in `output/preview_full/`.
+- The preview wrapper defaults to `output/weaponfx`; full preview therefore required explicit `MASKS_DIR="$HOME/output"` and `PREVIEW_DIR="$HOME/output/preview_full"`. No generator script or registry was modified for this.
+- Earlier control results remain under `output/weaponfx/` and `output/preview/` (16 PNG/TXT pairs and 16 JPG previews).
+- Delivered archive: `WeaponFX_full_results.zip`; SHA-256 `f56281f089c1d53d2cd3fd88779f9c11bbe4d4e1917c066e79cfa1c0c28da388`; 545 entries; ZIP CRC/integrity PASS; 31,803,740 uncompressed bytes.
+- Python archive audit: all 161 full-run PNGs open successfully as RGBA; all 161 have same-basename TXT and JPG contact-sheet partners; no PNG decode errors. The two TXT entries beyond the 161 geometry pairs are the full/control `index.txt` files.
+- This is an **offline EWW geometry generation checkpoint only**. All-161 visual sign-off, EWW-to-WFXM conversion, runtime mapping, APK build/install and in-game validation are NOT complete. Do not copy these PNG/TXT directly into runtime WFXM assets.
+
+## Next concrete action
+
+Perform visual review of all 161 contact sheets grouped by family/type. Flag empty, clipped, detached, or misaligned geometry and review non-standard silhouettes. Approve representative families before designing/using the EWW-to-WFXM conversion bridge. Do not rerun generation unless a specific defect is found; preserve the full result archive and original composite source.
