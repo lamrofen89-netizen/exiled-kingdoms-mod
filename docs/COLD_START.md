@@ -1442,3 +1442,14 @@ Fix:
 - Static branch/register/path checks and ZIP CRC pass. No Smali assembly, DEX/APK build, install, launch or device test. Candidate only.
 - Detailed audit and test plan: [WeaponFX Stage 23 Battleaxe integration candidate](weaponfx/WEAPONFX_STAGE23_BATTLEAXE_INTEGRATION_CANDIDATE_2026-12-04.md).
 - Next: user-side assembler/APK build, then main menu launch and male Battleaxe idle/attack visual checks before widening dispatch.
+
+
+### WeaponFX Stage 23 R1 — Apktool M register correction (2026-12-04)
+
+- User's Apktool M 2.4.0-261120 build reported invalid v16 in `WeaponFXGenericLayerRenderer.smali` and `WeaponFXMaskTransform.smali`.
+- Root cause: high parameter aliases were used in ordinary fixed-format invoke operands (35c).
+- Corrected archive: `WeaponFX_Generic_Mainhand_Battleaxe_Stage23_R1_RegisterFix_2026-12-04.zip`, SHA-256 `06c6dd1e44ea025be43141a5eaa9fc8b4d1524d1163db66fadbb86a9799084be`.
+- GenericLayerRenderer now copies p6 to a low local before String.substring; MaskTransform copies p0..p5 to low locals using move/from16.
+- Static checks: ZIP CRC, unique/resolved labels and physical register bounds for ordinary invoke operands PASS.
+- No assembler or APK build was run here. User must rebuild with R1; no runtime validation yet.
+- Detailed record: [Stage23 R1 register fix](weaponfx/WEAPONFX_STAGE23_R1_REGISTER_FIX_2026-12-04.md).
