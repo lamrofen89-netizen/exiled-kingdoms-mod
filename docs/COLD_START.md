@@ -1203,3 +1203,16 @@ Continue overlay and tip-continuity triage across the remaining families, priori
 ## Next concrete action
 
 Inspect plain rod/wand in-hand geometry and decide whether the desired emission covers the full shaft or only the tip. Continue representative audit for remaining axe/blunt/staff sheets, then plan the EWW-to-WFXM bridge after semantic sign-off.
+
+
+## WeaponFX full geometry visual/structural audit — 2026-12-04
+
+- Reopened the exact supplied `WeaponFX_full_results.zip` and `composite.zip`; both SHA-256 values match the expected cold-start hashes and both ZIP CRC tests pass.
+- All 161 root `output/` geometry PNGs have matching TXT metadata, matching `preview_full/` JPGs, and matching source composite PNGs. Source dimensions split into 139 main 9×11 sheets and 22 ranged 4×5 sheets.
+- Python mapped all 228,938 TXT emission points to source composite alpha: 192,715 exact pixel hits (84.18%); 228,938/228,938 lie within a 1-pixel alpha neighborhood; zero points fall outside that tolerance.
+- All 32 multi-member geometry families have identical normalized frame geometry records after ignoring packed-atlas placement coordinates.
+- First-pass contact-sheet triage found no general spatial leakage. Main semantic outlier is GEO-007 `female_mainhand_battleaxerd`: 57 frame records / 392 points / 6.9 average points, despite source alpha occupancy comparable to ordinary female battleaxe. This is a review candidate, not a confirmed defect. The previously noted 49.2 px tip jump has not been independently recalculated.
+- Important format detail: generated root PNGs are compact packed atlases with variable dimensions, not source-sized 1260×1540 / 560×700 sheets. TXT frame records must be decoded for source-cell and packed offsets before WFXM conversion.
+- No generator files, masks, Smali, Java, or runtime assets were modified. No WFXM bridge, APK build, install, or device test was performed.
+- Full evidence and next actions: [WeaponFX visual audit 2026-12-04](weaponfx/WEAPONFX_VISUAL_AUDIT_2026-12-04.md).
+- Next: manually resolve GEO-007 semantic density, then finish semantic sign-off for staff/rod/wand/dagger and proceed to a validated EWW PNG/TXT → WFXM bridge.
