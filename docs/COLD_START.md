@@ -1453,3 +1453,14 @@ Fix:
 - Static checks: ZIP CRC, unique/resolved labels and physical register bounds for ordinary invoke operands PASS.
 - No assembler or APK build was run here. User must rebuild with R1; no runtime validation yet.
 - Detailed record: [Stage23 R1 register fix](weaponfx/WEAPONFX_STAGE23_R1_REGISTER_FIX_2026-12-04.md).
+
+
+### WeaponFX Stage 23 R2 — signed lit16 correction (2026-12-04)
+
+- User's Apktool M build reported `Invalid literal value: 65535. Must be between -32768 and 32767` in `WeaponFXMaskTransform.smali`.
+- Root cause: `and-int/lit16 ..., 0xffff` used an unsigned 65535 value outside signed 16-bit literal range.
+- R2 replaces it with `const v15, 0xffff` + `and-int/2addr v15, v13`; coordinate and flip semantics are unchanged.
+- Patch: `WeaponFX_Generic_Mainhand_Battleaxe_Stage23_R2_LiteralFix_2026-12-04.zip`, SHA-256 `29dfbe60d7ce72dfbb6d371b457c8380a574ab1f6043d0c589f0ea70336fb4df`.
+- Static checks PASS: ZIP CRC, labels, fixed-list invoke register bounds and signed lit16 bounds.
+- No assembler/APK/device validation by assistant. Replace R1 with R2 and rebuild.
+- Detailed report: [Stage 23 R2 literal fix](weaponfx/WEAPONFX_STAGE23_R2_LITERAL_FIX_2026-12-04.md).
