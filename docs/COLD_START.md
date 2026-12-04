@@ -1247,3 +1247,8 @@ Next: compare the candidate against the legacy WFXM in the existing runtime befo
 - Detailed record: [WeaponFX WFXM batch 161 A56 — 2026-12-04](weaponfx/WEAPONFX_WFXM_BATCH_161_A56_2026-12-04.md).
 - Next: map the 161 filenames to actual runtime weapon/equipment identifiers and verify which masks are loaded by the current runtime before replacing the full asset set. Then test representative bow, blade, blunt, staff/rod and offhand variants.
 
+
+
+### WeaponFX batch integration boundary — clarification
+
+The 161-mask A>=56 archive is an offline asset batch, not a 161-weapon runtime patch. Latest documented runtime is Stage18B: it has Zweihander and isolated male Shortbow branches, not a universal dispatcher. Stage18B Shortbow assets use source-alpha >=32, while the new EWW batch uses coverage A>=56; do not overwrite the Stage18B Shortbow candidates without comparison and runtime test. Known Stage18B baseline: `EK ENB 3.0_src(20261203-153045).zip`, SHA-256 `b25908cd278a13ad922c7a39c8735baaa45f89ae613cb53c0a08e0725b303c00`. Reopen that exact archive or a newer user upload before any Smali changes. Next: inspect Probe/MaskCache and asset-index signatures, then add narrow family/mask dispatch. See the updated [161-mask batch audit](weaponfx/WEAPONFX_WFXM_BATCH_161_A56_2026-12-04.md).
