@@ -406,3 +406,9 @@ New `FXBOW_FRAME` records are emitted only when the observed signature changes, 
 Test sequence: idle, walk in four directions, aim/draw, release shot, repeat facing the opposite direction. Inspect transitions around draw/release and verify both texture sizes (1260x1540 and 560x700) where the game uses them.
 
 Static checks: labels resolve, invoke 35c registers stay within v0-v15, ZIP CRC passes. No Smali assembler/Apktool build, APK install, launch, or device test performed. Stage18C-Diag is a diagnostic patch only, not a rendering fix.
+
+
+## Atlas/sprite reference consolidated — 2026-12-04
+- Added `docs/weaponfx/WEAPONFX_ATLAS_AND_SPRITE_REFERENCE.md` as the single catalog for composite weapon sheets, Eww zweihander geometry, WFXM masks, effect strips, projectile atlas/regions, UV mapping, damage/effect naming, and known gaps.
+- The reference distinguishes source-verified facts from generated candidates and runtime-unverified behavior. It records the 62 weapon sprite IDs inventory, 9×11/140px mainhand grid, 4×5 ranged grid, 48 effect strips / 576 frames, 73 projectile pack regions, and the 2026-12-04 GEO-054 Zweihander Eww result.
+- Update the atlas/sprite reference whenever new source archives, sprite IDs, frame mappings, masks, or runtime observations are accepted. Keep this Cold Start focused on workflow and current next action.
