@@ -1216,3 +1216,21 @@ Inspect plain rod/wand in-hand geometry and decide whether the desired emission 
 - No generator files, masks, Smali, Java, or runtime assets were modified. No WFXM bridge, APK build, install, or device test was performed.
 - Full evidence and next actions: [WeaponFX visual audit 2026-12-04](weaponfx/WEAPONFX_VISUAL_AUDIT_2026-12-04.md).
 - Next: manually resolve GEO-007 semantic density, then finish semantic sign-off for staff/rod/wand/dagger and proceed to a validated EWW PNG/TXT → WFXM bridge.
+
+
+## WeaponFX update — 2026-12-04 visual audit and WFXM bridge
+
+Latest verified work:
+- Full input archives were rechecked against their expected SHA-256 values.
+- 49 representative geometry contact sheets were visually reviewed; 6,471 within-family frame-pairs confirm identical point/tip/light and A/G/B geometry across variants, with R brightness recalculated per variant.
+- The original Eww `masks.py` was rerun on the same composite source: 2,705 comparable active frames; point coordinate sets and counts match 2,705/2,705.
+- All 228,938 TXT points and all 456,169 nonzero A-coverage pixels remain inside source-composite alpha.
+- GEO-007 female battleaxerd remains on hold due to a cross-gender exact-alpha family split and low-density red-variant weighting. Shortbow string/secondary-component policy remains on hold.
+- An offline zweihander WFXM v1 candidate was generated from EWW A>=56. It is 242,562 bytes, 65 active frames, 2,839 set bits, and retains all 1,693 TXT sample points. It is not device-tested and is substantially sparser than the documented legacy WFXM.
+- Preserve the original EWW RGBA PNG/TXT as the semantic source; WFXM v1 is only a binary runtime compatibility projection.
+
+Follow-up documents:
+- [Full visual audit follow-up](weaponfx/WEAPONFX_VISUAL_AUDIT_FOLLOWUP_2026-12-04.md)
+- [Zweihander WFXM bridge candidate](weaponfx/WEAPONFX_WFXM_BRIDGE_ZWEIHANDER_CANDIDATE_2026-12-04.md)
+
+Next: compare the candidate against the legacy WFXM in the existing runtime before scaling conversion to more families. No generator or Smali source was modified; no APK build or device test was claimed.
