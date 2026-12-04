@@ -1365,3 +1365,16 @@ Corrected candidate:
 Do not install this helper by itself. It is not integrated into WeaponFXLayerProbe. No Smali assembly, APK build, install, launch, or device test was performed. The prior Stage20A candidate is superseded by this correction.
 
 Next: create a generic renderer that consumes AssetResolver + FrameMapper + corrected GenericMaskCache; preserve the existing Zweihander and Shortbow branches. DynamicLight remains disabled in the generic path until its centroid transform is verified against UV flips.
+
+
+## WeaponFX Shortbow mask replacement — Stage18B asset update (2026-12-04)
+
+The user reported that the existing Shortbow mask appearance is poor and chose to replace it with the newer A56-generated masks. The current Stage18B runtime already references the exact paths, so this is an asset-only replacement:
+- `assets/weaponfx/male_mainhand_shortbow.wfxm` — 9x11, 99 frames, A56, 65 active frames, 1,053 set bits.
+- `assets/weaponfx/male_mainhand_shortbow_ranged.wfxm` — 4x5, 20 frames, A56, 20 active frames, 403 set bits.
+- Patch: `WeaponFX_Shortbow_Mask_Replacement_A56_2026-12-04.zip`
+- SHA-256: `43457cba9362496669a4b87d7a406953842428fdc22707ac3c71e415bf4fc73a`
+- No Smali changes; only two WFXM files plus README.
+- Existing paths verified in `ShortbowMaskCacheMain.smali` and `ShortbowMaskCacheRanged.smali`.
+- No APK build or device test yet. This is the next appropriate asset-only candidate to test. Female masks are not included because current Stage18B dispatch is male-only.
+- Detailed audit: `docs/weaponfx/WEAPONFX_SHORTBOW_MASK_REPLACEMENT_A56_2026-12-04.md`.
