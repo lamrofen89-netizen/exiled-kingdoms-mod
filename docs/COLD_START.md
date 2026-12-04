@@ -1406,3 +1406,15 @@ Fix:
 - Dynamic-light centroid cache uses point-array identity; generic transformed arrays must be stable/cached per resource+frame+flip or use a centroid-only transform to avoid per-frame recalculation. No generic Smali assembly, DEX/APK build, install or device test has been performed.
 - Full checkpoint: [WeaponFX generic mask integration status](weaponfx/WEAPONFX_GENERIC_MASK_INTEGRATION_STATUS_2026-12-04.md). Reproducible batch validator: [weaponfx_validate_wfxm_batch.py](../tools/weaponfx_validate_wfxm_batch.py).
 
+
+
+## WeaponFX Stage 21 — stable UV mask transform helper (2026-12-04)
+
+- Added candidate helper `WeaponFXMaskTransform.getPoints(path, frame, columns, rows, flipX, flipY)`, packaged in `WeaponFX_MaskTransform_Helper_Stage21_2026-12-04.zip`.
+- Patch SHA-256: `21c98d4b7ca9a75110553253e796a68d15c43b7a5b2e9c541ff37392ee4ec707`.
+- Applies UV flips independently to packed 140×140 mask points while preserving `(y << 16) | x`. Destination rectangle signs remain independent.
+- Transformed point arrays are cached by resource/frame/grid/flip tuple and remain reference-stable for DynamicLight centroid caching. Cache is bounded to 256 entries and clears when full.
+- Python model check: all four flip combinations across 19,600 coordinates each passed (78,400 coordinate cases). Static source review passed.
+- Helper-only candidate: no Smali assembly, DEX/APK build, install or device test. Not wired into Probe; do not install alone as a generic WeaponFX integration.
+- Detailed contract: [WeaponFX Stage 21 mask transform](weaponfx/WEAPONFX_STAGE21_MASK_TRANSFORM_2026-12-04.md).
+- Next: implement generic layer renderer consuming AssetResolver + FrameMapper + GenericMaskCache + MaskTransform; preserve existing Shortbow/Zweihander branches; then test only male mainhand battleaxe.
