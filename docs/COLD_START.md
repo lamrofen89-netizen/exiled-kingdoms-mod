@@ -1187,3 +1187,19 @@ Perform visual review of all 161 contact sheets grouped by family/type. Flag emp
 ## Next concrete action
 
 Continue overlay and tip-continuity triage across the remaining families, prioritizing axe/blunt, staff/rod, and ranged sheets. Resolve whether bowstring pixels should receive emission before approving bow families for WFXM.
+
+
+## WeaponFX semantic review stage 2 — 2026-12-04
+
+- Completed source-frame overlays for representative axe, blunt, staff, rod and ranged-bow sheets. Overlays reconstruct each per-frame crop from TXT metadata and display the mask A channel in red over the original 140x140 composite frame.
+- Representative metrics: male battleaxe 65 frames / 26.5 mean points; male warhammer 65 / 24.5; male greatstaff 65 / 30.1; male wand 62 / 10.2; male longbow ranged 20 / 30.8; female greatbow ranged 20 / 31.8.
+- Axe/maul masks generally concentrate on the striking head; plain hammer is sparser. Greatstaff focuses on the saturated head/crystal. Plain staff/rod/wand remain semantically less certain because the generator's plain rod/wand direction is heuristic; plain wand explicitly treats the hand end as a guess.
+- Bow masks intentionally cover both limbs symmetrically. Bowstring emission remains a design decision, not a proven defect.
+- Adjacent atlas-cell centroid jumps are only triage signals until playback order is confirmed; do not treat row-major cell adjacency as proof of temporal discontinuity.
+- No masks or generator code changed. No WFXM conversion, runtime integration, APK build or device test performed.
+- Detailed report: [WEAPONFX_SEMANTIC_REVIEW_STAGE2_2026-12-04.md](weaponfx/WEAPONFX_SEMANTIC_REVIEW_STAGE2_2026-12-04.md).
+- Local overlays are under `/mnt/data/WeaponFX_semantic_stage2/` in the working session; they are visual audit artifacts, not runtime assets.
+
+## Next concrete action
+
+Inspect plain rod/wand in-hand geometry and decide whether the desired emission covers the full shaft or only the tip. Continue representative audit for remaining axe/blunt/staff sheets, then plan the EWW-to-WFXM bridge after semantic sign-off.
