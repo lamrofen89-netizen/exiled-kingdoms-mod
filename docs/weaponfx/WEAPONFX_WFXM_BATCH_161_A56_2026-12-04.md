@@ -50,3 +50,16 @@ Local archive: `WeaponFX_WFXM_Batch_161_A56_2026-12-04.zip`
 SHA-256: `c25e8aaee1f832c63aab05426febb1e845fa9b0ec33f12974e150f6d2f5430d6`
 
 Contains only the 161 runtime WFXM files plus the reproducible Python converter, manifest, summary and a compact mask overview. It does not contain the full project or source sprite archives.
+
+
+## Runtime integration boundary discovered during continuation
+
+The batch is an asset-generation package, not yet a multi-weapon runtime integration patch.
+
+The latest documented runtime stage is Stage18B:
+- Baseline: `EK ENB 3.0_src(20261203-153045).zip`, SHA-256 `b25908cd278a13ad922c7a39c8735baaa45f89ae613cb53c0a08e0725b303c00`.
+- Runtime currently has the original Zweihander branch and an isolated male Shortbow branch with main/ranged caches.
+- The Stage18B Shortbow assets were generated with source-alpha threshold >=32, whereas this new EWW batch uses EWW coverage A>=56. Therefore the new batch's shortbow main/ranged files must not silently overwrite the Stage18B-tested candidates without a controlled comparison/runtime test.
+- The current `WeaponFXLayerProbe` is not a generic 161-weapon dispatcher. Mass runtime integration requires a verified filename/asset-index mapping and a loader/dispatch design against the exact Smali baseline.
+
+Next integration step: reopen the exact baseline archive above (or a newer user-supplied source), inspect current Probe/MaskCache/Shortbow cache signatures and asset-index behavior, then implement a generic or family-dispatched loader using narrow hooks. Keep the 161-mask batch as an offline candidate until each runtime branch is mapped and tested.
