@@ -1321,3 +1321,32 @@ Next:
 5. Add offhand dispatch after generic mainhand is stable.
 
 Detailed Stage19A/19B audit: `docs/weaponfx/WEAPONFX_STAGE19B_ASSET_RESOLVER_2026-12-04.md`.
+
+
+## WeaponFX runtime development — Stage 20A (2026-12-04)
+
+Exact current source for this workstream remains the user-uploaded `EK ENB 3.0_src.zip`, SHA-256 `4a5861c51588dd225eb53fadf81581f04788d9b9350d5467cf4a6f02851a370c` (5,052 ZIP entries; 4,825 Smali files; CRC passed).
+
+Candidate helpers now prepared:
+- Stage19A `WeaponFXFrameMapper.smali`: live TextureRegion → frame index + UV flip flags + atlas layout.
+- Stage19B `WeaponFXAssetResolver.smali`: read-only exact AnimationSet lookup for current Character.spriteIndex slot; no GameAssets.b() lazy-load side effect.
+- Stage20A `WeaponFXGenericMaskCache.smali`: per-resource WFXM byte cache and per-resource/frame/grid decoded point cache; validates 9×11 and 4×5 WFXM v1 assets.
+
+Stage20A validation:
+- 161/161 WFXM assets passed exact header/layout/file-length checks.
+- 14,201 total frame slots decoded; 339,031 opaque points recovered, matching batch aggregate.
+- 139 9×11 assets; 22 4×5 assets.
+- Static branch/register/API checks passed.
+- No Smali assembler was available, so Stage20A is not assembler-verified.
+- No APK build, install, launch or device test.
+
+**None of the Stage19A, Stage19B or Stage20A helper-only candidates should be installed alone.** They are not yet wired into `WeaponFXLayerProbe` or a generic renderer. Existing Zweihander and Shortbow paths remain unchanged.
+
+Detailed audit: [WeaponFX Stage20A generic mask cache](weaponfx/WEAPONFX_STAGE20A_GENERIC_MASK_CACHE_2026-12-04.md).
+
+Next implementation:
+1. Build the generic renderer around AssetResolver + FrameMapper + GenericMaskCache.
+2. Apply UV flips to local mask coordinates while preserving signed destination rectangle transforms.
+3. Keep DynamicLight disabled for the generic branch until centroid transforms use the same UV mapping.
+4. Integrate a narrow mainhand branch only; add offhand after mainhand regression checks.
+5. Produce one combined patch with only changed/new files and clearly label it as installable only after assembler validation.
