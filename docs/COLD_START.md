@@ -1418,3 +1418,15 @@ Fix:
 - Helper-only candidate: no Smali assembly, DEX/APK build, install or device test. Not wired into Probe; do not install alone as a generic WeaponFX integration.
 - Detailed contract: [WeaponFX Stage 21 mask transform](weaponfx/WEAPONFX_STAGE21_MASK_TRANSFORM_2026-12-04.md).
 - Next: implement generic layer renderer consuming AssetResolver + FrameMapper + GenericMaskCache + MaskTransform; preserve existing Shortbow/Zweihander branches; then test only male mainhand battleaxe.
+
+
+## WeaponFX Stage 22 — Generic Layer Renderer candidate (2026-12-04)
+
+- Added `WeaponFXGenericLayerRenderer.smali` as a separate candidate; archive `WeaponFX_GenericLayerRenderer_Stage22_Candidate_2026-12-04.zip`, SHA-256 `de554633894cac54c0060fc8c4b22096a1b9bc3c5be99be679e1288166948ff4`.
+- Entry point: `draw(Batch, TextureRegion, dstX, dstY, dstWidth, dstHeight, compositeKey)`. It derives `weaponfx/<basename>.wfxm` relative to LibGDX internal assets. Do not prefix with `assets/`.
+- Uses FrameMapper + MaskTransform + GenericMaskCache; retains the 108-particle fire_small animation and sends stable transformed points to DynamicLight.
+- Static structural validation: branch labels resolved, no duplicate labels, `.locals 16` with max local v15, helper descriptor and asset path checked; ZIP CRC passed.
+- Requires AssetResolver, FrameMapper, GenericMaskCache Stage20A R2, MaskTransform Stage21 and existing renderer dependencies.
+- Candidate only: no Smali assembly, DEX/APK build, install, launch or device test. Not wired into Probe; not installable alone. Existing Shortbow/Zweihander branches unchanged.
+- Detailed contract: [WeaponFX Stage 22 generic layer renderer](weaponfx/WEAPONFX_STAGE22_GENERIC_LAYER_RENDERER_2026-12-04.md).
+- Next: review the complete helper chain, then add a narrow Probe fallback for male mainhand battleaxe only.
