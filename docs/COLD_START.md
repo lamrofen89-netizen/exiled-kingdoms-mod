@@ -1252,3 +1252,13 @@ Next: compare the candidate against the legacy WFXM in the existing runtime befo
 ### WeaponFX batch integration boundary — clarification
 
 The 161-mask A>=56 archive is an offline asset batch, not a 161-weapon runtime patch. Latest documented runtime is Stage18B: it has Zweihander and isolated male Shortbow branches, not a universal dispatcher. Stage18B Shortbow assets use source-alpha >=32, while the new EWW batch uses coverage A>=56; do not overwrite the Stage18B Shortbow candidates without comparison and runtime test. Known Stage18B baseline: `EK ENB 3.0_src(20261203-153045).zip`, SHA-256 `b25908cd278a13ad922c7a39c8735baaa45f89ae613cb53c0a08e0725b303c00`. Reopen that exact archive or a newer user upload before any Smali changes. Next: inspect Probe/MaskCache and asset-index signatures, then add narrow family/mask dispatch. See the updated [161-mask batch audit](weaponfx/WEAPONFX_WFXM_BATCH_161_A56_2026-12-04.md).
+
+
+### WeaponFX source baseline uploaded and inspected — 2026-12-04
+
+- Exact uploaded `EK ENB 3.0_src.zip` SHA-256: `4a5861c51588dd225eb53fadf81581f04788d9b9350d5467cf4a6f02851a370c`; 5,052 ZIP entries; 4,825 Smali files; ZIP CRC PASS.
+- This differs from the previously documented Stage18B source SHA `b25908cd278a13ad922c7a39c8735baaa45f89ae613cb53c0a08e0725b303c00`; use the newly uploaded archive as the exact baseline for subsequent WeaponFX edits.
+- Current Probe supports only male mainhand Zweihander and Shortbow. `CharacterSheet.A()` returns `mainhand_` + equipped main-hand sprite name. `WeaponFXMaskCache` is fixed to Zweihander 9×11; Shortbow has separate main/ranged caches selected by texture width. There is no universal 161-mask dispatch yet.
+- Source archive contains no WFXM asset files; the generated WFXM batch must be overlaid separately into the decoded APK assets tree.
+- Offhand is not exposed by `CharacterSheet.A()`; inspect its separate draw path before integrating offhand masks. Preserve the existing Shortbow path until its A>=32 vs EWW A>=56 candidates are compared.
+- Detailed inspection: [WeaponFX runtime baseline audit 2026-12-04](weaponfx/WEAPONFX_RUNTIME_BASELINE_AUDIT_2026-12-04.md).
