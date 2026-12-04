@@ -1378,3 +1378,17 @@ The user reported that the existing Shortbow mask appearance is poor and chose t
 - Existing paths verified in `ShortbowMaskCacheMain.smali` and `ShortbowMaskCacheRanged.smali`.
 - No APK build or device test yet. This is the next appropriate asset-only candidate to test. Female masks are not included because current Stage18B dispatch is male-only.
 - Detailed audit: `docs/weaponfx/WEAPONFX_SHORTBOW_MASK_REPLACEMENT_A56_2026-12-04.md`.
+
+
+### WeaponFX Shortbow ranged mask loader fix (2026-12-04)
+
+Root cause found after the user reported that the draw/shot mask did not connect: `ShortbowMaskCacheRanged.load()` expected WFXM columns=9 and rows=11, copied from the main atlas, while the actual ranged A56 mask header is 4x5. The existing ranged `frameIndex()` already maps 4x5 correctly, but the loader rejected the asset before decoding.
+
+Fix:
+- Patch: `WeaponFX_Shortbow_RangedMask_HeaderFix_2026-12-04.zip`
+- SHA-256: `3f75a5a3667c50ba82dbffb790807d7ad785a11621abe3bbf55322eb92b84d4d`
+- Only `ShortbowMaskCacheRanged.smali` plus README.
+- Changes expected columns 9→4 and rows 11→5. Main cache, renderer and A56 masks unchanged.
+- Must be applied together with the previously supplied A56 Shortbow asset replacement.
+- Static label/register checks and ZIP CRC pass. No assembly/build/device test.
+- Detailed audit: `docs/weaponfx/WEAPONFX_SHORTBOW_RANGED_HEADER_FIX_2026-12-04.md`.
