@@ -1335,3 +1335,19 @@ Next: review component masks across more frames; assess temporal PCA stability; 
 
 ## WeaponEnchantmentFX Stage29 checkpoint
 Small dagger model sweep: 69 occupied cells, 25 variants, 1,725 renders. Min anchors 5/8/12/16, height 1.25/1.5/1.75, glow 1/1.5. Baseline 5,712 alpha/113 pixels>8; strongest 18,562/321 (+225%/+183%). Density only; visuals remain narrow strokes/glow, no winner. Stage30 should improve flame geometry. Report `WeaponEnchantmentFX/STAGE29_SMALL_WEAPON_MODEL_2026-12-01.md`; source script committed; ZIP CRC PASS SHA-256 9ddc41fc03536bf4148de98dbdc9fa0ef789d49455d80aeb8edb21fe305b266. Offline research only.
+
+
+## WeaponFX continuation — 2026-12-05
+
+The latest WeaponFX source audit and subsystem cold-start are maintained separately at [WeaponFX Stage25 cold-start and audit](weaponfx/WEAPONFX_COLD_START_2026-12-05.md). Read it before continuing WeaponFX work.
+
+Key status:
+- Stage25 archive SHA-256: `1bf2978b39799d3b510a758dad143f5c44dbb976aa7517954f420dbc045424b0`.
+- Stage25 R1 VerifyError correction SHA-256: `11653fb459914e42a4e7fd0a90d568dda275d1b8d44ffa6534767cbbcd49e818`.
+- R1 source correction initializes generic renderer register v17 before its first reachable use. Source inspection only; no Smali assembly, APK build or device confirmation is recorded.
+- The 2026-12-05 runtime log shows FXGENERIC Stage22, FXDIAG Stage61 and FXBOW Stage18B, but no Procedural Motion diagnostic. It does not prove Stage25/R1 installation.
+- Stage25 currently varies parameters of the existing mask-bound sinusoidal spiral (about 0.85–1.15 multipliers). It is not yet an independent particle-life/turbulence simulation.
+- Next: verify installed file set, add low-volume motion diagnostics, cache per-weapon profiles to avoid repeated hashing in the render loop, then design a separate ember layer.
+- Preserve the working Shortbow and Zweihander paths; do not merge them into the generic renderer.
+
+Raw logs, APKs and proprietary game assets remain excluded from GitHub.
