@@ -41,7 +41,7 @@
 - Existing `WeaponFXLayerRenderer.draw(Batch, TextureRegion, FFFF)` is coupled to `WeaponFXMaskCache.frameIndex(TextureRegion)` and `getOpaquePoints(frame)`; it cannot simply be pointed at the generic cache.
 - The generic cache contract is `getOpaquePoints(String path, int frame, int columns, int rows)[I`.
 - Offhand is inserted by `Player.W()` and is observable through the same post-draw sprite loop. `CharacterSheet.F()` supplies the offhand key unless mainhand is two-handed. Mainhand and offhand must be resolved separately by exact live spriteIndex match.
-- Dynamic-light centroid mapping currently consumes untransformed mask points. For the generic path, either transform the centroid consistently or keep dynamic light disabled until the transform path is validated.
+- Dynamic-light centroid mapping currently consumes untransformed mask points. For the generic path, either transform the centroid consistently or keep dynamic light disabled until the transform path is validated. `WeaponFXDynamicLight.updateFromMask()` also caches its centroid by point-array identity (`lastPoints`). If the generic path allocates a fresh transformed array every draw, centroid recalculation occurs every frame. Prefer a stable transformed-point cache keyed by resource/frame/flip flags, or implement a centroid transform that avoids allocating a new point array.
 - UV flips (U>U2, V>V2) and signed destination width/height are independent. Apply each exactly once.
 
 ## Next implementation steps
