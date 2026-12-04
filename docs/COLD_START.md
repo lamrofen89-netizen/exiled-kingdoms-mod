@@ -1287,3 +1287,37 @@ Current WeaponFX source baseline is the separately uploaded `EK ENB 3.0_src.zip`
 - Not yet wired into Probe. Existing Shortbow and Zweihander branches remain untouched.
 - Detailed contract and limitations: [WeaponFX Stage 19A frame mapper](weaponfx/WEAPONFX_STAGE19A_FRAME_MAPPER_2026-12-04.md).
 - Next: side-effect-free resolver against already-loaded AnimationLoader entries, then generic mainhand integration. Offhand only after mainhand regression is clean.
+
+
+## WeaponFX universal asset lookup — Stage 19A/19B (2026-12-04)
+
+Current exact Smali input for this WeaponFX workstream:
+- User-uploaded `EK ENB 3.0_src.zip`
+- SHA-256: `4a5861c51588dd225eb53fadf81581f04788d9b9350d5467cf4a6f02851a370c`
+- 5,052 ZIP entries; 4,825 Smali files; ZIP integrity passed.
+
+Completed candidates:
+- Stage19A `WeaponFXFrameMapper.smali`: maps a live TextureRegion to frame index, UV flip flags and 9x11/4x5 layout bit. Candidate archive: `WeaponFX_FrameMapper_Helper_Candidate_2026-12-04.zip`.
+- Stage19B `WeaponFXAssetResolver.smali`: resolves the exact already-loaded composite AnimationSet key from Character.spriteIndex slot, checking mainhand and offhand identifiers. Candidate archive: `WeaponFX_AssetResolver_Candidate_2026-12-04.zip`.
+
+Stage19B resolver contract:
+- `WeaponFXAssetResolver.resolve(Character, int slot): String`
+- Returns the exact `composite/<gender>_<hand>_<spriteId>` key only if the AnimationSet index stored in that exact spriteIndex slot resolves to a matching AnimationSet.name.
+- Reads CharacterSheet.A()/F(), Character.j0(), Character.spriteIndex, AnimationLoader.a and AnimationSet.name.
+- Does not call `GameAssets.b()`, create AnimationSet objects, or mutate loader state.
+- Mainhand and offhand are distinguished by the exact key and slot match.
+
+Static validation:
+- All referenced fields/methods checked against the uploaded baseline.
+- Branch targets resolve; register references fit declared locals.
+- No APK build, install, launch, or device test was performed.
+- Neither helper is yet wired into WeaponFXLayerProbe. Existing Zweihander and Shortbow paths remain unchanged.
+
+Next:
+1. Add a narrow generic mainhand dispatch in WeaponFXLayerProbe using AssetResolver + FrameMapper.
+2. Implement a per-asset WFXM cache that validates header/grid/frame count and never shares mutable mask state across different equipment keys.
+3. Implement UV flips in local mask coordinates while preserving signed destination rectangle transforms.
+4. Keep Shortbow's specialized renderer and accepted Zweihander path until generic regression checks pass.
+5. Add offhand dispatch after generic mainhand is stable.
+
+Detailed Stage19A/19B audit: `docs/weaponfx/WEAPONFX_STAGE19B_ASSET_RESOLVER_2026-12-04.md`.
