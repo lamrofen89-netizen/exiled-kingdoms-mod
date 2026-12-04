@@ -1430,3 +1430,15 @@ Fix:
 - Candidate only: no Smali assembly, DEX/APK build, install, launch or device test. Not wired into Probe; not installable alone. Existing Shortbow/Zweihander branches unchanged.
 - Detailed contract: [WeaponFX Stage 22 generic layer renderer](weaponfx/WEAPONFX_STAGE22_GENERIC_LAYER_RENDERER_2026-12-04.md).
 - Next: review the complete helper chain, then add a narrow Probe fallback for male mainhand battleaxe only.
+
+
+## WeaponFX Stage 23 — first generic mainhand integration candidate (2026-12-04)
+
+- Combined helper-chain + narrow Probe candidate: `WeaponFX_Generic_Mainhand_Battleaxe_Stage23_Candidate_2026-12-04.zip`.
+- SHA-256: `8ba36004233ba154b927b70564cb8e1e9ca1056df3523b6935230c026e91df13`.
+- Base remains user-uploaded `EK ENB 3.0_src.zip`, SHA-256 `4a5861c51588dd225eb53fadf81581f04788d9b9350d5467cf4a6f02851a370c`.
+- Adds AssetResolver, FrameMapper, GenericMaskCache Stage20A R2, MaskTransform Stage21, GenericLayerRenderer Stage22, and one Battleaxe-only WFXM asset. Modifies Probe with exact male mainhand Battleaxe dispatch and resolver-key equality check.
+- Existing Shortbow/Zweihander branches and old renderer are unchanged; no offhand or other weapon is activated.
+- Static branch/register/path checks and ZIP CRC pass. No Smali assembly, DEX/APK build, install, launch or device test. Candidate only.
+- Detailed audit and test plan: [WeaponFX Stage 23 Battleaxe integration candidate](weaponfx/WEAPONFX_STAGE23_BATTLEAXE_INTEGRATION_CANDIDATE_2026-12-04.md).
+- Next: user-side assembler/APK build, then main menu launch and male Battleaxe idle/attack visual checks before widening dispatch.
