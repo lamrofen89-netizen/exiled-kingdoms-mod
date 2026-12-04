@@ -1404,5 +1404,5 @@ Fix:
 - Generic runtime integration is NOT complete. Existing Probe only dispatches dedicated Shortbow and Zweihander paths; existing LayerRenderer is coupled to the old fixed Zweihander cache. Next: generic coordinate transform + renderer, then minimal Probe fallback, initially test male mainhand battleaxe. Offhand follows after mainhand.
 - Keep Shortbow and Zweihander specialized paths unchanged until generic regression tests pass. Do not claim all 161 masks are runtime-integrated.
 - No generic Smali assembly, DEX/APK build, install or device test has been performed.
-- Full checkpoint: [WeaponFX generic mask integration status](weaponfx/WEAPONFX_GENERIC_MASK_INTEGRATION_STATUS_2026-12-04.md).
+- Full checkpoint: [WeaponFX generic mask integration status](weaponfx/WEAPONFX_GENERIC_MASK_INTEGRATION_STATUS_2026-12-04.md). Reproducible batch validator: [weaponfx_validate_wfxm_batch.py](../tools/weaponfx_validate_wfxm_batch.py).
 
