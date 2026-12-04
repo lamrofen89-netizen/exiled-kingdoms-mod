@@ -1262,3 +1262,15 @@ The 161-mask A>=56 archive is an offline asset batch, not a 161-weapon runtime p
 - Source archive contains no WFXM asset files; the generated WFXM batch must be overlaid separately into the decoded APK assets tree.
 - Offhand is not exposed by `CharacterSheet.A()`; inspect its separate draw path before integrating offhand masks. Preserve the existing Shortbow path until its A>=32 vs EWW A>=56 candidates are compared.
 - Detailed inspection: [WeaponFX runtime baseline audit 2026-12-04](weaponfx/WEAPONFX_RUNTIME_BASELINE_AUDIT_2026-12-04.md).
+
+
+## WeaponFX asset resolver audit — 2026-12-04
+
+Detailed report: [WeaponFX asset mapping and resolver audit](weaponfx/WEAPONFX_ASSET_RESOLVER_MAPPING_AUDIT_2026-12-04.md).
+
+- Cross-checked the 161 WFXM manifest basenames against the actual `composite.zip` PNG entries: 161/161 exact matches; 139 source atlases are 1260×1540 (9×11), 22 are 560×700 (4×5); zero dimension mismatches.
+- Exact uploaded Smali baseline remains `EK ENB 3.0_src.zip`, SHA-256 `4a5861c51588dd225eb53fadf81581f04788d9b9350d5467cf4a6f02851a370c`.
+- Offhand path is source-confirmed: `CharacterSheet.F()` returns `offhand_<sprite>` when a non-two-handed mainhand is equipped; `Player.W()` inserts offhand before head and mainhand after head into `Character.spriteIndex`. Both can use the existing post-draw hook with side-specific resource resolution.
+- Critical resolver finding: `GameAssets.b(String)` is not a pure lookup. On a missing AnimationLoader entry it constructs an AnimationSet but returns -1 on that first lazy-load path. A per-frame FX resolver must scan already-loaded `AnimationLoader.a` names without side effects.
+- Generic frame mapper must validate live Texture dimensions (1260×1540 or 560×700), region 140×140, grid alignment, UV cell and flip flags. Destination rectangle signs remain independent of UV flips.
+- No Smali changes or APK build/test yet. Next: implement/test pure resolver and frame mapper, then wire generic mainhand while preserving accepted Zweihander and Stage18B Shortbow branches.
