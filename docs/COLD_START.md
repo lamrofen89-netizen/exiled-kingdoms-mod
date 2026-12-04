@@ -1234,3 +1234,16 @@ Follow-up documents:
 - [Zweihander WFXM bridge candidate](weaponfx/WEAPONFX_WFXM_BRIDGE_ZWEIHANDER_CANDIDATE_2026-12-04.md)
 
 Next: compare the candidate against the legacy WFXM in the existing runtime before scaling conversion to more families. No generator or Smali source was modified; no APK build or device test was claimed.
+
+
+## WeaponFX EWW → WFXM v1 batch — 2026-12-04
+
+- The user accepted the in-game Zweihander A>=56 mask. This establishes the conversion threshold for the first batch.
+- Converted all 161 root-level EWW PNG/TXT pairs into WFXM v1: 139 main (9×11) and 22 ranged (4×5). The 16 files under `output/weaponfx/` are byte-identical control-run duplicates and were not double-counted.
+- Automated validation: 161/161 PASS, zero review failures/errors. All mask bits remain within source sprite alpha; all 228,938 TXT sample points are retained; headers, frame sizes, MSB-first packing and WFXM file lengths validated.
+- Aggregate: 9,298 active frames, 339,031 set bits. The batch Zweihander file is byte-identical to the user-tested candidate (SHA-256 `1b869c5eb3f2c0ac10512be85b5a30f722c8c9db2add02167833ed1420744846`).
+- Patch archive: `WeaponFX_WFXM_Batch_161_A56_2026-12-04.zip`; SHA-256 `c25e8aaee1f832c63aab05426febb1e845fa9b0ec33f12974e150f6d2f5430d6`. Local artifact includes 161 WFXM assets, converter, manifest, summary and contact sheet.
+- Important: automated PASS is not per-weapon in-game visual sign-off. Only Zweihander is currently user-confirmed in-game. No Smali/renderer changes, APK build or device test were performed.
+- Detailed record: [WeaponFX WFXM batch 161 A56 — 2026-12-04](weaponfx/WEAPONFX_WFXM_BATCH_161_A56_2026-12-04.md).
+- Next: map the 161 filenames to actual runtime weapon/equipment identifiers and verify which masks are loaded by the current runtime before replacing the full asset set. Then test representative bow, blade, blunt, staff/rod and offhand variants.
+
