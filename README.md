@@ -71,3 +71,8 @@ Next ItemManager task: F-005 RestoreNull/Unknown-Version cleanup. The previous m
 ## ItemManager Java migration research checkpoint — 2026-11-27
 
 Latest transaction audit: [bridge lifecycle, transfer contract and Java migration preparation](docs/audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md). The cold-start and ItemManager status documents were updated in the same session.
+
+
+## WeaponFX development
+
+Latest WeaponFX subsystem handoff: [Stage25 Procedural Motion audit and cold start](docs/weaponfx/WEAPONFX_COLD_START_2026-12-05.md). This records exact Stage25/R1 archive hashes, the current motion implementation, evidence limits from the runtime log, and the next diagnostic/performance steps.
