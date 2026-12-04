@@ -1350,3 +1350,18 @@ Next implementation:
 3. Keep DynamicLight disabled for the generic branch until centroid transforms use the same UV mapping.
 4. Integrate a narrow mainhand branch only; add offhand after mainhand regression checks.
 5. Produce one combined patch with only changed/new files and clearly label it as installable only after assembler validation.
+
+
+### WeaponFX Stage 20A correction (2026-12-04)
+
+A review of the Stage20A generic WFXM cache candidate found a local-register lifetime bug in `getOpaquePoints()`: the validated WFXM byte-array reference was overwritten by the point-cache lookup result. On a point-cache miss, the decoder could therefore read from null.
+
+Corrected candidate:
+- `WeaponFX_GenericMaskCache_Stage20A_R1_Correction_2026-12-04.zip`
+- SHA-256: `141a2bdaefe57d6304a9b9fb6763c2824c8c2c766cfe593958dadcd31505f533`
+- Keeps WFXM bytes in v5 and point-cache lookup/result in v6 throughout decode.
+- Does not change WFXM format, keys, bit order, or renderer behavior.
+
+Do not install this helper by itself. It is not integrated into WeaponFXLayerProbe. No Smali assembly, APK build, install, launch, or device test was performed. The prior Stage20A candidate is superseded by this correction.
+
+Next: create a generic renderer that consumes AssetResolver + FrameMapper + corrected GenericMaskCache; preserve the existing Zweihander and Shortbow branches. DynamicLight remains disabled in the generic path until its centroid transform is verified against UV flips.
