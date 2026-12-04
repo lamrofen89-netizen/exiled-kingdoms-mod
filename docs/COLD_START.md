@@ -1274,3 +1274,16 @@ Detailed report: [WeaponFX asset mapping and resolver audit](weaponfx/WEAPONFX_A
 - Critical resolver finding: `GameAssets.b(String)` is not a pure lookup. On a missing AnimationLoader entry it constructs an AnimationSet but returns -1 on that first lazy-load path. A per-frame FX resolver must scan already-loaded `AnimationLoader.a` names without side effects.
 - Generic frame mapper must validate live Texture dimensions (1260×1540 or 560×700), region 140×140, grid alignment, UV cell and flip flags. Destination rectangle signs remain independent of UV flips.
 - No Smali changes or APK build/test yet. Next: implement/test pure resolver and frame mapper, then wire generic mainhand while preserving accepted Zweihander and Stage18B Shortbow branches.
+
+
+## 17. WeaponFX Stage 19A — frame mapper helper (2026-12-04)
+
+Current WeaponFX source baseline is the separately uploaded `EK ENB 3.0_src.zip`, SHA-256 `4a5861c51588dd225eb53fadf81581f04788d9b9350d5467cf4a6f02851a370c` (5,052 entries; 4,825 Smali files; CRC passed). This is a separate WeaponFX baseline and does not replace the historical ItemManager source baseline recorded above.
+
+- New helper candidate: `WeaponFX_FrameMapper_Helper_Candidate_2026-12-04.zip`, SHA-256 `8520269c76e2c2af22f6b0abeb2cf396322ac16827074f25727c6c78e5df118c`.
+- Adds `WeaponFXFrameMapper.map(TextureRegion)I`, a pure mapper returning frame index and UV flip bits; ranged layout is separately flagged.
+- Accepts only 1260x1540 (9x11) and 560x700 (4x5) atlases with 140x140 regions and grid-aligned one-cell UV spans.
+- Static branch/register/API checks PASS. No Smali assembler, APK build, install, or device test.
+- Not yet wired into Probe. Existing Shortbow and Zweihander branches remain untouched.
+- Detailed contract and limitations: [WeaponFX Stage 19A frame mapper](weaponfx/WEAPONFX_STAGE19A_FRAME_MAPPER_2026-12-04.md).
+- Next: side-effect-free resolver against already-loaded AnimationLoader entries, then generic mainhand integration. Offhand only after mainhand regression is clean.
