@@ -1403,6 +1403,6 @@ Fix:
 - Shortbow R1 HeaderFix was user-tested successfully. Latest supplied log confirms Main and Ranged masks load, Ranged cache hits, and nonzero points on Ranged frames 8–11. Earlier header-validation failure in the same log is pre-fix history. Do not modify the working combat/movement state switching.
 - Generic runtime integration is NOT complete. Existing Probe only dispatches dedicated Shortbow and Zweihander paths; existing LayerRenderer is coupled to the old fixed Zweihander cache. Next: generic coordinate transform + renderer, then minimal Probe fallback, initially test male mainhand battleaxe. Offhand follows after mainhand.
 - Keep Shortbow and Zweihander specialized paths unchanged until generic regression tests pass. Do not claim all 161 masks are runtime-integrated.
-- No generic Smali assembly, DEX/APK build, install or device test has been performed.
+- Dynamic-light centroid cache uses point-array identity; generic transformed arrays must be stable/cached per resource+frame+flip or use a centroid-only transform to avoid per-frame recalculation. No generic Smali assembly, DEX/APK build, install or device test has been performed.
 - Full checkpoint: [WeaponFX generic mask integration status](weaponfx/WEAPONFX_GENERIC_MASK_INTEGRATION_STATUS_2026-12-04.md). Reproducible batch validator: [weaponfx_validate_wfxm_batch.py](../tools/weaponfx_validate_wfxm_batch.py).
 
