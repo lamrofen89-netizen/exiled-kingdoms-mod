@@ -244,3 +244,13 @@ Runtime DamageType enum: **Normal, Fire, Cold, Shock, Death, Toxic, Spirit**.
 ## Validation boundary
 
 All dimensions, names and parser contracts above are based on the referenced archive audits, rules data, Smali traces or recorded generation results. Offline mask generation and source-level checks are not equivalent to APK integration. No new APK build/device test is claimed by this reference document.
+
+
+## 12. Termux full EWW geometry generation — 2026-12-04
+
+- Full generation checkpoint and archive audit: [WeaponFX Termux full mask generation](WEAPONFX_TERMUX_FULL_GENERATION_2026-12-04.md).
+- Termux run processed 49 supported registry families, generated 161 sheets, excluded 11 unsupported families, and reported 0 errors.
+- Full-run PNG/TXT pairs are in the root of `output/`; full contact sheets are in `output/preview_full/`. The `output/weaponfx/` subdirectory contains only the 16 earlier control outputs.
+- Archive SHA-256: `f56281f089c1d53d2cd3fd88779f9c11bbe4d4e1917c066e79cfa1c0c28da388`; 545 ZIP entries; integrity PASS.
+- All 161 full-run PNGs decode as RGBA and have matching TXT and JPG preview files. Human visual approval of all sheets and runtime WFXM conversion/integration remain pending.
+- These EWW geometry PNG/TXT outputs are not runtime WFXM assets.
