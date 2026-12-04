@@ -1172,3 +1172,18 @@ Read the detailed record first: [WeaponFX Termux full mask generation and valida
 ## Next concrete action
 
 Perform visual review of all 161 contact sheets grouped by family/type. Flag empty, clipped, detached, or misaligned geometry and review non-standard silhouettes. Approve representative families before designing/using the EWW-to-WFXM conversion bridge. Do not rerun generation unless a specific defect is found; preserve the full result archive and original composite source.
+
+
+## WeaponFX semantic review checkpoint — 2026-12-04
+
+- Targeted source-overlay review completed for four representative sheets: male shortbow (65 active frames), male dagger (48), male offhand shortsword (50), female battleaxerd (57).
+- Review method reconstructed each frame crop from the generated TXT metadata, overlaid mask coverage and emission points on the original composite sprite, and inspected the generator's semantic classification code.
+- Confirmed generator behavior: blade/axe/blunt direction uses saturation-derived classification; bow coverage is intentionally symmetric across both limbs; emission points are sampled from coverage >0.22, max 32 per frame; exact-alpha family variants share geometry while per-variant brightness is recalculated.
+- Findings: shortbow often has two separated coverage components (could be both limbs, but string inclusion needs an explicit decision); dagger coverage is sparse but generally follows the silhouette; offhand shortsword has small secondary components in some frames; female battleaxerd has low-density poses and maximum 49.2 px adjacent active-cell tip movement. These are review flags, not confirmed defects.
+- No masks modified. No WFXM conversion, runtime integration, APK build, or device test performed.
+- Detailed report: [WEAPONFX_SEMANTIC_REVIEW_2026-12-04.md](weaponfx/WEAPONFX_SEMANTIC_REVIEW_2026-12-04.md).
+- Generated local visual overlays: `composite_male_mainhand_shortbow_semantic.jpg`, `composite_male_mainhand_dagger_semantic.jpg`, `composite_male_offhand_shortsword_semantic.jpg`, `composite_female_mainhand_battleaxerd_semantic.jpg`.
+
+## Next concrete action
+
+Continue overlay and tip-continuity triage across the remaining families, prioritizing axe/blunt, staff/rod, and ranged sheets. Resolve whether bowstring pixels should receive emission before approving bow families for WFXM.
