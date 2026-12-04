@@ -23,7 +23,7 @@
 - `WeaponFXFrameMapper` candidate SHA-256: `8520269c76e2c2af22f6b0abeb2cf396322ac16827074f25727c6c78e5df118c`.
 - `WeaponFXGenericMaskCache` Stage20A R2 patch SHA-256: `3ba52d691988d1cd32311aaa6eef4311dfcd06cfeba0e24662c5945e5b8e8b95`.
 - Stage20A R2 fixes the byte-array/register collision in `getOpaquePoints()`: the WFXM byte array remains in `v5`; cache-key separator uses `v7`.
-- Python UV/layout model: 56,804 cases across all 14,201 cells and four UV orientations (normal, X-flipped, Y-flipped, both flipped); 0 failures. This is a model test, not Smali execution.
+- Python UV/layout model: 56,804 cases across all 14,201 cells and four UV orientations (normal, X-flipped, Y-flipped, both flipped); 0 failures. This is a model test, not Smali execution. Reproducible standard-library validator: [tools/weaponfx_validate_wfxm_batch.py](../../tools/weaponfx_validate_wfxm_batch.py). Executed against the batch: PASS, 161 files, 14,201 frames, 339,031 points, 56,804 transform cases, 0 errors.
 - Resolver uses side-effect-free scanning of loaded `AnimationLoader.a` names and checks the current `spriteIndex` slot. It does not call `GameAssets.b()` during per-frame resolution.
 - FrameMapper recognizes only the two known physical atlas sizes, requires a 140×140 live region, derives frame from min(U,U2)/min(V,V2), and packs UV flip flags separately from signed destination geometry.
 
