@@ -1478,3 +1478,18 @@ Fix:
 - No Smali assembler was available; no DEX/APK build, install, launch, or device test was performed. Candidate awaits user-side build and gameplay verification.
 - Full audit and test plan: [WeaponFX Stage 24 ranged mask path correction](weaponfx/WEAPONFX_STAGE24_RANGED_MASK_PATH_FIX_2026-12-05.md).
 - Next: test Longbow idle vs ranged pose, then Greatbow and female Shortbow regression. Continue Wand frame-by-frame shadow-point review separately.
+
+
+## WeaponFX Stage 24 runtime confirmation + Wand shadow cleanup v1 (2026-12-05)
+
+- User confirmed in-game: Longbow ranged/combat mode works perfectly after `WeaponFX_RangedMaskPath_Fix_v1.zip`. Stage24 ranged path issue is now user-confirmed fixed. Preserve the working renderer path.
+- Wand issue remains separate: fire particles are visible over the character shadow.
+- WFXM v1 stores only 1 bit per pixel. `WeaponFXGenericMaskCache.getOpaquePoints()` emits a particle sample for every set bit; EWW intensity/weight are not retained by WFXM.
+- Conservative asset-only candidate created: `WeaponFX_Wand_ShadowCleanup_Candidate_v1.zip`, SHA-256 `7c78203c6beafe66045e00fce7efc5fb93b26441a60b893d583dc286d1e5d72c`.
+- Contains exactly two replacements: `weaponfx/male_mainhand_wand.wfxm` and `weaponfx/female_mainhand_wand.wfxm`.
+- Filter: remove only TXT points with local Y >=115 and intensity <0.15. Removed 71 male bits (637→566) and 130 female bits (950→820). All 62/65 active frames remain non-empty; no retained high-intensity TXT point shares a removed pixel.
+- WFXM headers and file sizes remain unchanged (9×11, 140×140, 242,562 bytes each). ZIP CRC and structural checks PASS.
+- Candidate has not been installed or tested in-game. It may also remove some legitimate dim edge points; treat it as a conservative test candidate, not final approved geometry.
+- Detailed report: [Wand shadow cleanup candidate v1](weaponfx/WEAPONFX_WAND_SHADOW_CLEANUP_CANDIDATE_V1_2026-12-05.md).
+- Current uploaded source baseline used for this Wand candidate: `EK ENB 3.0_src.zip`, SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274cbc12fe30a48eb8f3b1f91cf10`; WFXM archive SHA-256 `9c9933c2ccbb62797ba977d5efa847f65e980ef084f974ef6386a5fcedc94101`.
+- Next: install only the two Wand WFXM replacements, test male/female idle and movement. If shadow sparks remain, identify remaining points from runtime screenshot/log; do not increase a global Y or intensity cutoff without frame evidence.
