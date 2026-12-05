@@ -109,3 +109,14 @@ Then choose the next missing representative weapon family and add it through the
 - Keep Fire and Longbow Stage24 unchanged. Isolate Cold light until particle attachment is corrected.
 - Detailed continuation: [Cold motion v1 device review](WEAPONFX_COLD_MOTION_V1_DEVICE_REVIEW_2026-12-05.md).
 - No assistant-side Smali assembly/APK build. Candidate remains unaccepted.
+
+
+## Cold motion v2 compact displacement candidate — 2026-12-05
+
+- Exact v1 helper audit found excessive amplitudes, not a double world/character transform.
+- v1 helper max horizontal displacement: ±0.30 frame width; vertical: approximately 0.28125 frame height.
+- Generic renderer maps WFXM points into the supplied weapon frame rectangle and then adds Cold offsets scaled by frame width/height. Probe forwards the same rectangle values; no second center translation was found in this path.
+- Motion-only candidate: `WeaponFX_Cold_NewMotion_v2_CompactMotion_candidate.zip`, SHA-256 `77140a168defba9686638670011b951af0f7f0606388f0a1a00bbed04d687688`. Only `WeaponFXColdMotion.smali` is replaced; horizontal scale 0.30 → 0.012, vertical scale 0.25 → 0.012.
+- Python local-register checks and ZIP CRC PASS. No Smali assembly/APK/device test by assistant. Candidate is pending user build/runtime review.
+- Preserve Fire, WFXM sampling, atlas, dynamic light and Longbow Stage24. Next test this isolated candidate before making further changes.
+- Full diagnosis and validation boundary: [project cold-start update](../COLD_START.md), section 50.
