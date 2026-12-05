@@ -1563,17 +1563,17 @@ Detailed history: [Wand shadow cleanup candidate v1 and closure](weaponfx/WEAPON
 ## WeaponFX Cold bow coverage, non-spiral motion and cold light — 2026-12-05
 
 Candidate: `WeaponFX_Cold_BowMotion_Light_v1_candidate.zip`
-SHA-256: `a480e33822d90a65411b3a953e583cf6b17fbccca629a68e8aed3713d0eb315b`
+SHA-256: `41c7428c1069aebb0809f338814521c74f505cd0a3763691ffde785e71f90c80`
 
 Baseline: `EK ENB 3.0_src.zip`, SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274cbc12fe30a48eb8f3b1f91cf10`.
 
 ### Large bow masks
 
-- Added 8 canonical WFXM resources: male/female Longbow normal+ranged and male/female Greatbow normal+ranged.
+- Added 9 WFXM resources: male/female Longbow normal+ranged, male/female Greatbow normal+ranged, plus an explicit `male_mainhand_longbow.wfxm` direct alias copy.
 - Normal masks use 9x11 (99 cells); ranged masks use 4x5 (20 cells).
-- Male normal Longbow aliases resolve to `male_mainhand_arba.wfxm`; this is the existing byte-identical template family, not a geometry shift.
+- Male normal Longbow aliases resolve to `male_mainhand_arba.wfxm`; this is the existing byte-identical template family, not a geometry shift. The direct Longbow alias copy is included for compatibility.
 - Longbow variants within each gender resolve to canonical masks; Greatbow remains its own family.
-- All WFXM payloads are copied byte-for-byte from `WeaponFX_TemplateLibrary_49_Patch_2026-12-05_2.zip`. No mask pixels were rewritten.
+- All WFXM payloads are copied byte-for-byte from `WeaponFX_TemplateLibrary_49_Patch_2026-12-05_2.zip` or the exact alias copy. No mask pixels were rewritten.
 - `WeaponFXTemplateResolver.smali` already contains the required alias mappings; no resolver change was needed.
 
 ### Cold motion
@@ -1592,8 +1592,8 @@ Baseline: `EK ENB 3.0_src.zip`, SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274c
 ### Patch contents and validation
 
 - Replacements: `WeaponFXGenericLayerRenderer.smali`, `WeaponFXParticleMotion.smali`, `WeaponFXDynamicLight.smali`.
-- Adds 8 canonical bow WFXM files plus `BOW_MASK_MANIFEST.md` and README.
-- Python checks: per-method branch labels resolved; local register bounds pass; no invalid `const/high16` literals; all 8 WFXM headers/sizes valid and payloads byte-identical to source templates.
+- Adds 9 WFXM paths plus `BOW_MASK_MANIFEST.md` and README.
+- Python checks: per-method branch labels resolved; local register bounds pass; no invalid `const/high16` literals; WFXM headers/sizes valid and payloads byte-identical to source templates (one direct alias copy).
 - No Smali assembler, Apktool build, APK install or device test was run. Candidate only; not accepted as runtime-complete.
 - Keep existing dependencies: SharedFireMotion v1 Probe/ElementProfile, PixelParticle atlas helper/assets, TemplateResolver, GenericMaskCache, MaskTransform and FrameMapper.
 - Do not replace Fire's specialized `WeaponFXLayerRenderer`, Glow or Longbow Stage24 ranged path.
