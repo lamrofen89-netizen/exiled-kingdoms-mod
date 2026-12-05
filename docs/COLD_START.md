@@ -1464,3 +1464,17 @@ Fix:
 - Static checks PASS: ZIP CRC, labels, fixed-list invoke register bounds and signed lit16 bounds.
 - No assembler/APK/device validation by assistant. Replace R1 with R2 and rebuild.
 - Detailed report: [Stage 23 R2 literal fix](weaponfx/WEAPONFX_STAGE23_R2_LITERAL_FIX_2026-12-04.md).
+
+
+## WeaponFX Stage 24 — ranged mask path correction (2026-12-05)
+
+- New effective source baseline supplied in this dialogue: `EK ENB 3.0_src.zip`, SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274cbc12fe30a48eb8f3b1f91cf10`.
+- Matching WFXM resource archive: `weaponfx.zip`, SHA-256 `9c9933c2ccbb62797ba977d5efa847f65e980ef084f974ef6386a5fcedc94101`.
+- Confirmed ranged-path bug: `CharacterSheet.A()` returns the equipped `mainhand_<weapon>` key; `WeaponFXFrameMapper` detects 4×5 ranged atlas layout, but `WeaponFXGenericLayerRenderer` did not append `_ranged` when constructing the WFXM resource path. The cache then tried to validate a 9×11 main mask as 4×5 and rejected it.
+- Candidate patch: `WeaponFX_RangedMaskPath_Fix_v1.zip`, SHA-256 `5904f04e616c5a39676657588310f49cdd63a13ce7b597b7902fc06ff56b79a2`. Contains exactly one replacement: `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXGenericLayerRenderer.smali`.
+- Fix appends `_ranged` only when the decoded layout has 5 rows (4×5); 9×11 main paths remain unchanged. Existing ranged aliases for Longbow, Greatbow, and Shortbow are reused.
+- Clarification: male Longbow main alias to male Arba is not a defect in the supplied resources: `male_mainhand_longbow.wfxm` and `male_mainhand_arba.wfxm` are byte-identical.
+- Static checks PASS: six canonical ranged aliases and their WFXM headers/sizes, main Longbow header/size, exact one-file ZIP contents.
+- No Smali assembler was available; no DEX/APK build, install, launch, or device test was performed. Candidate awaits user-side build and gameplay verification.
+- Full audit and test plan: [WeaponFX Stage 24 ranged mask path correction](weaponfx/WEAPONFX_STAGE24_RANGED_MASK_PATH_FIX_2026-12-05.md).
+- Next: test Longbow idle vs ranged pose, then Greatbow and female Shortbow regression. Continue Wand frame-by-frame shadow-point review separately.
