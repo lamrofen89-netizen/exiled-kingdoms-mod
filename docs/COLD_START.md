@@ -1493,3 +1493,17 @@ Fix:
 - Detailed report: [Wand shadow cleanup candidate v1](weaponfx/WEAPONFX_WAND_SHADOW_CLEANUP_CANDIDATE_V1_2026-12-05.md).
 - Current uploaded source baseline used for this Wand candidate: `EK ENB 3.0_src.zip`, SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274cbc12fe30a48eb8f3b1f91cf10`; WFXM archive SHA-256 `9c9933c2ccbb62797ba977d5efa847f65e980ef084f974ef6386a5fcedc94101`.
 - Next: install only the two Wand WFXM replacements, test male/female idle and movement. If shadow sparks remain, identify remaining points from runtime screenshot/log; do not increase a global Y or intensity cutoff without frame evidence.
+
+## WeaponFX Wand shadow issue — CLOSED by user-provided corrected masks (2026-12-05)
+
+**User confirms:** shadow sparks are removed in the corrected male and female Wand masks. The issue is closed. Treat these two user-uploaded files as the accepted reference assets; do not continue the earlier speculative cleanup or reopen the issue unless a new regression is reported.
+
+Accepted files:
+- `male_mainhand_wand.wfxm` — 242,562 bytes; SHA-256 `0d39f13edf961a1711bc72054990865cdf3455939fa6f47b4784a09c0e385116`.
+- `female_mainhand_wand.wfxm` — 242,562 bytes; SHA-256 `d1978d999d02a6cea710a259ab387bfc6bf9440a120dce7573a4a06fed3e1aae`.
+
+Both retain the WFXM v1 9×11 header/layout. These hashes identify the user's corrected final assets. No Smali change, APK build, or independent device test was performed by the assistant. The visual/runtime confirmation is the user's report.
+
+The earlier `WeaponFX_Wand_ShadowCleanup_Candidate_v1` and manual `FemaleWand..._v2` attempts did not resolve the visible issue and are superseded. Do not use them as the accepted Wand masks.
+
+Detailed history: [Wand shadow cleanup candidate v1 and closure](weaponfx/WEAPONFX_WAND_SHADOW_CLEANUP_CANDIDATE_V1_2026-12-05.md).
