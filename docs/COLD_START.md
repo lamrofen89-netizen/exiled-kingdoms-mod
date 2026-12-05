@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-04  
+**Last updated:** 2026-12-05  
 **Current audit source:** `EK ENB 3.0_src(5).zip` (2026-11-27; ItemManager Java migration research)
 **Source SHA-256:** `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`
 **Archive:** 5,004 ZIP entries; 4,781 Smali files; ZIP CRC passed. This is the exact source inspected for the latest transfer/lock/lifecycle audits; it should not be described as byte-identical to the prior `smali.zip` baseline.
@@ -1464,3 +1464,16 @@ Fix:
 - Static checks PASS: ZIP CRC, labels, fixed-list invoke register bounds and signed lit16 bounds.
 - No assembler/APK/device validation by assistant. Replace R1 with R2 and rebuild.
 - Detailed report: [Stage 23 R2 literal fix](weaponfx/WEAPONFX_STAGE23_R2_LITERAL_FIX_2026-12-04.md).
+
+
+## WeaponFX template library checkpoint — 2026-12-05
+
+- Exact audit of `WeaponFX_full_results.zip` and `WeaponFX_WFXM_Batch_161_A56_2026-12-04.zip`: 161 WFXM assets reduce losslessly to **49 canonical templates + 161 SpriteKey aliases**.
+- Every family member WFXM payload was compared byte-for-byte with its representative. 49/49 family representatives and 161/161 aliases verified; no missing files or within-family binary mismatches.
+- Reduced raw WFXM payload: 10,724,238 bytes vs 34,794,382 bytes original, a 69.18% reduction.
+- Local candidate: `WeaponFX_TemplateLibrary_49_Patch_2026-12-05.zip`, SHA-256 `4c937c444dcbc34c62af72b21ca581fb4bacbcb85dae90264d04880bb6e29a10`. ZIP CRC PASS; 49 WFXM + registry + offline test + README.
+- Static validation script passes: canonical count, alias count, template resolution, file presence/SHA-256 and family-member counts.
+- This is a data-layer candidate only. Generic Renderer runtime alias resolution has not yet been hooked or assembled. No APK build or in-game test.
+- Wand male/female templates still need source-alpha correction to remove shadow illumination; this reduction does not fix that visual issue.
+- Preserve accepted Zweihander and Shortbow runtime paths. Do not route them through the new resolver without separate regression tests.
+- Full audit: [WeaponFX template library reduction](audits/WEAPONFX_TEMPLATE_LIBRARY_2026-12-05.md).
