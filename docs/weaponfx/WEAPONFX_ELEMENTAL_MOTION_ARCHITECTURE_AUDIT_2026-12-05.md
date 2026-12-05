@@ -122,3 +122,24 @@ These are design specifications only. No production formulas or runtime profiles
 - Do not alter the original `GameAssets` asset fields, Fire runtime, Longbow path, or Character render loop.
 - Next source-audit task: trace the exact caller(s) of `GameAssets.b()` and `GameAssets.c()`, identify a safe helper hook point, then implement guarded Cold-only drawing through `WeaponFXLayerProbe`.
 - No Smali changes, APK build, install or device test in this checkpoint.
+
+
+## Exact atlas lifecycle callsite trace — 2026-12-05 (continued)
+
+Python scan of the current baseline found the following exact call graph:
+
+- `net/fdgames/ek/ExiledKingdoms.c()V`: after `Assets.l()`, calls `GameAssets.b()V` at line 897. This method is the initial initialization path after game-world loading.
+- `net/fdgames/ek/ExiledKingdoms.dispose()V`: calls `GameAssets.c()V` at line 1156.
+- `e/a/b/e.resume()V`: calls `GameAssets.b()V` at line 3724 when the main menu resumes.
+
+Recommended hook placement (not applied):
+
+1. Call `WeaponFXPixelParticleAssets.load()Z` immediately after the initial `GameAssets.b()V` call.
+2. Call the same idempotent `load()Z` immediately after the main-menu resume `GameAssets.b()V` call.
+3. Call `WeaponFXPixelParticleAssets.dispose()V` immediately after `GameAssets.c()V` in app disposal.
+
+The boolean result must not abort startup: the atlas is an optional mod asset and the loader fails soft if Gdx/files are not ready, the file is absent, texture creation fails, or dimensions are not exactly 256x256. Repeated resume reuses the already-owned texture. All calls must run on the LibGDX render thread.
+
+A hardened candidate was prepared as `WeaponFX_PixelAtlasLifecycle_v2.zip` (SHA-256 `a65da38ff56f717587f622562b8d4d34b7c49ba546a8ace85d347abf07f42271`). It contains the loader, 256x256 atlas, manifest, and stub-based lifecycle tests. Java compile and tests PASS.
+
+No Smali hooks have been applied and no DEX/APK has been built. The available environment currently lacks d8, smali, and apktool executables. Next work is to prepare and validate the minimal lifecycle Smali hooks, then wire Cold-only rendering through the existing Probe seam. Preserve Fire and Longbow paths.
