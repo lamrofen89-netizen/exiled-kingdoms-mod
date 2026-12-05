@@ -1477,3 +1477,16 @@ Fix:
 - Wand male/female templates still need source-alpha correction to remove shadow illumination; this reduction does not fix that visual issue.
 - Preserve accepted Zweihander and Shortbow runtime paths. Do not route them through the new resolver without separate regression tests.
 - Full audit: [WeaponFX template library reduction](audits/WEAPONFX_TEMPLATE_LIBRARY_2026-12-05.md).
+
+
+### WeaponFX Stage27 runtime alias resolver candidate — 2026-12-05
+
+- Prepared a narrow Generic Renderer hook: `WeaponFXTemplateResolver.resolve(String)` is called after the concrete `weaponfx/<SpriteKey>.wfxm` path is built and before `WeaponFXMaskTransform.getPoints`.
+- 161 exact SpriteKey paths map to 49 canonical WFXM assets. Unknown keys fall back to the original resource path.
+- New helper: `WeaponFXTemplateResolver.smali`; only existing Smali file modified is `WeaponFXGenericLayerRenderer.smali`.
+- Candidate ZIP: `WeaponFX_TemplateResolver_Stage27_Candidate_2026-12-05.zip`, SHA-256 `d0d83146e708e68931308c81fe6cece8df5b5dad62d2fc764fb04437fae73251`; 54 entries, ZIP CRC PASS.
+- Offline tests PASS: 49 hashes, 161 aliases, registry/helper agreement, hook placement, Smali structural scan.
+- Smali assembly not performed because no assembler/apktool executable is available in this environment. No APK build/install/runtime test. Stage27 remains a static candidate.
+- No changes to FrameMapper, MaskTransform, particle code, cache, Zweihander or Shortbow paths. Battleaxe canonicalization in AssetResolver remains unchanged.
+- Wand shadow correction remains separate and unresolved.
+- Detailed audit: [Stage27 template resolver](audits/WEAPONFX_STAGE27_TEMPLATE_RESOLVER_2026-12-05.md).
