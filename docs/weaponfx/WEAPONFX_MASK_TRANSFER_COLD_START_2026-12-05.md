@@ -98,3 +98,14 @@ Then choose the next missing representative weapon family and add it through the
 - Validate ZIP CRC, Smali labels, register windows, invoke argument types and WFXM dimensions before delivery.
 - Do not claim APK build/device testing unless actually performed.
 - Document every accepted result and artifact hash in GitHub; keep this cold start current.
+
+
+## Cold motion v1 device review — 2026-12-05
+
+- User installed `WeaponFX_Cold_NewMotion_v1_candidate.zip` and supplied `787257.mp4`.
+- Cold particles are visible, but the effect is not accepted: particles spread into a loose, nearly circular cloud around the character/weapon instead of staying compact and attached to weapon geometry.
+- This is a visual finding; coordinate-space double application is a hypothesis, not a confirmed root cause.
+- Keep separate Cold motion helper; do not revert to Fire motion as final design. Trace WFXM-local → world/screen transform and ensure Cold offsets are applied exactly once in local space.
+- Keep Fire and Longbow Stage24 unchanged. Isolate Cold light until particle attachment is corrected.
+- Detailed continuation: [Cold motion v1 device review](WEAPONFX_COLD_MOTION_V1_DEVICE_REVIEW_2026-12-05.md).
+- No assistant-side Smali assembly/APK build. Candidate remains unaccepted.
