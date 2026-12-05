@@ -1531,3 +1531,16 @@ Detailed history: [Wand shadow cleanup candidate v1 and closure](weaponfx/WEAPON
 - Preferred integration seam: extend the dedicated Probe/helper path and add a backwards-compatible GenericLayerRenderer overload/helper accepting primary plus valid secondary damage IDs. Avoid modifying the original Character render loop if possible. Do not discard secondary damage; whether both element layers render simultaneously or follow a priority rule remains undecided and must be designed/tested explicitly.
 - Detailed source trace appended to [elemental motion architecture audit](weaponfx/WEAPONFX_ELEMENTAL_MOTION_ARCHITECTURE_AUDIT_2026-12-05.md).
 - No Smali changes, assembly, APK build/install or device test.
+
+
+### WeaponFX pixel atlas loader checkpoint — 2026-12-05
+
+- Rechecked the current source baseline: `EK ENB 3.0_src.zip`, SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274cbc12fe30a48eb8f3b1f91cf10`.
+- Audited `GameAssets.b()`: it loads internal assets through `Gdx.files.internal("data/...")` and constructs LibGDX `Texture` objects from `FileHandle`. This is the verified asset-loading convention for a separate WeaponFX atlas.
+- Audited `GameAssets.c()`: it disposes owned textures. The new atlas helper must own and dispose only its own Texture; its lifecycle hook must be attached only after Gdx/files initialization and before/at game asset disposal. The exact safe lifecycle callsite is not yet integrated.
+- Added standalone Java helper `WeaponFXPixelParticleAssets`: loads `data/weaponfx/particles_pixel.png`, sets Nearest filtering, validates the 13 region rectangles, exposes a 13-entry TextureRegion array, and supports idempotent load/dispose.
+- Added the exact 256x256 RGBA atlas and region manifest from PixelParticle Prototype v2. Region IDs match Runtime v2 core order.
+- Loader test with minimal LibGDX API stubs: PASS. Java compilation: PASS. Atlas region count/dimensions: 13/13 PASS.
+- Patch archive: `WeaponFX_PixelAtlasLoader_v1.zip`; SHA-256 `0fe7d4185780ce211bf7186fd41bfb941e2df5dfda0f07068ae412bf08d07696`.
+- This is a helper/asset package only. No Smali lifecycle hook, renderer integration, APK build/install or device test has been performed.
+- Next: inspect the game's actual asset init/dispose call graph and select a safe one-time hook. Then add guarded Cold-only rendering through the existing Probe seam. Preserve Fire and Longbow paths unchanged.
