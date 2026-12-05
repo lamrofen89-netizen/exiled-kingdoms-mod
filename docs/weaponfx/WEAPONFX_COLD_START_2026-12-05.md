@@ -116,3 +116,17 @@ Do not implement all three layers in one large Smali rewrite. Prefer new helper 
 5. After the user builds and tests, update this document with exact runtime evidence and the tested archive identity.
 
 Raw runtime logs, APKs and proprietary game assets are not stored in this repository.
+
+
+## Stage25 R2 MotionProfile diagnostic patch — 2026-12-05
+
+- Candidate patch: `WeaponFX_Stage25_R2_MotionProfileDiagnostics_2026-12-05.zip`.
+- SHA-256: `4ad20882104dc774b7148bf9377b1ff0e5be098e7836f6c5f5ee66ccde6c4f74`.
+- Replaces only `WeaponFXMotionProfile.smali`; must be applied on top of Stage25 R1. Do not replace renderers.
+- Adds at most five `WFXMOTION_PROFILE` records per weapon per process: angular-speed channel -1 and first sample of channel families 0–3. Each record contains weapon key, exact channel, multiplier and session seed.
+- Uses existing `WeaponEnchantmentFXLog`; no per-frame/per-particle log flood intended.
+- Static checks: ZIP CRC PASS; only one Smali replacement plus README; no duplicate labels; diagnostic call is after the unchanged multiplier calculation.
+- No Smali assembly, APK build, install or device test. Runtime status pending.
+- Detailed patch notes: [Stage25 R2 MotionProfile diagnostics](WEAPONFX_STAGE25_R2_MOTION_DIAGNOSTICS_2026-12-05.md).
+
+Next: install on top of Stage25 R1, exercise Battleaxe, Zweihander and Shortbow, then inspect `WFXMOTION_PROFILE` records. Do not proceed to new particle simulation until the coefficients and all three call paths are confirmed.
