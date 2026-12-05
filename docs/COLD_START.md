@@ -1521,3 +1521,13 @@ Detailed history: [Wand shadow cleanup candidate v1 and closure](weaponfx/WEAPON
 - Detailed audit: [WeaponFX elemental motion architecture audit](weaponfx/WEAPONFX_ELEMENTAL_MOTION_ARCHITECTURE_AUDIT_2026-12-05.md).
 - No Smali edits, assembler, APK build/install or device test in this checkpoint.
 - Next: trace exact WeaponStats primary/secondary damage classification at the generic renderer call site; define a backwards-compatible element-profile input; then implement and Python-simulate distinct motion laws while reusing `WeaponFXMotionProfile`. Do not modify the working Fire/Longbow paths.
+
+
+### WeaponFX elemental classification hook trace — 2026-12-05
+
+- Further source trace confirms `CharacterSheet.L():WeaponStats` returns `hardcoded_weapon` if present, otherwise `CharacterInventory.j()`. The latter reads `slot_mainhand`, resolves the Item through `Rules.c(itemId)`, and returns its `weaponStats`.
+- `WeaponFXLayerProbe.inspect(...)` is called from two render-loop sites in `Character.smali`; it already validates the mainhand sprite key and exact AnimationSet slot. It currently passes geometry/key only to GenericLayerRenderer.
+- `WeaponEnchantmentFXSmaliRuntime.draw()` already demonstrates the mainhand classification path: primary `damageType`; if not Fire, a valid secondary is accepted only when `has_secondary_damage=true` and `secondary_Damage>0`. That runtime path is Fire-only.
+- Preferred integration seam: extend the dedicated Probe/helper path and add a backwards-compatible GenericLayerRenderer overload/helper accepting primary plus valid secondary damage IDs. Avoid modifying the original Character render loop if possible. Do not discard secondary damage; whether both element layers render simultaneously or follow a priority rule remains undecided and must be designed/tested explicitly.
+- Detailed source trace appended to [elemental motion architecture audit](weaponfx/WEAPONFX_ELEMENTAL_MOTION_ARCHITECTURE_AUDIT_2026-12-05.md).
+- No Smali changes, assembly, APK build/install or device test.
