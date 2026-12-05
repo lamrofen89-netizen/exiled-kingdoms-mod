@@ -1501,3 +1501,22 @@ Fix:
 - First Stage27 archive is superseded; do not install it.
 - Still not assembled: no Smali assembler/Apktool available in the execution environment. No APK build or runtime test. Stage27 R1 remains a static candidate.
 - Updated audit: [Stage27 R1 resolver audit](audits/WEAPONFX_STAGE27_TEMPLATE_RESOLVER_2026-12-05.md).
+
+
+## WeaponFX Stage27 R1 diagnostics — latest checkpoint (2026-12-05)
+
+A new user-uploaded `EK ENB 3.0_src.zip` was inspected for the Bow/Wand issue:
+- SHA-256: `facced6cc8bbbf1bc0c1d30e60fb934c39fe29dccc032fcdcec36bdda6c53375`
+- 5,062 ZIP entries; ZIP CRC PASS.
+- This is a new source snapshot. Do not assume it is byte-identical to the earlier Stage27 R1 build/source.
+
+Audit found that generic route diagnostics were globally deduplicated, so one weapon could consume the marker before Wand/Longbow was seen. Generic and Shortbow renderer catch blocks also discarded the caught Throwable and logged only a generic error. A diagnostic-only candidate was prepared:
+- `WeaponFX_Stage27_R1_Diagnostics_v1.zip`
+- SHA-256: `81560702b3c4ee7df4fb1563933f251e8f42a285bced27e6112a355de3a25b22`
+- Adds per-weapon-key route/resolver logging and full stack traces in renderer catch paths.
+- No changes to masks, geometry, aliases, frame mapping, particles, or renderer routing.
+- ZIP CRC, labels, branch targets and method structure statically checked. No Smali assembler/Apktool available; no APK build/install/device test. Candidate only.
+
+Detailed audit: [WeaponFX Stage27 R1 diagnostics](weaponfx/WEAPONFX_STAGE27_R1_DIAGNOSTICS_2026-12-05.md).
+
+Next: apply diagnostic candidate, rebuild locally, capture a NEW log while testing Longbow and Wand separately. Use the per-key probe/resolver markers and full stack trace to localize dispatch vs slot mismatch vs template/mask/render failure. Do not alter mask geometry or aliases until that evidence is available.
