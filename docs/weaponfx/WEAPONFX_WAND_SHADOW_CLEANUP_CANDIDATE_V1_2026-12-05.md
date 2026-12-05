@@ -1,66 +1,33 @@
-# WeaponFX Wand shadow cleanup candidate v1 — 2026-12-05
+# WeaponFX Wand shadow cleanup — CLOSED (2026-12-05)
 
-## Status
+## Final status
 
-Candidate asset-only patch prepared. Static validation passed. Awaiting in-game test on male and female Wand. No Smali code changed.
+**Closed by user confirmation.** The user supplied corrected male and female WFXM files and confirmed that the character shadow no longer burns/sparks. These files are the accepted reference assets. Do not continue the earlier speculative point-removal work unless a new regression is reported.
 
-## Exact inputs
+## Accepted user-provided assets
 
-- Smali/source baseline: user-supplied `EK ENB 3.0_src.zip`, SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274cbc12fe30a48eb8f3b1f91cf10`.
-- Runtime asset source: user-supplied `weaponfx.zip`, SHA-256 `9c9933c2ccbb62797ba977d5efa847f65e980ef084f974ef6386a5fcedc94101`.
-- Geometry evidence: `WeaponFX_full_results(1).zip`, SHA-256 `f56281f089c1d53d2cd3fd88779f9c11bbe4d4e1917c066e79cfa1c0c28da388`.
-- Candidate archive: `WeaponFX_Wand_ShadowCleanup_Candidate_v1.zip`.
-- Candidate ZIP SHA-256: `7c78203c6beafe66045e00fce7efc5fb93b26441a60b893d583dc286d1e5d72c`.
+| Asset | Size | SHA-256 |
+|---|---:|---|
+| `male_mainhand_wand.wfxm` | 242,562 bytes | `0d39f13edf961a1711bc72054990865cdf3455939fa6f47b4784a09c0e385116` |
+| `female_mainhand_wand.wfxm` | 242,562 bytes | `d1978d999d02a6cea710a259ab387bfc6bf9440a120dce7573a4a06fed3e1aae` |
 
-## Confirmed data path
+Both files retain the expected WFXM v1 header and 9×11 layout. The hashes and sizes were independently calculated from the exact files uploaded by the user.
 
-- WFXM v1 is a 1-bit-per-pixel mask. Header is 9×11, 140×140 per frame; each frame stores 19,600 bits.
-- `WeaponFXGenericMaskCache.getOpaquePoints()` emits one particle sample for every set bit.
-- WFXM v1 does not retain EWW point intensity or weight.
-- The documented EWW→WFXM batch conversion uses EWW alpha >=56 and retains TXT emission samples. Therefore low-intensity/low-weight candidates can become ordinary binary particle points if their coverage survives the alpha threshold.
-- In the male Wand preview, the first frame shows a low-confidence lower marker in the character-shadow region. Its TXT record is (90.5,118.5), intensity 0.05, weight 0.28. A nearby second lower point is (91.5,117.5), intensity 0.09, weight 0.25.
-- Female first-frame lower candidates similarly include (84.5,118.5), intensity 0.06, weight 0.30; (92.5,117.5), intensity 0.00, weight 0.23; and (91.5,117.5), intensity 0.02, weight 0.28.
+## Superseded attempts
 
-## Conservative filter used
+1. `WeaponFX_Wand_ShadowCleanup_Candidate_v1.zip`: conservative Y/intensity filter. It did not resolve the visible issue.
+2. `WeaponFX_FemaleWand_ManualShadowPixelRemoval_v2.zip`: manually removed 40 selected female-mask bits. User reported zero visible change.
 
-For both Wand masks only, remove TXT points where:
+Neither candidate is an accepted source of truth. Use the two accepted user-provided files above instead.
 
-- local Y >= 115; and
-- intensity < 0.15.
+## Evidence boundary
 
-Coordinates map to WFXM pixels using integer truncation, matching the existing WFXM rasterization. No pixel selected by a retained higher-intensity TXT point was removed. No Smali, renderer, resolver, other weapon mask, or other asset was changed.
+- User-reported visual/runtime result: shadow is removed; issue closed.
+- Assistant validation: file sizes, SHA-256 hashes, and WFXM header/layout checked.
+- No Smali code was changed.
+- No APK build or independent device test was performed by the assistant.
+- The exact pixel-edit procedure used to create the final files was not supplied; this document does not infer or invent it.
 
-## Exact changes
+## Related checkpoint
 
-| Asset | Original set bits | Removed | Remaining | Non-empty frames |
-|---|---:|---:|---:|---:|
-| male_mainhand_wand.wfxm | 637 | 71 | 566 | 62 |
-| female_mainhand_wand.wfxm | 950 | 130 | 820 | 65 |
-
-Both files retain the exact original 12-byte WFXM header and 9×11 layout. File sizes remain 242,562 bytes each.
-
-Patched asset SHA-256:
-- male: `2b1dc9b18e827941c6549b2ec3cdfcb64b916b03c0a2559ddc09af422f5ed89d`
-- female: `a0ff430e0e52f28acaa7f6b987b827e0576e35300f5bd5d29050a938e1233429`
-
-## Validation
-
-- ZIP CRC: PASS.
-- Exact two-file patch contents: PASS.
-- Header, dimensions, payload size: PASS.
-- Changed bit count equals intended filtered-point count: PASS.
-- No active frame was emptied: PASS.
-- No retained high-intensity TXT point shares a removed pixel: PASS.
-
-## Limitations and test
-
-This is a conservative first candidate, not a final semantic re-authoring of all Wand frames. The threshold is based on the visible shadow-correlated low-confidence points; some genuine low-intensity wand-edge points could also be removed.
-
-Test both genders with Wand equipped:
-1. Stand idle and inspect the ground shadow.
-2. Walk/run and inspect shadow trails.
-3. Cast/use Wand-related animation if available.
-4. Confirm sparks remain on the Wand and disappear from the shadow.
-5. If shadow sparks remain, do not raise the global cutoff blindly. Capture the runtime screenshot or log and identify the remaining frame/point region. A second pass may need to remove additional low-confidence lower-tail points, including some with intensity >=0.15.
-
-No APK build, install, or runtime test was performed by the assistant.
+The Stage 24 Longbow ranged/combat path remains user-confirmed working and is independent of this Wand asset correction. Preserve it.
