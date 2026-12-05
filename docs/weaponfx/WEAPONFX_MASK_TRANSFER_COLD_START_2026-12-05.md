@@ -61,6 +61,21 @@ Earlier research established:
 - The generic resolver/cache/transform pipeline exists; the remaining task is coverage and correctness, not a wholesale renderer rewrite.
 - Exact damage enum order is Normal, Fire, Cold, Shock, Death, Toxic, Spirit. Keep damage IDs, proc categories, UI icons and effect sprite names distinct.
 
+## H10 alchemist test-stock update — 2026-12-05
+
+- Inspected the supplied `H10.tmx` and identified Alchemist Marelle as object ID 87 (`alchemist_marelle`).
+- Added item IDs 501 (Iron Dagger), 502 (Iron Shortsword), and 603 (Oaken Bow) to her `shop_items`. Existing 370 (Willow Wand) and 380 (Staff of Force) were already present and retained.
+- Her shop modifier 0.8 and all other map properties are unchanged.
+- Patch: `H10_Alchemist_WeaponFX_Test_Stock_Patch.zip`, SHA-256 `63fb2e0ed8d1f52b721220673aff2f6bb29b38daee7b23fcf307339567738c8d`. Contains only `H10.tmx` and README. XML parse and ZIP CRC passed.
+- Report: [H10 alchemist WeaponFX test stock](H10_ALCHEMIST_WEAPONFX_TEST_STOCK_2026-12-05.md).
+- Corresponding male WFXM resources exist for dagger, shortsword, longbow, staff and wand. Map stock change is not runtime mask validation.
+
+## Current in-game validation boundary
+
+Recorded successful families: Zweihander (dedicated Stage61), Shortbow (dedicated Stage18B), and Battleaxe-family generic renderer (Stage22/23 diagnostic path). Do not generalize this to every color/shape variant.
+
+Still lacking confirmed in-game mask validation: dagger, shortsword, longsword, greatsword, longbow/greatbow, staff/greatstaff/spiritstaff, wand/rod, single-hand axe variants, hammer/warhammer, mace, maul, offhand axe/shortsword, and female weapon variants generally. Axe of the Depths has a separate candidate patch but is not broad axe-family validation.
+
 ## Next concrete action
 
 Audit the uploaded baseline and current repo docs to produce a **weapon-to-mask coverage matrix**:
