@@ -1597,3 +1597,15 @@ Baseline: `EK ENB 3.0_src.zip`, SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274c
 - No Smali assembler, Apktool build, APK install or device test was run. Candidate only; not accepted as runtime-complete.
 - Keep existing dependencies: SharedFireMotion v1 Probe/ElementProfile, PixelParticle atlas helper/assets, TemplateResolver, GenericMaskCache, MaskTransform and FrameMapper.
 - Do not replace Fire's specialized `WeaponFXLayerRenderer`, Glow or Longbow Stage24 ranged path.
+
+
+## 49. WeaponFX Cold motion v1 device review — 2026-12-05
+
+- Current WeaponFX source baseline for this workstream: `EK ENB 3.0_src.zip`, SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274cbc12fe30a48eb8f3b1f91cf10`, 5,063 ZIP entries / 4,836 Smali files. This is the exact baseline used for the Cold/Bow candidate, and is distinct from older ItemManager source hashes above.
+- Candidate under user review: `WeaponFX_Cold_BowMotion_Light_v1_candidate.zip`, SHA-256 `41c7428c1069aebb0809f338814521c74f505cd0a3763691ffde785e71f90c80`. It changed GenericLayerRenderer, ParticleMotion and DynamicLight and added nine WFXM resources. It was not assembled or independently runtime-tested by the assistant.
+- Follow-up candidate: `WeaponFX_Cold_NewMotion_v1_candidate.zip` (user installed and supplied video `787257.mp4`). It introduces a separate Cold motion helper and changes the Cold motion call path in GenericLayerRenderer. Do not mark accepted: user reports problems; no APK build was performed by the assistant.
+- Video review (14.7 s, sampled gameplay frames): the cold particles are visible, but their distribution is too broad and detached from the weapon. They form a loose, almost circular cloud around the character/weapon area; the weapon itself has a concentrated blue sprite while the tiny particles remain spread around it. The desired result remains a compact, dense, weapon-anchored pixel aura with independent restrained drift, not a character-centered halo or spiral.
+- Current diagnosis is visual, not yet a proven coordinate bug. Need compare particle source coordinates and final transformed draw coordinates in the actual installed v1 Smali. Specifically verify that per-particle offsets are applied in weapon-local space before the existing WFXM-to-world transform, and that no world-space center/character anchor is added a second time.
+- Do not revert to Fire's motion as the final design. Keep a separate Cold motion helper, but first model and visualize trajectories in Python against real WFXM points. Keep Fire's methods and Longbow Stage24 path unchanged.
+- Next: inspect the exact installed `WeaponFX_Cold_NewMotion_v1_candidate.zip` and the previously working `WeaponFXGenericLayerRenderer.smali` supplied by the user; compare call-site coordinate conventions; prepare a corrected motion-only candidate. Keep the cold light change isolated until particle attachment is correct.
+- Runtime status: Cold particles visibly render in the supplied clip; quality/attachment is not accepted. No claim of successful APK assembly by the assistant.
