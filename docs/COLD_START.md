@@ -1544,3 +1544,17 @@ Detailed history: [Wand shadow cleanup candidate v1 and closure](weaponfx/WEAPON
 - Patch archive: `WeaponFX_PixelAtlasLoader_v1.zip`; SHA-256 `0fe7d4185780ce211bf7186fd41bfb941e2df5dfda0f07068ae412bf08d07696`.
 - This is a helper/asset package only. No Smali lifecycle hook, renderer integration, APK build/install or device test has been performed.
 - Next: inspect the game's actual asset init/dispose call graph and select a safe one-time hook. Then add guarded Cold-only rendering through the existing Probe seam. Preserve Fire and Longbow paths unchanged.
+
+
+### WeaponFX atlas lifecycle callsite trace — 2026-12-05 (continued)
+
+- Rechecked the same baseline SHA-256: `4c8f12c820362f423deb679e957f6f53a7b274cbc12fe30a48eb8f3b1f91cf10`.
+- Exact callsites found by Python scan across all Smali entries:
+  - `net/fdgames/ek/ExiledKingdoms.c()V` calls `GameAssets.b()V` at line 897, after `Assets.l()` and after game-world initialization. This is the initial load path.
+  - `net/fdgames/ek/ExiledKingdoms.dispose()V` calls `GameAssets.c()V` at line 1156. This is the app-level disposal path.
+  - `e/a/b/e.resume()V` calls `GameAssets.b()V` at line 3724 when the main menu resumes.
+- Proposed hooks (not yet applied): call `WeaponFXPixelParticleAssets.load()Z` immediately after each of the two `GameAssets.b()` calls; call `WeaponFXPixelParticleAssets.dispose()V` immediately after `GameAssets.c()`.
+- The loader is idempotent, so repeated main-menu resume should reuse its existing texture. The load method is fail-soft and validates exact 256x256 dimensions; the lifecycle hook must ignore its boolean result so an absent optional atlas cannot block startup.
+- Created `WeaponFX_PixelAtlasLifecycle_v2.zip`: hardened loader, atlas, manifest, and expanded tests. Java compile PASS; loader tests PASS (pre-init fail-soft, exact dimensions, 13 regions, idempotent load, idempotent dispose, failed-candidate cleanup). SHA-256: `a65da38ff56f717587f622562b8d4d34b7c49ba546a8ace85d347abf07f42271`.
+- No Smali lifecycle hooks, DEX assembly, APK build/install, or device test have been performed. Current tool environment has javac but no d8, smali, or apktool executable; do not claim a runnable integration patch.
+- Next: prepare the minimal lifecycle hook patch and verify its register/try-catch placement against the current Smali baseline; then integrate the Cold-only renderer path. Preserve Fire and Longbow unchanged.
