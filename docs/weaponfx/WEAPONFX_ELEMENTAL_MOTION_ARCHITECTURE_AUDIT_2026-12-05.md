@@ -87,3 +87,13 @@ These are design specifications only. No production formulas or runtime profiles
 - Motion helper semantics: verified from current Smali.
 - New elemental motion implementation: NOT implemented.
 - Smali assembly, DEX/APK build, install and device test: NOT performed.
+
+
+## Follow-up source trace — WeaponStats to render hook
+
+- `CharacterSheet.L(): WeaponStats` returns `hardcoded_weapon` when non-null; otherwise it delegates to `CharacterInventory.j()`.
+- `CharacterInventory.j()` reads `slot_mainhand`; when positive, it resolves the Item through `Rules.c(itemId)` and returns that Item's `weaponStats`. Thus this accessor is specifically the active mainhand weapon stats source, with a hardcoded-weapon override.
+- `WeaponFXLayerProbe.inspect(Character,Batch,TextureRegion,int,float,float,float,float)` is called from two render-loop sites in `Character.smali`. It validates the player's `CharacterSheet.A()` mainhand sprite key and resolves the exact AnimationSet/WFXM asset for the current spriteIndex slot. It then calls GenericLayerRenderer with geometry only; no WeaponStats or damage type is passed.
+- The current `WeaponEnchantmentFXSmaliRuntime.draw()` independently calls `CharacterSheet.L()`, reads primary `damageType`, and falls back to secondary only when `has_secondary_damage` is true and `secondary_Damage > 0`. It currently accepts Fire only. This confirms the classification source is available without editing the original Character render loop.
+- Design implication: extend the dedicated Probe with a backwards-compatible route to an overload/helper that receives both primary and valid secondary damage types. Do not collapse a mixed-damage weapon into one arbitrary type. The exact visual policy for simultaneous primary+secondary effects remains an open design decision; source inspection alone does not determine whether both overlays should be rendered concurrently or prioritized.
+- No source modifications or runtime tests in this follow-up.
