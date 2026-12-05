@@ -1490,3 +1490,14 @@ Fix:
 - No changes to FrameMapper, MaskTransform, particle code, cache, Zweihander or Shortbow paths. Battleaxe canonicalization in AssetResolver remains unchanged.
 - Wand shadow correction remains separate and unresolved.
 - Detailed audit: [Stage27 template resolver](audits/WEAPONFX_STAGE27_TEMPLATE_RESOLVER_2026-12-05.md).
+
+
+### Stage27 R1 correction — 2026-12-05
+
+- Follow-up source inspection found a path-contract issue in the first Stage27 candidate: the helper returned `assets/weaponfx/...` into `Gdx.files.internal(...)`.
+- Corrected all 161 runtime mapping values to `weaponfx/...`; ZIP physical install paths remain `assets/weaponfx/...`.
+- Revised offline test passes all 49 template hashes, 161 aliases, mapping-to-registry correspondence, GDX path-prefix contract, physical asset presence, resolver hook order, method/label structure, and ZIP CRC.
+- Corrected candidate: `WeaponFX_TemplateResolver_Stage27_R1_Candidate_2026-12-05.zip`, SHA-256 `4aaaf03774abe60a546283ef9dcdf870cff142b13981fe8bdb1fff9f13280bdb`.
+- First Stage27 archive is superseded; do not install it.
+- Still not assembled: no Smali assembler/Apktool available in the execution environment. No APK build or runtime test. Stage27 R1 remains a static candidate.
+- Updated audit: [Stage27 R1 resolver audit](audits/WEAPONFX_STAGE27_TEMPLATE_RESOLVER_2026-12-05.md).
