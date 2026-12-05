@@ -30,6 +30,10 @@ See:
 - [Latest Cognac audit](docs/audits/ITEMMANAGER_DEEPFROST_COGNAC_2026-11-17.md)
 - [Patch index](patches/README.md)
 
+## WeaponFX checkpoint — 2026-12-05
+
+- [WeaponFX template library reduction (2026-12-05)](docs/audits/WEAPONFX_TEMPLATE_LIBRARY_2026-12-05.md)
+
 ## Compatibility and evidence
 
 Every patch must name its exact Smali base and SHA-256. GitHub deobfuscation and decompiled repositories are research aids only; signatures and behavior must be verified against the actual target archive.
