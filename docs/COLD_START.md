@@ -1558,3 +1558,42 @@ Detailed history: [Wand shadow cleanup candidate v1 and closure](weaponfx/WEAPON
 - Created `WeaponFX_PixelAtlasLifecycle_v2.zip`: hardened loader, atlas, manifest, and expanded tests. Java compile PASS; loader tests PASS (pre-init fail-soft, exact dimensions, 13 regions, idempotent load, idempotent dispose, failed-candidate cleanup). SHA-256: `a65da38ff56f717587f622562b8d4d34b7c49ba546a8ace85d347abf07f42271`.
 - No Smali lifecycle hooks, DEX assembly, APK build/install, or device test have been performed. Current tool environment has javac but no d8, smali, or apktool executable; do not claim a runnable integration patch.
 - Next: prepare the minimal lifecycle hook patch and verify its register/try-catch placement against the current Smali baseline; then integrate the Cold-only renderer path. Preserve Fire and Longbow unchanged.
+
+
+## WeaponFX Cold bow coverage, non-spiral motion and cold light — 2026-12-05
+
+Candidate: `WeaponFX_Cold_BowMotion_Light_v1_candidate.zip`
+SHA-256: `a480e33822d90a65411b3a953e583cf6b17fbccca629a68e8aed3713d0eb315b`
+
+Baseline: `EK ENB 3.0_src.zip`, SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274cbc12fe30a48eb8f3b1f91cf10`.
+
+### Large bow masks
+
+- Added 8 canonical WFXM resources: male/female Longbow normal+ranged and male/female Greatbow normal+ranged.
+- Normal masks use 9x11 (99 cells); ranged masks use 4x5 (20 cells).
+- Male normal Longbow aliases resolve to `male_mainhand_arba.wfxm`; this is the existing byte-identical template family, not a geometry shift.
+- Longbow variants within each gender resolve to canonical masks; Greatbow remains its own family.
+- All WFXM payloads are copied byte-for-byte from `WeaponFX_TemplateLibrary_49_Patch_2026-12-05_2.zip`. No mask pixels were rewritten.
+- `WeaponFXTemplateResolver.smali` already contains the required alias mappings; no resolver change was needed.
+
+### Cold motion
+
+- Fire's existing `horizontal()` / `vertical()` functions remain unchanged.
+- Cold remains in the same WFXM particle loop, using the same elapsed clock, mask points, deterministic per-particle profile and 108-particle cap.
+- New Cold-only `coldHorizontal()` / `coldVertical()` methods in `WeaponFXParticleMotion.smali` provide staggered directional drift and small lateral flutter. The old paired sine trajectory is bypassed only for Cold; Fire retains its previous motion.
+
+### Cold dynamic light
+
+- Reuses `WeaponFXDynamicLight` and its existing RayHandler lifecycle.
+- Adds a separate Cold point light attached to the transformed WFXM centroid.
+- RGBA approximately (0.28, 0.70, 1.0, 0.55), fixed radius 16 world units.
+- Separate 150 ms stale-render cleanup; reset removes both Fire and Cold lights. Fire's warm light and radius remain unchanged.
+
+### Patch contents and validation
+
+- Replacements: `WeaponFXGenericLayerRenderer.smali`, `WeaponFXParticleMotion.smali`, `WeaponFXDynamicLight.smali`.
+- Adds 8 canonical bow WFXM files plus `BOW_MASK_MANIFEST.md` and README.
+- Python checks: per-method branch labels resolved; local register bounds pass; no invalid `const/high16` literals; all 8 WFXM headers/sizes valid and payloads byte-identical to source templates.
+- No Smali assembler, Apktool build, APK install or device test was run. Candidate only; not accepted as runtime-complete.
+- Keep existing dependencies: SharedFireMotion v1 Probe/ElementProfile, PixelParticle atlas helper/assets, TemplateResolver, GenericMaskCache, MaskTransform and FrameMapper.
+- Do not replace Fire's specialized `WeaponFXLayerRenderer`, Glow or Longbow Stage24 ranged path.
