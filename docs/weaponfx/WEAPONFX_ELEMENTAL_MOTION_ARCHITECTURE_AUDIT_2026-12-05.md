@@ -1,0 +1,89 @@
+# WeaponFX elemental motion architecture audit — 2026-12-05
+
+## Source and scope
+
+- Inspected user-provided `EK ENB 3.0_src.zip`.
+- SHA-256: `4c8f12c820362f423deb679e957f6f53a7b274cbc12fe30a48eb8f3b1f91cf10`.
+- ZIP entries: 5,063; Smali files: 4,836; Python ZIP CRC check: PASS.
+- This is a source-level audit only. No Smali files were modified, no APK was built, and no device test was performed.
+
+## Verified existing motion components
+
+### `WeaponFXParticleMotion`
+
+Exact methods:
+- `horizontal(String, int, float): float`
+- `vertical(String, int, float): float`
+
+Both methods use `WeaponFXMath.sin(float)` with particle-index/time phases. They apply weapon-key-specific amplitude adjustments for `shortbow` and `battleaxe`. They do not accept a damage/element ID and do not implement separate Cold/Shock/Toxic/Death/Spirit motion laws.
+
+### `WeaponFXMotionProfile`
+
+Exact method:
+- `scale(String, int): float`
+
+It combines weapon-key hash, process session seed and channel number to return deterministic per-weapon/per-particle multipliers. Existing renderer uses channel -1 for global angular speed and channels 0–3 for particle phase, X, Y and size. It logs at most one sample per weapon/channel family.
+
+This component provides deterministic variation, not element-specific physics or a particle lifecycle.
+
+### `WeaponFXGenericLayerRenderer`
+
+The current renderer:
+- Resolves a WFXM mask and samples up to 108 points.
+- Uses one elapsed-time source.
+- Reads the game effect animation at `GameAssets.s[12]`, documented in source diagnostics as `fire_small`.
+- Computes a shared angular phase and calls the generic `horizontal()` / `vertical()` motion methods for every sampled particle.
+- Its entry point does not accept a DamageType or elemental profile argument.
+
+Therefore, changing the motion helper alone cannot activate other elements. The renderer currently lacks both an element/profile input and an element-specific effect-region selection.
+
+### Damage type contract
+
+The current archive's `Damage$DamageType` enum order is verified:
+- 0 Normal
+- 1 Fire
+- 2 Cold
+- 3 Shock
+- 4 Death
+- 5 Toxic
+- 6 Spirit
+
+`Damage.a(String)` maps the compact damage tokens: f→Fire, c→Cold, s→Shock, d→Death, t→Toxic, sp/p→Spirit; unknown/empty→Normal. This mapping is authoritative for damage classification. UI icon names are not WeaponFX animation asset names.
+
+## Architectural conclusion
+
+Keep the existing deterministic variation generator. Add an element-motion layer that selects a distinct motion law while continuing to use `WeaponFXMotionProfile.scale()` as the per-weapon/per-particle variation source.
+
+The next integration must solve two separate contracts:
+1. Pass a verified element ID/profile into the generic renderer from the weapon's actual primary/secondary damage classification. Do not infer the profile from sprite color or a weapon name.
+2. Select a corresponding effect source/region for that profile. Do not continue drawing `fire_small` for every element.
+
+Fire's currently working dedicated runtime and confirmed Longbow path must remain unchanged during this work.
+
+## Proposed motion families (design targets, not implemented)
+
+- Fire: existing established behavior; preserve unchanged.
+- Cold: restrained crystal drift/rotation, short sliding fragments and occasional outward chips; no continuous upward flame-like rise.
+- Shock: sparse high-acceleration impulses, abrupt direction changes, branching arc events and quiet gaps.
+- Toxic: slow buoyant drift, expansion, curl and gradual dispersion.
+- Death: intermittent inward pull/return motion with unstable short outward releases and fading wisps.
+- Spirit: smooth orbital/elliptical arcs, phase offsets and gentle luminous pulses.
+
+These are design specifications only. No production formulas or runtime profiles have been committed.
+
+## Next implementation sequence
+
+1. Trace the exact WeaponStats primary/secondary damage classification at the generic renderer call site.
+2. Design a minimal profile input that preserves existing renderer callers (compatibility wrapper or a separate overload).
+3. Add element-specific motion sampling in a new helper, reusing `WeaponFXMotionProfile` for deterministic variation.
+4. Add per-element effect-source resolution independently of motion selection.
+5. Python-simulate the motion laws on the user's supplied pixel-art weapon reference; compare motion character and silhouette readability against the existing Fire.
+6. Only then prepare a narrow Smali integration patch and run static register/label/invoke validation.
+
+## Validation boundary
+
+- ZIP integrity and source inspection: PASS.
+- Element enum/token mapping: verified from current Smali.
+- Motion helper semantics: verified from current Smali.
+- New elemental motion implementation: NOT implemented.
+- Smali assembly, DEX/APK build, install and device test: NOT performed.
