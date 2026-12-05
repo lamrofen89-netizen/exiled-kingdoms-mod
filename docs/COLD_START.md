@@ -1507,3 +1507,17 @@ Both retain the WFXM v1 9×11 header/layout. These hashes identify the user's co
 The earlier `WeaponFX_Wand_ShadowCleanup_Candidate_v1` and manual `FemaleWand..._v2` attempts did not resolve the visible issue and are superseded. Do not use them as the accepted Wand masks.
 
 Detailed history: [Wand shadow cleanup candidate v1 and closure](weaponfx/WEAPONFX_WAND_SHADOW_CLEANUP_CANDIDATE_V1_2026-12-05.md).
+
+
+## WeaponFX elemental motion continuation — 2026-12-05
+
+- Current inspected WeaponFX source: user-provided `EK ENB 3.0_src.zip`, SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274cbc12fe30a48eb8f3b1f91cf10`; 5,063 ZIP entries / 4,836 Smali files; Python ZIP CRC PASS.
+- The existing `WeaponFXParticleMotion.horizontal(String,int,float)` and `vertical(String,int,float)` are generic sinusoidal trajectory functions with Shortbow/Battleaxe amplitude adjustments. They do not accept an element ID.
+- `WeaponFXMotionProfile.scale(String,int)` provides deterministic per-weapon/per-particle/channel multipliers (global angular speed and phase/X/Y/size channels). It is a variation generator, not an elemental physics/lifecycle generator. Preserve and reuse it.
+- `WeaponFXGenericLayerRenderer` currently selects `GameAssets.s[12]` (`fire_small`) and calls the generic motion functions. Its entry point has no DamageType/profile argument. Therefore, motion changes alone cannot enable non-Fire elements; element classification and effect-source selection must also be wired.
+- Current DamageType enum order verified in this source: Normal=0, Fire=1, Cold=2, Shock=3, Death=4, Toxic=5, Spirit=6. `Damage.a(String)` token mapping verified: f→Fire, c→Cold, s→Shock, d→Death, t→Toxic, sp/p→Spirit; unknown→Normal.
+- Design decision: preserve Fire's current behavior and the confirmed Longbow path. Add element-specific motion laws above the existing deterministic variation helper; independently add per-element effect-source selection. Do not infer element from sprite color/name.
+- Motion design targets: Cold = crystal drift/rotation and sliding fragments; Shock = sparse abrupt impulses/branching arcs; Toxic = slow buoyant expansion/curl/dispersion; Death = intermittent inward pull and unstable releases; Spirit = smooth orbital arcs and luminous pulses. These are design targets, not implemented code.
+- Detailed audit: [WeaponFX elemental motion architecture audit](weaponfx/WEAPONFX_ELEMENTAL_MOTION_ARCHITECTURE_AUDIT_2026-12-05.md).
+- No Smali edits, assembler, APK build/install or device test in this checkpoint.
+- Next: trace exact WeaponStats primary/secondary damage classification at the generic renderer call site; define a backwards-compatible element-profile input; then implement and Python-simulate distinct motion laws while reusing `WeaponFXMotionProfile`. Do not modify the working Fire/Longbow paths.
