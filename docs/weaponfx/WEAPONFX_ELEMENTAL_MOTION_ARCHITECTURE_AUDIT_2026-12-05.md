@@ -97,3 +97,28 @@ These are design specifications only. No production formulas or runtime profiles
 - The current `WeaponEnchantmentFXSmaliRuntime.draw()` independently calls `CharacterSheet.L()`, reads primary `damageType`, and falls back to secondary only when `has_secondary_damage` is true and `secondary_Damage > 0`. It currently accepts Fire only. This confirms the classification source is available without editing the original Character render loop.
 - Design implication: extend the dedicated Probe with a backwards-compatible route to an overload/helper that receives both primary and valid secondary damage types. Do not collapse a mixed-damage weapon into one arbitrary type. The exact visual policy for simultaneous primary+secondary effects remains an open design decision; source inspection alone does not determine whether both overlays should be rendered concurrently or prioritized.
 - No source modifications or runtime tests in this follow-up.
+
+
+## Pixel atlas loader and asset lifecycle audit — 2026-12-05
+
+### Source findings
+
+- `GameAssets.b()` is the main asset initialization routine. It loads textures using `Gdx.files.internal(path)`, then constructs `Texture(FileHandle)`; examples include `data/sprites/white_dot.png` and other `data/...png` paths.
+- `GameAssets.c()` is the disposal routine. It disposes owned textures and then clears/reinitializes asset structures. The new WeaponFX atlas must have a separate owner and must not reuse/overwrite the shared `GameAssets.c` texture field.
+- The supplied baseline archive contains Smali source but not the packaged game assets, so the exact APK decoded-project asset placement still needs confirmation during integration. The proposed internal path is `data/weaponfx/particles_pixel.png`, consistent with the game's internal asset convention.
+
+### Loader candidate
+
+- Added `WeaponFXPixelParticleAssets.java` as an isolated LibGDX texture owner.
+- Loads the 256x256 RGBA atlas from `data/weaponfx/particles_pixel.png`, uses Nearest filtering, and creates 13 TextureRegions in Runtime v2 region-ID order.
+- Validates every region rectangle against texture dimensions; exposes `getRegions()`; supports idempotent `load()` and `dispose()`.
+- Atlas and `particles_pixel.txt` manifest are included in `WeaponFX_PixelAtlasLoader_v1.zip`.
+- Java compilation and lifecycle/region test with minimal LibGDX API stubs: PASS.
+
+### Integration constraints and next step
+
+- Call `load()` only on the LibGDX render thread and only after `Gdx.files` is initialized.
+- Call `dispose()` from the game's asset disposal lifecycle. The precise hook is not guessed or patched yet.
+- Do not alter the original `GameAssets` asset fields, Fire runtime, Longbow path, or Character render loop.
+- Next source-audit task: trace the exact caller(s) of `GameAssets.b()` and `GameAssets.c()`, identify a safe helper hook point, then implement guarded Cold-only drawing through `WeaponFXLayerProbe`.
+- No Smali changes, APK build, install or device test in this checkpoint.
