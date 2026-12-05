@@ -1609,3 +1609,14 @@ Baseline: `EK ENB 3.0_src.zip`, SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274c
 - Do not revert to Fire's motion as the final design. Keep a separate Cold motion helper, but first model and visualize trajectories in Python against real WFXM points. Keep Fire's methods and Longbow Stage24 path unchanged.
 - Next: inspect the exact installed `WeaponFX_Cold_NewMotion_v1_candidate.zip` and the previously working `WeaponFXGenericLayerRenderer.smali` supplied by the user; compare call-site coordinate conventions; prepare a corrected motion-only candidate. Keep the cold light change isolated until particle attachment is correct.
 - Runtime status: Cold particles visibly render in the supplied clip; quality/attachment is not accepted. No claim of successful APK assembly by the assistant.
+
+
+
+## 50. WeaponFX Cold motion v2 compact displacement candidate — 2026-12-05
+
+- Inspected the exact installed candidate `WeaponFX_Cold_NewMotion_v1_candidate.zip` (SHA-256 `1f2bccb3401976e8b3e18ffaca94c1d28c29a5cf765a01f0593af5dd709ee8d3`), its `WeaponFXColdMotion.smali`, the user-supplied prior `WeaponFXGenericLayerRenderer.smali`, and the active baseline `WeaponFXLayerProbe.smali` from `EK ENB 3.0_src.zip` (SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274cbc12fe30a48eb8f3b1f91cf10`).
+- Root cause of the broad cloud is now source-confirmed: Cold helper displacement itself is excessive, not a second application of the weapon/world transform. Horizontal offset reaches ±0.30 of frame width; vertical offset reaches about 0.28125 of frame height. Renderer first maps packed WFXM points into the supplied weapon frame rectangle, then adds helper offsets multiplied by frame width/height. Probe forwards the same x/y/width/height parameters directly; no extra character-center addition occurs in this path.
+- Prepared motion-only candidate `WeaponFX_Cold_NewMotion_v2_CompactMotion_candidate.zip`, SHA-256 `77140a168defba9686638670011b951af0f7f0606388f0a1a00bbed04d687688`. It replaces only `WeaponFXColdMotion.smali` and adds README. Horizontal scale reduced from 0.30 to 0.012; vertical scale from 0.25 to 0.012 (the existing vertical phase expression now peaks at roughly 0.0135 of frame height).
+- No Renderer, WFXM, atlas, dynamic-light, Fire motion, or Longbow Stage24 changes.
+- Python checks: exact source diff reviewed; both helper methods' local-register bounds pass; ZIP CRC PASS. No Smali assembler, APK build, install or device test was performed. Candidate is not accepted until user-side build and visual test.
+- Next: user tests this isolated motion-only candidate. Compare particle footprint against v1. If still too broad, adjust only the two amplitude constants; do not touch mask coordinates or Fire.
