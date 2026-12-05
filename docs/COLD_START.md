@@ -1351,3 +1351,12 @@ Key status:
 - Preserve the working Shortbow and Zweihander paths; do not merge them into the generic renderer.
 
 Raw logs, APKs and proprietary game assets remain excluded from GitHub.
+
+
+### WeaponFX diagnostic candidate — Stage25 R2 (2026-12-05)
+
+- Patch ZIP: `WeaponFX_Stage25_R2_MotionProfileDiagnostics_2026-12-05.zip`, SHA-256 `4ad20882104dc774b7148bf9377b1ff0e5be098e7836f6c5f5ee66ccde6c4f74`.
+- One-file replacement: `WeaponFXMotionProfile.smali`, applied on top of Stage25 R1 only.
+- Adds low-volume `WFXMOTION_PROFILE` records for channel -1 and channel families 0–3, including weapon key, channel, multiplier and session seed.
+- Static inspection/ZIP CRC passed. No Smali assembly, APK build or device test. Runtime confirmation pending.
+- Detailed subsystem handoff: [WeaponFX cold start](weaponfx/WEAPONFX_COLD_START_2026-12-05.md); [R2 patch notes](weaponfx/WEAPONFX_STAGE25_R2_MOTION_DIAGNOSTICS_2026-12-05.md).
