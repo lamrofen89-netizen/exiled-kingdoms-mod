@@ -1620,3 +1620,23 @@ Baseline: `EK ENB 3.0_src.zip`, SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274c
 - No Renderer, WFXM, atlas, dynamic-light, Fire motion, or Longbow Stage24 changes.
 - Python checks: exact source diff reviewed; both helper methods' local-register bounds pass; ZIP CRC PASS. No Smali assembler, APK build, install or device test was performed. Candidate is not accepted until user-side build and visual test.
 - Next: user tests this isolated motion-only candidate. Compare particle footprint against v1. If still too broad, adjust only the two amplitude constants; do not touch mask coordinates or Fire.
+
+
+## WeaponFX Shock continuation override — 2026-12-06
+
+This section is the current Shock continuation handoff and takes precedence over older Shock status snapshots below/above where they conflict. The general `Current audit source` at the top of this document refers to the historical ItemManager audit context; it is **not** the WeaponFX source baseline.
+
+- Exact user-supplied WeaponFX source inspected on 2026-12-06: `EK ENB 3.0_src.zip`, SHA-256 `d4419d89df0c371a91384050506a084fce20ecc337c9cd53042475869a60dcfb`; 5,073 ZIP entries; CRC PASS.
+- Detailed Shock handoff: [WeaponFX Shock branch geometry cold start — 2026-12-06](weaponfx/WEAPONFX_SHOCK_BRANCH_GEOMETRY_COLD_START_2026-12-06.md).
+- Verified: `WeaponFXShockRuntime` draws region 3 (`px_arc_segment`) at sampled opaque mask points and region 4 (`px_arc_node`) at alternating points. The current method does not connect samples into a polyline and does not rotate segments.
+- Verified: `WeaponFXGenericMaskCache.getOpaquePoints()` emits points in row-major Y-then-X order. The array is **not** a contour. Never connect adjacent returned entries directly.
+- Verified: `WeaponFXGenericLayerRenderer` already dispatches to `WeaponFXShockRuntime.draw(Batch,[I,FFFF,Z)V`; keep this hook unless inspection proves otherwise.
+- Verified: the exact source `Batch.smali` declares `draw(TextureRegion;FFFFFFFFF)V`, suitable for rotated/scaled segments when called with a correctly constructed register window.
+- Important correction: the source `WeaponFXShockRuntime.draw` declares `.locals 10` with seven parameter words and accesses v14/v15, which alias p4/p5. Treat the source method as register-unsafe for further extension; do not copy it unchanged.
+- Atlas regions: index 3 `px_arc_segment` at 127,1 size 72×36; index 4 `px_arc_node` at 201,1 size 24×24.
+- v3.7.2 candidate ZIP SHA-256: `277f60b83c39e5e9d7800291f0f3f2e94b9c3d06ab45033bc7b4d94e33b84f38`. Static candidate only; assistant did not run Smali assembly/Apktool build.
+- v3.8 candidate ZIP SHA-256: `7b8e9f62ab8ccc0e93a4b7866c890472b84e4e0e7526911ae681c7c2cef49d43`. Python byte comparison confirmed its `WeaponFXShockRuntime.smali` is identical to v3.7.2; it did not implement connected branch geometry. User reported v3.8 looked worse and main lightning branches remained static. Do not treat v3.8 as the new visual baseline.
+- Next implementation: a separate `WeaponFXShockBranchRenderer.smali` that derives actual boundary pixels, chooses separated emission anchors, creates ordered animated polylines, draws rotated/scaled segments, and adds limited secondary branches. Use stable time-based phases; do not randomize every frame.
+- Preserve Cold and Fire. Do not modify their runtimes/motion profiles.
+- No branch renderer patch has been created yet. No Smali assembly, APK build, install or new device test has been performed by the assistant.
+
