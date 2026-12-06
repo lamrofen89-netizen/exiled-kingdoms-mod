@@ -6,7 +6,7 @@ Candidate patch prepared from the user-supplied `EK ENB 3.0_src.zip` and the pre
 
 Patch: `WeaponFX_Shock_v3_7_DynamicCoreMotion_candidate.zip`
 
-SHA-256: `c45c8c0f63d496750a9b5ed4d62054ed614dc8dd91171b6e345ce79aab7f433b`
+SHA-256: `7b9ad5d100dbdb6e38b726c704007864e8bb48c45b4c72c06e4fb4a322d5ec34`
 
 ## Findings from the supplied source
 
@@ -22,11 +22,11 @@ SHA-256: `c45c8c0f63d496750a9b5ed4d62054ed614dc8dd91171b6e345ce79aab7f433b`
 ### New `WeaponFXShockMotion.smali`
 
 Adds `offset(int index, int channel, float amplitude)`:
-- Uses `System.nanoTime()` and `Math.sin()` for continuous time-based oscillation.
-- Horizontal and vertical channels use different frequencies.
+- Uses `System.nanoTime()` modulo one second and `Math.sin()` for continuous time-based oscillation.
+- Horizontal and vertical channels run at 8 Hz and 11 Hz. Integer-cycle frequencies keep the phase continuous at the one-second wrap.
 - Each sampled point receives a stable phase offset derived from its index and channel.
 - `WeaponFXMotionProfile.scale("shock_core", index*4+channel)` supplies per-session variation.
-- The helper does not use a per-frame random number, avoiding visual jitter.
+- The helper does not use a per-frame random number, avoiding visual jitter and float precision loss from converting the full nanosecond clock directly to float.
 
 ### Updated `WeaponFXShockRuntime.smali`
 
@@ -43,7 +43,7 @@ Adds `offset(int index, int channel, float amplitude)`:
 
 ### Unchanged files
 
-- `WeaponFXGenericLayerRenderer.smali` is included unchanged from v3.6 to preserve the existing Shock dispatch.
+- `WeaponFXGenericLayerRenderer.smali` is included unchanged from v3.6 to preserve its Shock dispatch.
 - No Cold or Fire implementation is modified.
 
 ## Verification performed
@@ -64,7 +64,7 @@ Adds `offset(int index, int channel, float amplitude)`:
 ## Next validation
 
 Install the candidate and record the same weapon at normal zoom and maximum zoom, both idle and during attack. Confirm:
-1. Core nodes visibly change position over time without shaking/jitter.
+1. Core nodes visibly change position without shaking/jitter.
 2. Burst particles travel away from the contour and visibly wobble.
 3. No frame-size distortion, disappearing core, or Batch color/state leakage occurs.
 
