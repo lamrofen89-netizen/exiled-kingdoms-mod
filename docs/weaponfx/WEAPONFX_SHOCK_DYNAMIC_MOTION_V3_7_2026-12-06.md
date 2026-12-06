@@ -6,7 +6,7 @@ Candidate patch prepared from the user-supplied `EK ENB 3.0_src.zip` and the pre
 
 Patch: `WeaponFX_Shock_v3_7_DynamicCoreMotion_candidate.zip`
 
-SHA-256: `7b9ad5d100dbdb6e38b726c704007864e8bb48c45b4c72c06e4fb4a322d5ec34`
+SHA-256: `06bdfa719f53433e2ad66038d79213afba86f2a6b61738aa70f622fe01fe4841`
 
 ## Findings from the supplied source
 
@@ -24,6 +24,7 @@ SHA-256: `7b9ad5d100dbdb6e38b726c704007864e8bb48c45b4c72c06e4fb4a322d5ec34`
 Adds `offset(int index, int channel, float amplitude)`:
 - Uses `System.nanoTime()` modulo one second and `Math.sin()` for continuous time-based oscillation.
 - Horizontal and vertical channels run at 8 Hz and 11 Hz. Integer-cycle frequencies keep the phase continuous at the one-second wrap.
+- Uses the Smali two-address `rem-long/2addr` form for the modulo operation.
 - Each sampled point receives a stable phase offset derived from its index and channel.
 - `WeaponFXMotionProfile.scale("shock_core", index*4+channel)` supplies per-session variation.
 - The helper does not use a per-frame random number, avoiding visual jitter and float precision loss from converting the full nanosecond clock directly to float.
