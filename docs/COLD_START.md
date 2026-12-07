@@ -1739,3 +1739,11 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - Contains 57 WFXM masks and two 128×128 RGBA glow textures: `weaponfx/weapon_glow_radial_128.png` (warm/orange) and `weaponfx/weapon_glow_radial_ice_128.png` (cyan/ice). This resolves the prior missing-mask prerequisite and supplies an existing cyan glow asset; do not generate a replacement texture before testing this one.
 - Includes male/female dagger, staff, wand, longbow and ranged longbow, greatbow and ranged greatbow, zweihander, shortsword, and many other weapon masks. Normal bow masks use 9×11 frames; ranged masks use 4×5 frames.
 - Detailed inventory and next steps: [WeaponFX Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md). Next: parse masks using the known WFXM generator format; prototype stable weapon-local branch skeletons on dagger/staff/longbow/ranged masks and reuse the supplied ice glow texture for elongated underlay tests. Preserve v3.11 burst runtime.
+
+
+### WFXM binary format inspection update (2026-12-07)
+
+- User asset archive `weaponfx.zip` rechecked: SHA-256 `e5cb6a8e2818e20e6ed5fb4a946c31d6ff74e0bd007b4b114e5488d2984d715e`; 60 entries; CRC PASS.
+- WFXM header is 12 bytes: `WFXM`, version, frame rows, frame columns, 16-bit little-endian width=140, height=140, 16-bit big-endian frame payload length=2450. Each frame is a 140×140 one-bit plane (2,450 bytes). Standard 9×11 sheets are 242,562 bytes; ranged 4×5 sheets are 49,012 bytes.
+- Initial decoded previews are very sparse point masks, not filled silhouettes. Verify the exact decoder bit order, row orientation and semantic meaning in `WeaponFXGenericMaskCache` and generator encoder before constructing branch topology. Do not treat these masks as opaque filled silhouettes based on filename alone.
+- Detailed note: [WeaponFX Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
