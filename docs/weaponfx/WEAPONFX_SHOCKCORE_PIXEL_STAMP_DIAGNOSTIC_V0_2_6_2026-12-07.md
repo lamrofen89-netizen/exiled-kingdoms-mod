@@ -46,7 +46,7 @@ The micro-arc layer remains a separate possible contributor to isolated particle
 ## v0.2.6 candidate
 
 Archive: `WeaponFX_ShockCore_v0_2_6_CompactPixelStamp.zip`  
-SHA-256: `d74309ed165461068e234bd70718024af1a88068125cd87173b3a23c399d0a3b`
+SHA-256: `2d1ed0e6db3ce91881c14214cee0d2642ea96022c5c2e15f1573555997fbb2b0`
 
 Contains only:
 - `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXShockCoreRuntime.smali`
