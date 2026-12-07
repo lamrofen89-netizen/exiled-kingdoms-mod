@@ -1674,3 +1674,13 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - This is a candidate for visual testing, not finished explicit branch growth. No assembler/Apktool build/install/device test was performed by the assistant.
 - Preserve Fire, Cold, masks, GenericLayerRenderer and ShockArcBurstRuntime.
 - Detailed implementation notes: [Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
+
+
+### WeaponFX Shock v3.10 — disable legacy synchronous flash (2026-12-07)
+
+- Latest source remains `EK ENB 3.0_src.zip`, SHA-256 `37e5844d25085453ac8f2b08943079177e0dd57fbc86d0ce6b61e59cf368b45b`.
+- Root cause confirmed: GenericLayerRenderer calls both `WeaponFXShockRuntime.draw` (legacy full-contour synchronous flash) and `WeaponFXShockArcBurstRuntime.draw` (independent short micro-arcs). v3.9 only filtered the legacy layer to boundary points; it did not remove its shared timing gate.
+- Candidate: `WeaponFX_Shock_v3_10_DisableLegacySynchronousLayer_candidate.zip`, SHA-256 `925e9e4e0d27e9ef81d8b4a0974f240ab856a31184a686c805a8263e1db5e207`.
+- Replaces only `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXShockRuntime.smali` with a no-op draw method. The dispatch and `WeaponFXShockArcBurstRuntime` remain untouched; expected result is removal of the old synchronized flash while retaining the detached micro-arcs.
+- Python verified the exact dispatch sites, source signature, base archive hash, and patch ZIP CRC. No assembler, Apktool/DEX build, APK installation, or device test was performed. This is a candidate pending user-side build and visual confirmation.
+- Detailed source evidence: [WeaponFX Shock current source audit — 2026-12-07](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
