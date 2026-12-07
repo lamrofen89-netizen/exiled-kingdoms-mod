@@ -216,3 +216,14 @@ SHA-256: `26578f3c21bca61e90faf8f9e62d48f204273d7ca60413418c73e1369109e3aa`
 - The overload has 9 float arguments after the TextureRegion (10 total method parameters including receiver); Smali invoke must provide the correct contiguous register window and must not confuse it with the 10-float-plus-flip overload.
 - Implementation implication: core branches can be drawn as rotated segment sprites with explicit segment length and thickness. However, the path generator must be validated against actual WFXM masks, especially longbows/staves/daggers and ranged frames. The source ZIP contains no WFXM examples, so do not claim representative mask validation until the user supplies the current composite/mask archive or selected WFXM samples.
 - No code patch or assembly was produced in this follow-up. Existing v3.11 burst runtime remains the accepted detached-particle reference; Fire and Cold remain out of scope.
+
+
+## External WeaponFX asset archive received — 2026-12-07
+
+- User supplied `weaponfx.zip`; SHA-256 `e5cb6a8e2818e20e6ed5fb4a946c31d6ff74e0bd007b4b114e5488d2984d715e`; 60 ZIP entries; CRC PASS.
+- Contents: 57 `.wfxm` masks plus two 128×128 RGBA PNG textures:
+  - `weaponfx/weapon_glow_radial_128.png` (3,505 bytes; orange/warm radial glow; center pixel RGBA 255,105,28,150).
+  - `weaponfx/weapon_glow_radial_ice_128.png` (8,858 bytes; cyan/ice radial glow; center pixel RGBA 148,234,255,150).
+- This resolves the prior missing-mask prerequisite: representative WFXM masks are now available outside the Smali archive. The supplied archive also contains the existing ice radial glow asset, correcting the earlier assumption that no glow PNG was available in the user's separate asset package. The new custom gradient PNG is therefore not necessarily needed; first reuse/test the supplied ice texture.
+- Representative files include male/female dagger, staff, wand, longbow + ranged, greatbow + ranged, zweihander, shortsword, and many other mainhand/offhand families. Longbow/ranged masks use distinct WFXM dimensions in the header (normal 9×11; ranged 4×5).
+- Next: parse and validate the WFXM payloads with the known generator format, derive stable weapon-local skeleton paths for dagger/staff/longbow/ranged examples, and test elongated multi-stamp use of the supplied ice glow texture. Keep v3.11 burst runtime unchanged.
