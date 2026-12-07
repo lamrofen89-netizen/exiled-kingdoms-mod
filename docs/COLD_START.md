@@ -1747,3 +1747,12 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - WFXM header is 12 bytes: `WFXM`, version, frame rows, frame columns, 16-bit little-endian width=140, height=140, 16-bit big-endian frame payload length=2450. Each frame is a 140×140 one-bit plane (2,450 bytes). Standard 9×11 sheets are 242,562 bytes; ranged 4×5 sheets are 49,012 bytes.
 - Initial decoded previews are very sparse point masks, not filled silhouettes. Verify the exact decoder bit order, row orientation and semantic meaning in `WeaponFXGenericMaskCache` and generator encoder before constructing branch topology. Do not treat these masks as opaque filled silhouettes based on filename alone.
 - Detailed note: [WeaponFX Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
+
+
+### WFXM decoder semantics confirmed (2026-12-07)
+
+- Inspected exact `WeaponFXGenericMaskCache.getOpaquePoints(String,III)[I` Smali implementation. Decoder is MSB-first: linear index `i=y*140+x`, bit `7-(i&7)` in byte `i>>3`; x advances fastest; set bits pack as `(y<<16)|x`.
+- Optional mask flips in `WeaponFXMaskTransform` are applied as `x=139-x` and/or `y=139-y` before points reach renderers. Do not flip again in Shock geometry.
+- Smali describes points as “opaque pixels”. Sample WFXM frames are sparse, but do not assume they are emission points absent generator evidence.
+- 8-neighbour component counts in frame 0: male dagger 6 points/1 component; staff 15/1; longbow 33/3 (18,14,1); ranged longbow 53/2 (29,24). Keep disconnected components separate; do not connect distant clusters accidentally.
+- Detailed source note: [WeaponFX Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
