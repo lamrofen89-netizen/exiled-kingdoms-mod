@@ -1723,3 +1723,11 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - `WeaponFXIceGlow.dispose()V` currently has no callsites in this archive. A new texture owner needs a verified disposal hook or a managed texture lifecycle; avoid an unmanaged GL texture.
 - Correct next design: build one deterministic ordered path/skeleton from the occupancy mask, then reuse it for both the persistent branching core and multiple elongated glow stamps. Keep v3.11 burst runtime unchanged.
 - Detailed inspection: [WeaponFX Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md). No code patch, assembler, APK build/install or device test in this checkpoint.
+
+
+### Shock geometry prerequisite: WFXM samples absent from Smali source archive (2026-12-07)
+
+- Rechecked `EK ENB 3.0_src.zip`: zero `.wfxm` entries. WFXM files are external runtime resources loaded by `WeaponFXGenericMaskCache` through `Gdx.files.internal(path)`. The source archive is enough to verify the loader, but not to validate branch placement on real weapon silhouettes.
+- Confirmed `SpriteBatch.draw(TextureRegion;FFFFFFFFF)V` argument order: x, y, originX, originY, width, height, scaleX, scaleY, rotation (degrees). Do not confuse it with the overload that adds a flip boolean.
+- For reliable branch-core tuning, obtain current composite/mask archive or selected WFXM samples (e.g. dagger, staff, longbow and ranged bow frames). Until then, no claim of mask-specific geometry validation.
+- Detailed source note: [WeaponFX Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
