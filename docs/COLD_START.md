@@ -1713,3 +1713,13 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - Generated radial cyan gradient prototype `weaponfx_shock_glow_radial_128.png`, SHA-256 `79a12b2e24f376823b0ded3a1d4b4a1631725f9f731b2dd71239689fa8452463`. It is not integrated yet. If used, package at internal asset path `weaponfx/shock_glow_radial_128.png`.
 - Next: implement dedicated Shock core branches from stable mask geometry and draw rotated atlas segments; implement multiple gradient stamps along the weapon's major axis using the new asset. Keep v3.11 burst renderer unchanged. No assembly/build/install/device test has been done.
 - Detailed verification: [WeaponFX Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
+
+
+### Shock core follow-up source finding (2026-12-07)
+
+- Reopened exact WeaponFX baseline `EK ENB 3.0_src.zip`, SHA-256 `37e5844d25085453ac8f2b08943079177e0dd57fbc86d0ce6b61e59cf368b45b`; ZIP CRC PASS.
+- Important correction: `WeaponFXColdContour.sample([I)[F` is a random single-boundary-point sampler. It returns one normalized point and an axis-aligned normal; it is not an ordered contour and cannot generate stable connected branches. Do not use it as the Shock core path generator.
+- `WeaponFXIceGlow.drawFromMask` lazily loads `weaponfx/weapon_glow_radial_ice_128.png` and draws one centroid stamp. The PNG is absent from the source ZIP and user confirms it does not yet exist. Ship the new gradient PNG with the eventual patch.
+- `WeaponFXIceGlow.dispose()V` currently has no callsites in this archive. A new texture owner needs a verified disposal hook or a managed texture lifecycle; avoid an unmanaged GL texture.
+- Correct next design: build one deterministic ordered path/skeleton from the occupancy mask, then reuse it for both the persistent branching core and multiple elongated glow stamps. Keep v3.11 burst runtime unchanged.
+- Detailed inspection: [WeaponFX Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md). No code patch, assembler, APK build/install or device test in this checkpoint.
