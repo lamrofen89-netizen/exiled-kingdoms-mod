@@ -207,3 +207,12 @@ SHA-256: `26578f3c21bca61e90faf8f9e62d48f204273d7ca60413418c73e1369109e3aa`
 - Confirmed there are no call sites to `WeaponFXIceGlow.dispose()V` in the inspected archive. Any new texture-owning helper must either add a verified disposal hook or reuse a lifecycle-managed texture owner; do not introduce a permanent unmanaged GL texture.
 - Corrected implementation constraint: do not use `WeaponFXColdContour.sample` as a branch-path generator. Build a deterministic ordered path from the occupancy mask (or a stable skeleton/medial-axis representation) in a separate helper. Use the same path for gradient placement and core branches so both layers align.
 - No Smali or asset patch was created in this inspection. No assembly, APK build/install or device test was performed.
+
+
+## Geometry implementation prerequisites — 2026-12-07 follow-up
+
+- Re-inspected the exact uploaded `EK ENB 3.0_src.zip`: it contains zero `.wfxm` entries. WFXM masks are runtime external resources loaded by `WeaponFXGenericMaskCache` through `Gdx.files.internal(path)`; the Smali archive alone cannot provide representative weapon silhouettes for validating branch placement or glow coverage.
+- Confirmed the exact `SpriteBatch.draw(TextureRegion;FFFFFFFFF)V` argument order from the implementation: `x, y, originX, originY, width, height, scaleX, scaleY, rotation`. The draw implementation uses origin-relative corners and applies rotation in degrees through LibGDX math helpers.
+- The overload has 9 float arguments after the TextureRegion (10 total method parameters including receiver); Smali invoke must provide the correct contiguous register window and must not confuse it with the 10-float-plus-flip overload.
+- Implementation implication: core branches can be drawn as rotated segment sprites with explicit segment length and thickness. However, the path generator must be validated against actual WFXM masks, especially longbows/staves/daggers and ranged frames. The source ZIP contains no WFXM examples, so do not claim representative mask validation until the user supplies the current composite/mask archive or selected WFXM samples.
+- No code patch or assembly was produced in this follow-up. Existing v3.11 burst runtime remains the accepted detached-particle reference; Fire and Cold remain out of scope.
