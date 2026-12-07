@@ -1660,3 +1660,17 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - Agreed direction: idle mode should grow a small cyan/blue/white pixel network progressively from boundary roots. Child nodes/branches activate after their parent; each node/branch has its own phase and fade. Attack mode should use short-lived blue/cyan/white pixel bursts because attack windows are too brief for full branch growth. Do not require smooth long lightning sprites in the first experiment.
 - Keep the existing GenericLayerRenderer dispatch and Fire/Cold untouched. Use a separate Shock state/runtime. Python static audit and ZIP validation required; user performs Apktool/DEX build and device testing.
 - No Smali modification or patch ZIP was made during the 2026-12-07 source audit. No assembly/build/install was performed by the assistant.
+
+
+### WeaponFX Shock idle pixel stagger v1 candidate — 2026-12-07
+
+- Candidate ZIP: `WeaponFX_Shock_IdlePixelStagger_v1_candidate.zip`
+- SHA-256: `120332069b9e0425e0fd076c2ab4512f0f75541dc022c8bda107216a272c0384`
+- Based on latest uploaded archive SHA-256: `37e5844d25085453ac8f2b08943079177e0dd57fbc86d0ce6b61e59cf368b45b`.
+- Replaces only `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXShockRuntime.smali`.
+- Idle effect: up to 72 boundary pixels, region 2 (`px_frost_pixel)) tinted cyan/blue with occasional white glints; deterministic per-coordinate phase advances every 48 ms; individual fade windows replace the shared global idle flash.
+- Attack: idle renderer exits immediately when attack flag is set; existing `WeaponFXShockArcBurstRuntime` remains called next by the unchanged GenericLayerRenderer.
+- Python static validation passed: archive/hash/CRC, verified method signatures, local-register bounds, branch labels and six-word Batch.draw range. Patch ZIP contains only replacement Smali + README.
+- This is a candidate for visual testing, not finished explicit branch growth. No assembler/Apktool build/install/device test was performed by the assistant.
+- Preserve Fire, Cold, masks, GenericLayerRenderer and ShockArcBurstRuntime.
+- Detailed implementation notes: [Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
