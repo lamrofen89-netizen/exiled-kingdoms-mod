@@ -1704,3 +1704,12 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - `WeaponFXIceGlow` currently draws one additive radial glow at the mask centroid. Its texture path is `weaponfx/weapon_glow_radial_ice_128.png`, but that PNG is not inside the inspected Smali ZIP; verify the installed asset package before relying on it. New underlay should be multiple overlapping radial stamps along the weapon's major axis, not one central spot.
 - Detailed source findings and implementation requirements: [WeaponFX Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
 - Status: source audit/design only; no new branch-core/gradient patch yet, no Smali assembly, Apktool/DEX build, install or device test. Next: verify the radial PNG and Batch rotated-draw argument order, then implement the persistent core and elongated underlay as isolated helpers. Preserve v3.11 bursts, Fire and Cold.
+
+
+#### Shock core implementation prep — verified details (2026-12-07)
+
+- Verified exact SpriteBatch rotated draw signature: `Batch.draw(TextureRegion;FFFFFFFFF)V` argument order is `x,y,originX,originY,width,height,scaleX,scaleY,rotationDegrees`.
+- The inspected Smali source archive contains no PNG/JPG/atlas resources. The IceGlow class references `weaponfx/weapon_glow_radial_ice_128.png`, but its presence in the installed APK is unverified; do not rely on it.
+- Generated radial cyan gradient prototype `weaponfx_shock_glow_radial_128.png`, SHA-256 `79a12b2e24f376823b0ded3a1d4b4a1631725f9f731b2dd71239689fa8452463`. It is not integrated yet. If used, package at internal asset path `weaponfx/shock_glow_radial_128.png`.
+- Next: implement dedicated Shock core branches from stable mask geometry and draw rotated atlas segments; implement multiple gradient stamps along the weapon's major axis using the new asset. Keep v3.11 burst renderer unchanged. No assembly/build/install/device test has been done.
+- Detailed verification: [WeaponFX Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
