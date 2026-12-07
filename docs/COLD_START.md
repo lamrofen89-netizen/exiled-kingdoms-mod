@@ -1861,3 +1861,19 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - No assistant-side Smali assembly/Apktool build/APK install is claimed. v0.2.0 is a visual candidate pending user-side build and runtime review.
 - Detailed audit: [ShockCore v0.2.0 visual pass](weaponfx/WEAPONFX_SHOCKCORE_VISUAL_PASS_V0_2_0_2026-12-07.md).
 - Next: build v0.2.0; test one short and one long weapon. Tune line thickness/glow based on normal game scale, then add bounded branches and travelling pulses. Preserve Fire, Cold and detached ShockArcBurstRuntime v3.11.
+
+
+### WeaponFX ShockCore v0.2.1 contour glow correction — 2026-12-07
+
+- User rejected the v0.2.0 per-WFXP-node radial underlay: the glow followed the lightning paths instead of softly covering the weapon silhouette.
+- v0.2.1 removes that per-node glow from `WeaponFXShockCoreRuntime`.
+- New `WeaponFXIceGlow.drawContourFromMask(Batch,FFFF,[I)` samples the full transformed WFXM opaque silhouette, targeting ~32 radial stamps per frame. Stamp footprint is 28% of the live weapon draw bounds, cyan-blue tint, alpha 0.07, additive blend.
+- It saves/restores Batch color and all four blend factors using the same state-management pattern as the existing Cold glow.
+- GenericLayerRenderer calls the contour glow once before drawing ShockCore paths. Existing Cold `drawFromMask` behavior is unchanged.
+- `WeaponFXIceGlow.dispose()` is added to the existing PixelParticleAssets disposal hook.
+- Fire, Cold particles, WFXP geometry, ShockCore core pixel path and detached Shock v3.11 bursts are unchanged.
+- Patch: `WeaponFX_ShockCore_ContourGlow_v0_2_1_patch.zip`, SHA-256 `03d199d3468fa2da6eecd83a382b92f5f8ecd5645132cb0b1e92644ad5a7c262`. Contains only four changed Smali files and README; apply over v0.2.0.
+- Static checks: ZIP CRC, method headers, branch labels, 35c register bounds, 12x register bounds and `/lit8` literal bounds all PASS.
+- No assistant-side Smali assembler/Apktool build/APK install/device test is claimed. Await user-side build and visual check.
+- Detailed audit: [ShockCore v0.2.1 contour glow correction](weaponfx/WEAPONFX_SHOCKCORE_CONTOUR_GLOW_V0_2_1_2026-12-07.md).
+- Next: build v0.2.1 and inspect the halo on short and long weapons. Adjust contour coverage/opacity from the actual game capture before adding any further visual layers.
