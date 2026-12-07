@@ -1789,3 +1789,13 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - Exact source correction: `WeaponFXLayerProbe.inspect(Character,...)` is Player-gated and writes static request flags before calling GenericLayerRenderer. GenericLayerRenderer receives no Character/InstanceId. Any identity handoff must be scoped/restored; avoid an unscoped global current-item field. Its valid empty-points branch skips Shock, so add Shock-only fade/update there; null decode remains distinct.
 - Detailed audit: [ShockCore ordered-path topology audit](weaponfx/WEAPONFX_SHOCKCORE_ORDERED_PATHS_AUDIT_2026-12-07.md).
 - No runtime patch, Smali assembly, Apktool/DEX build, APK installation or device test yet. Preserve Fire, Cold and accepted v3.11 detached bursts.
+
+
+### WeaponFX ShockCore Ordered Paths WFXP v1 candidate — 2026-12-07
+
+- Generated `WeaponFX_ShockCore_OrderedPaths_v1_candidate.zip`, SHA-256 `0cc985a3d51a7b2c1c2e86f345478a04ab5552094d7c84b5a11d7500c225a0fa`; 57 per-weapon path files plus README; ZIP CRC PASS.
+- Custom WFXP v1 format: 13-byte header (`WFXP`, version, rows, columns, width=140, height=140, uint16 BE frame count, 2 reserved zero bytes). Each frame contains uint16 BE path count; each path is uint8 node count followed by x,y byte pairs. Coordinates remain in 140x140 mask-local space.
+- Python independent parser audit PASS for all 57 files / 5,169 frames / 9,573 paths / 57,727 nodes. Every coordinate is within 0..139, every consecutive path edge is 8-neighbour adjacent, every file ends exactly after its declared records, header frame counts match rows*columns, and reserved bytes are zero. ZIP CRC PASS.
+- This is still a geometry-data candidate only. No Smali WFXP decoder or renderer integration yet. No Smali assembly, Apktool/DEX build, APK installation or device test.
+- Detailed format/audit: [ShockCore Ordered Paths format v1](weaponfx/WEAPONFX_SHOCKCORE_ORDERED_PATHS_FORMAT_2026-12-07.md).
+- Next: build and test a small Smali WFXP decoder in isolation, then use it to draw the persistent core. Preserve WFXM cache, Fire, Cold and accepted v3.11 detached bursts.
