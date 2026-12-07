@@ -1640,3 +1640,23 @@ This section is the current Shock continuation handoff and takes precedence over
 - Preserve Cold and Fire. Do not modify their runtimes/motion profiles.
 - No branch renderer patch has been created yet. No Smali assembly, APK build, install or new device test has been performed by the assistant.
 
+
+
+## WeaponFX Shock continuation override — 2026-12-07 (latest uploaded Smali)
+
+This section supersedes the older Shock baseline and the 2026-12-06 branch-geometry status wherever they conflict. The general ItemManager audit source at the top remains historical for that workstream; it is not the current WeaponFX source.
+
+- Latest user-uploaded archive: `EK ENB 3.0_src.zip`
+- SHA-256: `37e5844d25085453ac8f2b08943079177e0dd57fbc86d0ce6b61e59cf368b45b`
+- 5,076 ZIP entries; Python `ZipFile.testzip()` PASS.
+- Detailed audit: [WeaponFX current Smali source audit — 2026-12-07](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
+- Current `WeaponFXShockRuntime` already calls `WeaponFXShockBranchRenderer.getBoundaryPoints([I)[I`, then samples boundary points and draws isolated region-3 segments and alternating region-4 nodes under one shared periodic visibility gate (idle 760 ms / attack 360 ms; visible window 145 ms).
+- `WeaponFXShockBranchRenderer.smali` is already present, but currently implements boundary extraction only. It does not construct or animate connected branches.
+- `WeaponFXShockArcBurstRuntime` is already called separately by `WeaponFXGenericLayerRenderer`. It schedules short bursts and emits 3–8 particles from atlas region 2 with independent burst timing. It is the existing attack-particle path to inspect/reuse, not an idle branching network.
+- `WeaponFXShockMotion` provides sinusoidal point offsets used by the burst runtime; it does not manage branch topology.
+- Current Cold reference is `smali/net/fdgames/mod/weaponfx/particles/WeaponFXColdParticleRuntime.smali`: 108 particle slots, individual position/velocity/age/lifetime/size, per-particle alpha, mask-based spawn and Batch color save/restore.
+- Fire reference is `smali_classes2/net/fdgames/mod/weaponfx/procedural/ProceduralFireRuntime.smali`; note its `smali_classes2` root. Preserve Fire and Cold unchanged.
+- User-provided screenshots/runtime report: Shock pixels are visible on the weapon, but all points appear and disappear synchronously. Treat this as a timing/activation problem, not a missing effect.
+- Agreed direction: idle mode should grow a small cyan/blue/white pixel network progressively from boundary roots. Child nodes/branches activate after their parent; each node/branch has its own phase and fade. Attack mode should use short-lived blue/cyan/white pixel bursts because attack windows are too brief for full branch growth. Do not require smooth long lightning sprites in the first experiment.
+- Keep the existing GenericLayerRenderer dispatch and Fire/Cold untouched. Use a separate Shock state/runtime. Python static audit and ZIP validation required; user performs Apktool/DEX build and device testing.
+- No Smali modification or patch ZIP was made during the 2026-12-07 source audit. No assembly/build/install was performed by the assistant.
