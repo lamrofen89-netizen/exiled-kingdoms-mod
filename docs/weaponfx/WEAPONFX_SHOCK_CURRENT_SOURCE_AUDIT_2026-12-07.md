@@ -187,3 +187,13 @@ SHA-256: `26578f3c21bca61e90faf8f9e62d48f204273d7ca60413418c73e1369109e3aa`
 - No confirmation yet that `weapon_glow_radial_ice_128.png` is present in the user's installed asset package.
 - No Smali assembly, Apktool/DEX build, APK installation, or device test was performed.
 - Next: verify the radial PNG's exact package location and inspect the rotated Batch draw argument order; then implement the branch core and elongated glow as isolated helper/runtime changes with Python register/label/invoke audits. Preserve the v3.11 burst runtime.
+
+
+### Follow-up verification: gradient asset and rotated SpriteBatch draw (2026-12-07)
+
+- Re-opened the exact uploaded source archive; SHA-256 remains `37e5844d25085453ac8f2b08943079177e0dd57fbc86d0ce6b61e59cf368b45b`.
+- Confirmed `Batch.draw(TextureRegion;FFFFFFFFF)V` is implemented by `SpriteBatch.draw` with parameters in this order: `x, y, originX, originY, width, height, scaleX, scaleY, rotationDegrees`. The implementation rotates the quad around the supplied origin. This is now a source-verified option for drawing branch segments as rotated quads.
+- Confirmed the source archive contains no PNG/JPG/atlas assets at all, including no `weaponfx/weapon_glow_radial_ice_128.png`. Therefore the old IceGlow texture path is not evidence that the texture is actually packaged in the user's APK.
+- Created a standalone 128x128 RGBA cyan radial-gradient prototype asset: `weaponfx_shock_glow_radial_128.png`, SHA-256 `79a12b2e24f376823b0ded3a1d4b4a1631725f9f731b2dd71239689fa8452463`. This is a new candidate asset only; it is not yet wired to a runtime renderer and must be packaged under the game's internal asset root as `weaponfx/shock_glow_radial_128.png`.
+- Runtime implementation is still pending. Do not treat this image alone as an integrated underlay. Next code step is a separate Shock core renderer that derives stable weapon-axis branches from mask points and draws rotated atlas segments, plus a glow helper that stamps the new radial texture along the weapon's major axis. Preserve v3.11 burst runtime.
+- No Smali assembly, Apktool/DEX build, APK installation, or device test was performed.
