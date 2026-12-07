@@ -3,7 +3,7 @@
 ## Scope and baseline
 
 - Smali baseline: `EK ENB 3.0_src.zip`, SHA-256 `37e5844d25085453ac8f2b08943079177e0dd57fbc86d0ce6b61e59cf368b45b` (5,076 entries; ZIP CRC PASS).
-- External assets: `weaponfx.zip`, SHA-256 `e5cb6a8e2818e20e6ed5fb4a946f9e` (57 WFXM masks and two radial PNGs; ZIP CRC PASS).
+- External assets: `weaponfx.zip`, SHA-256 `e5cb6a8e2818e20e6ed5fb4a946c31d6ff74e0bd007b4b114e5488d2984d715e` (57 WFXM masks and two radial PNGs; ZIP CRC PASS).
 - WFXP ordered paths candidate SHA-256 `0cc985a3d51a7b2c1c2e86f345478a04ab5552094d7c84b5a11d7500c225a0fa`.
 - Skeleton masks candidate SHA-256 `fece250aae8eecb0453f9f228f4328f8678c1f4d665674e49fc2515734fc9d1a`.
 - Decoder v1.2 SHA-256 `064e17f5ecfba788bff7880ca112d105e1071854331afd85d10aed1bfa38f09f`.
