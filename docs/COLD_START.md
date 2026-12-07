@@ -1809,3 +1809,15 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - Not yet wired into Shock Runtime. Runtime decoder currently does not validate each coordinate or graph edge; Python validates supplied assets. No Smali assembly, Apktool/DEX build, APK installation or device test.
 - Detailed audit: [Shock Path Decoder v1](weaponfx/WEAPONFX_SHOCK_PATH_DECODER_V1_2026-12-07.md).
 - Preserve Fire, Cold, existing WFXM cache and accepted v3.11 detached bursts. Next: connect decoder to isolated Shock geometry/runtime, then implement identity context and empty-frame fade.
+
+
+### WeaponFX ShockCore integration audit — 2026-12-07
+
+- Completed a cross-component integration audit against the exact Smali baseline `EK ENB 3.0_src.zip` (SHA-256 `37e5844d25085453ac8f2b08943079177e0dd57fbc86d0ce6b61e59cf368b45b`) and external `weaponfx.zip` (SHA-256 `e5cb6a8e2818e20e6ed5fb4a946c31d6ff74e0bd007b4b114e5488d2984d715e`).
+- Confirmed the live integration seam: GenericLayerRenderer resolves the canonical WFXM template, maps frame/layout/flip metadata, obtains transformed WFXM points, then dispatches ShockRuntime followed by ShockArcBurstRuntime.
+- Confirmed WFXP ordered geometry audit: 57 files / 5,169 frames / 9,573 paths / 57,727 nodes; bounds, adjacency, frame counts and exact EOF pass independent Python validation.
+- Skeleton masks, WFXP data, Decoder v1.2 and Path Resolver v1 remain useful; decoder/resolver are static candidates and are not wired into runtime. No assembly/build/device test.
+- Integration hazards: WFXP coordinates need the same X/Y flip applied exactly once; ranged 4x5 must resolve its own WFXP; canonical resolver input must be the output of WeaponFXTemplateResolver; valid empty masks need Shock-only fade/update while null decode remains an error.
+- Preserve Fire, Cold and ShockArcBurstRuntime v3.11 byte-for-byte. Core geometry must be pixel primitives, not the rejected atlas arc artwork.
+- Detailed audit: [WeaponFX ShockCore integration audit](weaponfx/WEAPONFX_SHOCKCORE_INTEGRATION_AUDIT_2026-12-07.md).
+- Next deliverable: integrated ShockCore runtime and minimal WFXP asset/runtime patch. No integration patch or APK build is claimed at this checkpoint.
