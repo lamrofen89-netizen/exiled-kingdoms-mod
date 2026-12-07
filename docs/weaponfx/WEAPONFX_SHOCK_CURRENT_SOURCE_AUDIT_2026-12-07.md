@@ -107,3 +107,19 @@ Preserve the established visual language of the existing elements:
 - No patch ZIP was created in this audit.
 - No Smali assembly, Apktool build, APK installation, or device test was performed by the assistant.
 - Next: implement the idle network state in a new helper or extend the existing ShockBranchRenderer with a narrow state API; use Python for Smali edits, register/invoke/label audit and patch ZIP validation. Keep the attack particle path separately tunable.
+
+
+## Shock idle pixel stagger v1 candidate — 2026-12-07
+
+Candidate ZIP: `WeaponFX_Shock_IdlePixelStagger_v1_candidate.zip`  
+SHA-256: `120332069b9e0425e0fd076c2ab4512f0f75541dc022c8bda107216a272c0384`
+
+- Replaces only `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXShockRuntime.smali`.
+- Idle path samples up to 72 points from the existing 4-neighbour boundary and uses atlas region 2 (`px_frost_pixel`, 24×24), tinted cyan/blue with occasional white glints.
+- Pixel activation is staggered by a deterministic phase derived from each mask coordinate and a 48 ms advancing clock. This removes the old single global idle visibility gate from this renderer.
+- Each active pixel fades over its own phase window. Batch packed color is saved/restored.
+- Attack flag causes this idle renderer to return immediately; the already-existing `WeaponFXShockArcBurstRuntime` call remains immediately after it in `WeaponFXGenericLayerRenderer`, preserving the separate short attack-particle path.
+- This is a timing/appearance experiment, **not** the completed branch-growth implementation. It does not yet create explicit parent-child branches or a connected electrical propagation front.
+- Python static checks: base SHA rechecked; ZIP CRC PASS; exact helper/atlas/Batch method signatures verified; local-register bounds PASS (`.locals 21`, highest local v20); branch-label audit PASS; draw invoke uses contiguous six-word window `v10..v15`; patch ZIP contains only the replacement Smali and README.
+- No Smali assembler, Apktool build, APK install, or device test was performed. Candidate requires user-side assembly and visual review.
+- Fire, Cold, GenericLayerRenderer, masks, and ShockArcBurstRuntime are unchanged.
