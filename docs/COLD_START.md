@@ -1756,3 +1756,14 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - Smali describes points as “opaque pixels”. Sample WFXM frames are sparse, but do not assume they are emission points absent generator evidence.
 - 8-neighbour component counts in frame 0: male dagger 6 points/1 component; staff 15/1; longbow 33/3 (18,14,1); ranged longbow 53/2 (29,24). Keep disconnected components separate; do not connect distant clusters accidentally.
 - Detailed source note: [WeaponFX Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
+
+
+### WeaponFX Shock identity bridge candidate — 2026-12-07
+
+- Reopened the earlier uploaded `EK ENB 3.0_src.zip`; SHA-256 `37e5844d25085453ac8f2b08943079177e0dd57fbc86d0ce6b61e59cf368b45b`, 5,076 entries, ZIP CRC PASS.
+- Verified `Character.sheet.inventory.slot_mainhand`, ItemManager mainhand slot key 100, `shouldSkipInstanceId(I)Z`, and read-only `getInstanceIdIfExists(Object;II)J`.
+- Candidate `WeaponFX_Shock_ItemIdentityBridge_v1_candidate.zip`, SHA-256 `2c5437e3e7eca4b5c9b0afb9084a177fe45d172de826cb692eb6cb4966d90d60`. Adds only `WeaponFXItemIdentityBridge.smali` and README. It returns 0 when identity is unavailable/ineligible and never creates an InstanceId. Not yet wired into renderer.
+- Important exact-source correction: `WeaponFXLayerProbe.inspect(Character,...)` receives Character but does not pass InstanceId; `WeaponFXGenericLayerRenderer.draw(...)` has no identity parameter. Exact `:diag_empty_points` path logs and returns, so Shock needs a separate fade/update on valid empty frames. Null decode must remain distinct.
+- Detailed audit: [Shock identity bridge candidate audit](weaponfx/WEAPONFX_SHOCK_ITEM_IDENTITY_BRIDGE_2026-12-07.md).
+- Python source/descriptor/ZIP checks passed. No Smali assembler, Apktool/DEX build, APK install or device test was performed.
+- Next: wire identity into Shock without mutable global current-item state; implement empty-frame fade and deterministic connected branch geometry. Preserve Fire, Cold and accepted v3.11 detached bursts.
