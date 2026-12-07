@@ -1767,3 +1767,14 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - Detailed audit: [Shock identity bridge candidate audit](weaponfx/WEAPONFX_SHOCK_ITEM_IDENTITY_BRIDGE_2026-12-07.md).
 - Python source/descriptor/ZIP checks passed. No Smali assembler, Apktool/DEX build, APK install or device test was performed.
 - Next: wire identity into Shock without mutable global current-item state; implement empty-frame fade and deterministic connected branch geometry. Preserve Fire, Cold and accepted v3.11 detached bursts.
+
+
+### WeaponFX Shock Core skeleton masks v1 candidate — 2026-12-07
+
+- Generated a 57-mask geometry-preprocessing candidate from the current `weaponfx.zip`. ZIP: `WeaponFX_ShockCore_SkeletonMasks_v1_candidate.zip`, SHA-256 `fece250aae8eecb0453f9f228f4328f8678c1f4d665674e49fc2515734fc9d1a`.
+- For each frame, original 8-neighbour components were isolated, independently dilated by one pixel, skeletonized and encoded back into the verified WFXM format. Disconnected components are not merged. Python checked every output point lies inside the one-pixel dilation of its original frame; output ZIP CRC PASS (58 entries including README).
+- Representative frame-0 skeleton counts: dagger 5, staff 7, longbow 23 (3 original components), ranged longbow 35 (2), zweihander 28, shortsword 8. The output point arrays are still row-major/unordered; runtime must traverse the skeleton graph into ordered paths.
+- Short weapons need restrained local branch extension. Do not bridge separate components.
+- Exact GenericLayerRenderer empty-frame branch logs and returns without dispatching Shock. A Shock-only fade/update call is needed for valid empty masks; null decode remains an error.
+- Detailed audit: [Shock Core skeleton-mask preprocessing](weaponfx/WEAPONFX_SHOCKCORE_SKELETON_MASKS_2026-12-07.md).
+- No Smali runtime integration, Smali assembly, Apktool/DEX build, APK install or device test yet. Preserve Fire, Cold and accepted v3.11 detached bursts.
