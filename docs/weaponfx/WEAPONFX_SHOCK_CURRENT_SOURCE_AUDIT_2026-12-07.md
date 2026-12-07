@@ -1,0 +1,109 @@
+# WeaponFX current Smali source audit — 2026-12-07
+
+## Exact uploaded source
+
+- User-provided archive: `EK ENB 3.0_src.zip`
+- SHA-256: `37e5844d25085453ac8f2b08943079177e0dd57fbc86d0ce6b61e59cf368b45b`
+- ZIP entries: 5,076
+- ZIP CRC: PASS (`ZipFile.testzip() == None`)
+- Smali roots: `smali/` and `smali_classes2/`
+- This is the newest inspected source for the WeaponFX Shock continuation. It supersedes the older Shock baseline hash `d4419d89...` for all future edits. Do not mix files from the older archive into a patch against this source without a deliberate diff.
+
+## Verified current Shock implementation
+
+### ShockRuntime
+
+Path: `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXShockRuntime.smali`
+
+- SHA-256: `28d9663407dde3d1f90fc40a5df212871c0d5863894e82014e7e0e67eddd8b11`
+- Public entry remains `draw(Batch,[I,FFFF,Z)V`.
+- It calls `WeaponFXShockBranchRenderer.getBoundaryPoints([I)[I` and uses the returned boundary subset as its point source.
+- It still uses a shared periodic visibility gate: idle period 760 ms, attack period 360 ms, visible window 145 ms.
+- It samples the filtered point array with a stride and draws region 3 (`px_arc_segment`) at each selected point; alternating samples also draw region 4 (`px_arc_node`).
+- It does not construct ordered polylines, connect segment endpoints, or animate a growing/branching lightning network.
+- The method declares `.locals 10`; the source preserves incoming arguments into locals before repurposing parameter aliases. Any edit must recalculate physical register aliases and validate the actual invoke word window rather than relying on the old warning alone.
+
+### Boundary helper already present
+
+Path: `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXShockBranchRenderer.smali`
+
+- SHA-256: `875fb314111fcb9e26b0c8de5fc1616d12254fbe2e3685004fe81088c770c4b6`
+- It currently contains only `getBoundaryPoints([I)[I`; it is not yet a branch geometry renderer.
+- It assumes sorted row-major packed points `(y << 16) | x`, allocates a separate output array, and tests four-neighbour membership with `java.util.Arrays.binarySearch([II)I`.
+- It does not mutate the source point array.
+- Grid edge test uses coordinate 0 and 139 (`0x8b`).
+- Important edge case to review before extending: arithmetic neighbour probes on packed coordinates should be guarded against row wrap/coordinate overflow; current code relies on binary-search absence and checks the outer grid edge first.
+
+### Attack burst runtime
+
+Path: `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXShockArcBurstRuntime.smali`
+
+- SHA-256: `65b3b10aa740ef9b1cb4c178424258fefd93ae6fcfbf6c5b14c6fb070028c174`
+- Generic renderer already calls this runtime after `WeaponFXShockRuntime.draw`.
+- It schedules bursts with independent next-event timing, samples a contour via `WeaponFXColdContour.sample([I)[F` (fallback: an opaque point), and emits 3–8 short-lived particles using atlas region 2.
+- It uses `System.nanoTime()`, random scheduling/velocity, and a short burst lifetime. It is an attack/burst particle path, not a connected idle lightning network.
+- The current implementation is a useful reference for the attack pixel-particle layer, but inspect atlas region 2 appearance and current call conditions before changing it.
+
+### Motion helper
+
+Path: `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXShockMotion.smali`
+
+- SHA-256: `2d04326175890f0d8448b14b6b0731e3ee992bb7b5d16be2f4b00c3f7ecd38af`
+- Provides per-point sinusoidal offset with phase separation and `WeaponFXMotionProfile.scale("shock_core", index)`.
+- It is currently used by the burst particle runtime for lateral wobble; it does not create branch topology or progressive node activation.
+
+### Dispatch
+
+Path: `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXGenericLayerRenderer.smali`
+
+- SHA-256: `1953b30a3d1d30d582db440571d84fb83108123bc3759048ab3ac8dfdc7799d1`
+- Contains both calls: `WeaponFXShockRuntime.draw(Batch,[I,FFFF,Z)V` and `WeaponFXShockArcBurstRuntime.draw(Batch,[I,FFFF,Z)V`.
+- No direct call to `WeaponFXShockBranchRenderer`; it is reached from ShockRuntime.
+- Keep this dispatch intact unless a specific integration change is proven necessary.
+
+## Fire and Cold references in this exact archive
+
+### Fire
+
+Path: `smali_classes2/net/fdgames/mod/weaponfx/procedural/ProceduralFireRuntime.smali`
+
+- SHA-256: `05e29d3b9419b43d3ceb14e92af9ec2235b1ee839b41c71c30d5887c5f395115`
+- The class is in `smali_classes2`, not `smali`. Preserve the correct dex root if it is ever referenced or modified.
+- Existing procedural Fire implementation is the visual/architectural reference for a dense pixel-cloud effect. Do not change Fire as part of Shock work.
+
+### Cold
+
+Path: `smali/net/fdgames/mod/weaponfx/particles/WeaponFXColdParticleRuntime.smali`
+
+- SHA-256: `dde35383227e8286b42e79169280865aeae59abc0ac320c7f2780253534726ba`
+- Uses static per-particle arrays for active state, x/y, vx/vy, age, lifetime and size.
+- Capacity is 108 particles (`0x6c`).
+- Updates active particle positions using elapsed time, expires particles individually, and spawns one new particle per frame from the opaque weapon mask.
+- Draw loop computes per-particle alpha from age/lifetime and selects a small atlas region. It saves and restores Batch packed color.
+- This is a useful model for independently timed Shock pixels, while Shock needs its own palette, lifecycle and branching topology. Do not modify Cold.
+
+## User-reported visual behavior (2026-12-07)
+
+- User supplied four gameplay screenshots showing visible cyan/blue electric fragments along the weapon.
+- User reports that the lightning appears all at once across all weapon points and disappears synchronously.
+- The screenshots support that the current effect is visible and weapon-associated; they do not prove frame-by-frame timing or exact point transforms.
+- Do not diagnose this as a missing effect. The immediate issue is synchronized activation/deactivation and lack of visible progressive propagation.
+
+## Agreed design direction for the next Shock iteration
+
+Preserve the established visual language of the existing elements:
+
+1. **Idle: progressive pixel network.** Use small cyan/blue and white pixels. Seed a few roots on the weapon boundary, activate nodes sequentially with per-node delays, and let child branches start only after their parent node is active. Each node/branch has an independent lifetime/fade. Keep roots anchored to the weapon mask.
+2. **Attack: short pixel burst.** Use small blue/cyan/white particles with independent trajectories and lifetimes. Attack duration is very short, so do not require a long branch-growth animation to complete during the hit. Reuse/adjust the existing ShockArcBurst path only after verifying its atlas region and runtime call conditions.
+3. **No global synchronized gate for every pixel.** Replace the single shared on/off pulse for the idle network with per-branch/per-node timing. Avoid randomizing topology or positions every frame; use stable state and bounded changes.
+4. **No full branch sprites required initially.** Try alternating illuminated pixels/nodes to form short connected chains and secondary branches. This is closer to the proven Fire pixel cloud and Cold tiny-particle style than introducing a large smooth lightning texture.
+5. Keep Fire, Cold, masks, and generic dispatch unchanged unless the implementation proves a minimal hook is needed.
+
+## Validation and status
+
+- Python archive inspection: PASS (5,076 entries, ZIP CRC pass, source SHA recorded).
+- Exact source paths, file hashes, public Shock signature and GenericLayerRenderer callsites verified.
+- No Smali files were modified in this audit.
+- No patch ZIP was created in this audit.
+- No Smali assembly, Apktool build, APK installation, or device test was performed by the assistant.
+- Next: implement the idle network state in a new helper or extend the existing ShockBranchRenderer with a narrow state API; use Python for Smali edits, register/invoke/label audit and patch ZIP validation. Keep the attack particle path separately tunable.
