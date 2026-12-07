@@ -1684,3 +1684,12 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - Replaces only `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXShockRuntime.smali` with a no-op draw method. The dispatch and `WeaponFXShockArcBurstRuntime` remain untouched; expected result is removal of the old synchronized flash while retaining the detached micro-arcs.
 - Python verified the exact dispatch sites, source signature, base archive hash, and patch ZIP CRC. No assembler, Apktool/DEX build, APK installation, or device test was performed. This is a candidate pending user-side build and visual confirmation.
 - Detailed source evidence: [WeaponFX Shock current source audit — 2026-12-07](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
+
+
+### WeaponFX Shock v3.11 — denser/longer micro-arcs (2026-12-07)
+
+- Candidate: `WeaponFX_Shock_v3_11_DenseLongerMicroArcs_candidate.zip`, SHA-256 `26578f3c21bca61e90faf8f9e62d48f204273d7ca60413418c73e1369109e3aa`.
+- Apply v3.10 first (disables legacy synchronous full-contour layer). v3.11 replaces only `WeaponFXShockArcBurstRuntime.smali` and leaves the v3.10 no-op ShockRuntime in place.
+- Idle burst interval 0.42–0.68 s -> 0.22–0.38 s; particles per burst 3–5 -> 7–11; particle capacity 8 -> 12; lifetime 0.24 -> 0.32 s; travel multiplier 22 -> 26; sprite size approx. 1.8% -> 2.75% of weapon frame.
+- Python static validation passed (targeted replacements, capacity, registers, labels, ZIP CRC). No Smali assembly, Apktool/DEX build, install or device test. Pending user-side test; adjust only after normal-scale visual review.
+- Detailed notes: [WeaponFX Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
