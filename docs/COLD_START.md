@@ -1897,7 +1897,7 @@ The user confirmed the cyan block artifact is still present in an APK with v0.2.
 ### Prepared patch
 
 - `WeaponFX_ShockCore_v0_2_6_CompactPixelStamp.zip`
-- SHA-256: `d74309ed165461068e234bd70718024af1a88068125cd87173b3a23c399d0a3b`
+- SHA-256: `2d1ed0e6db3ce91881c14214cee0d2642ea96022c5c2e15f1573555997fbb2b0`
 - Contains only `WeaponFXShockCoreRuntime.smali` and `README_SHOCKCORE_V0_2_6.txt`.
 - Core stamp reduced from 5×5 to 2×2 cells; white accent reduced from 2×2 to 1×1.
 - Static ZIP/label/method checks passed. Apktool assembly, APK build, install and device test have NOT been performed by the assistant.
