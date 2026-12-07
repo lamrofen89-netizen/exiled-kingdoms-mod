@@ -61,3 +61,39 @@
 ## Conclusion
 
 The four preparation components are useful and should not be discarded. The geometry data is independently validated. The missing deliverable is the integrated runtime and its pixel drawing path. This audit is not an integration patch and must not be installed.
+
+
+## Integration candidate v0.1 implementation checkpoint
+
+Candidate archive: `WeaponFX_ShockCore_Integration_v0_1_candidate.zip`  
+SHA-256: `7cf73cfb17e6468e45f977c2e1851641c55cc04306277946480eb5d3e3cb6032`
+
+### Files and runtime flow
+
+- Replaced `WeaponFXGenericLayerRenderer.smali` with a narrow integration change. The existing public draw signature is retained. The renderer preserves the canonical WFXM path and packed frame metadata before later rendering code reuses its local registers.
+- New dispatch passes Batch, canonical WFXM path, frame index, row/column layout, X/Y flip flags, destination rectangle and attack state to `WeaponFXShockCoreRuntime.draw(...)`.
+- `WeaponFXShockCoreRuntime` resolves the WFXP path through `WeaponFXShockPathResolver`, loads bytes through `WeaponFXShockPathDecoder`, extracts the live frame record and draws each ordered path node using a dedicated 1x1 white PNG tinted cyan/blue.
+- X/Y flips are applied once to WFXP coordinates. The renderer's existing WFXM transform remains untouched.
+- The legacy `WeaponFXShockRuntime.draw(Batch,[I,FFFF,Z)V` dispatch is removed. `WeaponFXShockArcBurstRuntime` v3.11 remains as a separate subsequent layer and is included in the candidate archive.
+- `WeaponFXPixelParticleAssets.dispose()` calls the new runtime's `dispose()`. This reuses the verified game lifecycle call from `ExiledKingdoms.dispose()`; no extra lifecycle hook in the game class is required.
+- Decoder cache hits now validate rows, columns and declared frame count before returning cached bytes.
+
+### Static validation
+
+- Python method-local label/register audit: PASS (six Smali files).
+- Runtime dispatch descriptor and required LibGDX descriptors checked against the exact baseline: PASS.
+- WFXP assets included: 57; each path is under `weaponfx_shockcore_paths/`.
+- ZIP CRC: PASS; 65 entries total (six Smali files, 57 WFXP assets, one PNG and README).
+- No assembler or Apktool was available. Smali assembly, DEX build, APK installation and device testing were NOT performed.
+
+### Known v0.1 limitations
+
+- This version renders the ordered skeleton paths as connected pixel nodes. It does not yet generate bounded secondary procedural branches.
+- The elongated cyan radial underlay is not integrated yet. Existing IceGlow remains unchanged.
+- Core rendering is stateless: the `fade(Batch)` entry is currently a no-op and an empty frame draws no core pixels. There is no retained per-instance particle state.
+- ItemManager InstanceId is not used; geometry is keyed by canonical sprite template and animation frame.
+- The visual result is not yet accepted. This is a build/test candidate, not a release patch.
+
+### Next checkpoint
+
+First obtain a successful user-side Smali/Apktool build. Then test dagger, staff/wand, longbow normal and ranged animation, greatbow normal and ranged animation, and a two-handed weapon at normal gameplay scale. Check flip handling, pixel density, texture disposal and coexistence with v3.11 bursts. Only after this should secondary branch growth and the elongated glow underlay be tuned.
