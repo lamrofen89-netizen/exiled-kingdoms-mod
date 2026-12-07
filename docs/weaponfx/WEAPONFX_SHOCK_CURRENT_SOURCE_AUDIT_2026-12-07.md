@@ -123,3 +123,18 @@ SHA-256: `120332069b9e0425e0fd076c2ab4512f0f75541dc022c8bda107216a272c0384`
 - Python static checks: base SHA rechecked; ZIP CRC PASS; exact helper/atlas/Batch method signatures verified; local-register bounds PASS (`.locals 21`, highest local v20); branch-label audit PASS; draw invoke uses contiguous six-word window `v10..v15`; patch ZIP contains only the replacement Smali and README.
 - No Smali assembler, Apktool build, APK install, or device test was performed. Candidate requires user-side assembly and visual review.
 - Fire, Cold, GenericLayerRenderer, masks, and ShockArcBurstRuntime are unchanged.
+
+
+## Shock v3.10 legacy synchronous layer disable — 2026-12-07
+
+Candidate ZIP: `WeaponFX_Shock_v3_10_DisableLegacySynchronousLayer_candidate.zip`  
+SHA-256: `925e9e4e0d27e9ef81d8b4a0974f240ab856a31184a686c805a8263e1db5e207`
+
+- Exact source rechecked: `EK ENB 3.0_src.zip`, SHA-256 `37e5844d25085453ac8f2b08943079177e0dd57fbc86d0ce6b61e59cf368b45b`.
+- Root cause: `WeaponFXGenericLayerRenderer.smali` dispatches both `WeaponFXShockRuntime.draw(Batch,[I,FFFF,Z)V` and `WeaponFXShockArcBurstRuntime.draw(Batch,[I,FFFF,Z)V` consecutively. The first is the legacy synchronized contour flash (shared 760/360 ms gate); the second is the independent short-burst micro-arc path.
+- A repository-wide Python scan found exactly these two call sites and no other direct calls to either draw method.
+- v3.9 candidate only narrowed the legacy runtime's input to boundary points; it retained the global visibility gate and therefore did not remove the synchronous flash.
+- v3.10 replaces only `WeaponFXShockRuntime.smali`; its public draw method is now a no-op. GenericLayerRenderer and ShockArcBurstRuntime remain unchanged, so the small independent micro-arcs should remain active.
+- Patch ZIP contains only the replacement ShockRuntime and README. ZIP CRC PASS; exact source method signature and dispatch verified.
+- Expected user-side result: old full-contour synchronous flashes disappear while independent small Shock bursts remain.
+- No Smali assembler, DEX/Apktool build, APK installation, or device test was performed. Candidate requires user-side build and visual confirmation.
