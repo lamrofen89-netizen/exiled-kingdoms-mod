@@ -1799,3 +1799,13 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - This is still a geometry-data candidate only. No Smali WFXP decoder or renderer integration yet. No Smali assembly, Apktool/DEX build, APK installation or device test.
 - Detailed format/audit: [ShockCore Ordered Paths format v1](weaponfx/WEAPONFX_SHOCKCORE_ORDERED_PATHS_FORMAT_2026-12-07.md).
 - Next: build and test a small Smali WFXP decoder in isolation, then use it to draw the persistent core. Preserve WFXM cache, Fire, Cold and accepted v3.11 detached bursts.
+
+
+### WeaponFX Shock Path Decoder v1 candidate — 2026-12-07
+
+- Isolated Smali decoder candidate: `WeaponFX_ShockPathDecoder_v1_candidate.zip`, SHA-256 `f359c3a804cf2cfacb181ba82d87e0279c1cc15da6111cdd8c452afae006c6cb`. Adds only `WeaponFXShockPathDecoder.smali` and README.
+- API `load(String,int,int):byte[]` reads WFXP using verified `Gdx.files.internal(String)` / `FileHandle.readBytes()`, validates header/layout and caches bytes by resource path. `getFrameRecord(byte[],int,int):byte[]` extracts one bounded frame record (path count + node counts + x/y pairs).
+- Python independently parsed all 57 WFXP files / 5,169 frames; no truncated or trailing frame data. Static Smali checks: labels resolve; explicit register references stay within declared locals. ZIP CRC PASS.
+- Not yet wired into Shock Runtime. Runtime decoder currently does not validate each coordinate or graph edge; Python validates supplied assets. No Smali assembly, Apktool/DEX build, APK installation or device test.
+- Detailed audit: [Shock Path Decoder v1](weaponfx/WEAPONFX_SHOCK_PATH_DECODER_V1_2026-12-07.md).
+- Preserve Fire, Cold, existing WFXM cache and accepted v3.11 detached bursts. Next: connect decoder to isolated Shock geometry/runtime, then implement identity context and empty-frame fade.
