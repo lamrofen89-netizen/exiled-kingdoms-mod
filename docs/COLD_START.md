@@ -1778,3 +1778,14 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - Exact GenericLayerRenderer empty-frame branch logs and returns without dispatching Shock. A Shock-only fade/update call is needed for valid empty masks; null decode remains an error.
 - Detailed audit: [Shock Core skeleton-mask preprocessing](weaponfx/WEAPONFX_SHOCKCORE_SKELETON_MASKS_2026-12-07.md).
 - No Smali runtime integration, Smali assembly, Apktool/DEX build, APK install or device test yet. Preserve Fire, Cold and accepted v3.11 detached bursts.
+
+
+### WeaponFX ShockCore ordered-path topology audit — 2026-12-07
+
+- Ran a Python 8-neighbour graph/path-tracing prototype over all frames of six skeleton masks. Ordered paths are traced from vertices with degree !=2; residual cycle edges are traced separately. Disconnected components remain independent; WFXM row-major order is never treated as path order.
+- All-frame scan: dagger 99 frames, avg 2.9 nodes, 0 junction frames; staff 99, avg 4.5 nodes, 2 junction frames; longbow 99, avg 16.3 nodes, 3 junction frames; ranged longbow 20, avg 29.2 nodes, 2 junction frames; zweihander 99, avg 14.7 nodes, 30 junction frames; shortsword 99, avg 6.9 nodes, 3 junction frames.
+- Consequence: skeletons mostly provide a primary backbone, not a naturally branched network. Add only a small number of deterministic secondary branches, with bounded local length. Short weapons need restrained extension. Keep disconnected components separate.
+- Preview: `shock_ordered_paths_frame0.png`, SHA-256 `7ed0dea65521526e5bba0de81537c20c13ef5e6111d22b8f7910008fbfbfc336`.
+- Exact source correction: `WeaponFXLayerProbe.inspect(Character,...)` is Player-gated and writes static request flags before calling GenericLayerRenderer. GenericLayerRenderer receives no Character/InstanceId. Any identity handoff must be scoped/restored; avoid an unscoped global current-item field. Its valid empty-points branch skips Shock, so add Shock-only fade/update there; null decode remains distinct.
+- Detailed audit: [ShockCore ordered-path topology audit](weaponfx/WEAPONFX_SHOCKCORE_ORDERED_PATHS_AUDIT_2026-12-07.md).
+- No runtime patch, Smali assembly, Apktool/DEX build, APK installation or device test yet. Preserve Fire, Cold and accepted v3.11 detached bursts.
