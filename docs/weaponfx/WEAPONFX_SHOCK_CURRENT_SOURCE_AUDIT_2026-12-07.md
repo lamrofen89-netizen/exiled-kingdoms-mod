@@ -151,3 +151,39 @@ SHA-256: `26578f3c21bca61e90faf8f9e62d48f204273d7ca60413418c73e1369109e3aa`
 - Existing contour anchor sampling, independent particle trajectories, wobble, color save/restore, and attack scheduling are retained. Fire, Cold, masks and GenericLayerRenderer are unchanged.
 - Python checks: all six targeted substitutions matched once; array capacity 12 >= max burst count 11; method local register bounds PASS (`.locals 16`, highest local v15); branch-label audit PASS; ZIP CRC PASS; patch contains only the changed runtime and README.
 - No Smali assembler, DEX/Apktool build, APK installation, or device test was performed. Candidate requires visual confirmation; density/size may need tuning after normal-scale review.
+
+
+## Shock persistent weapon-core and gradient underlay design — 2026-12-07
+
+### User visual requirement (video 787468.mp4)
+
+- The user accepts the detached micro-arcs from v3.11 and wants a persistent electrical foundation directly on the weapon.
+- Main weapon layer: saturated cyan/blue lightning, visibly branching and running along the weapon silhouette rather than isolated short marks. It must remain visible between detached particle bursts.
+- Underlay: a soft blue/cyan gradient glow beneath the branches, following the weapon's long axis and fading toward its edges. It must not wash out the weapon sprite or become a single central blob.
+- Detached micro-arcs from `WeaponFXShockArcBurstRuntime` remain a separate preserved layer.
+
+### Exact source findings
+
+- `WeaponFXGenericLayerRenderer.smali` already dispatches `WeaponFXShockRuntime.draw(Batch,[I,FFFF,Z)V` immediately before `WeaponFXShockArcBurstRuntime.draw(Batch,[I,FFFF,Z)V`. This is the preferred integration seam; no GenericLayerRenderer hook is needed for the core renderer.
+- `WeaponFXShockRuntime.smali` in the uploaded baseline is the old synchronized five-sample implementation. v3.10 replaces this file with a no-op, so the new core renderer must replace that no-op rather than re-enable the old code.
+- `WeaponFXPixelParticleAssets` provides region 3 `px_arc_segment` (72x36) and region 4 `px_arc_node` (24x24). These are the existing Shock-specific geometry primitives; region 2 is the 24x24 frost pixel used by the detached micro-arcs.
+- `WeaponFXIceGlow.smali` loads `weaponfx/weapon_glow_radial_ice_128.png` with Linear filtering and currently draws one additive radial sprite at the centroid of the mask. Its current `drawFromMask(Batch,FFFF,[I)V` is insufficient for an elongated weapon-following underlay because it produces only one central glow.
+- The radial PNG is not present inside the inspected Smali source ZIP; it is an external game/mod asset expected at the path above. Do not claim the glow can render in a package unless that asset is confirmed present in the installed asset set.
+- `Batch.smali` confirms the rotated/scaled TextureRegion overload `draw(TextureRegion;FFFFFFFFF)V` is available. It can be used for oriented arc-segment geometry after verifying the exact nine-float argument order against the Batch/SpriteBatch implementation.
+- `WeaponFXShockBranchRenderer.getBoundaryPoints([I)[I` only extracts 4-neighbour boundary points in row-major order. It does not provide ordered contour traversal or branch topology. Its returned order must not be mistaken for a connected path.
+
+### Implementation direction
+
+1. Replace the v3.10 no-op `WeaponFXShockRuntime.draw` with a persistent core renderer. Keep its public signature and existing GenericLayerRenderer callsite.
+2. Build stable branch paths from weapon-mask geometry. Use deterministic anchors and fixed topology across frames; animate per-branch/node activation and fade independently. Do not connect adjacent row-major mask entries as if they were contour neighbours.
+3. Draw saturated cyan/blue main branches and shorter secondary forks using the Shock atlas regions. Add sparse white-hot nodes/glints for contrast. The core must remain visible when no burst particles are active.
+4. Extend or add a dedicated glow renderer to draw several overlapping radial-gradient stamps along the weapon's major axis, using the existing IceGlow asset only after confirming that the external PNG is installed. Preserve Batch blend/color state around additive draws.
+5. Keep `WeaponFXShockArcBurstRuntime` from v3.11 unchanged. Preserve Fire, Cold, masks and unrelated render paths.
+
+### Current status / do not overstate
+
+- Source and dispatch were inspected; the design and integration seam are confirmed.
+- No new branching-core or elongated-underlay Smali patch has been created in this checkpoint.
+- No confirmation yet that `weapon_glow_radial_ice_128.png` is present in the user's installed asset package.
+- No Smali assembly, Apktool/DEX build, APK installation, or device test was performed.
+- Next: verify the radial PNG's exact package location and inspect the rotated Batch draw argument order; then implement the branch core and elongated glow as isolated helper/runtime changes with Python register/label/invoke audits. Preserve the v3.11 burst runtime.
