@@ -11,7 +11,7 @@
 
 All multi-byte integers are big-endian.
 
-Header, 12 bytes:
+Header, exactly 13 bytes:
 - bytes 0..3: ASCII `WFXP`
 - byte 4: version 1
 - byte 5: frame rows
@@ -19,32 +19,23 @@ Header, 12 bytes:
 - byte 7: width 140
 - byte 8: height 140
 - bytes 9..10: frame count (uint16)
-- byte 11 and byte 12? Reserved bytes: see correction below.
+- bytes 11..12: reserved zero bytes
 
-Per frame:
+Per frame, beginning at offset 13:
 - path count: uint16
 - each path: node count uint8, then repeated x,y uint8 pairs.
 
 Coordinates are local to the 140x140 mask plane. Paths are maximal 8-neighbour graph paths traced from skeleton pixels. Vertices of degree !=2 are path endpoints/junction starts; remaining unvisited edges are emitted as cycles. Component/path iteration order is deterministic. Disconnected components are never connected.
 
-## Format correction
-
-The implementation writes a 12-byte header as:
-- 4-byte magic
-- 5 single-byte fields (version, rows, columns, width, height)
-- 2-byte frame count
-- 2 reserved zero bytes
-
-Therefore frame count is bytes 9..10 and reserved bytes are 11..12 inclusive only if counting 1-based; in zero-based indexing reserved bytes are 10..11 and frame count bytes are 8..9? This header must be treated as an implementation candidate and revalidated before writing a Smali decoder. The generator code used `bytearray(b'WFXP') + [1,rows,cols,140,140] + uint16(frame_count) + b'\\0\\0'`; total header length is 13 bytes, not 12. **The correct header length is 13 bytes.** Frame records begin at offset 13.
-
 ## Validation
 
 - 57 WFXP files generated.
-- Python reopened every generated archive entry and verified ZIP CRC.
-- The output files preserve source frame count and coordinate range.
+- Python reopened the generated archive and verified ZIP CRC.
+- The generator preserves source frame count and coordinate range.
+- **A full independent WFXP parser/round-trip audit has not yet been run.** Treat this as a format prototype, not a runtime-ready asset.
 - No Smali decoder/runtime integration has been written.
 - No Smali assembly, Apktool/DEX build, APK installation, or device test was performed.
 
 ## Next
 
-Before implementation, add a strict Python parser/round-trip audit for every WFXP file, including header offsets, frame counts, path node counts, coordinate bounds, and edge/component preservation. Then implement a dedicated Smali decoder only after that parser is accepted. Do not modify the existing WFXM cache or Fire/Cold paths.
+Run a strict Python parser/round-trip audit for every WFXP file, including header offsets, frame counts, path node counts, coordinate bounds, and edge/component preservation. Only then implement a dedicated Smali decoder. Do not modify the existing WFXM cache or Fire/Cold paths.
