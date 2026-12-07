@@ -1847,3 +1847,17 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - No Smali assembler, Apktool M, DEX/APK build, install or device test was performed by the assistant. Candidate remains pending user-side build.
 - Detailed audit: [ShockCore v0.1.2/v0.1.3 register and literal audit](weaponfx/WEAPONFX_SHOCKCORE_REGISTER_AUDIT_2026-12-07.md).
 - Next: build v0.1.3. If Smali assembly passes, validate in-game core pixel rendering and alignment while preserving Fire, Cold and detached Shock bursts v3.11. Do not start branch-growth/gradient work until this base integration builds and renders.
+
+
+### WeaponFX ShockCore v0.1.4 runtime confirmation and v0.2.0 visual pass — 2026-12-07
+
+- User confirmed v0.1.4 builds/launches in game. The reported earlier Smali syntax/register/literal errors were resolved sufficiently for this user-side run.
+- User supplied video `787987.mp4` (~30.2 s). Review shows the WFXP marks broadly track the weapon-local geometry during the sampled pose changes, but look like sparse thin cyan dots/fragments, with insufficient visual thickness/glow and no convincing branches.
+- v0.1.4 root cause: each 1x1 pixel stamp used exactly one 140th of the renderer weapon rectangle, making the result subpixel/thin at normal game scale. Its old flicker code also changed green rather than alpha.
+- Prepared visual candidate `WeaponFX_ShockCore_Integration_v0_2_0_visual_candidate.zip`, SHA-256 `fca8319819ebea8e55da3313940cea2d9ce56e9267b988825464a343e1f2c934`.
+- v0.2.0 keeps WFXP geometry and the existing renderer dispatch; increases core stamps to 5x5 mask-cell units, adds a radial cyan underlay stamp per ordered path node using `weaponfx/weapon_glow_radial_ice_128.png`, adds white-hot accents every fourth node, preserves/restores Batch color, and disposes the radial texture through the existing lifecycle. The radial PNG is included at the exact `Gdx.files.internal` path.
+- Python static checks: six Smali files; method register directives present; new ShockCore method labels resolved; no invalid 35c high-register operands, 12x move-object operands or /lit8 values; ZIP CRC PASS; 57 WFXP assets retained.
+- Not implemented: procedural secondary branches, travelling pulse, stateful fade or per-instance identity.
+- No assistant-side Smali assembly/Apktool build/APK install is claimed. v0.2.0 is a visual candidate pending user-side build and runtime review.
+- Detailed audit: [ShockCore v0.2.0 visual pass](weaponfx/WEAPONFX_SHOCKCORE_VISUAL_PASS_V0_2_0_2026-12-07.md).
+- Next: build v0.2.0; test one short and one long weapon. Tune line thickness/glow based on normal game scale, then add bounded branches and travelling pulses. Preserve Fire, Cold and detached ShockArcBurstRuntime v3.11.
