@@ -138,3 +138,16 @@ SHA-256: `925e9e4e0d27e9ef81d8b4a0974f240ab856a31184a686c805a8263e1db5e207`
 - Patch ZIP contains only the replacement ShockRuntime and README. ZIP CRC PASS; exact source method signature and dispatch verified.
 - Expected user-side result: old full-contour synchronous flashes disappear while independent small Shock bursts remain.
 - No Smali assembler, DEX/Apktool build, APK installation, or device test was performed. Candidate requires user-side build and visual confirmation.
+
+
+## Shock v3.11 denser and longer micro-arcs — 2026-12-07
+
+Candidate ZIP: `WeaponFX_Shock_v3_11_DenseLongerMicroArcs_candidate.zip`  
+SHA-256: `26578f3c21bca61e90faf8f9e62d48f204273d7ca60413418c73e1369109e3aa`
+
+- Based on exact source archive SHA-256 `37e5844d25085453ac8f2b08943079177e0dd57fbc86d0ce6b61e59cf368b45b`.
+- Dependency: apply v3.10 first. v3.10 disables the legacy synchronized `WeaponFXShockRuntime`; v3.11 modifies only `WeaponFXShockArcBurstRuntime.smali` and does not re-enable the old layer.
+- Tuning: particle arrays 8 -> 12; idle interval 0.42–0.68 s -> 0.22–0.38 s; burst count 3–5 -> 7–11; lifetime 0.24 s -> 0.32 s; outward speed multiplier 22 -> 26; sprite size approx. 1.8% -> 2.75% of weapon frame.
+- Existing contour anchor sampling, independent particle trajectories, wobble, color save/restore, and attack scheduling are retained. Fire, Cold, masks and GenericLayerRenderer are unchanged.
+- Python checks: all six targeted substitutions matched once; array capacity 12 >= max burst count 11; method local register bounds PASS (`.locals 16`, highest local v15); branch-label audit PASS; ZIP CRC PASS; patch contains only the changed runtime and README.
+- No Smali assembler, DEX/Apktool build, APK installation, or device test was performed. Candidate requires visual confirmation; density/size may need tuning after normal-scale review.
