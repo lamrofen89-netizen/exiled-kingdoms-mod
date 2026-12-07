@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-07 (WeaponFX ShockCore v0.1.3 checkpoint)  
+**Last updated:** 2026-12-07 (WeaponFX ShockCore v0.2.6 compact-stamp candidate; pending user build/runtime test)  
 **Current audit source:** `EK ENB 3.0_src(5).zip` (2026-11-27; ItemManager Java migration research)
 **Source SHA-256:** `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`
 **Archive:** 5,004 ZIP entries; 4,781 Smali files; ZIP CRC passed. This is the exact source inspected for the latest transfer/lock/lifecycle audits; it should not be described as byte-identical to the prior `smali.zip` baseline.
@@ -1877,3 +1877,32 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - No assistant-side Smali assembler/Apktool build/APK install/device test is claimed. Await user-side build and visual check.
 - Detailed audit: [ShockCore v0.2.1 contour glow correction](weaponfx/WEAPONFX_SHOCKCORE_CONTOUR_GLOW_V0_2_1_2026-12-07.md).
 - Next: build v0.2.1 and inspect the halo on short and long weapons. Adjust contour coverage/opacity from the actual game capture before adding any further visual layers.
+
+
+## 9. Current WeaponFX ShockCore checkpoint (2026-12-07, v0.2.6 candidate)
+
+**Current WeaponFX source inspected:** user-provided `EK ENB 3.0_src.zip`  
+**SHA-256:** `2806f13c602c46a7f202f0263dfa1c42577e1bfaea8835d01b5d291f8c7569a7`
+
+The user confirmed the cyan block artifact is still present in an APK with v0.2.5 installed. v0.2.5 only made `WeaponFXIceGlow.drawContourFromMask()` a no-op; the other Shock layers remain dispatched.
+
+### Current diagnosis
+
+- `WeaponFXShockCoreRuntime.draw()` still draws each WFXP node as a 5×5 WFXM-cell stamp.
+- Every fourth node also receives a 2×2 white accent.
+- The WFXP geometry audit records adjacent 8-neighbor nodes. Overlapping 5×5 stamps are therefore the primary source-supported explanation for the broad cyan blocks.
+- `WeaponFXShockArcBurstRuntime` remains a separate layer and is preserved. If v0.2.6 does not remove the blocks, isolate this layer next.
+- Do not rewrite WFXP decoding, WFXM transforms, or the weapon coordinate mapping without new evidence.
+
+### Prepared patch
+
+- `WeaponFX_ShockCore_v0_2_6_CompactPixelStamp.zip`
+- SHA-256: `d74309ed165461068e234bd70718024af1a88068125cd87173b3a23c399d0a3b`
+- Contains only `WeaponFXShockCoreRuntime.smali` and `README_SHOCKCORE_V0_2_6.txt`.
+- Core stamp reduced from 5×5 to 2×2 cells; white accent reduced from 2×2 to 1×1.
+- Static ZIP/label/method checks passed. Apktool assembly, APK build, install and device test have NOT been performed by the assistant.
+- Detailed audit: [ShockCore v0.2.6 compact pixel-stamp diagnostic](weaponfx/WEAPONFX_SHOCKCORE_PIXEL_STAMP_DIAGNOSTIC_V0_2_6_2026-12-07.md).
+
+### Immediate next step
+
+Apply v0.2.6 over v0.2.5, build with Apktool M, and test the same weapon/pose. If broad blocks disappear, the overlapping 5×5 WFXP node stamps were the cause. If they remain, isolate `WeaponFXShockArcBurstRuntime` as a separate diagnostic while preserving Fire, Cold and ShockCore.
