@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-07  
+**Last updated:** 2026-12-07 (WeaponFX ShockCore v0.1.3 checkpoint)  
 **Current audit source:** `EK ENB 3.0_src(5).zip` (2026-11-27; ItemManager Java migration research)
 **Source SHA-256:** `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`
 **Archive:** 5,004 ZIP entries; 4,781 Smali files; ZIP CRC passed. This is the exact source inspected for the latest transfer/lock/lifecycle audits; it should not be described as byte-identical to the prior `smali.zip` baseline.
@@ -1835,3 +1835,15 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - No Smali assembly, Apktool/DEX build, APK installation, or device test was performed. Treat as a candidate pending user-side build and visual testing.
 - Next: verify assembly/build, then tune the pixel core at normal game scale; implement restrained secondary branches and elongated radial underlay without altering Fire, Cold, or v3.11 bursts.
 - Detailed implementation notes: [ShockCore integration audit](weaponfx/WEAPONFX_SHOCKCORE_INTEGRATION_AUDIT_2026-12-07.md).
+
+
+### WeaponFX ShockCore v0.1.3 literal-encoding hotfix — 2026-12-07
+
+- User-side Apktool M 2.4.0-261120 build of v0.1.2 failed in `WeaponFXShockCoreRuntime.smali`: `Invalid literal value: 139. Must be between -128 and 127`.
+- Exact cause: two `rsub-int/lit8` instructions used immediate `0x8b` (139) to flip WFXP X/Y coordinates around 139. The signed 8-bit literal cannot represent 139.
+- v0.1.3 changes only those two instructions to `rsub-int/lit16`; the signed 16-bit literal supports 139. No coordinate logic or other runtime behavior was changed.
+- Candidate: `WeaponFX_ShockCore_Integration_v0_1_3_candidate.zip`, SHA-256 `aae7a22e520a0f302f1111c4d30437d5fe6afea0731b26cbb41bbf957c19280f`; 65 entries, retaining 57 WFXP resources.
+- Python static scan across all six Smali files: no out-of-range `/lit8`, `/lit16`, `const/4`, or `const/16` immediates; method-local labels pass; prior register checks retained; ZIP CRC pass.
+- No Smali assembler, Apktool M, DEX/APK build, install or device test was performed by the assistant. Candidate remains pending user-side build.
+- Detailed audit: [ShockCore v0.1.2/v0.1.3 register and literal audit](weaponfx/WEAPONFX_SHOCKCORE_REGISTER_AUDIT_2026-12-07.md).
+- Next: build v0.1.3. If Smali assembly passes, validate in-game core pixel rendering and alignment while preserving Fire, Cold and detached Shock bursts v3.11. Do not start branch-growth/gradient work until this base integration builds and renders.
