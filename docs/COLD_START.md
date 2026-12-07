@@ -1693,3 +1693,14 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - Idle burst interval 0.42–0.68 s -> 0.22–0.38 s; particles per burst 3–5 -> 7–11; particle capacity 8 -> 12; lifetime 0.24 -> 0.32 s; travel multiplier 22 -> 26; sprite size approx. 1.8% -> 2.75% of weapon frame.
 - Python static validation passed (targeted replacements, capacity, registers, labels, ZIP CRC). No Smali assembly, Apktool/DEX build, install or device test. Pending user-side test; adjust only after normal-scale visual review.
 - Detailed notes: [WeaponFX Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
+
+
+### WeaponFX Shock persistent core + gradient underlay requirement (2026-12-07)
+
+- User reviewed video `787468.mp4`: detached micro-arcs from v3.11 are accepted. New requirement is a persistent saturated cyan/blue branching electrical layer running along the weapon itself, plus a soft elongated blue/cyan gradient underlay beneath it.
+- Keep the detached micro-arcs as a separate layer. Do not modify the v3.11 `WeaponFXShockArcBurstRuntime` while implementing the weapon core.
+- Verified integration seam: GenericLayerRenderer already calls `WeaponFXShockRuntime.draw(Batch,[I,FFFF,Z)V` immediately before `WeaponFXShockArcBurstRuntime.draw(...)`. Replace the v3.10 no-op ShockRuntime implementation; no additional GenericLayerRenderer hook is currently needed.
+- Existing atlas regions: 3 = `px_arc_segment` (72x36), 4 = `px_arc_node` (24x24), 2 = `px_frost_pixel` (24x24). Existing `WeaponFXShockBranchRenderer.getBoundaryPoints` returns row-major boundary points only, not an ordered contour; never connect adjacent returned entries as a path.
+- `WeaponFXIceGlow` currently draws one additive radial glow at the mask centroid. Its texture path is `weaponfx/weapon_glow_radial_ice_128.png`, but that PNG is not inside the inspected Smali ZIP; verify the installed asset package before relying on it. New underlay should be multiple overlapping radial stamps along the weapon's major axis, not one central spot.
+- Detailed source findings and implementation requirements: [WeaponFX Shock current source audit](weaponfx/WEAPONFX_SHOCK_CURRENT_SOURCE_AUDIT_2026-12-07.md).
+- Status: source audit/design only; no new branch-core/gradient patch yet, no Smali assembly, Apktool/DEX build, install or device test. Next: verify the radial PNG and Batch rotated-draw argument order, then implement the persistent core and elongated underlay as isolated helpers. Preserve v3.11 bursts, Fire and Cold.
