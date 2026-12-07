@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-04  
+**Last updated:** 2026-12-07  
 **Current audit source:** `EK ENB 3.0_src(5).zip` (2026-11-27; ItemManager Java migration research)
 **Source SHA-256:** `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`
 **Archive:** 5,004 ZIP entries; 4,781 Smali files; ZIP CRC passed. This is the exact source inspected for the latest transfer/lock/lifecycle audits; it should not be described as byte-identical to the prior `smali.zip` baseline.
@@ -1821,3 +1821,17 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - Preserve Fire, Cold and ShockArcBurstRuntime v3.11 byte-for-byte. Core geometry must be pixel primitives, not the rejected atlas arc artwork.
 - Detailed audit: [WeaponFX ShockCore integration audit](weaponfx/WEAPONFX_SHOCKCORE_INTEGRATION_AUDIT_2026-12-07.md).
 - Next deliverable: integrated ShockCore runtime and minimal WFXP asset/runtime patch. No integration patch or APK build is claimed at this checkpoint.
+
+
+### WeaponFX ShockCore integration candidate v0.1 — 2026-12-07
+
+- Candidate ZIP: `WeaponFX_ShockCore_Integration_v0_1_candidate.zip`, SHA-256 `7cf73cfb17e6468e45f977c2e1851641c55cc04306277946480eb5d3e3cb6032`.
+- Integrates a new pixel-only ShockCore runtime with the live GenericLayerRenderer frame metadata: canonical WFXM template, frame index, 9x11/4x5 layout, and X/Y flips. WFXP ordered paths are loaded through the decoder and rendered as cyan-tinted 1x1 pixel nodes.
+- Includes 57 WFXP assets, PathResolver, hardened PathDecoder cache-grid validation, the 1x1 pixel asset, modified GenericLayerRenderer, and a disposal hook from the existing PixelParticleAssets.dispose() lifecycle.
+- Includes accepted ShockArcBurstRuntime v3.11 as a separate layer. The legacy ShockRuntime dispatch is removed from GenericLayerRenderer; no separate v3.10 no-op patch is required.
+- Fire and Cold runtime classes are not changed. WFXP flips are applied exactly once. Ranged assets are resolved separately via canonical `_ranged` WFXM names.
+- Python static checks PASS: local register bounds, method-local branch labels, required method signatures, WFXP resource inventory (57), and ZIP CRC. Exact baseline descriptors checked for Texture(String), TextureRegion(Texture), Batch.draw/getColor/setColor and Color.cpy.
+- Limitations: v0.1 draws the validated ordered skeleton paths but does not yet add secondary procedural branch growth or the elongated cyan radial underlay. The current fade method is stateless; empty frames simply draw no core pixels. Per-instance ItemManager identity is not wired.
+- No Smali assembly, Apktool/DEX build, APK installation, or device test was performed. Treat as a candidate pending user-side build and visual testing.
+- Next: verify assembly/build, then tune the pixel core at normal game scale; implement restrained secondary branches and elongated radial underlay without altering Fire, Cold, or v3.11 bursts.
+- Detailed implementation notes: [ShockCore integration audit](weaponfx/WEAPONFX_SHOCKCORE_INTEGRATION_AUDIT_2026-12-07.md).
