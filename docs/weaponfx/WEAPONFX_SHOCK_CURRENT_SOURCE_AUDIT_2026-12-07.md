@@ -236,3 +236,14 @@ SHA-256: `26578f3c21bca61e90faf8f9e62d48f204273d7ca60413418c73e1369109e3aa`
 - Bitplane is one bit per 140×140 cell. Initial Python preview with both bit orders produced extremely sparse points rather than a filled opaque silhouette. This is consistent with a point/emission mask rather than a full sprite silhouette, but bit-order/coordinate orientation and semantics must still be cross-checked against the WFXM reader implementation before using it as a connected skeleton source.
 - Sampled dagger/staff/longbow/ranged sheets and generated montage previews for inspection. Do not treat WFXM as a solid silhouette or infer connectivity solely from these sparse points until the reader's bit extraction and coordinate mapping are verified.
 - Important next step: inspect `WeaponFXGenericMaskCache` WFXM decoder and the generator's encoder to confirm bit order, row orientation, frame indexing, and whether points represent emission locations or opaque coverage. Then build paths from the verified point semantics.
+
+
+## WFXM decoder semantics confirmed from Smali — 2026-12-07
+
+- Exact decoder inspected: `WeaponFXGenericMaskCache.getOpaquePoints(String, frame, rows, columns)[I`.
+- It reads the 2,450-byte frame payload MSB-first: for linear pixel index `i=y*140+x`, bit index is `7-(i&7)` in byte `i>>3`. X advances fastest; rows advance from y=0 to 139. Set bits are packed as `(y << 16) | x`.
+- This confirms the Python decoder's correct bit order and coordinate orientation. The previous uncertainty about MSB/LSB ordering is resolved.
+- The Smali comments call the returned points “opaque pixels”; do not relabel them as emission points without generator evidence. The archive's sample masks are sparse point sets, but this alone does not establish their intended semantic beyond the decoder's opaque-point contract.
+- Eight-neighbour connectivity measurements on representative frame 0 samples: male dagger 6 points / 1 component; male staff 15 / 1 component; male longbow 33 / 3 components (18,14,1); male ranged longbow 53 / 2 components (29,24). This confirms that some weapon masks contain multiple disconnected clusters. A branch renderer must preserve disconnected components and must not blindly bridge distant clusters.
+- Geometry recommendation: build a per-frame graph over decoded points using local neighbour links (8-neighbour or tightly bounded radius), retain separate components, then derive deterministic branch paths within each component. For visual continuity across frames, anchor branch ordering to stable weapon-local coordinates rather than random point indices. Any deliberate bridge between components must be an explicit visual rule, not an accidental nearest-neighbour connection.
+- The mask transform applies optional horizontal and vertical flips by `x=139-x` and `y=139-y`; this happens before the renderer receives points. Branch geometry should consume the already-transformed point array and must not apply flips again.
