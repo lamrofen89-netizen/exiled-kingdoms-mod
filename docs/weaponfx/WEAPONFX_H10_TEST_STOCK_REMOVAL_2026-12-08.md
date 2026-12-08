@@ -33,12 +33,22 @@ Only `items.txt` and this README are included. The following eight entries were 
 
 All eight restored keys exist in the current supplied `weapons.txt`. No `ekmod_h10_fire_*` reference remains in the patched `items.txt`. `weapons.txt` requires no edit because the current copy already contains the base definitions and no custom H10 definitions.
 
-## H10 map cleanup still pending
-The current `H10.tmx` was not present in the supplied Smali source archive or current mounted files, so the shop list has not yet been changed. Historical documentation records the original pre-test `shop_items` value as:
+## H10 map cleanup v0.2: completed
 
+The user supplied the current `H10.tmx`. A narrow edit changed exactly one `shop_items` property for Alchemist Marelle.
+
+Restored list:
 `5000,5002,5006,5008,5009,5010,6002,301,302,370,380,300,440,5015`
 
-The later test additions were `501,502,603`, followed by `372,381,571,582,591,595,708,737`. Restore only the `shop_items` property to the original list in the current H10 map; preserve every other map property. Do not overwrite the map with an old full snapshot. A map-only patch requires the current `H10.tmx`.
+Removed temporary IDs:
+`501,502,603,372,381,571,582,591,595,708,737`
+
+Patch: `H10_Elemental_Test_Stock_Removal_v0.2.zip`
+SHA-256: `2792c4f3f1ff3e247d11596a0c225da2ebb947a870eb88fb23cd84121531d9bf`
+
+The ZIP contains only `H10.tmx` and README. The source XML was checked: exactly one target property matched and was replaced; all other map content was preserved by a single string-level property replacement; ZIP CRC passed.
+
+The user installed the cleanup and explicitly confirmed: **“Краши ушли.”** Treat the H10/Marelle cleanup as user-runtime-confirmed. This does not establish that every unrelated WeaponFX diagnostic in historical logs is resolved.
 
 ## Boundaries
 - Do not remove the WeaponFX engine, Fire effect, WFXM masks, or legitimate vanilla elemental weapons.
