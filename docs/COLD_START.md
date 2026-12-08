@@ -2007,3 +2007,17 @@ Python archive inspection and CRC validation were performed. User runtime confir
 - Only changed instruction: `const/4 v2, 0x8` → `const/16 v2, 0x8` in `WeaponFXPoisonLightRuntime.smali`.
 - Python ZIP CRC and const/4 literal range checks passed. Apktool assembly/device test pending.
 - Apply v0.3.1.1 over v0.3.1 (which itself is applied over v0.3.0). Do not apply the original broken v0.3.1 archive again.
+
+
+## 2026-12-08 — Poison v0.3.2 dynamic-light exception diagnostics
+
+- Latest log confirms the Poison branch is reached, WFXM mask points are available, and the Poison procedural runtime is entered; the dynamic-light update still throws and is caught.
+- The latest log has 27,824 lines. Its 1,959 earlier `VerifyError` messages belong to the historical `drawCore()` register-type failure earlier in the same log; no later VerifyError appears after the final renderer path resumes.
+- The log has no `POISON LIGHT:` helper markers, so the installed helper version cannot be inferred from the renderer branch marker alone.
+- Root cause of missing detail in the current diagnostic path: `WeaponFXGenericLayerRenderer` catches the light-update `Throwable` but logs only a generic message. The project already has `WeaponFXDiagnostic.logThrowable(String, Throwable)`, which writes a full stack trace through `WeaponEnchantmentFXLog`.
+- New incremental diagnostic patch: `WeaponFX_Poison_v0.3.2_exception_trace_diagnostics_2026-12-08.zip`.
+- SHA-256: `61a2d0c0a9a9ced9b519c7135974223abc068770b6211e20d85eae36faba4b45`.
+- Contains only `WeaponFXGenericLayerRenderer.smali`, `WeaponFXPoisonLightRuntime.smali`, and README. Adds full Throwable stack trace logging and one-time checkpoints around RayHandler acquisition, PointLight construction, setPosition, and setDistance. Retains the v0.3.1.1 const/16 correction.
+- ZIP and source-level structural checks passed. Not Apktool-assembled, DEX-verified, or device-tested.
+- Apply v0.3.2 over v0.3.1.1. After rebuilding, trigger Poison once and retrieve `Download/Log_ek/WeaponEnchantmentFX_log.txt`. Do not rewrite the PointLight logic until the exception trace identifies the failing operation.
+- Full record: [Poison v0.3.2 light exception diagnostics](weaponfx/WEAPONFX_POISON_LIGHT_EXCEPTION_DIAGNOSTICS_V0_3_2_2026-12-08.md).
