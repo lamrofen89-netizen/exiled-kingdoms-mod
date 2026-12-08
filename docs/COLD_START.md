@@ -1,9 +1,9 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-08 (WeaponFX Poison design kickoff; current Smali baseline re-upload required before code edits)
-**Current accepted WeaponFX source:** `EK ENB 3.0_src(1).zip` (SHA-256 `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`; Shock closure). Re-upload this exact archive or a newer baseline before Poison code edits; it is not present in the current working filesystem.
+**Last updated:** 2026-12-08 (WeaponFX Poison v0.1 patch prepared; awaiting Apktool build and device validation)
+**Current WeaponFX source inspected for Poison v0.1:** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
-**Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and next elemental-effects work; it is not byte-identical to earlier archives.
+**Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
 
 This is the first document to read when resuming work. It describes the current accepted state, not a chronological dump of every intermediate patch. Historical findings and patch details remain in their dated audit documents and ledgers.
 
@@ -1950,3 +1950,19 @@ Python archive inspection and CRC validation were performed. User runtime confir
 - Damage contract documented by earlier source audits: `Damage$DamageType.Toxic` ordinal 5; `Damage.a(String)` token `t` maps to Toxic. The UI icon named `poison` is not an animation asset. Recheck active rules/parser for separate `poison` and `toxic` identifiers; keep primary/secondary damage and `proc_type` separate.
 - Current session cannot access the named Smali baseline file in the runtime filesystem. Do not edit code or claim a fresh source audit until the user re-uploads the baseline. Exact archive hash is recorded at the top of this document.
 - No Poison Smali code, patch ZIP, assembly, APK build, install or device test has been performed at this checkpoint.
+
+
+## 9. WeaponFX Poison v0.1 implementation (2026-12-08)
+
+**Status:** implementation patch prepared; Python static checks PASS; no APK build or device test yet.
+
+- Source baseline: EK ENB 3.0_src(1).zip, SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0. Recovered from the original first upload and re-verified.
+- Patch: WeaponFX_Poison_v0.1_patch_2026-12-08.zip, SHA-256 458d57dd0a1887fe09ca43045bdca18e605558d53310328168819624923544f1.
+- Patch contains only seven Smali files plus README. No new PNG; it reuses the existing white 1×1 weaponfx/shock_pixel_1x1.png.
+- New isolated WeaponFXPoisonRuntime: 36 mask-bound core pixels, 96-slot static particle pool, delta-time updates, 1/60 s emission accumulator, per-weapon WeaponFXMotionProfile.scale(), upward drift, sinusoidal curl, separate vapour/drop/bubble pixel silhouettes, and an attack emission burst.
+- Routing covers generic WFXM weapons plus existing special shortbow and zweihander paths. Poison-only bypasses Fire particles and clears the warm Fire point light. Fire + Poison keeps both layers; generic routing also supports Poison overlay after Cold or Shock.
+- Damage enum confirms Toxic ordinal 5; Damage.a(String) maps t to Toxic. Literal weapon-data poison is not yet proven to be an alias for toxic; do not bulk-edit weapon data until its parser path is verified.
+- Python checks passed: register bounds, 4-bit operand constraints, literal bounds, labels/branches, helper declarations/references and ZIP CRC.
+- Not performed: Smali assembly, Apktool M build, DEX verification, installation or device testing.
+- Next: user builds the patch, tests Poison-only and mixed Fire/Toxic, checks shortbow/zweihander and sends logs/screenshots. Do not start Spirit until Poison is visually accepted.
+- Full record: [WeaponFX Poison v0.1 implementation](weaponfx/WEAPONFX_POISON_IMPLEMENTATION_V0_1_2026-12-08.md).
