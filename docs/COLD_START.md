@@ -1984,3 +1984,15 @@ Python archive inspection and CRC validation were performed. User runtime confir
 - Python structural checks and ZIP CRC passed. **Not yet assembled with Apktool, DEX-verified, or tested in-game.**
 - Test: verify one light follows the weapon, disappears on unequip/level transition, does not leak across RayHandler replacement, and leaves Fire/Cold/Shock unchanged.
 - Full record: [Poison v0.3 green light](weaponfx/WEAPONFX_POISON_GREEN_LIGHT_V0_3_2026-12-08.md).
+
+
+## 2026-12-08 — Poison v0.3.1 green-light diagnostics (instrumentation only)
+
+- User reported v0.3.0 Poison PointLight is not visible in-game; Poison particles remain visible.
+- Diagnostic incremental patch: `WeaponFX_Poison_v0.3.1_light_diagnostics_2026-12-08.zip`.
+- SHA-256: `ced765001f15fe35d122f64fd88a459e9f6ddba5b1184adb03a0e2363f4800dc`.
+- Apply on top of v0.3.0. Only changes `WeaponFXGenericLayerRenderer.smali` and `WeaponFXPoisonLightRuntime.smali`; adds one-shot logs for branch entry, helper entry, null RayHandler, PointLight construction start/success.
+- No visual tuning or runtime behavior changes intended.
+- Python structural checks and ZIP CRC passed. Not Apktool-assembled or device-tested.
+- After test, retrieve `Download/Log_ek/WeaponEnchantmentFX_log.txt` and follow the diagnostic marker sequence.
+- Full record: [Poison v0.3.1 light diagnostics](weaponfx/WEAPONFX_POISON_LIGHT_DIAGNOSTICS_V0_3_1_2026-12-08.md).
