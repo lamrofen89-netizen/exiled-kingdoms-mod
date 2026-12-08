@@ -13,7 +13,7 @@
 ## Patch artifact
 
 - File: WeaponFX_Poison_v0.1_patch_2026-12-08.zip
-- SHA-256: 458d57dd0a1887fe09ca43045bdca18e605558d53310328168819624923544f1
+- SHA-256: 74dcd31e86d608a1ca085f126dff7f05e3055db6745bae7eeab30697192336f9
 - Contents: seven Smali files and README_POISON_v0.1.md
 - No new image asset is included. The runtime reuses the existing white 1×1 primitive weaponfx/shock_pixel_1x1.png (verified in the current weaponfx.zip; 1×1 RGBA white pixel).
 
@@ -22,15 +22,19 @@
 The effect is procedural and pixel-only. No premade gas, poison, fire or other effect sprite is drawn.
 
 - **Attached core:** up to 36 low-alpha pixels sampled from the already transformed WFXM points.
-- **Particle pool:** 96 preallocated slots with independent active state, position, velocity, age, lifetime, size, phase and type.
-- **Emission cadence:** 1/60-second accumulator, avoiding refresh-rate-dependent density and duplicate emission when both Character render paths reach the runtime in one frame.
+- **Particle pool:** 108 preallocated slots with independent active state, position, velocity, age, lifetime, size, phase and type.
+- **Emission cadence:** one-particle-per-renderer-pass cadence matching the existing ColdParticleRuntime; particle aging remains delta-time based.
 - **Motion:** upward buoyant drift plus phase-shifted sinusoidal lateral curl; per-weapon/per-particle deterministic scale from WeaponFXMotionProfile.scale(String,int).
 - **Particle types:** muted green vapour motes, brighter acid droplets with a short secondary pixel, and pale green bubbles with an offset highlight pixel.
 - **Attack response:** one extra emission every third base emission while the existing attack-state flag is active.
 - **Timing:** delta-time particle aging with a 100 ms frame-stall cap; individual lifetimes are independent.
 - **Rendering:** white 1×1 texture region, nearest filtering, per-pixel tint/alpha, and restoration of the Batch packed color on normal and exception exits.
 - **Lighting:** no new PointLight, shader or FBO. Poison-only suppresses and clears the warm Fire point light rather than inheriting an orange glow.
-- **Lifecycle:** texture disposal is connected to the existing WeaponFXPixelParticleAssets.dispose() path; weapon-key changes reset the particle pool.
+- **Lifecycle:** texture disposal is connected to the existing WeaponFXPixelParticleAssets.dispose() path; The pool is shared like the existing ColdParticleRuntime; particles expire naturally and are cleared on lifecycle disposal. v0.1 does not add per-character owner isolation.
+
+
+
+**Shared-pool limitation:** like the existing ColdParticleRuntime, Poison v0.1 uses one static pool and does not isolate particles by Character owner. If simultaneous Toxic weapons on multiple actors produce cross-actor artifacts, add owner-specific pool partitioning in a later revision rather than changing the confirmed Cold runtime.
 
 The new visual-engine archive contributed the zero-GC pool pattern, curved particle motion, and strict render-state/lifecycle discipline. The first implementation deliberately does not include the suggested additive-highlight pass, global Bloom, FBO residue or custom shader; those remain deferred until the pixel effect is visually accepted.
 
