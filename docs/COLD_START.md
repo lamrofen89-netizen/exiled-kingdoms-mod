@@ -2121,3 +2121,43 @@ Python archive inspection and CRC validation were performed. User runtime confir
 - Preserve Java Bridge, ItemManager, InstanceId allocation/ownership and accepted subsystems unless direct evidence proves they are responsible. No speculative resets or unrelated cleanup.
 - New policy: [Project rules](PROJECT_RULES.md), [Dedicated test location C1_test.tmx](TEST_LOCATION_C1_TEST.md).
 - Next effect remains Spirit, then Decay/Tlen. Before implementation, inspect the latest user-provided source and verify the actual Death damage-type ordinal. Do not disturb accepted Fire/Cold/Shock/Poison behavior.
+
+
+## WeaponFX Fire v2 — Stage 1 candidate (2026-12-09)
+
+User-selected visual direction: **magical flame**, medium environmental glow. Target appearance: restrained white-hot/golden points, amber flame, sparse rising embers and short mask-bound flame flickers. Avoid a solid orange blade overlay or excessive bloom.
+
+### Audited baseline
+- Exact current archive inspected: `EK ENB 3.0_src.zip`
+- SHA-256: `38337518fe6b7bcd7fa33e15367c40c28341caba59d2ac1c7756343a3dd243ab`
+- Existing Fire path: `WeaponFXGenericLayerRenderer.draw()` uses `GameAssets.s[12]` (`fire_small`) and a 108-point mask-bound particle loop.
+- Fire currently uses `WeaponFXDynamicLight.updateFromMask(FFFF[ILjava/lang/String;)V` and the shared legacy `pointLight`.
+- Fire light position is already derived from the opaque WFXM centroid and current weapon transform. Preserve this centering behavior.
+- Poison has a separate `WeaponFXPoisonLightRuntime`; Shock uses `WeaponFXShockArcLightRuntime` with three independently expiring PointLight slots.
+- `WeaponFXDynamicLight.tick()` is the active expiry dispatcher; `reset()` runs before RayHandler replacement/clearing. These are the verified lifecycle integration points.
+- Cold, Poison and Shock have distinct branches in `WeaponFXGenericLayerRenderer`; do not merge them into the Fire runtime.
+
+### Stage 1 candidate
+Archive: `WeaponFX_Fire_v2_LightRuntime_Stage1_v0.1.zip`
+SHA-256: `82210978517e3e3106e5259ea0b3e29db3a1d7062d867b10ca59d1209d00748e`
+
+Files:
+- New `WeaponFXFireLightRuntime.smali`
+- Modified `WeaponFXGenericLayerRenderer.smali`
+- Modified `WeaponFXDynamicLight.smali`
+
+Behavior:
+- New Fire-only PointLight runtime computes its position from the WFXM opaque-point centroid and weapon transform.
+- Initial tuning: 8 rays, 24 world-unit base radius, warm amber-gold color, gentle +/-0.7 radius pulse.
+- Fire light expires after 150 ms without a matching Fire render.
+- Fire runtime is ticked and reset before the old RayHandler is replaced/cleared.
+- Only the Fire light dispatch is redirected. The existing Fire particle loop is deliberately unchanged in Stage 1.
+- Cold, Poison and Shock dispatch calls remain present in the modified Generic renderer.
+
+### Static validation and limitations
+- Patch ZIP CRC passed; exactly three Smali files plus README are included.
+- Method boundaries and method-scoped labels checked.
+- New helper public API and all three call sites checked against the exact source archive.
+- Confirmed Generic renderer no longer calls the legacy Fire updater; Cold, Poison and Shock light calls remain.
+- No Apktool assembly, DEX verification, APK build, install or in-game test performed. Candidate is not accepted until user builds and tests it.
+- Next: test Fire light position/intensity, equip/unequip expiry, location transition and RayHandler replacement. Only after Stage 1 is stable should the Fire particle loop be moved into a dedicated pool/runtime.
