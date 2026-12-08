@@ -19,6 +19,7 @@ The Companion Grimoire halo, equipment-slot labels, bag-label suppression, Hero/
 Latest supplied source baseline: `smali.zip` (2026-11-21 20:35), 5,645,526 bytes, 4,943 ZIP entries, 4,726 Smali files, ZIP CRC passed; SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`. The ItemManager VerifyError patch is integrated byte-for-byte. The other ItemManager source changes and the added physical resolver are part of the cumulative, previously validated patch sequence confirmed by the project owner; see the source baseline matrix and change ledger.
 
 See:
+- [WeaponFX Shock closure and next Toxic/Spirit/Death effects](docs/weaponfx/WEAPONFX_SHOCK_CLOSED_2026-12-08.md)
 - [Cold-start handoff](docs/COLD_START.md)
 - [Project rules](docs/PROJECT_RULES.md)
 - [Current status](docs/PROJECT_STATUS.md)\n- [Source baseline matrix](docs/SOURCE_BASELINE_MATRIX.md)
