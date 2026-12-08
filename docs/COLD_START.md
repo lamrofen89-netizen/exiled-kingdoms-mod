@@ -1957,12 +1957,15 @@ Python archive inspection and CRC validation were performed. User runtime confir
 **Status:** implementation patch prepared; Python static checks PASS; no APK build or device test yet.
 
 - Source baseline: EK ENB 3.0_src(1).zip, SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0. Recovered from the original first upload and re-verified.
-- Patch: WeaponFX_Poison_v0.1_patch_2026-12-08.zip, SHA-256 458d57dd0a1887fe09ca43045bdca18e605558d53310328168819624923544f1.
+- Patch: WeaponFX_Poison_v0.1_patch_2026-12-08.zip, SHA-256 74dcd31e86d608a1ca085f126dff7f05e3055db6745bae7eeab30697192336f9.
 - Patch contains only seven Smali files plus README. No new PNG; it reuses the existing white 1×1 weaponfx/shock_pixel_1x1.png.
-- New isolated WeaponFXPoisonRuntime: 36 mask-bound core pixels, 96-slot static particle pool, delta-time updates, 1/60 s emission accumulator, per-weapon WeaponFXMotionProfile.scale(), upward drift, sinusoidal curl, separate vapour/drop/bubble pixel silhouettes, and an attack emission burst.
+- New isolated WeaponFXPoisonRuntime: 36 mask-bound core pixels, 108-slot static particle pool, delta-time updates, one-particle-per-renderer-pass emission cadence matching ColdParticleRuntime, per-weapon WeaponFXMotionProfile.scale(), upward drift, sinusoidal curl, separate vapour/drop/bubble pixel silhouettes, and an attack emission burst.
 - Routing covers generic WFXM weapons plus existing special shortbow and zweihander paths. Poison-only bypasses Fire particles and clears the warm Fire point light. Fire + Poison keeps both layers; generic routing also supports Poison overlay after Cold or Shock.
 - Damage enum confirms Toxic ordinal 5; Damage.a(String) maps t to Toxic. Literal weapon-data poison is not yet proven to be an alias for toxic; do not bulk-edit weapon data until its parser path is verified.
 - Python checks passed: register bounds, 4-bit operand constraints, literal bounds, labels/branches, helper declarations/references and ZIP CRC.
 - Not performed: Smali assembly, Apktool M build, DEX verification, installation or device testing.
 - Next: user builds the patch, tests Poison-only and mixed Fire/Toxic, checks shortbow/zweihander and sends logs/screenshots. Do not start Spirit until Poison is visually accepted.
 - Full record: [WeaponFX Poison v0.1 implementation](weaponfx/WEAPONFX_POISON_IMPLEMENTATION_V0_1_2026-12-08.md).
+
+
+**Poison v0.1 limitation:** its particle pool follows the existing ColdParticleRuntime shared-pool model and does not isolate particles by Character owner. If simultaneous Toxic weapons on multiple actors create cross-actor artifacts, add owner-specific pool partitioning in a later revision.
