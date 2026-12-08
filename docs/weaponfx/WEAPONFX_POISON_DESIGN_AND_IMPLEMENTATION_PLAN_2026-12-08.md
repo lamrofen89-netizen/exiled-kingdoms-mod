@@ -77,32 +77,32 @@ Initial implementation uses 96 pooled particle slots plus 36 mask-bound core pix
 - Keep `proc_type` (stun/slow/EMP/paralysis) separate from elemental DamageType.
 - Confirm current source signatures and actual call chain before implementing dispatch.
 
-## Source-audit checklist after baseline re-upload
+## Source audit completed for Poison v0.1 (2026-12-08)
 
-1. Verify archive SHA-256 and ZIP CRC.
-2. Inspect exact current:
-   - `WeaponFXLayerProbe`
-   - `WeaponFXGenericLayerRenderer`
-   - `WeaponFXGenericMaskCache` and `WeaponFXMaskTransform`
-   - `WeaponFXColdParticleRuntime`
-   - `WeaponFXMotionProfile` and `WeaponFXParticleMotion`
-   - `WeaponFXPixelParticleAssets` / pixel texture owner
-   - `WeaponFXDynamicLight` lifecycle only if the effect later needs light
-   - `Damage$DamageType`, `Damage.a(String)`, `WeaponStats` primary/secondary fields
-3. Verify current asset path and 1×1 pixel texture initialization/filtering/disposal.
-4. Trace all GenericLayerRenderer callsites and current element dispatch without modifying Fire/Cold/Shock.
-5. Verify the attack flag's semantics at the actual callsite.
-6. Confirm the current WFXM transform is applied exactly once and that valid empty masks have a safe fade/update path.
+Exact source: EK ENB 3.0_src(1).zip, SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0.
+
+Verified against that archive:
+
+- WeaponFXLayerProbe has three relevant paths: generic WFXM dispatch, a dedicated shortbow renderer, and a dedicated zweihander renderer. The latter two return before the generic route, so they received their own narrow Poison hooks.
+- WeaponFXGenericLayerRenderer resolves the canonical WFXM resource through WeaponFXTemplateResolver, then calls WeaponFXMaskTransform.getPoints(). The returned point array is already transformed and is passed into the renderer. Poison consumes that array directly and does not repeat frame mapping or X/Y flips.
+- WeaponFXGenericMaskCache validates the 9×11 and 4×5 layouts, 140×140 cells and WFXM frame size. WeaponFXMaskTransform applies the selected flips around coordinate 139 and caches transformed point arrays.
+- WeaponFXColdParticleRuntime uses a 108-slot static pool with per-particle position, velocity, age and lifetime plus delta-time updates. Poison uses a separate 96-slot pool and independent motion.
+- WeaponFXMotionProfile.scale(String,int), WeaponFXMath.sin(float), WeaponFXPixelParticleAssets.dispose(), WeaponFXDynamicLight.clearPointLight(), and the existing Batch color APIs were checked against the source.
+- The white 1×1 primitive path weaponfx/shock_pixel_1x1.png was checked in the current weaponfx.zip; it is 1×1 RGBA white and already used by ShockCore.
+- Damage$DamageType confirms Toxic ordinal 5. Damage.a(String) maps t to Toxic. The literal weapon-data word poison is not proven to be an alias.
+- WeaponStats primary/secondary fields and the existing has_secondary_damage plus positive secondary_Damage gate were checked.
+- The existing renderer attack-state flag is read through MapActor.L(); Poison reuses the same signal as the existing Cold/Shock attack flags. Exact visual timing still needs device confirmation.
 
 ## Implementation and validation sequence
 
-1. Implement Poison motion prototype in Python using representative current WFXM frames and the 1×1 pixel primitive concept. Check attachment, density, pixel size, and trajectory separation.
-2. Implement a new isolated Poison runtime; do not edit Fire, Cold or Shock runtime classes.
-3. Add the smallest compatible hook/overload after verifying exact Smali signatures.
-4. Use Python for Smali edits and static checks: register bounds/operand format, invoke word counts, labels/branches, method descriptors, resource paths, ZIP CRC and changed-file inventory.
-5. Patch archive contains only new/modified files plus README.
-6. User performs Apktool M build and device test. Record those as user-side results; do not claim assistant-side build or test.
-7. Only after Poison is accepted, begin Spirit.
+1. Source audit completed against the exact baseline above.
+2. New isolated WeaponFXPoisonRuntime implemented with 36 mask-bound core pixels, 96 static particle slots, delta-time updates, 1/60 s emission accumulation, per-weapon deterministic scale, sinusoidal curl and independent particle lifetimes.
+3. Narrow hooks added to generic WFXM, shortbow and zweihander paths. Fire/Cold/Shock runtime implementations were not rewritten.
+4. Python static checks passed: register bounds/operand formats, literals, labels/branches, helper declarations/references and ZIP CRC.
+5. Patch archive contains only seven changed/new Smali files plus README.
+6. No offline Python image preview using representative WFXM frames was performed. No additive-highlight pass, shader, FBO or new PointLight is included in v0.1.
+7. User-side Apktool M build and device test are pending. Record those results before visual tuning.
+8. Only after Poison is accepted, begin Spirit.
 
 ## Current asset archive record
 
