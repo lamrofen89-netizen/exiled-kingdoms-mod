@@ -2034,3 +2034,16 @@ Python archive inspection and CRC validation were performed. User runtime confir
 - Not performed by assistant: Apktool assembly, DEX verification, APK build/install, or device test. Treat v0.3.3 as a candidate until user confirms runtime behavior.
 - Do not reopen accepted Shock; `clearPointLight()` body and Shock light lifecycle are not modified.
 - Detailed audit: [Poison v0.3.3 clearPointLight access fix](weaponfx/WEAPONFX_POISON_CLEAR_POINT_LIGHT_ACCESS_FIX_V0_3_3_2026-12-08.md).
+
+
+## 2026-12-08 — WeaponFX diagnostic log deduplication v1.0
+
+- Latest inspected log `WeaponEnchantmentFX_log.txt`: 50,946 lines. Python counts: 1,959 renderer-catch headers with repeated Poison `VerifyError`; 1,631 occurrences of the historical `IllegalAccessError` text; 240 `FXPROJECTILE` lines; 51 `WFXMOTION_PROFILE` lines; 24 `POISON LIGHT:` diagnostic lines. Repeated stack traces account for most of the file volume.
+- Existing `WeaponFXDiagnostic.smali` already contains synchronized `HashSet`-based `logOnce(String,String)`; probe and resolver diagnostics already use it.
+- Root logging gap: `logThrowable(String,Throwable)` bypassed `logOnce` and wrote a complete stack trace every time the renderer catch was entered.
+- Prepared `WeaponFX_Diagnostics_v1.0_ThrowableDedup_2026-12-08.zip`, SHA-256 `b894edb93a7abbc535a53f1dcc9f4ebdc878f3e6f8a89144441ca28bc73359f6`. Replace only the existing `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXDiagnostic.smali`; do not add a duplicate class.
+- New dedupe key: caller tag + exception class name + exception message. First occurrence keeps the full stack trace; identical repeats are suppressed for the process lifetime.
+- Python source-level checks and ZIP CRC PASS. No Apktool assembly, DEX verification, APK build/install or device test has been performed.
+- This is diagnostic-only: no renderer/effect/PointLight/RayHandler code changed; Poison location-transition light loss remains a separate unresolved issue. Accepted Shock stays closed.
+- Detailed record: [WeaponFX Diagnostics v1.0 — Throwable deduplication](weaponfx/WEAPONFX_DIAGNOSTICS_V1_0_THROWABLE_DEDUP_2026-12-08.md).
+- Next: user-side build and reproduce the same exception; verify only one stack trace is emitted and distinct exceptions still log independently. Add periodic counters/levels only after this first low-risk change is confirmed.
