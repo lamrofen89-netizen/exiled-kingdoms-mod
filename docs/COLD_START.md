@@ -2047,3 +2047,19 @@ Python archive inspection and CRC validation were performed. User runtime confir
 - This is diagnostic-only: no renderer/effect/PointLight/RayHandler code changed; Poison location-transition light loss remains a separate unresolved issue. Accepted Shock stays closed.
 - Detailed record: [WeaponFX Diagnostics v1.0 — Throwable deduplication](weaponfx/WEAPONFX_DIAGNOSTICS_V1_0_THROWABLE_DEDUP_2026-12-08.md).
 - Next: user-side build and reproduce the same exception; verify only one stack trace is emitted and distinct exceptions still log independently. Add periodic counters/levels only after this first low-risk change is confirmed.
+
+
+## 2026-12-08 — Poison RayHandler lifecycle comparison and diagnostics v0.3.4
+
+- Inspected latest user-provided `WeaponFXDynamicLight.smali`, `WeaponFXPoisonLightRuntime.smali`, `WeaponFXGenericLayerRenderer.smali`, `WeaponFXDiagnostic.smali`, and the 8,708-byte / 97-line latest log.
+- Reopened recovered `EK_ENB_baseline.zip` (5,080 entries; 4,852 Smali files) and traced the shared handler lifecycle:
+  - `e/a/a/a.f()V` calls `WeaponFXDynamicLight.reset()` before disposing the old RayHandler.
+  - The `e/a/a/a` constructor creates a new `Lc/f;` and registers it through `setRayHandler(Lc/f;)V`.
+  - Full reference scan found no other external caller of `reset()` or `setRayHandler()` in the inspected baseline.
+- Fire/Cold read the shared static field directly. Poison and Shock both use `getRayHandler()`, which returns that same field. Since Shock also uses the getter, the getter itself is not a Poison-specific incompatibility.
+- Poison owns a separate PointLight/timer/clear path. Its 150 ms timeout clears only the Poison light and timestamp, not the shared RayHandler. The generic Poison branch clears the warm Fire light, then updates Poison's own light.
+- Latest log proves one successful Poison PointLight creation/positioning sequence and a later null observation, but has no timestamps or lifecycle markers; exact relation to location teardown/recreation remains unproven.
+- Prepared diagnostic-only patch `WeaponFX_Poison_v0.3.4_RayHandler_lifecycle_diagnostics_2026-12-08.zip`, SHA-256 `ff1983f3cb481a7c942098295d7e4480f452477377f9528e70aa3bded4668df9`. Replaces only `WeaponFXDynamicLight.smali`; adds `DYNAMIC_LIGHT: RESET`, `SET_HANDLER`, and one-shot-per-null-interval `GET_HANDLER_NULL` events. Existing lifecycle/effect behavior is unchanged.
+- Python source/register/literal checks and ZIP CRC PASS. No Apktool assembly, DEX verification, APK build/install or device test performed.
+- Detailed audit: [Poison RayHandler lifecycle diagnostics v0.3.4](weaponfx/WEAPONFX_POISON_RAYHANDLER_LIFECYCLE_DIAGNOSTICS_V0_3_4_2026-12-08.md).
+- Next: apply over Poison v0.3.3, reproduce location transition, then inspect event order. This patch diagnoses handler registration timing; it does not yet fix the disappearing Poison light. Preserve Fire, Cold and closed Shock.
