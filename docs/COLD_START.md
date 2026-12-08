@@ -1,8 +1,8 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-07 (WeaponFX ShockCore v0.2.6 compact-stamp candidate; pending user build/runtime test)  
-**Current audit source:** `EK ENB 3.0_src(5).zip` (2026-11-27; ItemManager Java migration research)
-**Source SHA-256:** `94fb95d679b70da9dac399132794cec46e6f2218af7e94936f5a5dc2609cb293`
+**Last updated:** 2026-12-08 (WeaponFX Shock user-confirmed closed; next Toxic/Spirit/Death effects)
+**Current audit source:** `EK ENB 3.0_src(1).zip` (2026-12-08; WeaponFX Shock closure and next elemental effects)
+**Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,004 ZIP entries; 4,781 Smali files; ZIP CRC passed. This is the exact source inspected for the latest transfer/lock/lifecycle audits; it should not be described as byte-identical to the prior `smali.zip` baseline.
 
 This is the first document to read when resuming work. It describes the current accepted state, not a chronological dump of every intermediate patch. Historical findings and patch details remain in their dated audit documents and ledgers.
@@ -1906,3 +1906,34 @@ The user confirmed the cyan block artifact is still present in an APK with v0.2.
 ### Immediate next step
 
 Apply v0.2.6 over v0.2.5, build with Apktool M, and test the same weapon/pose. If broad blocks disappear, the overlapping 5×5 WFXP node stamps were the cause. If they remain, isolate `WeaponFXShockArcBurstRuntime` as a separate diagnostic while preserving Fire, Cold and ShockCore.
+
+
+## 10. WeaponFX Shock — CLOSED (2026-12-08)
+
+**User runtime confirmation:** the project owner confirmed the Shock effect works after the RayHandler Micro-Arc light lifecycle fix and explicitly declared Shock closed. Do not reopen without a reproducible regression.
+
+**Latest inspected source:** user-provided `EK ENB 3.0_src(1).zip`  
+**SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`  
+**Archive:** 5,080 entries; 4,852 Smali files; ZIP CRC PASS.
+
+### Accepted full light chain
+
+- `GameLevelRenderer` -> `WeaponFXDynamicLight.setRayHandler(Lc/f;)V`.
+- `WeaponFXDynamicLight.getRayHandler()Lc/f;` supplies the current RayHandler to `WeaponFXShockArcLightRuntime`.
+- `WeaponFXGenericLayerRenderer.draw()` dispatches `WeaponFXShockArcBurstRuntime.draw(...)`.
+- `WeaponFXShockArcBurstRuntime` updates the three Micro-Arc light slots and ticks the controller.
+- `WeaponFXDynamicLight.tick()` independently calls `WeaponFXShockArcLightRuntime.tick()` so expiry proceeds even when the weapon renderer is not drawing.
+- `WeaponFXDynamicLight.reset()` calls `WeaponFXShockArcLightRuntime.reset()` before clearing the old RayHandler reference.
+- Replacing the RayHandler calls reset before storing the new handler, preventing stale PointLights from the old handler remaining in the three-slot pool.
+
+The three-slot Micro-Arc PointLight pool and the separate bow OneLight path are distinct. Preserve both. ShockArcBurst geometry/runtime v3.11 is accepted. Fire and Cold remain unchanged. Preserve current visual settings: reduced axe/sword underlay, existing dagger and bow appearance.
+
+Detailed closure audit: [WeaponFX Shock — closed checkpoint](weaponfx/WEAPONFX_SHOCK_CLOSED_2026-12-08.md).
+
+### Next workstream: Poison, Spirit and Decay
+
+The current source enum `Damage$DamageType` defines `Death` ordinal 4, `Toxic` ordinal 5 and `Spirit` ordinal 6. The requested effects are Poison, Spirit and Decay/Tlen. Treat Poison as Toxic and Spirit as Spirit. Confirm that the user's intended Decay effect corresponds to the game's `Death` damage type before implementation; do not add invented enum values.
+
+Start with a source audit of `WeaponFXElementProfile`, `WeaponFXGenericLayerRenderer`, the existing Fire/Cold/Shock helper contracts, and the primary/secondary `WeaponStats` damage-type fields. Check existing damage/resistance/item data before adding visual dispatch. Implement each new effect in an isolated helper/runtime with narrow hooks. Preserve Fire, Cold and closed Shock behavior. Work one effect at a time.
+
+Python archive inspection and CRC validation were performed. User runtime confirmation is recorded; no assistant-side Apktool build or device test is claimed.
