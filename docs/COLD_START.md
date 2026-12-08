@@ -2021,3 +2021,16 @@ Python archive inspection and CRC validation were performed. User runtime confir
 - ZIP and source-level structural checks passed. Not Apktool-assembled, DEX-verified, or device-tested.
 - Apply v0.3.2 over v0.3.1.1. After rebuilding, trigger Poison once and retrieve `Download/Log_ek/WeaponEnchantmentFX_log.txt`. Do not rewrite the PointLight logic until the exception trace identifies the failing operation.
 - Full record: [Poison v0.3.2 light exception diagnostics](weaponfx/WEAPONFX_POISON_LIGHT_EXCEPTION_DIAGNOSTICS_V0_3_2_2026-12-08.md).
+
+
+## 2026-12-08 — Poison v0.3.3 clearPointLight access fix
+
+- Latest user log: `WeaponEnchantmentFX_log.txt`, 4,942,648 bytes / 50,735 lines. The final repeated failures are `IllegalAccessError`, not the earlier Poison `drawCore()` VerifyError.
+- Latest runtime evidence: `WeaponFXGenericLayerRenderer.draw()` reaches the Poison light branch, WFXM mask points are available, then the light update fails because the renderer invokes `WeaponFXDynamicLight.clearPointLight()V` while that method is declared `private static`.
+- Exact caller in the supplied renderer source uses `invoke-static {}` with descriptor `()V`. Exact declaration in supplied `WeaponFXDynamicLight.smali` is `.method private static clearPointLight()V`.
+- Minimal fix candidate: change only the declaration to `.method public static clearPointLight()V`. Method body, static nature, descriptor, PointLight removal and Shock/Cold/Bow lifecycle are unchanged.
+- Patch: `WeaponFX_Poison_v0.3.3_clearPointLight_access_fix_2026-12-08.zip`, SHA-256 `805d0e13f5ec2aadca7099efb9d14786cb317600e8109e40d69a57cad8133c00`. Contains only `WeaponFXDynamicLight.smali` and README. ZIP CRC PASS; source diff is one access-modifier token.
+- Apply over v0.3.2 diagnostics, preserving all prior Poison patches. Rebuild and test Poison light. If the light helper then reports another exception, use the v0.3.2 Throwable diagnostics to identify it.
+- Not performed by assistant: Apktool assembly, DEX verification, APK build/install, or device test. Treat v0.3.3 as a candidate until user confirms runtime behavior.
+- Do not reopen accepted Shock; `clearPointLight()` body and Shock light lifecycle are not modified.
+- Detailed audit: [Poison v0.3.3 clearPointLight access fix](weaponfx/WEAPONFX_POISON_CLEAR_POINT_LIGHT_ACCESS_FIX_V0_3_3_2026-12-08.md).
