@@ -2107,3 +2107,17 @@ Python archive inspection and CRC validation were performed. User runtime confir
 - **H10 map cleanup remains pending:** current `H10.tmx` was not included in the supplied Smali archive or mounted files. Do not overwrite a full map snapshot; restore only the current map's `shop_items` property after obtaining that file.
 - Preserve the WeaponFX engine, legitimate vanilla elemental weapons, masks, Fire/Cold/Shock/Poison effects, ItemManager, InstanceId and Java bridge. Historical 2026-12-05 docs remain immutable history and must not be treated as active requirements.
 - Full record: [H10 elemental test stock removal](weaponfx/WEAPONFX_H10_TEST_STOCK_REMOVAL_2026-12-08.md).
+
+
+## 2026-12-08 — H10/Marelle incident closed; dedicated test location and experiment safety rules
+
+- User confirmed after installing the H10 cleanup: **equipment crashes are gone**. This is runtime confirmation of the cleanup outcome.
+- The temporary H10 elemental stock was mistakenly placed in a production shop and persisted beyond its test purpose. Equipping the Oaken Bow exposed the problem; investigation initially followed several unrelated technical hypotheses until GitHub history revealed the item's experimental origin.
+- H10 cleanup v0.2: `H10_Elemental_Test_Stock_Removal_v0.2.zip`, SHA-256 `2792c4f3f1ff3e247d11596a0c225da2ebb947a870eb88fb23cd84121531d9bf`. It changes only Marelle's `shop_items` property in `H10.tmx`, restoring `5000,5002,5006,5008,5009,5010,6002,301,302,370,380,300,440,5015` and removing temporary IDs `501,502,603,372,381,571,582,591,595,708,737`. User reports crashes gone.
+- H10 test stock retirement v0.1 also restored eight item records in `items.txt` from custom `ekmod_h10_fire_*` keys to their ordinary names/WeaponStats keys. See [H10 cleanup record](weaponfx/WEAPONFX_H10_TEST_STOCK_REMOVAL_2026-12-08.md).
+- **Dedicated test location is `C1_test.tmx`**, whose current map metadata displays the name **Lannegar Tract**. The supplied map has chests/containers, test NPCs, NPC shop inventories and test fixtures. It is approved for controlled temporary item placement in chests and designated NPC inventories/shops. Do not use ordinary production maps or Marelle's H10 shop as test stock.
+- Mandatory experiment lifecycle: unique experiment ID; purpose and touched-file/ID/tag/NPC/container inventory; rollback plan before edits; isolated test data; recorded scenarios/evidence; complete removal after acceptance/cancellation; full-data search for experiment IDs, item IDs, custom WeaponStats keys and tags; verify production data restored; update journals and cold start.
+- Before diagnosing crashes/regressions, inspect recent GitHub history/commits and recent data changes before changing code. Keep confirmed facts separate from hypotheses.
+- Preserve Java Bridge, ItemManager, InstanceId allocation/ownership and accepted subsystems unless direct evidence proves they are responsible. No speculative resets or unrelated cleanup.
+- New policy: [Project rules](PROJECT_RULES.md), [Dedicated test location C1_test.tmx](TEST_LOCATION_C1_TEST.md).
+- Next effect remains Spirit, then Decay/Tlen. Before implementation, inspect the latest user-provided source and verify the actual Death damage-type ordinal. Do not disturb accepted Fire/Cold/Shock/Poison behavior.
