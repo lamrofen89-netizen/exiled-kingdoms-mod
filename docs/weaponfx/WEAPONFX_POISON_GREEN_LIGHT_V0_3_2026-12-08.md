@@ -8,7 +8,7 @@ Add one soft acid-green environmental light to a Poison-enchanted weapon. Drople
 
 ## Implementation
 
-- New `WeaponFXPoisonLightRuntime` owns exactly one `Lc/d` PointLight.
+- New `WeaponFXPoisonLightRuntime` owns one shared `Lc/d` PointLight for the active Poison render path.
 - `WeaponFXGenericLayerRenderer` Poison-only light branch still clears the warm Fire PointLight, then calls `updateFromMask(FFFF[I)V`.
 - The light position is derived from the opaque WFXM point centroid and the current weapon transform.
 - Light color is muted acid green; 8 rays; base radius 22 world units with a subtle radius pulse of about +/-0.5.
@@ -21,7 +21,7 @@ Add one soft acid-green environmental light to a Poison-enchanted weapon. Drople
 
 Archive: `WeaponFX_Poison_v0.3.0_green_pointlight_2026-12-08.zip`
 
-SHA-256: `bd084c836dc81093747928a635f224431e601597fbddc481e4027acd371d8e7c`
+SHA-256: `4beef606349b73fb7a0c334dde667e28ca9a04529935de673d57587d328065ba`
 
 Contains only:
 - `WeaponFXDynamicLight.smali` (modified)
