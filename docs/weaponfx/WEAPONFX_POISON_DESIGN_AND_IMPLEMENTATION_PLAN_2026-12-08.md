@@ -3,10 +3,10 @@
 ## Status
 
 - Workstream opened: Poison first, then Spirit, then Decay.
-- Current phase: design/source handoff and implementation preparation. No Poison Smali has been written or patched yet.
+- Current phase: Poison v0.1 implementation patch prepared. Seven Smali files passed Python static validation; Apktool/Smali assembly and in-game testing remain pending.
 - Do not reopen or modify accepted Fire, Cold, or closed Shock.
 - Current working session has the external `weaponfx.zip` asset archive and the new `EK_Visual_Engine_Skill_Unrestricted.zip` technical reference archive.
-- The latest Smali baseline named in the previous cold start (`EK ENB 3.0_src(1).zip`, SHA-256 `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`) is not present in the current runtime filesystem. Re-upload it before source edits. Do not silently substitute an older baseline.
+- The original first-upload Smali baseline was recovered from its upload reference and verified in the working session: `EK ENB 3.0_src(1).zip`, SHA-256 `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`. It was the exact source used for the Poison v0.1 audit and patch. Do not substitute an older baseline.
 
 ## Artistic contract
 
@@ -55,7 +55,7 @@ Avoid large white cores; Poison is chemical/organic, not electric.
 
 ## Proposed runtime model (initial target, subject to source audit)
 
-Use a new isolated helper, tentatively `WeaponFXPoisonRuntime`, with a narrow call from the existing elemental dispatch seam. Exact package, descriptors and hook are not fixed until the current Smali archive is re-uploaded and audited.
+Implemented as `net.fdgames.mod.weaponfx.runtime.WeaponFXPoisonRuntime`, with narrow routing from `WeaponFXGenericLayerRenderer` and explicit hooks in the existing shortbow and zweihander special render paths. Exact descriptors were checked against the recovered baseline.
 
 Conceptual layers:
 
@@ -65,7 +65,7 @@ Conceptual layers:
 4. **Attack release:** when the verified attack flag is active, briefly increase droplet emission and outward velocity. Do not wait for a long idle spiral to complete during a short attack window.
 5. **Quiet gaps:** vary emission intervals deterministically. Continuous full-density noise would read as a green outline rather than toxic material.
 
-Initial capacity is a profiling target, not a locked value: approximately 64–80 pooled particles total, with attached pixels derived from the mask and a smaller optional vapour/droplet split. Final count must be tuned against normal-scale captures and low-end frame time.
+Initial implementation uses 96 pooled particle slots plus 36 mask-bound core pixels. Emission is accumulated at 1/60 s to stabilize density on 60/120 Hz devices; attack state adds one extra particle every third emission. Final capacity and pixel size still require normal-scale screenshots and low-end frame-time profiling.
 
 ## Damage classification and dispatch constraints
 
@@ -119,8 +119,21 @@ Initial capacity is a profiling target, not a locked value: approximately 64–8
 - Relevant references inspected: `SKILL.md`, `shaders-and-additive-vfx.md`, `engine-hooks-and-lighting-v3.md`, `kinetics-depth-and-art-direction.md`, `combat-vfx-and-impact.md`, `postfx-bloom-and-world-v3.md`.
 - Adopt zero-GC pools, two-pass additive highlights, safe Batch state restoration, and lifecycle discipline. Treat code examples as reference designs, not verified drop-in implementations.
 
+## Poison v0.1 implementation record (2026-12-08)
+
+- Patch: `WeaponFX_Poison_v0.1_patch_2026-12-08.zip`
+- Patch SHA-256: `458d57dd0a1887fe09ca43045bdca18e605558d53310328168819624923544f1`
+- Seven Smali files plus README; no new PNG. The runtime reuses the existing white `weaponfx/shock_pixel_1x1.png` with nearest filtering.
+- Runtime: 36 mask-bound core pixels, 96 static particle slots, delta-time update capped at 100 ms, 1/60 s emission accumulator, per-weapon `WeaponFXMotionProfile.scale()`, sinusoidal lateral curl, upward drift, independent lifetime, two-pixel droplet/bubble silhouettes, attack emission burst, and Batch color restoration.
+- Poison-only bypasses the Fire particle loop and clears the warm Fire point light. Fire + Poison keeps both layers. The generic WFXM path also permits Poison overlays after existing Cold or Shock dispatch. Shortbow and zweihander special render paths have narrow Poison hooks so their existing geometry corrections remain in place.
+- `Damage$DamageType.Toxic` ordinal 5 and `Damage.a(String)` token `t` were confirmed in the recovered Smali. The literal weapon-data token `poison` is not proven to be an alias for `toxic`; do not bulk-edit weapon data until that separate parser/data path is verified.
+- `MapActor.L()` is reused as the existing attack-state signal already consumed by the Cold/Shock renderer flags. Its visual timing still needs in-game confirmation.
+- Python static checks passed for all seven files: local/parameter register bounds, 4-bit operand limits, `const/4`/`const/16` literal limits, duplicate/missing labels and new helper method references. Patch ZIP CRC passed.
+- No Smali assembler/Apktool build, APK installation or device test has been performed. This is a visual iteration candidate, not an accepted final effect.
+- Detailed record: [WEAPONFX_POISON_IMPLEMENTATION_V0_1_2026-12-08.md](WEAPONFX_POISON_IMPLEMENTATION_V0_1_2026-12-08.md).
+
 ## Explicit non-claims
 
-- No Poison Smali runtime has been created.
-- No current-baseline source audit has been completed in this session because the exact Smali ZIP is unavailable in the runtime filesystem.
-- No Smali assembly, Apktool/DEX build, APK installation or device test has been performed.
+- The Poison v0.1 Smali runtime and routing hooks have been authored in the patch archive.
+- No Apktool/DEX assembly, APK build, installation or device test has been performed.
+- No final visual/performance acceptance has been recorded.
