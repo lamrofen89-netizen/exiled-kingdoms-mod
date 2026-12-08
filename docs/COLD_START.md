@@ -397,8 +397,7 @@ New detailed audit: [expanded lock graph](audits/ITEMMANAGER_EXPANDED_LOCK_GRAPH
 
 
 ## 14. Trace lock redesign candidate and broader monitor scan
-A scan of synchronized classes in the mod package found ItemStatusManager, ItemOwnerRegistry, Persistence, Migration, VerifyDiagnostic, ContainerIdentitySeed, ItemManagerTraceDiagnostic, ForgeDebugLog, ForgeTooltipDiagnostic, ModRuntime and ModuleRegistry. In the ItemManager graph, no reverse cycle involving ContainerIdentitySeed/VerifyDiagnostic was identified in this pass.
-Candidate Trace refactor: make public logSlot a non-synchronized snapshot wrapper using canonical M→R discipline, gather physical slot data outside locks, then call a short synchronized Trace append helper that never resolves Owners or reads canonical maps. Avoid file/log I/O under M/R. This is design only; transaction callers may already hold M, so exact callsite boundaries and reentrancy need careful implementation.
+A scan of synchronized classes in the mod package found ItemStatusManager, ItemOwnerRegistry, Persistence, Migration, VerifyDiagnostic, ContainerIdentitySeed, ItemManagerTraceDiagnostic, ForgeDebugLog, ForgeTooltipDiagnostic, ModRuntime and ModuleRegistry. In the ItemManager graph, no reverse cycle involving ContainerIdentitySeed/VerifyDiagnostic was identified in this pass.Candidate Trace refactor: make public logSlot a non-synchronized snapshot wrapper using canonical M→R discipline, gather physical slot data outside locks, then call a short synchronized Trace append helper that never resolves Owners or reads canonical maps. Avoid file/log I/O under M/R. This is design only; transaction callers may already hold M, so exact callsite boundaries and reentrancy need careful implementation.
 Detailed report: [expanded lock graph](audits/ITEMMANAGER_EXPANDED_LOCK_GRAPH_2026-11-27.md). Production Smali remains unchanged.
 
 ## 15. Static monitor graph model — 2026-11-27
@@ -798,7 +797,6 @@ Detailed audit: [ItemManager Lifecycle State Matrix](audits/ITEMMANAGER_LIFECYCL
 - Audit: [Facade Caller Review](audits/ITEMMANAGER_BUNDLE_A_FACADE_CALLER_REVIEW_V2_2026-11-27.md). Proposed order refined: Manager M facade first; Registry internal methods R-only and return detached data; Migration/Seed canonical work under M; Persistence canonical capture/restore under M; Trace/diagnostics snapshot then output.
 - No production Smali changes, DEX/APK build, or runtime test.
 ## ItemManager Bundle A register budget and diagnostic scope — 2026-11-27
-
 - Source-derived inventory of existing locals/method sizes and proposed facade register budgets: [Register Budget Review](audits/ITEMMANAGER_BUNDLE_A_REGISTER_BUDGET_REVIEW_2026-11-27.md). Budgets are planning estimates, not assembled code.- Bind path scope refined: current bind runs Verify probe, owner resolution, Migration diagnostics and binding insertion under R; candidate M facade enters, R binds, R releases, M-only migration then detached diagnostics after M release.
 - Register rules: invoke >5 words requires `/range` or smaller descriptor; high literals not `const/4`; preserve p-register values; wide pairs counted; Python verify descriptors/labels/branches/registers.
 - Design only. No production changes, Smali assembly, DEX/APK build or runtime tests.
@@ -1197,8 +1195,7 @@ Continue overlay and tip-continuity triage across the remaining families, priori
 - Bow masks intentionally cover both limbs symmetrically. Bowstring emission remains a design decision, not a proven defect.
 - Adjacent atlas-cell centroid jumps are only triage signals until playback order is confirmed; do not treat row-major cell adjacency as proof of temporal discontinuity.
 - No masks or generator code changed. No WFXM conversion, runtime integration, APK build or device test performed.
-- Detailed report: [WEAPONFX_SEMANTIC_REVIEW_STAGE2_2026-12-04.md](weaponfx/WEAPONFX_SEMANTIC_REVIEW_STAGE2_2026-12-04.md).
-- Local overlays are under `/mnt/data/WeaponFX_semantic_stage2/` in the working session; they are visual audit artifacts, not runtime assets.
+- Detailed report: [WEAPONFX_SEMANTIC_REVIEW_STAGE2_2026-12-04.md](weaponfx/WEAPONFX_SEMANTIC_REVIEW_STAGE2_2026-12-04.md).- Local overlays are under `/mnt/data/WeaponFX_semantic_stage2/` in the working session; they are visual audit artifacts, not runtime assets.
 
 ## Next concrete action
 
@@ -1597,7 +1594,6 @@ Baseline: `EK ENB 3.0_src.zip`, SHA-256 `4c8f12c820362f423deb679e957f6f53a7b274c
 - No Smali assembler, Apktool build, APK install or device test was run. Candidate only; not accepted as runtime-complete.
 - Keep existing dependencies: SharedFireMotion v1 Probe/ElementProfile, PixelParticle atlas helper/assets, TemplateResolver, GenericMaskCache, MaskTransform and FrameMapper.
 - Do not replace Fire's specialized `WeaponFXLayerRenderer`, Glow or Longbow Stage24 ranged path.
-
 
 ## 49. WeaponFX Cold motion v1 device review — 2026-12-05
 
@@ -2102,3 +2098,12 @@ Python archive inspection and CRC validation were performed. User runtime confir
 - Full static optimization review: [WeaponFX module audit 2026-12-08](weaponfx/WEAPONFX_MODULE_AUDIT_2026-12-08.md).
 - Highest-priority optimization candidates: per-frame StringBuilder/cache-key creation plus synchronized lookups in `WeaponFXMaskTransform.getPoints()` and `WeaponFXGenericMaskCache.getOpaquePoints()`; inconsistent cache bounds (transform cache clears at 256, raw/point caches have no visible bound); repeated generic asset-key resolution. Particle draw-call counts and dynamic-light update cost require runtime profiling before changing visuals.
 - Preserve accepted Fire/Cold/Shock/Poison behavior, Poison-specific RayHandler disposal reset, and Shock arc-light cleanup. Next effect is Spirit; do not add another global switch.
+
+## 2026-12-08 — H10 elemental WeaponFX test stock retired
+
+- User explicitly discontinued the H10 Alchemist Marelle elemental test stock. It was a temporary visual test harness from 2026-12-05, not a permanent gameplay feature.
+- Data cleanup patch prepared: `H10_Elemental_Test_Stock_Removal_v0.1.zip`, SHA-256 `22e4f4a4a0192d4e23b7600421a55dca8d02a7aade90abaa4e86968b26b9baa4`. It changes only `items.txt`, restoring IDs 370, 380, 501, 502, 582, 591, 603 and 737 to base names and existing WeaponStats keys. All restored keys exist in the supplied `weapons.txt`; zero `ekmod_h10_fire_*` references remain. No `weapons.txt` change is needed.
+- Historical pre-test H10 `shop_items` list: `5000,5002,5006,5008,5009,5010,6002,301,302,370,380,300,440,5015`. Test additions to remove: `501,502,603,372,381,571,582,591,595,708,737`.
+- **H10 map cleanup remains pending:** current `H10.tmx` was not included in the supplied Smali archive or mounted files. Do not overwrite a full map snapshot; restore only the current map's `shop_items` property after obtaining that file.
+- Preserve the WeaponFX engine, legitimate vanilla elemental weapons, masks, Fire/Cold/Shock/Poison effects, ItemManager, InstanceId and Java bridge. Historical 2026-12-05 docs remain immutable history and must not be treated as active requirements.
+- Full record: [H10 elemental test stock removal](weaponfx/WEAPONFX_H10_TEST_STOCK_REMOVAL_2026-12-08.md).
