@@ -35,3 +35,16 @@ Changed files:
 ## Next test
 
 Install v0.3.1 on top of v0.3.0, launch a level with a Poison weapon equipped, wait several seconds, then send the new `WeaponEnchantmentFX_log.txt` from `Download/Log_ek`. The one-shot markers should identify the failing stage without flooding the log.
+
+
+## v0.3.1.1 assembler literal correction
+
+User's Apktool M build reported `Invalid literal value: 8. Must be between -8 and 7, inclusive.`
+
+Cause: diagnostic marker ID 8 used `const/4`, whose signed 4-bit literal range is -8..7. Changed only that instruction in `WeaponFXPoisonLightRuntime.smali` to `const/16 v2, 0x8`.
+
+Corrected incremental archive: `WeaponFX_Poison_v0.3.1.1_const_literal_fix_2026-12-08.zip`
+
+SHA-256: `77d15e271b16394f8a87b717faf3f03227f1882a4c6dbfdd19dfcac0ad088541`
+
+Python validation: ZIP CRC passed; scan of const/4 literals in both patched Smali files found no out-of-range values. Apktool assembly and device test remain pending.
