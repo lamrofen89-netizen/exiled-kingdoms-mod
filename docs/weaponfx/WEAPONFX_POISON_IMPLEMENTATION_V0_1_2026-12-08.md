@@ -13,7 +13,7 @@
 ## Patch artifact
 
 - File: WeaponFX_Poison_v0.1_patch_2026-12-08.zip
-- SHA-256: 74dcd31e86d608a1ca085f126dff7f05e3055db6745bae7eeab30697192336f9
+- SHA-256: b24683943b57ef43e47aec123b64e69faca5ab5f1db2ef2896f47f6b98ad573c
 - Contents: seven Smali files and README_POISON_v0.1.md
 - No new image asset is included. The runtime reuses the existing white 1×1 primitive weaponfx/shock_pixel_1x1.png (verified in the current weaponfx.zip; 1×1 RGBA white pixel).
 
