@@ -2075,3 +2075,15 @@ Python archive inspection and CRC validation were performed. User runtime confir
 - Python checks: exact modifier correction, lifecycle markers, absence of private declaration and ZIP CRC PASS. No Apktool assembly, DEX verification, APK build/install or device test.
 - Apply v0.3.4.1 as the final replacement; do not apply original v0.3.4 afterward. Rebuild and confirm IllegalAccessError is gone before interpreting any later RayHandler-null diagnostic.
 - Detailed audit: [Poison RayHandler diagnostics v0.3.4.1 access fix](weaponfx/WEAPONFX_POISON_RAYHANDLER_DIAGNOSTICS_V0_3_4_1_ACCESS_FIX_2026-12-08.md).
+
+## 2026-12-08 — Poison PointLight cleanup on RayHandler disposal: runtime confirmed
+
+- User confirmed that the Poison dynamic light now works across location transitions after installing the narrow RayHandler disposal hook.
+- Patch: `WeaponFX_Poison_RayHandler_dispose_hook_v0.1_2026-12-08.zip`, SHA-256 `5d69c9e14282bab1c9131339dbbde728827d2aa2ca2d1b8ceb59d8eb0dda3a6a`.
+- Hook location: `smali/c/f.smali`, method `dispose()V`. At method entry, before the original RayHandler disposal body, it calls `WeaponFXPoisonLightRuntime.reset()V`.
+- Purpose: remove the Poison PointLight while the old RayHandler is still valid, before RayHandler releases its light resources. This avoids changing the shared Fire/Cold/Shock lifecycle.
+- User-supplied post-patch log: `WeaponEnchantmentFX_log.txt`, 24,592 bytes / 304 lines. The final line 304 records `DYNAMIC_LIGHT: RESET`, consistent with the disposal cleanup hook being invoked. The log still contains an earlier `IllegalAccessError` at line 115 and earlier RayHandler-null diagnostics; these are historical entries in the supplied log and do not override the user's runtime confirmation of the installed fix.
+- Runtime status: **user-confirmed working** across location transitions. Preserve this hook and do not remove it during later Poison work.
+- Scope: only Poison PointLight cleanup is added at RayHandler disposal. Fire, Cold, Shock, and the original RayHandler disposal body remain unchanged.
+- Patch ZIP contains the changed Smali file and README only. Do not claim assistant-side Apktool assembly or independent device testing.
+- Detailed record: [Poison RayHandler dispose hook v0.1](weaponfx/WEAPONFX_POISON_RAYHANDLER_DISPOSE_HOOK_V0_1_2026-12-08.md).
