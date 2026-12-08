@@ -22,6 +22,8 @@ See:
 - [WeaponFX Shock closure and next Toxic/Spirit/Death effects](docs/weaponfx/WEAPONFX_SHOCK_CLOSED_2026-12-08.md)
 - [Cold-start handoff](docs/COLD_START.md)
 - [Project rules](docs/PROJECT_RULES.md)
+- [Dedicated test location: C1_test.tmx](docs/TEST_LOCATION_C1_TEST.md)
+- [H10/Marelle test-stock retirement](docs/weaponfx/WEAPONFX_H10_TEST_STOCK_REMOVAL_2026-12-08.md)
 - [Current status](docs/PROJECT_STATUS.md)\n- [Source baseline matrix](docs/SOURCE_BASELINE_MATRIX.md)
 - [ItemManager architecture and audit status](docs/ITEM_MANAGER.md)
 - [Latest ItemManager physical consistency audit](docs/audits/ITEMMANAGER_PHYSICAL_CONSISTENCY_VERIFYERROR_2026-11-21.md)
