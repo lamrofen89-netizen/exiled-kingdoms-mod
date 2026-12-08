@@ -15,7 +15,7 @@
 - File: WeaponFX_Poison_v0.1_patch_2026-12-08.zip
 - SHA-256: b24683943b57ef43e47aec123b64e69faca5ab5f1db2ef2896f47f6b98ad573c
 - Contents: seven Smali files and README_POISON_v0.1.md
-- No new image asset is included. The runtime reuses the existing white 1×1 primitive weaponfx/shock_pixel_1x1.png (verified in the current weaponfx.zip; 1×1 RGBA white pixel).
+- No new image asset is included. The runtime reuses weaponfx/shock_pixel_1x1.png from the separate weaponfx.zip asset package (SHA-256 920c67f51a9bb00366630e2bff547095caa55eec025ad9731c2dd0221696b226; 1×1 RGBA white). The Smali baseline contains no PNG assets, so keep the existing WeaponFX asset package integrated.
 
 ## Runtime design
 
