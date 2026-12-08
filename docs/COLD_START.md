@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-08 (WeaponFX Shock user-confirmed closed; next Toxic/Spirit/Death effects)
 **Current audit source:** `EK ENB 3.0_src(1).zip` (2026-12-08; WeaponFX Shock closure and next elemental effects)
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
-**Archive:** 5,004 ZIP entries; 4,781 Smali files; ZIP CRC passed. This is the exact source inspected for the latest transfer/lock/lifecycle audits; it should not be described as byte-identical to the prior `smali.zip` baseline.
+**Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and next elemental-effects work; it is not byte-identical to earlier archives.
 
 This is the first document to read when resuming work. It describes the current accepted state, not a chronological dump of every intermediate patch. Historical findings and patch details remain in their dated audit documents and ledgers.
 
@@ -1879,7 +1879,7 @@ This section supersedes the older Shock baseline and the 2026-12-06 branch-geome
 - Next: build v0.2.1 and inspect the halo on short and long weapons. Adjust contour coverage/opacity from the actual game capture before adding any further visual layers.
 
 
-## 9. Current WeaponFX ShockCore checkpoint (2026-12-07, v0.2.6 candidate)
+## 9. Historical WeaponFX ShockCore checkpoint (2026-12-07; superseded by closed checkpoint in section 10)
 
 **Current WeaponFX source inspected:** user-provided `EK ENB 3.0_src.zip`  
 **SHA-256:** `2806f13c602c46a7f202f0263dfa1c42577e1bfaea8835d01b5d291f8c7569a7`
