@@ -1970,3 +1970,17 @@ Python archive inspection and CRC validation were performed. User runtime confir
 
 
 **Poison v0.1 limitation:** its particle pool follows the existing ColdParticleRuntime shared-pool model and does not isolate particles by Character owner. If simultaneous Toxic weapons on multiple actors create cross-actor artifacts, add owner-specific pool partitioning in a later revision.
+
+
+## 2026-12-08 — Poison v0.3.0 green dynamic light (experimental, untested)
+
+- New incremental patch: `WeaponFX_Poison_v0.3.0_green_pointlight_2026-12-08.zip`.
+- SHA-256: `bd084c836dc81093747928a635f224431e601597fbddc481e4027acd371d8e7c`.
+- Adds exactly one soft acid-green PointLight per Poison weapon, positioned from the WFXM opaque-point centroid and current weapon transform. Droplets, bubbles and gas do not create individual lights.
+- New helper: `WeaponFXPoisonLightRuntime.smali`.
+- Modified hooks: `WeaponFXGenericLayerRenderer.smali` (clears stale warm Fire light, then updates Poison light), `WeaponFXDynamicLight.smali` (tick expiry and reset before RayHandler replacement).
+- Initial tuning: 8 rays, radius 22 world units, subtle +/-0.5 radius pulse, 150 ms no-render expiry.
+- Requires already installed Poison v0.1.2 register-fix and v0.2.0 gravity/droplet patches. Apply v0.3.0 last; do not roll back the Poison particle runtime.
+- Python structural checks and ZIP CRC passed. **Not yet assembled with Apktool, DEX-verified, or tested in-game.**
+- Test: verify one light follows the weapon, disappears on unequip/level transition, does not leak across RayHandler replacement, and leaves Fire/Cold/Shock unchanged.
+- Full record: [Poison v0.3 green light](weaponfx/WEAPONFX_POISON_GREEN_LIGHT_V0_3_2026-12-08.md).
