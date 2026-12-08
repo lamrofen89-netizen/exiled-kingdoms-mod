@@ -65,7 +65,7 @@ Conceptual layers:
 4. **Attack release:** when the verified attack flag is active, briefly increase droplet emission and outward velocity. Do not wait for a long idle spiral to complete during a short attack window.
 5. **Quiet gaps:** vary emission intervals deterministically. Continuous full-density noise would read as a green outline rather than toxic material.
 
-Initial implementation uses 96 pooled particle slots plus 36 mask-bound core pixels. Emission is accumulated at 1/60 s to stabilize density on 60/120 Hz devices; attack state adds one extra particle every third emission. Final capacity and pixel size still require normal-scale screenshots and low-end frame-time profiling.
+Initial implementation uses 108 pooled particle slots plus 36 mask-bound core pixels. Emission follows the existing ColdParticleRuntime cadence: one particle per renderer pass; attack state adds one extra particle every third base emission. Particle aging remains delta-time based. Final capacity and pixel size still require normal-scale screenshots and low-end frame-time profiling.
 
 ## Damage classification and dispatch constraints
 
@@ -96,7 +96,7 @@ Verified against that archive:
 ## Implementation and validation sequence
 
 1. Source audit completed against the exact baseline above.
-2. New isolated WeaponFXPoisonRuntime implemented with 36 mask-bound core pixels, 96 static particle slots, delta-time updates, 1/60 s emission accumulation, per-weapon deterministic scale, sinusoidal curl and independent particle lifetimes.
+2. New isolated WeaponFXPoisonRuntime implemented with 36 mask-bound core pixels, 108 static particle slots, delta-time updates, 1/60 s emission accumulation, per-weapon deterministic scale, sinusoidal curl and independent particle lifetimes.
 3. Narrow hooks added to generic WFXM, shortbow and zweihander paths. Fire/Cold/Shock runtime implementations were not rewritten.
 4. Python static checks passed: register bounds/operand formats, literals, labels/branches, helper declarations/references and ZIP CRC.
 5. Patch archive contains only seven changed/new Smali files plus README.
@@ -122,9 +122,9 @@ Verified against that archive:
 ## Poison v0.1 implementation record (2026-12-08)
 
 - Patch: `WeaponFX_Poison_v0.1_patch_2026-12-08.zip`
-- Patch SHA-256: `458d57dd0a1887fe09ca43045bdca18e605558d53310328168819624923544f1`
+- Patch SHA-256: `74dcd31e86d608a1ca085f126dff7f05e3055db6745bae7eeab30697192336f9`
 - Seven Smali files plus README; no new PNG. The runtime reuses the existing white `weaponfx/shock_pixel_1x1.png` with nearest filtering.
-- Runtime: 36 mask-bound core pixels, 96 static particle slots, delta-time update capped at 100 ms, 1/60 s emission accumulator, per-weapon `WeaponFXMotionProfile.scale()`, sinusoidal lateral curl, upward drift, independent lifetime, two-pixel droplet/bubble silhouettes, attack emission burst, and Batch color restoration.
+- Runtime: 36 mask-bound core pixels, 108 static particle slots, delta-time update capped at 100 ms, one-particle-per-renderer-pass emission cadence matching the existing ColdParticleRuntime, per-weapon `WeaponFXMotionProfile.scale()`, sinusoidal lateral curl, upward drift, independent lifetime, two-pixel droplet/bubble silhouettes, attack emission burst, and Batch color restoration.
 - Poison-only bypasses the Fire particle loop and clears the warm Fire point light. Fire + Poison keeps both layers. The generic WFXM path also permits Poison overlays after existing Cold or Shock dispatch. Shortbow and zweihander special render paths have narrow Poison hooks so their existing geometry corrections remain in place.
 - `Damage$DamageType.Toxic` ordinal 5 and `Damage.a(String)` token `t` were confirmed in the recovered Smali. The literal weapon-data token `poison` is not proven to be an alias for `toxic`; do not bulk-edit weapon data until that separate parser/data path is verified.
 - `MapActor.L()` is reused as the existing attack-state signal already consumed by the Cold/Shock renderer flags. Its visual timing still needs in-game confirmation.
@@ -137,3 +137,6 @@ Verified against that archive:
 - The Poison v0.1 Smali runtime and routing hooks have been authored in the patch archive.
 - No Apktool/DEX assembly, APK build, installation or device test has been performed.
 - No final visual/performance acceptance has been recorded.
+
+
+**Shared-pool limitation:** Poison v0.1 follows the existing ColdParticleRuntime architecture with one static pool and no Character-owner isolation. If simultaneous Toxic weapons on multiple actors produce cross-actor artifacts, add owner-specific pool partitioning in a later revision without changing the confirmed Cold runtime.
