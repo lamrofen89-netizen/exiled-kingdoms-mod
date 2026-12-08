@@ -122,7 +122,7 @@ Verified against that archive:
 ## Poison v0.1 implementation record (2026-12-08)
 
 - Patch: `WeaponFX_Poison_v0.1_patch_2026-12-08.zip`
-- Patch SHA-256: `b24683943b57ef43e47aec123b64e69faca5ab5f1db2ef2896f47f6b98ad573c`
+- Patch SHA-256: `636d91accd4cd69b73ae36e44fb86bdc3bed5b0d0b165e4f2f95e026abfccce2`
 - Seven Smali files plus README; no new PNG. The runtime reuses `weaponfx/shock_pixel_1x1.png` from the separate `weaponfx.zip` asset package (SHA-256 `920c67f51a9bb00366630e2bff547095caa55eec025ad9731c2dd0221696b226`; 1×1 RGBA white). The Smali baseline contains no PNG assets, so keep the existing WeaponFX asset package integrated.
 - Runtime: 36 mask-bound core pixels, 108 static particle slots, delta-time update capped at 100 ms, one-particle-per-renderer-pass emission cadence matching the existing ColdParticleRuntime, per-weapon `WeaponFXMotionProfile.scale()`, sinusoidal lateral curl, upward drift, independent lifetime, two-pixel droplet/bubble silhouettes, attack emission burst, and Batch color restoration.
 - Poison-only bypasses the Fire particle loop and clears the warm Fire point light. Fire + Poison keeps both layers. The generic WFXM path also permits Poison overlays after existing Cold or Shock dispatch. Shortbow and zweihander special render paths have narrow Poison hooks so their existing geometry corrections remain in place.
