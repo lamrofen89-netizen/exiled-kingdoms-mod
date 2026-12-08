@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-08 (WeaponFX Poison v0.1 patch prepared; awaiting Apktool build and device validation)
+**Last updated:** 2026-12-08 (WeaponFX global gate cleanup and module optimization audit prepared; Spirit next)
 **Current WeaponFX source inspected for Poison v0.1:** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
@@ -2087,3 +2087,18 @@ Python archive inspection and CRC validation were performed. User runtime confir
 - Scope: only Poison PointLight cleanup is added at RayHandler disposal. Fire, Cold, Shock, and the original RayHandler disposal body remain unchanged.
 - Patch ZIP contains the changed Smali file and README only. Do not claim assistant-side Apktool assembly or independent device testing.
 - Detailed record: [Poison RayHandler dispose hook v0.1](weaponfx/WEAPONFX_POISON_RAYHANDLER_DISPOSE_HOOK_V0_1_2026-12-08.md).
+
+
+## 2026-12-08 — WeaponFX global gate cleanup and module optimization audit
+
+- Latest inspected user source for this checkpoint: `EK ENB 3.0_src.zip`, SHA-256 `c5f5346142de5aaefad65b4cd49b2e740c8e3dd8f1a30246142e5ada2a89b48e`; 5,082 ZIP entries, 4,854 Smali files; ZIP CRC PASS. This is a distinct source archive from the earlier Poison implementation baseline recorded above. Preserve both records; do not silently substitute hashes.
+- Audited all 43 classes in `smali/net/fdgames/mod/weaponfx/runtime/` and searched the full Smali tree for `fireEnabled`.
+- Finding: `WeaponEnchantmentFXSettings.load()` already reads and caches `ek_weapon_fx/master_enabled`, mirroring it to `WeaponEnchantmentFXSmaliRuntime.masterEnabled`. `fireEnabled` had no separate settings preference and was incorrectly used as a second global gate, with special bypasses for some non-Fire effects.
+- Prepared patch `WeaponFX_Remove_fireEnabled_Keep_master_v0.2.zip`, SHA-256 `12ac60fd26b6f22e8f72f38a3b4d9f2324f72aae48bff09f953ce466aa0b9e6e`.
+- Patch removes the `fireEnabled` field and all reads/branches. `masterEnabled` remains the only global switch. Effect-specific request flags continue to select Fire/Cold/Shock/Poison; future Spirit/Decay must follow this pattern.
+- `WeaponFXLayerProbe.inspect()` now returns early after clearing per-frame request flags when cached master settings are disabled. The fixed zweihander asset key is a `const-string`, removing one per-frame StringBuilder allocation.
+- Static validation: no `fireEnabled` references remain in the full Smali tree after overlaying the patch; changed classes have no duplicate labels or unresolved branch labels; `.locals` declarations unchanged; ZIP CRC PASS.
+- Not performed: Apktool assembly, DEX verification, APK build/install, or device testing. Treat as a candidate until user build/runtime confirmation.
+- Full static optimization review: [WeaponFX module audit 2026-12-08](weaponfx/WEAPONFX_MODULE_AUDIT_2026-12-08.md).
+- Highest-priority optimization candidates: per-frame StringBuilder/cache-key creation plus synchronized lookups in `WeaponFXMaskTransform.getPoints()` and `WeaponFXGenericMaskCache.getOpaquePoints()`; inconsistent cache bounds (transform cache clears at 256, raw/point caches have no visible bound); repeated generic asset-key resolution. Particle draw-call counts and dynamic-light update cost require runtime profiling before changing visuals.
+- Preserve accepted Fire/Cold/Shock/Poison behavior, Poison-specific RayHandler disposal reset, and Shock arc-light cleanup. Next effect is Spirit; do not add another global switch.
