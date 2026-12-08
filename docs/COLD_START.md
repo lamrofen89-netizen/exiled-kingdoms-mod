@@ -1,7 +1,7 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-08 (WeaponFX Shock user-confirmed closed; next Toxic/Spirit/Death effects)
-**Current audit source:** `EK ENB 3.0_src(1).zip` (2026-12-08; WeaponFX Shock closure and next elemental effects)
+**Last updated:** 2026-12-08 (WeaponFX Poison design kickoff; current Smali baseline re-upload required before code edits)
+**Current accepted WeaponFX source:** `EK ENB 3.0_src(1).zip` (SHA-256 `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`; Shock closure). Re-upload this exact archive or a newer baseline before Poison code edits; it is not present in the current working filesystem.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and next elemental-effects work; it is not byte-identical to earlier archives.
 
@@ -1937,3 +1937,16 @@ The current source enum `Damage$DamageType` defines `Death` ordinal 4, `Toxic` o
 Start with a source audit of `WeaponFXElementProfile`, `WeaponFXGenericLayerRenderer`, the existing Fire/Cold/Shock helper contracts, and the primary/secondary `WeaponStats` damage-type fields. Check existing damage/resistance/item data before adding visual dispatch. Implement each new effect in an isolated helper/runtime with narrow hooks. Preserve Fire, Cold and closed Shock behavior. Work one effect at a time.
 
 Python archive inspection and CRC validation were performed. User runtime confirmation is recorded; no assistant-side Apktool build or device test is claimed.
+
+
+## 11. WeaponFX Poison kickoff — 2026-12-08
+
+- User started the next elemental effect: Poison first, then Spirit, then Decay. Poison must be procedural individual pixels, not a ready-made gas sprite or recolored Fire.
+- New design/implementation handoff: [WeaponFX Poison design and implementation plan](weaponfx/WEAPONFX_POISON_DESIGN_AND_IMPLEMENTATION_PLAN_2026-12-08.md).
+- Current additional visual-engine reference archive: `EK_Visual_Engine_Skill_Unrestricted.zip`, SHA-256 `e6eb58c9a2552a4ce66dd21304375407d1d04b3a0f7d6037d1220998a066cc3b`, 16 entries, ZIP CRC PASS. Relevant techniques: zero-GC preallocated pools, independent particle lifetimes, two-pass alpha body + sparse additive highlights, bounded curved motion, Batch state restoration and lifecycle discipline.
+- Current external `weaponfx.zip`: SHA-256 `920c67f51a9bb00366630e2bff547095caa55eec025ad9731c2dd0221696b226`, 119 entries, ZIP CRC PASS; 57 WFXM masks, 57 WFXP files, 3 PNGs. Includes `weaponfx/shock_pixel_1x1.png` (1×1 RGBA), a possible tintable pixel primitive after verifying current loader/texture ownership.
+- Reuse Cold's independent particle-state architecture without modifying Cold; reuse `WeaponFXMotionProfile` for deterministic variation, not as the Poison motion law. Poison's own runtime/pool/palette/lifecycle is required.
+- Poison motion target: attached acid-green beads + slow buoyant curling/spiral vapour + rare independently moving droplets. Vapour rises and disperses; liquid droplets detach briefly and follow a heavier short arc. Preserve weapon readability and keep all particles in weapon-local transformed mask space.
+- Damage contract documented by earlier source audits: `Damage$DamageType.Toxic` ordinal 5; `Damage.a(String)` token `t` maps to Toxic. The UI icon named `poison` is not an animation asset. Recheck active rules/parser for separate `poison` and `toxic` identifiers; keep primary/secondary damage and `proc_type` separate.
+- Current session cannot access the named Smali baseline file in the runtime filesystem. Do not edit code or claim a fresh source audit until the user re-uploads the baseline. Exact archive hash is recorded at the top of this document.
+- No Poison Smali code, patch ZIP, assembly, APK build, install or device test has been performed at this checkpoint.
