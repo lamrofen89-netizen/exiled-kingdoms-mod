@@ -1957,7 +1957,7 @@ Python archive inspection and CRC validation were performed. User runtime confir
 **Status:** implementation patch prepared; Python static checks PASS; no APK build or device test yet.
 
 - Source baseline: EK ENB 3.0_src(1).zip, SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0. Recovered from the original first upload and re-verified.
-- Patch: WeaponFX_Poison_v0.1_patch_2026-12-08.zip, SHA-256 b24683943b57ef43e47aec123b64e69faca5ab5f1db2ef2896f47f6b98ad573c.
+- Patch: WeaponFX_Poison_v0.1_patch_2026-12-08.zip, SHA-256 636d91accd4cd69b73ae36e44fb86bdc3bed5b0d0b165e4f2f95e026abfccce2.
 - Patch contains only seven Smali files plus README. No new PNG; it reuses the existing white 1×1 weaponfx/shock_pixel_1x1.png.
 - Asset dependency: separate weaponfx.zip SHA-256 920c67f51a9bb00366630e2bff547095caa55eec025ad9731c2dd0221696b226; it contains the white 1×1 weaponfx/shock_pixel_1x1.png primitive. The Smali baseline contains no PNG assets, so keep the existing WeaponFX asset package integrated.
 - New isolated WeaponFXPoisonRuntime: 36 mask-bound core pixels, 108-slot static particle pool, delta-time updates, one-particle-per-renderer-pass emission cadence matching ColdParticleRuntime, per-weapon WeaponFXMotionProfile.scale(), upward drift, sinusoidal curl, separate vapour/drop/bubble pixel silhouettes, and an attack emission burst.
