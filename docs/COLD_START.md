@@ -1996,3 +1996,14 @@ Python archive inspection and CRC validation were performed. User runtime confir
 - Python structural checks and ZIP CRC passed. Not Apktool-assembled or device-tested.
 - After test, retrieve `Download/Log_ek/WeaponEnchantmentFX_log.txt` and follow the diagnostic marker sequence.
 - Full record: [Poison v0.3.1 light diagnostics](weaponfx/WEAPONFX_POISON_LIGHT_DIAGNOSTICS_V0_3_1_2026-12-08.md).
+
+
+## 2026-12-08 — Poison v0.3.1.1 diagnostics assembler fix
+
+- User's Apktool M build of v0.3.1 failed at `WeaponFXPoisonLightRuntime.smali`: `Invalid literal value: 8. Must be between -8 and 7, inclusive.`
+- Root cause: marker ID 8 was encoded with `const/4`, outside its signed 4-bit range.
+- Corrected patch: `WeaponFX_Poison_v0.3.1.1_const_literal_fix_2026-12-08.zip`.
+- SHA-256: `77d15e271b16394f8a87b717faf3f03227f1882a4c6dbfdd19dfcac0ad088541`.
+- Only changed instruction: `const/4 v2, 0x8` → `const/16 v2, 0x8` in `WeaponFXPoisonLightRuntime.smali`.
+- Python ZIP CRC and const/4 literal range checks passed. Apktool assembly/device test pending.
+- Apply v0.3.1.1 over v0.3.1 (which itself is applied over v0.3.0). Do not apply the original broken v0.3.1 archive again.
