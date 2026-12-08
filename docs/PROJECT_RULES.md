@@ -50,3 +50,19 @@
 ## GitHub repository maintenance
 
 Repository maintenance is delegated to ChatGPT as the operational maintainer. Follow [GITHUB_MAINTENANCE.md](GITHUB_MAINTENANCE.md) for scope, source publication gates, Git workflow, evidence labels, and cold-start requirements. The project owner explicitly authorized publication of the complete current Smali source tree to this private repository on 2026-11-09. This authorization overrides the ordinary exclusion of a full Smali tree for this specific publication only; it does not include APKs, proprietary assets, saves, credentials, or raw logs. Keep the repository private.
+
+
+## Experimental data and test-location rules
+
+1. **Never place temporary test items in ordinary production locations or shops.** The H10 / Alchemist Marelle incident is the cautionary example: temporary elemental stock persisted after the test and misdirected crash diagnosis.
+2. The dedicated test map is `C1_test.tmx` (displayed area name: **Lannegar Tract**). Use it for temporary item/equipment/WeaponFX testing.
+3. In this test location, test items may be placed in designated chests/containers and in the inventories or shop lists of designated test NPCs. Record the exact map object IDs, NPCs, tags, item IDs, and custom WeaponStats keys used.
+4. Every experiment requires a unique identifier, purpose, touched-file list, rollback plan written before implementation, test scenarios, evidence, and cleanup checklist.
+5. After an experiment is accepted or cancelled, remove temporary definitions, references, stock entries, and fixtures. Search the full data set for every experiment ID, item ID, custom key, and tag before declaring cleanup complete.
+6. Do not modify shared vanilla WeaponStats records to make a test effect appear. Prefer isolated test definitions scoped to the test location.
+7. Before diagnosing a crash or regression, inspect recent GitHub commits and history, recent data changes, and the relevant experiment journal before proposing code changes.
+8. Keep verified facts separate from hypotheses. State exactly what logs, source, and runtime tests prove; never promote an inference into a confirmed root cause.
+9. Update `docs/COLD_START.md`, the relevant subsystem journal, and experiment documentation after every meaningful decision or test.
+10. Preserve Java Bridge, ItemManager, InstanceId allocation/ownership, and accepted subsystems unless direct evidence identifies them as the cause. No speculative cleanup or broad reset.
+
+See [Dedicated test location: C1_test.tmx](TEST_LOCATION_C1_TEST.md).
