@@ -2063,3 +2063,15 @@ Python archive inspection and CRC validation were performed. User runtime confir
 - Python source/register/literal checks and ZIP CRC PASS. No Apktool assembly, DEX verification, APK build/install or device test performed.
 - Detailed audit: [Poison RayHandler lifecycle diagnostics v0.3.4](weaponfx/WEAPONFX_POISON_RAYHANDLER_LIFECYCLE_DIAGNOSTICS_V0_3_4_2026-12-08.md).
 - Next: apply over Poison v0.3.3, reproduce location transition, then inspect event order. This patch diagnoses handler registration timing; it does not yet fix the disappearing Poison light. Preserve Fire, Cold and closed Shock.
+
+
+## 2026-12-08 — Poison v0.3.4.1 restores clearPointLight access in lifecycle diagnostics
+
+- Latest user log: `WeaponEnchantmentFX_log.txt`, 11,557 bytes / 141 lines.
+- At lines 98–99 the log records `DYNAMIC_LIGHT: RESET` then `DYNAMIC_LIGHT: SET_HANDLER`. The Poison renderer branch is reached at line 113, but line 115 immediately reports `IllegalAccessError` for `WeaponFXDynamicLight.clearPointLight()V` from `WeaponFXGenericLayerRenderer.draw()`.
+- This exception occurs before PoisonLightRuntime is reached; therefore this log does not prove a later RayHandler-null failure. `GET_HANDLER_NULL` is not reached in the failing render pass.
+- Root cause: original v0.3.4 diagnostic archive accidentally restored `clearPointLight()` from public to private, undoing the v0.3.3 access fix. This was a patch composition error.
+- Corrected patch: `WeaponFX_Poison_v0.3.4.1_RayHandler_access_preserved_2026-12-08.zip`, SHA-256 `34531205b81d84e698172137120fa6816997cc65d4e49b574df92601d50f50b3`. Replaces only `WeaponFXDynamicLight.smali` and README. It retains v0.3.4 lifecycle markers and restores `.method public static clearPointLight()V`.
+- Python checks: exact modifier correction, lifecycle markers, absence of private declaration and ZIP CRC PASS. No Apktool assembly, DEX verification, APK build/install or device test.
+- Apply v0.3.4.1 as the final replacement; do not apply original v0.3.4 afterward. Rebuild and confirm IllegalAccessError is gone before interpreting any later RayHandler-null diagnostic.
+- Detailed audit: [Poison RayHandler diagnostics v0.3.4.1 access fix](weaponfx/WEAPONFX_POISON_RAYHANDLER_DIAGNOSTICS_V0_3_4_1_ACCESS_FIX_2026-12-08.md).
