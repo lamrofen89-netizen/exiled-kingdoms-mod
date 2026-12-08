@@ -2161,3 +2161,20 @@ Behavior:
 - Confirmed Generic renderer no longer calls the legacy Fire updater; Cold, Poison and Shock light calls remain.
 - No Apktool assembly, DEX verification, APK build, install or in-game test performed. Candidate is not accepted until user builds and tests it.
 - Next: test Fire light position/intensity, equip/unequip expiry, location transition and RayHandler replacement. Only after Stage 1 is stable should the Fire particle loop be moved into a dedicated pool/runtime.
+
+
+## WeaponFX Fire v2 — Stage 2 candidate (2026-12-09)
+
+User-confirmed Stage 1 runtime result: Fire v2 Light Runtime installed and tested; no regressions reported for Fire/Cold/Poison/Shock. User reports the Fire light radius is too small and requests torch-like illumination. Stage 2 candidate increases the dedicated Fire PointLight radius from 24 to 72 world units, with gentle +/-2.5 radius breathing. This is a candidate tuning value, not yet user-confirmed in game.
+
+Stage 2 patch: `WeaponFX_Fire_v2_ParticleRuntime_Stage2_v0.1.zip`, SHA-256 `4718d637673d9636877462daebddd7ef3ee7b14671fd40622e5ec9bd25b37c31`. Incremental patch; apply on top of Stage 1 `WeaponFX_Fire_v2_LightRuntime_Stage1_v0.1.zip` (SHA-256 `82210978517e3e3106e5259ea0b3e29db3a1d7062d867b10ca59d1209d00748e`). Base source archive inspected: `EK ENB 3.0_src.zip`, SHA-256 `38337518fe6b7bcd7fa33e15367c40c28341caba59d2ac1c7756343a3dd243ab`.
+
+Stage 2 changes:
+- Adds `WeaponFXFireParticleRuntime.smali` and routes Fire-only particle drawing through it.
+- Uses sampled WFXM opaque points (existing sampler cap) as stable mask-bound particle slots, reuses verified `WeaponFXParticleMotion` and `WeaponFXMotionProfile` APIs, and performs no per-frame particle object/array allocation.
+- Cold remains on its legacy shared particle path. Poison and Shock dispatch paths are retained.
+- Updates Fire light radius to torch-like candidate scale and keeps Fire light tick/reset lifecycle.
+
+Static checks: ZIP CRC passed; method boundaries balanced; helper API signatures verified against the source archive; Fire dispatch and Cold/Poison/Shock paths checked in the patched renderer. No Apktool assembly, DEX verification, APK build/install, or Stage 2 in-game test has been performed. Treat Stage 2 as an unverified candidate until user build/runtime testing.
+
+Next validation: Fire on greatsword/Cruelty, ordinary sword, bow, staff/wand; confirm flame particles remain mask-bound and centered; verify torch-like light radius; unequip and transition locations; regression-check Cold, Poison and Shock. Do not modify accepted Shock/Poison implementations during this work.
