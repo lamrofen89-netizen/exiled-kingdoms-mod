@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-08 (WeaponFX global gate cleanup and module optimization audit prepared; Spirit next)
+**Last updated:** 2026-12-09 (Fire v3 Visual Replacement v0.3 prepared; awaiting user-side build and visual acceptance)
 **Current WeaponFX source inspected for Poison v0.1:** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
@@ -2211,3 +2211,17 @@ Accepted behavior:
 Status: **Fire v2 migration to dedicated particle and light runtimes is accepted.** The obsolete shared Fire particle loop is removed. Do not reopen or retune accepted Fire/Cold/Poison/Shock code without a concrete regression or a separately scoped feature request.
 
 Remaining distinction: FireParticleRuntime currently uses stable procedural mask-bound particle slots with per-slot motion/size variation; it is not yet a persistent particle pool with independent birth/death lifetimes. Do not describe it as such. Any future persistent-pool work must be a separate optional stage and must preserve the accepted behavior.
+
+## WeaponFX Fire v3 Visual Replacement v0.3 — active candidate (2026-12-09)
+
+- Latest exact source inspected: EK ENB 3.0_src.zip, SHA-256 `4263c051bf5bbe1e53edb84967c9f1ee32a1b154536d48ede3eeb80ba349cbf5`; 5,085 entries; 4,857 Smali files; ZIP CRC PASS.
+- Companion archives: weaponfx.zip SHA-256 `920c67f51a9bb00366630e2bff547095caa55eec025ad9731c2dd0221696b226`; EK_Visual_Engine_Skill_Unrestricted.zip SHA-256 `e6eb58c9a2552a4ce66dd21304375407d1d04b3a0f7d6037d1220998a066cc3b`. Both CRC PASS.
+- Important source finding: WeaponFXFireParticlePoolRuntime.smali already existed, but WeaponFXFireParticleRuntime.draw() still rendered the old mask-bound loop before reaching its pool dispatch. The pool therefore did not own all visible Fire.
+- Prepared patch: WeaponFX_Fire_v3_Visual_Replacement_v0.3.zip, SHA-256 `9e0ec28d7fd23c7ebffb3a124b30e51f035d9bc1a6dfae0f8d9a0b83464a5962`.
+- Patch contains only four Smali replacements plus README: WeaponFXGenericLayerRenderer.smali, WeaponFXFireParticleRuntime.smali, WeaponFXFireParticlePoolRuntime.smali, WeaponFXPixelParticleAssets.smali.
+- Fire visual dispatch now bypasses the old fire_small particle sprite setup. The persistent 72-slot pool is the sole visible Fire particle renderer; WFXM opaque points remain spawn coordinates. Particle types: embers, hot motes and short white-gold sparks. A 1x1 white pixel primitive is loaded from the already-supplied weaponfx/shock_pixel_1x1.png.
+- WeaponFXFireLightRuntime.smali is unchanged. Fire v2 lighting is deliberately preserved. Cold shared loop was compared byte-for-byte and is unchanged. Shock and Poison implementations are unchanged.
+- Python static validation PASS: archive CRC, branch-label audit, register bounds / 4-bit operand audit, relevant Batch/Texture descriptors and Fire-light hash. No Smali assembler was available; no Apktool/DEX build, APK install or device test was performed.
+- Status: **static-validated candidate; not runtime accepted**. User-side build and visual testing are required.
+- First checks: build with Apktool M; verify no old fire_small particle cloud; check independent ember/spark lifetimes on sword, zweihander, axe, staff/wand and bow; confirm Fire light remains unchanged; regression-check Cold, Shock and Poison.
+- Full audit and implementation details: [WeaponFX Fire v3 Visual Replacement v0.3](weaponfx/WEAPONFX_FIRE_V3_VISUAL_REPLACEMENT_2026-12-09.md).
