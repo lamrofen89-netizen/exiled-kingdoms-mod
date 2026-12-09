@@ -2299,3 +2299,13 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Static checks: ZIP CRC PASS; branch targets resolve; register references within v0..v15; required TextureRegion method descriptors present. No Smali assembly, DEX verification, APK build or device test performed.
 - Status: **static-validated candidate; not runtime accepted**. Test mace both directions, then sword/axe/staff/wand/bow/ranged bow and at least one non-Fire mask-driven effect.
 - Full report: [WeaponFX FrameMapper atlas-coordinate audit](weaponfx/WEAPONFX_FRAMEMAPPER_ATLAS_COORDINATES_2026-12-09.md).
+
+
+### FrameMapper v0.1.1 assembler-register correction (2026-12-09)
+
+- User's Apktool M build of `WeaponFX_FrameMapper_AtlasCoordinates_v0.1.zip` failed with `Invalid register: v16`.
+- Root cause: `.locals 16` placed the single parameter `p0` at physical register v16, which is not encodable by the 4-bit register fields used by the method's ordinary invokes.
+- Corrected patch: `WeaponFX_FrameMapper_AtlasCoordinates_v0.1.1.zip`, SHA-256 `04db4bd9e83f980b6b69bc17c47772ba607ccc4402f10a7b6f5c0146a446591e`.
+- Changes only `WeaponFXFrameMapper.smali`: reduces locals to 15 so p0 maps to v15 and reuses v11 as the float-comparison temporary. Frame-index logic, integer atlas addressing and UV flip logic are unchanged.
+- Python static checks: ZIP CRC PASS; explicit local registers are v0..v14; p0 is v15; all 18 branch targets resolve. No Smali assembler, DEX verification, APK build or device test performed.
+- Status: **static-validated build-fix candidate; awaiting user-side Apktool build**.
