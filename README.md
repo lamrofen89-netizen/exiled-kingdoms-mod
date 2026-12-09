@@ -14,7 +14,7 @@ Godot porting and unrelated experiments are outside this repository's scope.
 
 ## Current focus
 
-The Companion Grimoire halo, equipment-slot labels, bag-label suppression, Hero/Companion Quickbar occupied-cell swap, and radial consumable cooldown are user-confirmed working. ItemManager physical consistency correction and the cumulative changes in the current source have been validated in the project conversations; remaining work is limited to genuinely open audit findings and new regressions.
+The Companion Grimoire, ItemManager and Forge accepted checkpoints remain preserved. Current WeaponFX work: Fire v3 Visual Replacement v0.3 is prepared as a static-validated candidate; Fire v2 lighting, Cold, Shock and Poison are protected regression boundaries. See the latest [Fire v3 audit](docs/weaponfx/WEAPONFX_FIRE_V3_VISUAL_REPLACEMENT_2026-12-09.md) and [cold-start handoff](docs/COLD_START.md).
 
 Latest supplied source baseline: `smali.zip` (2026-11-21 20:35), 5,645,526 bytes, 4,943 ZIP entries, 4,726 Smali files, ZIP CRC passed; SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`. The ItemManager VerifyError patch is integrated byte-for-byte. The other ItemManager source changes and the added physical resolver are part of the cumulative, previously validated patch sequence confirmed by the project owner; see the source baseline matrix and change ledger.
 
@@ -79,3 +79,12 @@ Latest transaction audit: [bridge lifecycle, transfer contract and Java migratio
 ## WeaponFX glow checkpoint — 2026-12-03
 
 Stage 1 v1.4 is the user-confirmed visual rollback point; Stage 2 dual-halo is an unbuilt experiment. See [WeaponFX Glow Stage 1/2 audit](docs/audits/WEAPONFX_GLOW_STAGE1_STAGE2_2026-12-03.md).
+
+
+## WeaponFX Fire v3 Visual Replacement — 2026-12-09
+
+- Prepared static-validated candidate `WeaponFX_Fire_v3_Visual_Replacement_v0.3.zip` against source SHA-256 `4263c051bf5bbe1e53edb84967c9f1ee32a1b154536d48ede3eeb80ba349cbf5`.
+- Persistent 72-slot pool becomes the only visible Fire particle renderer; old mask-bound fire_small drawing is removed. WFXM remains the spawn-coordinate source.
+- Fire v2 Light is unchanged. Cold shared loop is byte-for-byte unchanged. Shock and Poison implementations are unchanged.
+- No Smali assembler / Apktool build or device test was performed; candidate awaits user-side build and visual acceptance.
+- [Implementation audit](docs/weaponfx/WEAPONFX_FIRE_V3_VISUAL_REPLACEMENT_2026-12-09.md)
