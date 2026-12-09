@@ -2225,3 +2225,16 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Status: **static-validated candidate; not runtime accepted**. User-side build and visual testing are required.
 - First checks: build with Apktool M; verify no old fire_small particle cloud; check independent ember/spark lifetimes on sword, zweihander, axe, staff/wand and bow; confirm Fire light remains unchanged; regression-check Cold, Shock and Poison.
 - Full audit and implementation details: [WeaponFX Fire v3 Visual Replacement v0.3](weaponfx/WEAPONFX_FIRE_V3_VISUAL_REPLACEMENT_2026-12-09.md).
+
+
+## WeaponFX Fire v3.4 Soft Radial Particles — active candidate (2026-12-09)
+
+- User installed v0.3.3 and supplied gameplay video `790885.mp4`; visible hard-edged square particles were observed.
+- Root cause in v0.3.3: `WeaponFXFireParticlePoolRuntime` stretched a 1x1 white pixel texture to particle dimensions, so square edges were inherent to the primitive.
+- New patch: `WeaponFX_Fire_v3_Soft_Radial_Particles_v0.3.4.zip`, SHA-256 `976f222ef71a038da8c1a6b10020b5da2b4df136944d774316accecf9123c1e2`.
+- Adds `weaponfx/fire_particle_radial_48.png` (48x48 RGBA white radial sprite with soft alpha falloff and transparent edges); runtime uses Linear filtering and smaller particle scale/size classes.
+- Persistent pool, independent particle lifetimes, motion and WFXM spawn coordinates are retained. Fire v2 Light, Cold, Shock and Poison remain untouched.
+- Archive has four Smali files, one new PNG asset and README. The PNG must be copied to the game's asset root at exactly `weaponfx/fire_particle_radial_48.png`, beside the existing WeaponFX assets.
+- Static checks: ZIP CRC PASS; no duplicate Smali labels or unresolved branch targets; PNG 48x48 RGBA with transparent edges. No Apktool/DEX build or device test is claimed.
+- Status: **static-validated candidate; not runtime accepted**. User-side build and visual test required.
+- Details: [Fire v3.4 soft radial particle audit](weaponfx/WEAPONFX_FIRE_V3_SOFT_RADIAL_PARTICLES_2026-12-09.md).
