@@ -314,3 +314,15 @@ These are the hashes of the current cumulative source, not claims that every his
 - Includes four Smali files, radial PNG asset and README. Asset path remains `weaponfx/fire_particle_radial_48.png`.
 - Fire v2 Light, Cold, Shock and Poison preserved. Static label/register/ZIP checks pass; no maintainer-side Apktool build or device test.
 - ZIP binary remains a conversation attachment, not hosted in this GitHub commit.
+
+
+## WeaponFX Fire v3.5.1 Invoke-Range Build Fix — 2026-12-09
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `WeaponFX_Fire_v3_Weapon_Sheath_and_Flame_Particles_v0.3.5.1.zip` | Static-validated build-fix candidate; user-side Apktool build pending. | [Invoke-range fix audit](../docs/weaponfx/WEAPONFX_FIRE_V3_5_1_INVOKE_RANGE_FIX_2026-12-09.md) |
+
+- ZIP SHA-256: `d32c023124df7dd48531876ce7b0737d01f8528ac38a25c7d41b33da23416e70`.
+- Fixes two six-word Batch.draw calls by using contiguous `invoke-interface/range {v10 .. v15}`.
+- ZIP CRC, invoke word-count and label audits pass. No maintainer-side Apktool build or device test.
+- Includes four Smali files and the required radial PNG asset. Replace the complete set; do not mix with v0.3.5.
