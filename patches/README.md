@@ -277,3 +277,15 @@ These are the hashes of the current cumulative source, not claims that every his
 - Exact payload match confirmed for `ForgeUpgradeData.smali` and `ForgeItemStatusAdapter.smali`; Java Core classes are already present and probe-free.
 - Runtime evidence: InstanceId 117 level 0→1; InstanceId 204 level 2→6; cap 6 enforced. User subsequently confirmed Production Clean works.
 - No maintainer-side Apktool build claimed.
+
+## WeaponFX Fire v3 Visual Replacement v0.3 — 2026-12-09
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `WeaponFX_Fire_v3_Visual_Replacement_v0.3.zip` | Static-validated candidate; user-side Apktool build and runtime visual test pending. | [Fire v3 audit](../docs/weaponfx/WEAPONFX_FIRE_V3_VISUAL_REPLACEMENT_2026-12-09.md) |
+
+- ZIP SHA-256: `9e0ec28d7fd23c7ebffb3a124b30e51f035d9bc1a6dfae0f8d9a0b83464a5962`.
+- Exact base: `EK ENB 3.0_src.zip`, SHA-256 `4263c051bf5bbe1e53edb84967c9f1ee32a1b154536d48ede3eeb80ba349cbf5`.
+- Four Smali replacements plus README. Fire v2 Light unchanged; Cold loop byte-identical; Shock and Poison unchanged.
+- Static label/register/invoke-arity/ZIP checks passed. No Smali assembler, Apktool build or device test was performed by the maintainer.
+- The ZIP binary is **not hosted in this GitHub commit**; it is available as a conversation attachment. Verify the actual archive before installation.
