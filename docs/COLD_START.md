@@ -2274,3 +2274,16 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Static checks: ZIP CRC PASS; exactly two incorrect constants removed; modified pool has no duplicate or unresolved labels. No Apktool/DEX build or device test is claimed.
 - Status: **static-validated candidate; awaiting user-side build and gameplay confirmation**.
 - Details: [Fire v3.5.2 mask coordinate audit](weaponfx/WEAPONFX_FIRE_V3_5_2_MASK_COORDINATE_FIX_2026-12-09.md).
+
+
+## WeaponFX Fire v3 — Local Surface Scale v0.1 (2026-12-09)
+
+- Exact source archive inspected: `EK ENB 3.0_src.zip`, SHA-256 `fb4eb78c3f1a0e67d7c9469a5ab728de826ceb43f11d96e59af2dada73d15c1f`; 5,085 ZIP entries; CRC PASS.
+- Confirmed `WeaponFXTemplateResolver` maps male/female `mainhand_macerd.wfxm` aliases to base `mainhand_mace.wfxm`.
+- Root cause candidate: `WeaponFXFireParticlePoolRuntime.drawSurface()` uses a fixed 12% of the full weapon draw dimension for the outer amber glow (16.8 px on a 140 px frame), regardless of the much smaller local WFXM emission-point cloud. The localized WFXM geometry is already present; do not regenerate Eww masks or family duplicates.
+- Candidate patch: `WeaponFX_Fire_v3_Local_Surface_Scale_v0.1.zip`, SHA-256 `a24a0747cfedd6989ddfe2fb1011c9ece2e48fb3e67bae67d0a52c266b5b619a`. Contains only `WeaponFXFireParticlePoolRuntime.smali` and README.
+- Adds `surfaceDimension([IFF)F`, which derives the surface size from the larger axis-aligned extent of the local WFXM point cloud (65% effective outer diameter; 4 px minimum extent; capped by weapon draw dimension).
+- Static geometry estimates: median candidate outer diameters: mace 6.5 px; hammer 3.2 px; maul 9.1–9.8 px; warhammer 6.5–7.2 px. Previous fixed diameter: 16.8 px.
+- Static checks: ZIP CRC PASS; changed-method branch targets resolve; 4-bit register audit PASS. No Smali assembler/DEX/APK build or device test is claimed.
+- Status: static-validated candidate, not runtime accepted. Test Crushing Ember (585), all blunt families, then regressions on sword/axe/staff/bow.
+- Full report: [WeaponFX Fire v3 Local Surface Scale](weaponfx/WEAPONFX_FIRE_V3_LOCAL_SURFACE_SCALE_2026-12-09.md).
