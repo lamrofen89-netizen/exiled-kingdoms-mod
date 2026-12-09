@@ -289,3 +289,15 @@ These are the hashes of the current cumulative source, not claims that every his
 - Four Smali replacements plus README. Fire v2 Light unchanged; Cold loop byte-identical; Shock and Poison unchanged.
 - Static label/register/invoke-arity/ZIP checks passed. No Smali assembler, Apktool build or device test was performed by the maintainer.
 - The ZIP binary is **not hosted in this GitHub commit**; it is available as a conversation attachment. Verify the actual archive before installation.
+
+## WeaponFX Fire v3.4 Soft Radial Particles — 2026-12-09
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `WeaponFX_Fire_v3_Soft_Radial_Particles_v0.3.4.zip` | Static-validated visual-fix candidate; build/device validation pending. | [Fire v3.4 audit](../docs/weaponfx/WEAPONFX_FIRE_V3_SOFT_RADIAL_PARTICLES_2026-12-09.md) |
+
+- ZIP SHA-256: `976f222ef71a038da8c1a6b10020b5da2b4df136944d774316accecf9123c1e2`.
+- Fixes square particles by replacing the stretched 1x1 pixel with a 48x48 soft radial RGBA sprite; uses Linear filtering and smaller particle sizes.
+- Includes four Smali files, new asset `weaponfx/fire_particle_radial_48.png`, and README. Copy the new asset to the game's asset root at the exact internal path.
+- Fire v2 Light, Cold, Shock and Poison preserved. The persistent Fire v3 pool and WFXM spawn positions remain.
+- No Apktool/DEX build or device test performed by maintainer. ZIP binary remains a conversation attachment, not hosted in this GitHub commit.
