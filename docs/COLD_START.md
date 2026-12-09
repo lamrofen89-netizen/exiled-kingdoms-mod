@@ -2178,3 +2178,14 @@ Stage 2 changes:
 Static checks: ZIP CRC passed; method boundaries balanced; helper API signatures verified against the source archive; Fire dispatch and Cold/Poison/Shock paths checked in the patched renderer. No Apktool assembly, DEX verification, APK build/install, or Stage 2 in-game test has been performed. Treat Stage 2 as an unverified candidate until user build/runtime testing.
 
 Next validation: Fire on greatsword/Cruelty, ordinary sword, bow, staff/wand; confirm flame particles remain mask-bound and centered; verify torch-like light radius; unequip and transition locations; regression-check Cold, Poison and Shock. Do not modify accepted Shock/Poison implementations during this work.
+
+## WeaponFX Fire v2 — remove legacy Fire loop from GenericLayerRenderer (2026-12-09)
+
+- User confirmed Fire v2 light and particle placement are working in-game after Stage 2 v0.3.2 Center Alignment.
+- Current source archive re-inspected: `EK ENB 3.0_src.zip`, SHA-256 `520e3a2b8e18d75dc5ef6699c4dee5fcfb907e2b4994ee103bfbc1228fc24c03`; 5,084 entries; ZIP CRC PASS.
+- Created incremental patch `WeaponFX_Fire_v2_RemoveLegacyFireLoop_v0.1.zip`, SHA-256 `593ffc5b42287b378876efd9bbbb89e9974b7ed9effd92cf388caef7e74be040`. It replaces only `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXGenericLayerRenderer.smali` plus README.
+- Removed the now-dead legacy Fire particle motion block (`WeaponFXParticleMotion`) and Fire-only `WeaponFXGlow.draw`/8-unit sprite-size branch from the shared particle loop.
+- The shared loop is now explicitly Cold-only. Preserved Cold's elapsed-time base, `WeaponFXMotionProfile` scaling, `WeaponFXColdMotion.horizontal/vertical`, sampler, per-particle size variation, weighted 1:2:5 crystal/shard/pixel selection, pixel atlas lookup and Batch draw. Preserved Cold light, `WeaponFXIceGlow.drawFromMask`, and `WeaponFXColdBurstRuntime`.
+- Fire setup still loads the `fire_small` animation frame and dispatches to `WeaponFXFireParticleRuntime.draw`; Fire light still dispatches to `WeaponFXFireLightRuntime.updateFromMask`. Poison and Shock paths remain present and unchanged.
+- Static checks: exact helper descriptors checked in current source; all 34 branch targets resolve to unique labels; Fire/Cold/Poison/Shock dispatches verified; removed `WeaponFXParticleMotion` and `WeaponFXGlow.draw` references from GenericLayerRenderer; ZIP CRC PASS.
+- No Smali assembler, Apktool build, DEX verification, APK install or device test was performed. Treat as a candidate until user builds and tests. First verify Cold idle/attack and then regression-check Fire, Poison and Shock.
