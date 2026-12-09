@@ -326,3 +326,15 @@ These are the hashes of the current cumulative source, not claims that every his
 - Fixes two six-word Batch.draw calls by using contiguous `invoke-interface/range {v10 .. v15}`.
 - ZIP CRC, invoke word-count and label audits pass. No maintainer-side Apktool build or device test.
 - Includes four Smali files and the required radial PNG asset. Replace the complete set; do not mix with v0.3.5.
+
+
+## WeaponFX Fire v3.5.2 Mask Coordinate Fix — 2026-12-09
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `WeaponFX_Fire_v3_Weapon_Sheath_and_Flame_Particles_v0.3.5.2.zip` | Static-validated coordinate-fix candidate; user-side build/runtime confirmation pending. | [Mask coordinate audit](../docs/weaponfx/WEAPONFX_FIRE_V3_5_2_MASK_COORDINATE_FIX_2026-12-09.md) |
+
+- ZIP SHA-256: `22a76b2d2ab5c0b987985ef0071be1497569a8b5234ccead2c01845c13d0cb5f`.
+- Fixes the sheath's packed mask coordinate scale from 1/65535 to 1/140, matching existing WeaponFX decoders.
+- ZIP CRC PASS; modified pool label audit PASS. No maintainer-side Apktool build or device test.
+- Complete six-file set including radial PNG; replace v0.3.5.1 files as a unit.
