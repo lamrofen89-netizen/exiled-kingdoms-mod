@@ -2189,3 +2189,25 @@ Next validation: Fire on greatsword/Cruelty, ordinary sword, bow, staff/wand; co
 - Fire setup still loads the `fire_small` animation frame and dispatches to `WeaponFXFireParticleRuntime.draw`; Fire light still dispatches to `WeaponFXFireLightRuntime.updateFromMask`. Poison and Shock paths remain present and unchanged.
 - Static checks: exact helper descriptors checked in current source; all 34 branch targets resolve to unique labels; Fire/Cold/Poison/Shock dispatches verified; removed `WeaponFXParticleMotion` and `WeaponFXGlow.draw` references from GenericLayerRenderer; ZIP CRC PASS.
 - No Smali assembler, Apktool build, DEX verification, APK install or device test was performed. Treat as a candidate until user builds and tests. First verify Cold idle/attack and then regression-check Fire, Poison and Shock.
+
+
+## WeaponFX Fire v2 — legacy loop cleanup accepted (2026-12-09)
+
+User has now built and tested the incremental cleanup patch in-game and explicitly confirmed: **no regressions; everything works correctly**. This supersedes the earlier candidate-only status below.
+
+Accepted patch:
+- `WeaponFX_Fire_v2_RemoveLegacyFireLoop_v0.1.zip`
+- SHA-256: `593ffc5b42287b378876efd9bbbb89e9974b7ed9effd92cf388caef7e74be040`
+- Replaces only `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXGenericLayerRenderer.smali` plus README.
+
+Accepted behavior:
+- Fire particle rendering is fully routed through `WeaponFXFireParticleRuntime`; Fire light is owned by `WeaponFXFireLightRuntime`.
+- Obsolete Fire particle motion and old `WeaponFXGlow.draw` branch have been removed from the shared GenericLayerRenderer loop.
+- The shared loop is Cold-only. User confirmed Cold remains correct and there are no regressions.
+- Cold sampler, elapsed-time base, MotionProfile scaling, ColdMotion horizontal/vertical motion, particle-size variation, weighted 1:2:5 crystal/shard/pixel selection, pixel atlas draw, Cold light, IceGlow underlay and ColdBurstRuntime remain intact.
+- Poison and Shock paths remain intact and passed the user's regression check.
+- Fire v2 light and centered particle rendering had already been accepted in-game after Stage 2 v0.3.2 Center Alignment.
+
+Status: **Fire v2 migration to dedicated particle and light runtimes is accepted.** The obsolete shared Fire particle loop is removed. Do not reopen or retune accepted Fire/Cold/Poison/Shock code without a concrete regression or a separately scoped feature request.
+
+Remaining distinction: FireParticleRuntime currently uses stable procedural mask-bound particle slots with per-slot motion/size variation; it is not yet a persistent particle pool with independent birth/death lifetimes. Do not describe it as such. Any future persistent-pool work must be a separate optional stage and must preserve the accepted behavior.
