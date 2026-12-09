@@ -2250,3 +2250,15 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Static checks: ZIP CRC PASS; no duplicate labels/unresolved branches; new helper 4-bit register audit PASS. No Apktool/DEX build or device test is claimed.
 - Status: **static-validated candidate; not runtime accepted**. Test sword/zweihander for a warm sheath attached to the blade, visible upward particles, and regressions.
 - Details: [Fire v3.5 weapon sheath audit](weaponfx/WEAPONFX_FIRE_V3_WEAPON_SHEATH_PARTICLES_2026-12-09.md).
+
+
+## WeaponFX Fire v3.5.1 Invoke-Range Build Fix — active candidate (2026-12-09)
+
+- User's Apktool M build of v0.3.5 failed in `WeaponFXFireParticlePoolRuntime.smali`: `Invalid register count: 6`.
+- Root cause: both `Batch.draw(TextureRegion, FFFF)` calls passed six argument words including the receiver through the 35c `invoke-interface`, whose maximum is five.
+- Fix: both calls now use contiguous `v10..v15` and `invoke-interface/range`. Locals expanded to v0..v18 to stage args and preserve the mask sample loop counter and blade anchor.
+- Patch: `WeaponFX_Fire_v3_Weapon_Sheath_and_Flame_Particles_v0.3.5.1.zip`; SHA-256 `d32c023124df7dd48531876ce7b0737d01f8528ac38a25c7d41b33da23416e70`.
+- Contains the complete four-file Fire v3 Smali set, radial PNG asset and README.
+- Static checks: ZIP CRC PASS; no non-range invoke exceeds five words; no duplicate labels or unresolved branch labels. No Apktool/DEX build or device test is claimed.
+- Status: **static-validated build-fix candidate; awaiting user-side build**.
+- Details: [Fire v3.5.1 invoke-range fix](weaponfx/WEAPONFX_FIRE_V3_5_1_INVOKE_RANGE_FIX_2026-12-09.md).
