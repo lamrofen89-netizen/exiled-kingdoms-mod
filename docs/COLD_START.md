@@ -2287,3 +2287,15 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Static checks: ZIP CRC PASS; changed-method branch targets resolve; 4-bit register audit PASS. No Smali assembler/DEX/APK build or device test is claimed.
 - Status: static-validated candidate, not runtime accepted. Test Crushing Ember (585), all blunt families, then regressions on sword/axe/staff/bow.
 - Full report: [WeaponFX Fire v3 Local Surface Scale](weaponfx/WEAPONFX_FIRE_V3_LOCAL_SURFACE_SCALE_2026-12-09.md).
+
+
+## WeaponFX FrameMapper atlas-coordinate correction candidate (2026-12-09)
+
+- Re-inspected the current upload `EK ENB 3.0_src.zip`, SHA-256 `fb4eb78c3f1a0e67d7c9469a5ab728de826ceb43f11d96e59af2dada73d15c1f`.
+- Found a concrete mismatch: current `WeaponFXFrameMapper.map()` derives atlas row/column from min(U/U2, V/V2); supplied Eww reference documents and uses integer `TextureRegion.getRegionX()/140` and `getRegionY()/140` addressing.
+- The mapper is shared by every family in `WeaponFXGenericLayerRenderer`; wrong frame selection can affect all mask-driven effects. This is a candidate root cause for the common mace alignment issue, not yet proven as the sole runtime cause.
+- Candidate patch: `WeaponFX_FrameMapper_AtlasCoordinates_v0.1.zip`, SHA-256 `e39ecbf04f70900ec19f8e85a615ab51d1ce1df2213cafd8397f0cffe694b4b3`. Replaces only `WeaponFXFrameMapper.smali` plus README.
+- New mapper uses integer atlas cell coordinates, validates 140px cell alignment/bounds, computes row-major WFXM frame index and retains UV ordering for per-cell flip flags.
+- Static checks: ZIP CRC PASS; branch targets resolve; register references within v0..v15; required TextureRegion method descriptors present. No Smali assembly, DEX verification, APK build or device test performed.
+- Status: **static-validated candidate; not runtime accepted**. Test mace both directions, then sword/axe/staff/wand/bow/ranged bow and at least one non-Fire mask-driven effect.
+- Full report: [WeaponFX FrameMapper atlas-coordinate audit](weaponfx/WEAPONFX_FRAMEMAPPER_ATLAS_COORDINATES_2026-12-09.md).
