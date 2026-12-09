@@ -301,3 +301,16 @@ These are the hashes of the current cumulative source, not claims that every his
 - Includes four Smali files, new asset `weaponfx/fire_particle_radial_48.png`, and README. Copy the new asset to the game's asset root at the exact internal path.
 - Fire v2 Light, Cold, Shock and Poison preserved. The persistent Fire v3 pool and WFXM spawn positions remain.
 - No Apktool/DEX build or device test performed by maintainer. ZIP binary remains a conversation attachment, not hosted in this GitHub commit.
+
+
+## WeaponFX Fire v3.5 Weapon Sheath + Visible Particles — 2026-12-09
+
+| Patch | Status | Documentation |
+|---|---|---|
+| `WeaponFX_Fire_v3_Weapon_Sheath_and_Flame_Particles_v0.3.5.zip` | Static-validated candidate; user-side build/device test pending. | [Fire v3.5 audit](../docs/weaponfx/WEAPONFX_FIRE_V3_WEAPON_SHEATH_PARTICLES_2026-12-09.md) |
+
+- ZIP SHA-256: `65cd6e74d836f8ea9bb443f65aeb0c03dd73de03f83b75fad3e070c57e6ad74c`.
+- Adds two-layer warm sheath sampled from up to 24 WFXM points per frame; particle sprite scale increased to 12% of the weapon's larger dimension.
+- Includes four Smali files, radial PNG asset and README. Asset path remains `weaponfx/fire_particle_radial_48.png`.
+- Fire v2 Light, Cold, Shock and Poison preserved. Static label/register/ZIP checks pass; no maintainer-side Apktool build or device test.
+- ZIP binary remains a conversation attachment, not hosted in this GitHub commit.
