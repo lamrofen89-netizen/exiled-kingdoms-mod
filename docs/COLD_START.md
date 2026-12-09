@@ -2238,3 +2238,15 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Static checks: ZIP CRC PASS; no duplicate Smali labels or unresolved branch targets; PNG 48x48 RGBA with transparent edges. No Apktool/DEX build or device test is claimed.
 - Status: **static-validated candidate; not runtime accepted**. User-side build and visual test required.
 - Details: [Fire v3.4 soft radial particle audit](weaponfx/WEAPONFX_FIRE_V3_SOFT_RADIAL_PARTICLES_2026-12-09.md).
+
+
+## WeaponFX Fire v3.5 Weapon Sheath + Visible Particles — active candidate (2026-12-09)
+
+- User tested v0.3.4 and supplied screenshot/video: square artifacts were gone, but Fire still looked like a thin energy line; particles were too small/sparse and the weapon surface did not look like it was burning.
+- New patch: `WeaponFX_Fire_v3_Weapon_Sheath_and_Flame_Particles_v0.3.5.zip`, SHA-256 `65cd6e74d836f8ea9bb443f65aeb0c03dd73de03f83b75fad3e070c57e6ad74c`.
+- Adds a mask-following `drawSurface()` pass: up to 24 sampled WFXM points per frame, each with a soft amber halo and a smaller hot yellow core. Increases free-particle draw scale from 4% to 12% of the weapon's larger dimension.
+- Retains the persistent pool, independent particle lifetimes and radial 48x48 RGBA asset `weaponfx/fire_particle_radial_48.png`.
+- Fire v2 Light, Cold, Shock and Poison remain untouched; old mask-bound `fire_small` loop is not restored.
+- Static checks: ZIP CRC PASS; no duplicate labels/unresolved branches; new helper 4-bit register audit PASS. No Apktool/DEX build or device test is claimed.
+- Status: **static-validated candidate; not runtime accepted**. Test sword/zweihander for a warm sheath attached to the blade, visible upward particles, and regressions.
+- Details: [Fire v3.5 weapon sheath audit](weaponfx/WEAPONFX_FIRE_V3_WEAPON_SHEATH_PARTICLES_2026-12-09.md).
