@@ -2262,3 +2262,15 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Static checks: ZIP CRC PASS; no non-range invoke exceeds five words; no duplicate labels or unresolved branch labels. No Apktool/DEX build or device test is claimed.
 - Status: **static-validated build-fix candidate; awaiting user-side build**.
 - Details: [Fire v3.5.1 invoke-range fix](weaponfx/WEAPONFX_FIRE_V3_5_1_INVOKE_RANGE_FIX_2026-12-09.md).
+
+
+## WeaponFX Fire v3.5.2 Mask Coordinate Fix — active candidate (2026-12-09)
+
+- User tested v0.3.5.1 and supplied `790900.jpg` / `790898.mp4`; a detached orange spot appeared away from the weapon.
+- Exact v0.3.5.1 Smali inspection found the cause in `WeaponFXFireParticlePoolRuntime.drawSurface()`: packed mask x/y were normalized by 1/65535 (`0x37800080`) instead of the established WeaponFX mask scale 1/140 (`0x3bea0ea1`).
+- Existing decoders in `WeaponFXGenericLayerRenderer`, `WeaponFXLayerRenderer` and `WeaponFXFireLightRuntime` use 1/140. The bad scale collapsed sheath samples toward the weapon rectangle origin.
+- Patch: `WeaponFX_Fire_v3_Weapon_Sheath_and_Flame_Particles_v0.3.5.2.zip`; SHA-256 `22a76b2d2ab5c0b987985ef0071be1497569a8b5234ccead2c01845c13d0cb5f`.
+- Replaces both wrong constants in drawSurface with 1/140. Other v0.3.5.1 files and radial PNG are carried forward unchanged.
+- Static checks: ZIP CRC PASS; exactly two incorrect constants removed; modified pool has no duplicate or unresolved labels. No Apktool/DEX build or device test is claimed.
+- Status: **static-validated candidate; awaiting user-side build and gameplay confirmation**.
+- Details: [Fire v3.5.2 mask coordinate audit](weaponfx/WEAPONFX_FIRE_V3_5_2_MASK_COORDINATE_FIX_2026-12-09.md).
