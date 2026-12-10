@@ -74,3 +74,20 @@ The first visual milestone should be an atlas/contact sheet plus an in-game-size
 - Existing generator/asset options: **researched** — mask generator, Pixel Particle Prototype v2, Fire radial asset workflow, Poison multi-stamp geometry, Shock ordered paths.
 - New Spirit atlas and runtime integration: **not yet implemented**.
 - No Smali assembly, Apktool M build, DEX verification or device test is claimed in this audit.
+
+
+## Procedural art prototype v2 — 2026-12-10
+
+A deterministic Pillow generator and first four-shape contact sheet were produced after the source audit.
+
+- Generator: `tools/weaponfx/generate_spirit_sacred_primitives.py`.
+- Atlas: `WeaponFX_Spirit_Sacred_Primitives_Procedural_Atlas_v2.png` (256×64 RGBA; four 64×64 regions).
+- Atlas SHA-256: `dc2863637bc8098da09d8fdb817d44c08b129598db94bdb494701c9edb08c5ee`.
+- Package: `WeaponFX_Spirit_Sacred_Primitives_Procedural_Atlas_v2.zip`.
+- Package SHA-256: `8abb62b140194eec96773de2c6a64447096ff8a5eadf76712b5f30683123c836`.
+- Regions: 0 Sacred Mote, 1 Sacred Wisp, 2 Sacred Star, 3 Sacred Burst.
+- The prototype uses authored pixel silhouettes with layered ivory/gold/white shapes; it does not use a stretched 1×1 texture for the shape itself.
+- Generator and art are prototypes only. The PNG has not been installed into the decoded APK, and no Smali atlas loader/region dispatch is connected yet.
+- Repository generator commit: `b0722ae81e7d3ba3217869843ebe0a38c3ee0c75`.
+
+Next: test the four regions at actual in-game weapon scale, then implement an isolated Spirit atlas owner and per-kind TextureRegion selection. Preserve the existing particle pool and motion arrays. Do not mix the atlas into the previous Sacred Bridge patch until the exact asset root and disposal lifecycle are verified.
