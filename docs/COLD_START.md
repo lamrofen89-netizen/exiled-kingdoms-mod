@@ -2339,3 +2339,18 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Ambient adaptation: both world-light radii scale against RayHandler global ambient Color through a narrow public bridge in `c/f.smali`. Nearby individual torch/lantern PointLights are not yet sampled; particle/sprite brightness is not yet ambient-modulated.
 - Static checks: ZIP CRC, branch-label audit and 4-bit register/invoke audit PASS. No Smali assembly, Apktool M build, DEX verification, APK build/install or device test performed. Candidate only.
 - Full details and test matrix: [WeaponFX Fire + Spirit Light Rework v1](weaponfx/WEAPONFX_FIRE_SPIRIT_LIGHT_REWORK_V1_2026-12-10.md).
+
+
+## WeaponFX Fire + Spirit Adaptive Rework v2 (2026-12-10)
+
+- Latest user source inspected for this candidate: `EK ENB 3.0_src.zip`, SHA-256 `8fc8782048d6c534b1a5b1a606f1e805200fb0579a29d617bc9c666a32f31e09`.
+- User confirms patch `WeaponFX_Fire_Spirit_Light_Rework_v1` (SHA-256 `6f3c70f6d983f2f95363bf47c8b7bc95eecad8833a303690f6485b3307ce582c`) correctly attached the Spirit PointLight to the Spirit effect.
+- User confirms `WeaponFX_Fire_v3_Local_Surface_Scale_v0.1` (SHA-256 `a24a0747cfedd6989ddfe2fb1011c9ece2e48fb3e67bae67d0a52c266b5b619a`) is the Fire v3 patch that produced the desired visual result. It does NOT repair incorrect handle/grip mask points; those were corrected separately by recalculating the WFXM mask points. Do not conflate mask geometry repair with Local Surface Scale.
+- Candidate patch: `WeaponFX_Fire_Spirit_Adaptive_Rework_v2_2026-12-10.zip`, SHA-256 `8b975ce2f47e3492d9961fb5c83f0b8302d0552d705d2ae560d598b5376fb528`.
+- Fire: keeps Fire v3 persistent pool/physics; carries Local Surface Scale v0.1 `WeaponFXFireParticlePoolRuntime.smali` byte-for-byte; restores Fire PointLight radius 72 with ambient/local-source adaptive radius and alpha. The accepted local sheath alpha is not dimmed.
+- Spirit: keeps the confirmed Spirit light route/lifecycle; replaces fixed frame-center radial glow with a compact glow sized/centered from transformed WFXM bounds; adds a white/ivory/gold radial texture; uses distinct sacred-gold, warm-ivory and white-hot particle colors; Spirit PointLight radius 56 with adaptive radius/alpha.
+- Adaptive lighting: reads RayHandler ambient color and samples the strongest distance-attenuated nearby positional light from RayHandler active/static light arrays. WeaponFX lights at the queried weapon origin are skipped to avoid self-feedback. Runtime coordinate/list behavior still needs user verification.
+- Patch includes only changed/new Smali, the Spirit radial PNG and README. Copy the PNG to `weaponfx/weapon_glow_radial_spirit_128.png` in the game asset root.
+- Python static checks PASS: ZIP CRC; register totals; narrow 4-bit operands; non-range invoke limits; method-local labels; Spirit light lifecycle and glow dispatch references. The Local Surface Scale file is byte-identical to the supplied v0.1 patch.
+- No Smali assembly, Apktool M build, DEX verification, APK install or in-game test was performed by the assistant. **Candidate only; awaiting user-side build/test.**
+- Full report and test matrix: [WeaponFX Fire + Spirit Adaptive Rework v2](weaponfx/WEAPONFX_FIRE_SPIRIT_ADAPTIVE_REWORK_V2_2026-12-10.md).
