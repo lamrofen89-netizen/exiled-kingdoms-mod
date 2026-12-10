@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-10 (Spirit visual audit: 1x1 primitive confirmed as square-particle root cause; dedicated Spirit atlas integration is next)
+**Last updated:** 2026-12-10 (Spirit Sacred Atlas Runtime v2 prepared; DEX/game validation pending)
 **Poison v0.1 implementation baseline (historical):** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
@@ -111,6 +111,19 @@ Change only `const/4 v0, 0x1` to `const/4 v0, 0x0`. This initializes the existin
 ## 7. Repository maintenance
 
 Follow [GitHub maintenance policy](GITHUB_MAINTENANCE.md). Keep the repository private, preserve historical evidence, verify committed content after writes, and keep this handoff synchronized with the accepted source and latest user-confirmed behavior.
+
+
+## 9. WeaponFX Spirit Sacred Atlas Runtime v2 (2026-12-10)
+
+- Current inspected source for this patch: `EK ENB 3.0_src.zip`, SHA-256 `01dc6ee44bcd468fe3f73e42ed871bd9f96de047ea9f324a75ea6bdba0d77b27` (5,094 ZIP entries).
+- Root cause of square-looking Spirit particles confirmed in `WeaponFXSpiritRuntime.smali`: all particle kinds were drawn through the same `shock_pixel_1x1.png` TextureRegion.
+- Patch `WeaponFX_Spirit_Sacred_Atlas_Runtime_v2_2026-12-10.zip`, SHA-256 `884e3386b4f5268996c23391dc2ccd2f8ac20862a331066a43ad461919d9c776`.
+- Adds `WeaponFXSpiritSacredPrimitiveAssets.smali`, modifies `WeaponFXSpiritRuntime.smali`, and adds `assets/weaponfx/spirit_sacred_primitives_64x64.png`.
+- Existing Spirit pool (108 slots), spawn cadence, motion, kind selection, palette, WFXM coordinates, SpiritGlow and light runtimes are preserved. Existing kinds 0/1/2 now draw Sacred Mote/Wisp/Star. Fourth Burst cell is reserved and not yet connected to attack bursts.
+- Static checks PASS: TextureRegion constructor and Batch.draw signature verified in supplied libGDX Smali; local/parameter bounds, narrow invoke registers, invoke-range windows, duplicate labels, const/high16 values and ZIP CRC checked.
+- NOT performed: Smali assembly, APK build/install or runtime test. Apktool/smali assembler was not available in the authoring environment. User must copy the PNG into decoded APK `assets/weaponfx/` and apply both Smali files.
+- Detailed patch note: [Spirit Sacred Atlas Runtime v2](weaponfx/WEAPONFX_SPIRIT_SACRED_ATLAS_RUNTIME_V2_2026-12-10.md).
+- Next: build with Apktool M; verify asset loading and sprite readability at normal gameplay scale. Only then connect Burst tile 3 to the attack burst runtime. Do not modify Fire, Poison or Shock during this test.
 
 ## 8. Forge Upgrade UI display audit (2026-11-25)
 
