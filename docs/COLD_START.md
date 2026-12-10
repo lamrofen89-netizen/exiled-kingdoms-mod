@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-10 (WeaponFX Spirit v0.1 static-validated; awaiting user-side Apktool build and visual acceptance)
+**Last updated:** 2026-12-10 (Spirit visual audit: 1x1 primitive confirmed as square-particle root cause; dedicated Spirit atlas integration is next)
 **Poison v0.1 implementation baseline (historical):** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
@@ -2354,3 +2354,19 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Python static checks PASS: ZIP CRC; register totals; narrow 4-bit operands; non-range invoke limits; method-local labels; Spirit light lifecycle and glow dispatch references. The Local Surface Scale file is byte-identical to the supplied v0.1 patch.
 - No Smali assembly, Apktool M build, DEX verification, APK install or in-game test was performed by the assistant. **Candidate only; awaiting user-side build/test.**
 - Full report and test matrix: [WeaponFX Fire + Spirit Adaptive Rework v2](weaponfx/WEAPONFX_FIRE_SPIRIT_ADAPTIVE_REWORK_V2_2026-12-10.md).
+
+
+## 9. WeaponFX Spirit visual particle audit — 2026-12-10
+
+- Latest user capture `791618.mp4` shows Spirit particles as detached square chips at normal gameplay scale.
+- Exact uploaded source inspected: `EK ENB 3.0_src.zip`, SHA-256 `01dc6ee44bcd468fe3f73e42ed871bd9f96de047ea9f324a75ea6bdba0d77b27`, 5,094 ZIP entries, CRC PASS.
+- Confirmed root cause in `WeaponFXSpiritRuntime.drawParticles()`: all three particle kinds call the same `drawPixel()`, whose TextureRegion comes from `weaponfx/shock_pixel_1x1.png` with Nearest filtering. Kind currently changes tint/size, not shape. Do not try to solve this by simply increasing particle size or alpha.
+- Fire v3.4 provides the relevant proven pattern: keep the persistent particle pool/simulation and replace the stretched 1x1 primitive with a 48x48 RGBA soft radial sprite, Linear filtering and smaller size classes. Fire's wide sheath is a separate layer and should not be copied wholesale into Spirit.
+- Poison provides multi-stamp geometry: droplets use a short offset tail; bubbles use a separate highlight mark. Poison still uses 1x1 marks, so it is a geometry reference, not a finished Spirit sprite solution.
+- Shock's accepted visual is built from directional micro-arcs and node/halo layers plus a separate three-slot PointLight pool. Shock-specific segment/node assets must not be reused as Spirit art.
+- Existing project tools: Python/Termux WeaponFX Mask Generator creates WFXM geometry and previews, not particle artwork. Pixel Particle Prototype v2 documents a 256x256 RGBA atlas with 13 regions and a Java loader; its historical note says the exact game lifecycle hook was not integrated. Do not assume it is active.
+- Decision: preserve Spirit's 108-slot pool, delta-time motion, WFXM spawn anchors and attack cadence. Replace only the drawing primitive selection with a dedicated Spirit atlas: elongated Sacred Mote, curved Sacred Wisp, four-point Sacred Star and a rare compact attack flash. Each kind must use its own TextureRegion/geometry; color tint alone is insufficient.
+- Next gate: produce atlas/contact sheet and normal-game-scale previews over sword, axe/hammer, zweihander and staff/wand masks; then integrate an isolated Spirit asset owner with validated region bounds, fail-soft loading and explicit disposal. Confirm the decoded APK asset root and lifecycle hook before relying on any PNG path.
+- Full audit: [WeaponFX Spirit visual particle audit](weaponfx/WEAPONFX_SPIRIT_VISUAL_PARTICLE_AUDIT_2026-12-10.md).
+- Repository audit commit: `9254e0219c0e8de4ed71032a9d30b78468604db9`.
+- No new runtime patch, Smali assembly, Apktool M build, DEX verification or device test is claimed in this audit.
