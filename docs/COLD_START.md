@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-10 (Spirit Sacred Atlas Runtime v2 prepared; DEX/game validation pending)
+**Last updated:** 2026-12-10 (Spirit Sacred Atlas Cleanup v0.2 prepared; DEX/game validation pending)
 **Poison v0.1 implementation baseline (historical):** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
@@ -2393,3 +2393,16 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Package SHA-256: `8abb62b140194eec96773de2c6a64447096ff8a5eadf76712b5f30683123c836`.
 - This is an art prototype, not a runtime patch. Do not install it as if the existing Spirit runtime could automatically resolve the atlas. Asset owner, region selection by particle kind, fail-soft load and disposal hooks are still pending.
 - Detailed audit and generator notes: [Spirit visual particle audit](weaponfx/WEAPONFX_SPIRIT_VISUAL_PARTICLE_AUDIT_2026-12-10.md).
+
+
+## WeaponFX Spirit Sacred Atlas Cleanup v0.2 (2026-12-10)
+
+- Latest uploaded source re-inspected: `EK ENB 3.0_src.zip`, SHA-256 `7f86415fe0264f8ba556e43014bbbe381a90925750cfb69e6c6eba53da64ecf0`, 5,095 ZIP entries.
+- Patch: `WeaponFX_Spirit_Sacred_Atlas_Cleanup_v0_2_2026-12-10.zip`, SHA-256 `1e192c7b06479f126dd7c23be498e86b14ca5205bc38c05d6184562001d783fb`.
+- Confirmed square sources: active legacy `drawCore()` sampled up to 36 mask points and drew 1x1 pixel stamps; the Sacred Atlas helper fell back to the legacy pixel if the atlas was missing; Sacred Core glints and Sacred Burst flashes also drew the pixel region. The required atlas PNG was absent from the uploaded source archive.
+- v0.2 removes the active legacy core draw call, removes the pixel fallback, adds atlas-load diagnostics, routes Sacred Core glints to Star and Sacred Burst flashes to Burst, and packages the PNG at `assets/weaponfx/spirit_sacred_primitives_64x64.png`.
+- Atlas: 256×64 RGBA, four 64×64 cells: Mote (0), Wisp (1), Star (2), Burst (3). Runtime internal path: `weaponfx/spirit_sacred_primitives_64x64.png`.
+- Static checks PASS: archive contains only four changed Smali files, one required PNG and README; PNG dimensions/path; removed legacy draw dispatch; atlas dispatch for Core/Burst; no fallback to pixel; edited local-register bounds.
+- NOT performed: Smali assembly, DEX verification, Apktool M build, APK installation or game test. This patch is a static-validated candidate awaiting user-side build and visual confirmation.
+- Full report: [WeaponFX Spirit Sacred Atlas Cleanup v0.2](weaponfx/WEAPONFX_SPIRIT_SACRED_ATLAS_CLEANUP_V0_2_2026-12-10.md).
+- Do not modify Fire, Cold, Poison or Shock during the Spirit visual test.
