@@ -2406,3 +2406,20 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - NOT performed: Smali assembly, DEX verification, Apktool M build, APK installation or game test. This patch is a static-validated candidate awaiting user-side build and visual confirmation.
 - Full report: [WeaponFX Spirit Sacred Atlas Cleanup v0.2](weaponfx/WEAPONFX_SPIRIT_SACRED_ATLAS_CLEANUP_V0_2_2026-12-10.md).
 - Do not modify Fire, Cold, Poison or Shock during the Spirit visual test.
+
+
+## WeaponFX Spirit Scaled Readability v0.3 — 2026-12-11
+
+- Current incremental patch: `WeaponFX_Spirit_Scaled_Readability_v0_3_2026-12-11.zip`.
+- SHA-256: `6078c3361a6fe986ec9497a0dd34e9df4cf8665811e4dd4d5fe99f717bf66085`.
+- Apply over `WeaponFX_Spirit_Sacred_Atlas_Cleanup_v0_2_register_fix_2026-12-10.zip`. This v0.3 archive is incremental and expects the v0.2 register-fixed baseline.
+- Main change: Spirit particle emission count now scales with max rendered weapon dimension: `clamp(floor(maxDim * 0.06) + 1, 1, 3)`. The original emitter logic remains in `spawnOne`.
+- Particle sprite size multiplier: 1.25x after existing motion-profile scaling.
+- Sacred contour glint target count: `clamp(floor(maxDim * 0.45), 6, 18)`; helper computes point stride. Star footprint: `clamp(avgDim * 0.024, 0.22, 0.90)`.
+- Sacred Burst: dimension-scaled spread, 4–9 rays, 1.45x atlas primitive footprint; existing burst scheduling and pooled-light lifecycle retained.
+- New helper: `WeaponFXSpiritScale.smali`.
+- Static checks PASS: method balance, branch labels, 4-bit register operands, invoke 35c word counts, const/high16 low bits, wrapper argument mapping and call descriptors.
+- NOT performed: Smali assembly, DEX/APK build, install or device gameplay test. User-side build and visual check are still required.
+- Detailed report: [WeaponFX Spirit Scaled Readability v0.3](weaponfx/WEAPONFX_SPIRIT_SCALED_READABILITY_V0_3_2026-12-11.md).
+- Test small dagger/short sword, one-handed sword/axe/hammer and zweihander. Verify no square fallback and no excessive solid aura.
+- Do not modify Fire, Cold, Poison or Shock during this Spirit test.
