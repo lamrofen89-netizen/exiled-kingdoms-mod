@@ -2328,3 +2328,14 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - First checks: Apktool M build; confirm the `WeaponFX SPIRIT v0.1.0 orbital pixel runtime reached` log; test Spirit primary and secondary damage; check idle/attack and sword/axe/staff/wand/bow/zweihander; regression-check Fire, Cold, Shock and Poison including location transitions.
 - Full implementation record: [WeaponFX Spirit v0.1](weaponfx/WEAPONFX_SPIRIT_IMPLEMENTATION_V0_1_2026-12-10.md).
 
+
+
+## WeaponFX Fire + Spirit Light Rework v1 (2026-12-10)
+
+- Latest inspected user source: `EK ENB 3.0_src.zip`, SHA-256 `8fc8782048d6c534b1a5b1a606f1e805200fb0579a29d617bc9c666a32f31e09` (5,086 entries; ZIP CRC PASS).
+- Candidate patch: `WeaponFX_Fire_Spirit_Light_Rework_v1_2026-12-10.zip`, SHA-256 `6f3c70f6d983f2f95363bf47c8b7bc95eecad8833a303690f6485b3307ce582c`.
+- Fire: restore nominal PointLight radius 72, retain softened alpha, and reintroduce the existing `WeaponFXGlow.draw` pass in the active Generic renderer. Fire v3 particle pool remains intact.
+- Spirit: replace lilac/blue particle palette with ivory/pale gold/white-gold; add dedicated radial glow texture `weaponfx/weapon_glow_radial_spirit_128.png`, Spirit PointLight runtime (nominal radius 44), and DynamicLight tick/reset/disposal hooks.
+- Ambient adaptation: both world-light radii scale against RayHandler global ambient Color through a narrow public bridge in `c/f.smali`. Nearby individual torch/lantern PointLights are not yet sampled; particle/sprite brightness is not yet ambient-modulated.
+- Static checks: ZIP CRC, branch-label audit and 4-bit register/invoke audit PASS. No Smali assembly, Apktool M build, DEX verification, APK build/install or device test performed. Candidate only.
+- Full details and test matrix: [WeaponFX Fire + Spirit Light Rework v1](weaponfx/WEAPONFX_FIRE_SPIRIT_LIGHT_REWORK_V1_2026-12-10.md).
