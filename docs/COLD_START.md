@@ -2316,14 +2316,14 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 ## WeaponFX Spirit v0.1 implementation candidate (2026-12-10)
 
 - Exact source archive re-inspected: `EK ENB 3.0_src.zip`, SHA-256 `9edd07541aae8fbf2a7086733ed52fb77c53c42930db38824e3e36813c75777e`; 5,085 ZIP entries; 4,857 Smali files; ZIP CRC PASS.
-- Patch: `WeaponFX_Spirit_v0.1_2026-12-10.zip`, SHA-256 `1a4ab991caa1254ecdc4183410ca634fba7cd9c185532956440642dc37cd0562`.
+- Patch: `WeaponFX_Spirit_v0.1_2026-12-10.zip`, SHA-256 `b58c52c9c30398805ac647f9bbd4ea43ac2c06e7a21c27139c65d2d9be6f40f2`.
 - Patch contains only five Smali files plus README: new `WeaponFXSpiritRuntime.smali`; modified `WeaponFXElementProfile.smali`, `WeaponFXLayerProbe.smali`, `WeaponFXGenericLayerRenderer.smali`, and `WeaponFXPixelParticleAssets.smali`.
 - DamageType Spirit ordinal 6 and parser tokens `sp`/`p` were already present. No enum/parser changes were needed. `isSpirit(Character)` reuses the existing `hasType(character, 6)` path, including primary and positive secondary damage classification.
 - The active route is the generic path: Character → WeaponFXLayerProbe → AssetResolver → WeaponFXGenericLayerRenderer. The generic renderer passes transformed WFXM points to the new runtime. No Character hook, FrameMapper, MaskTransform or mask edits were required.
 - Spirit v0.1 uses an independent 108-slot procedural pixel pool. Motes follow smooth elliptical/orbital paths with phase offsets, restrained violet/ivory/lilac color and gentle alpha pulses. The purple `fire_medium_purple` source strip is a visual reference only; the runtime does not draw that strip. It uses the already-present `weaponfx/shock_pixel_1x1.png` pixel primitive.
 - Mixed dispatch is additive: Spirit-only, Poison+Spirit, Fire+Spirit, Cold+Spirit and Shock+Spirit each retain their existing effect layers. Spirit has no PointLight in v0.1; defer lighting until particles are built and visually accepted.
 - The Spirit runtime is included in the existing PixelParticleAssets disposal lifecycle. Fire, Cold, Shock, Poison, DynamicLight and legacy unused renderers are otherwise untouched.
-- Python static validation PASS: register/parameter bounds, method-local branch labels, classifier/dispatch/disposal references and patch ZIP CRC. No Smali assembler was available; no Apktool M build, DEX verification, APK build/install or device test was performed.
+- Python static validation PASS: register/parameter bounds, 4-bit operand and invoke argument-width audit, method-local branch labels, classifier/dispatch/disposal references and patch ZIP CRC. No Smali assembler was available; no Apktool M build, DEX verification, APK build/install or device test was performed.
 - Status: **static-validated candidate; not runtime accepted**.
 - First checks: Apktool M build; confirm the `WeaponFX SPIRIT v0.1.0 orbital pixel runtime reached` log; test Spirit primary and secondary damage; check idle/attack and sword/axe/staff/wand/bow/zweihander; regression-check Fire, Cold, Shock and Poison including location transitions.
 - Full implementation record: [WeaponFX Spirit v0.1](weaponfx/WEAPONFX_SPIRIT_IMPLEMENTATION_V0_1_2026-12-10.md).
