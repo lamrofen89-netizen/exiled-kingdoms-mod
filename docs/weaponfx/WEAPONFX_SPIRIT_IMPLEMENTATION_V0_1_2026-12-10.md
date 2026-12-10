@@ -84,6 +84,7 @@ Python checks performed against the exact source archive and patch contents:
 - exact source SHA-256 recorded above;
 - method signatures and field references checked against the archive;
 - local/parameter register bounds: PASS for all changed/new Smali files;
+- 4-bit operand and invoke argument-width audit: PASS;
 - method-local branch labels and targets: PASS;
 - Spirit classifier → Probe flags → Generic dispatch → runtime call chain: PASS;
 - Spirit disposal hook: PASS;
