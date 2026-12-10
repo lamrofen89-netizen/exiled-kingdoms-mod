@@ -2370,3 +2370,13 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Full audit: [WeaponFX Spirit visual particle audit](weaponfx/WEAPONFX_SPIRIT_VISUAL_PARTICLE_AUDIT_2026-12-10.md).
 - Repository audit commit: `9254e0219c0e8de4ed71032a9d30b78468604db9`.
 - No new runtime patch, Smali assembly, Apktool M build, DEX verification or device test is claimed in this audit.
+
+
+### Spirit procedural primitive prototype v2 — 2026-12-10
+
+- Deterministic Pillow generator committed: `tools/weaponfx/generate_spirit_sacred_primitives.py` (commit `b0722ae81e7d3ba3217869843ebe0a38c3ee0c75`).
+- Generated atlas: 256×64 RGBA, four 64×64 regions (Sacred Mote, Sacred Wisp, Sacred Star, Sacred Burst).
+- Atlas SHA-256: `dc2863637bc8098da09d8fdb817d44c08b129598db94bdb494701c9edb08c5ee`.
+- Package SHA-256: `8abb62b140194eec96773de2c6a64447096ff8a5eadf76712b5f30683123c836`.
+- This is an art prototype, not a runtime patch. Do not install it as if the existing Spirit runtime could automatically resolve the atlas. Asset owner, region selection by particle kind, fail-soft load and disposal hooks are still pending.
+- Detailed audit and generator notes: [Spirit visual particle audit](weaponfx/WEAPONFX_SPIRIT_VISUAL_PARTICLE_AUDIT_2026-12-10.md).
