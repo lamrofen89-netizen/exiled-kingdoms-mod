@@ -14,7 +14,7 @@ Godot porting and unrelated experiments are outside this repository's scope.
 
 ## Current focus
 
-The Companion Grimoire, ItemManager and Forge accepted checkpoints remain preserved. Current WeaponFX work: Fire v3 Visual Replacement v0.3 is prepared as a static-validated candidate; Fire v2 lighting, Cold, Shock and Poison are protected regression boundaries. See the latest [Fire v3 audit](docs/weaponfx/WEAPONFX_FIRE_V3_VISUAL_REPLACEMENT_2026-12-09.md) and [cold-start handoff](docs/COLD_START.md).
+The Companion Grimoire, ItemManager and Forge accepted checkpoints remain preserved. Current WeaponFX work: Spirit v0.1 is the active static-validated implementation candidate, awaiting user-side Apktool build and visual acceptance. Fire v2 lighting, Cold, Shock and Poison remain protected regression boundaries; do not reopen them without a reproducible regression. See the [Spirit v0.1 implementation record](docs/weaponfx/WEAPONFX_SPIRIT_IMPLEMENTATION_V0_1_2026-12-10.md), the earlier [Fire v3 audit](docs/weaponfx/WEAPONFX_FIRE_V3_VISUAL_REPLACEMENT_2026-12-09.md), and the [cold-start handoff](docs/COLD_START.md).
 
 Latest supplied source baseline: `smali.zip` (2026-11-21 20:35), 5,645,526 bytes, 4,943 ZIP entries, 4,726 Smali files, ZIP CRC passed; SHA-256 `c17d28558ca8ceef385767630e240e2d658cdd213f91947da9c612ff5b9380e9`. The ItemManager VerifyError patch is integrated byte-for-byte. The other ItemManager source changes and the added physical resolver are part of the cumulative, previously validated patch sequence confirmed by the project owner; see the source baseline matrix and change ledger.
 
