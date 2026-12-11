@@ -2699,3 +2699,12 @@ Static checks: ZIP CRC, register bounds, invoke register windows, labels/branche
 - No EWW runtime sidecar, Smali patch, APK build or device test was performed in this research step.
 - Audit details, per-family counts and exact next steps: [WEAPONFX_SPIRIT_EWW_SEMANTIC_SIDECAR_AUDIT_2026-12-11.md](weaponfx/WEAPONFX_SPIRIT_EWW_SEMANTIC_SIDECAR_AUDIT_2026-12-11.md).
 
+
+
+### Correction — eight Spirit weapon PNGs already uploaded (2026-12-11)
+
+The user had already supplied all eight `female/male_mainhand_{greatstaff,mace,staff,wand}.png` files in the prior dialogue. They are present in the working runtime and each is 1260×1540 RGBA, matching a 9×11 grid of 140×140 frames. Do not ask the user to upload them again.
+
+The previous statement that they were merely diagnostic images and therefore not the relevant source sheets was too strong. EWW `src=` MD5 prefixes hash exact source-file bytes; a mismatch against a platform-normalized upload does not prove pixel/source mismatch. Continue with pixel/frame correspondence analysis using the eight existing attachments. If exact original byte identity cannot be established from normalized images, mark only the byte-MD5 check inconclusive; do not treat the files as absent.
+
+Full filenames and SHA-256 values are recorded in [the EWW semantic sidecar audit, correction section](weaponfx/WEAPONFX_SPIRIT_EWW_SEMANTIC_SIDECAR_AUDIT_2026-12-11.md#9-correction--original-dialogue-pngs-are-available-2026-12-11). Existing WFXM remains immutable.
