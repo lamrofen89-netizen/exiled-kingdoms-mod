@@ -2612,3 +2612,17 @@ ZIP CRC, Smali method structure, labels/branches, register-window bounds and non
 Check total light intensity and FPS, whether the secondary PointLight overlaps cleanly with other lights, cleanup after unequip/location changes, visibility of the weapon sprite under the faint underlay, and mixed Spirit+Poison rendering. If over-bright, reduce the wide-light alpha first. Do not modify Fire/Cold/Poison/Shock during this test.
 
 Detailed audit: [Spirit Light Field v0.7.0 architecture and validation](weaponfx/WEAPONFX_SPIRIT_LIGHT_FIELD_ARCHITECTURE_AUDIT_2026-12-11.md).
+
+
+---
+
+## WeaponFX Spirit v0.8.0 — direct weapon illumination (2026-12-11)
+
+The key finding from Fire source inspection: Fire's weapon illumination is not only its RayHandler PointLight. `WeaponFXFireParticlePoolRuntime.drawSurface()` draws a two-pass radial sheath directly from WFXM mask samples over the weapon sprite. This is the technique Spirit needed to make the weapon art itself glow.
+
+Spirit v0.8.0 reworks `WeaponFXSpiritGlow.drawLightField()` to draw up to 24 transformed WFXM sample stamps, each with a soft amber outer halo (alpha 0.16) and a smaller ivory-gold core (alpha 0.22). It uses the Spirit-specific radial texture and restores Batch color. Spirit's v0.7.0 PointLights and detached sparks are unchanged. Fire classes are untouched.
+
+Patch: `WeaponFX_Spirit_SurfaceIllumination_v0.8.0_patch.zip`  
+SHA-256: `d2b9bad3e19a8a40baef49b73e06d4c12809bd3e865bf035c4f3a61f9a85ea7c`.
+
+Static Smali checks passed (method counts, labels, register bounds, Batch.draw range). Apktool/smali assembly, APK build and device validation have NOT been performed. First device targets: staff/greatstaff/spiritstaff and mace/hammer/warhammer.
