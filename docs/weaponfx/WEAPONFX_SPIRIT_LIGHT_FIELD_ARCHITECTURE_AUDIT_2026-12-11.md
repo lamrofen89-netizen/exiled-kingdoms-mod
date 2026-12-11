@@ -162,3 +162,35 @@ Corrected patch: `WeaponFX_Spirit_LightField_v0.6.1_register_fix_patch.zip`
 SHA-256: `98bb4f1e66df3e42c3975ddd207e9d868331e729ee7c1ba4b4f98134a42b1298`.
 
 Static follow-up: checked all direct `move`, `move-object` and `move-wide` parameter copies in the two patched classes for compact-format sources above v15; no remaining cases found. Apktool assembly has not yet been rerun.
+
+
+---
+
+## v0.7.0 — depth lighting and soft mask sheath (2026-12-11)
+
+The user review of gameplay capture requested more environmental depth from Spirit PointLight, a larger radius, and a subtle gold underlay following weapon shape without hiding other effects.
+
+### v0.7.0 implementation
+- Existing Spirit core PointLight remains centroid-anchored. Baseline radius increased from 56 to 78 world units; radius breathing is now 78 ± 4, still multiplied by `WeaponFXLightingProfile.worldLightScale()`.
+- Core light alpha increased from 0.30 to 0.38, also ambient-scaled.
+- Added a second broad, low-intensity gold PointLight at the same centroid: radius 112, alpha 0.12, both ambient-scaled. It is independently stored and explicitly removed by `clear()`; `reset()` clears its color state too.
+- Updated the visual sheath in `WeaponFXSpiritGlow.drawLightField()`: 16 radial stamps sampled from the transformed opaque WFXM point array, stamp diameter 20% of the larger weapon dimension (clamped 8%-24%), alpha 0.09. This is a soft mask-following underlay, not an opaque silhouette fill.
+- Detached motes/attack sparks, PointLight centroid calculation, and other elemental runtimes are unchanged.
+
+### Patch
+- `WeaponFX_Spirit_LightField_v0.7.0_depth_and_sheath_patch.zip`
+- SHA-256: `6f67d45ce2d023a071c212865d45db70b3d61adbff49a48a77cc177d6dc37912`
+- Includes the v0.6.1 SpiritRuntime register fix, updated SpiritGlow, updated SpiritLightRuntime, radial PNG and patch README.
+
+### Static validation
+- ZIP CRC: PASS.
+- Smali methods/end-methods balanced.
+- Duplicate labels: none.
+- Branch targets: all resolved.
+- Register references within declared method register windows: PASS.
+- Non-range invoke register limit checks: PASS.
+- PNG: 128x128 RGBA.
+- Apktool/smali assembler is not available here. No Smali assembly, APK build or device test is claimed.
+
+### Caution / test request
+This patch introduces a second RayHandler PointLight. Validate light overlap, frame performance, scene brightness, unequip/location cleanup, and mixed Spirit+Poison rendering on-device. If the wide light is too strong, reduce its alpha before increasing the core again. The 16-stamp sheath is intentionally faint; verify it does not wash out the weapon sprite or other effects. It follows sampled opaque mask geometry and is not a mathematically extracted contour path yet.
