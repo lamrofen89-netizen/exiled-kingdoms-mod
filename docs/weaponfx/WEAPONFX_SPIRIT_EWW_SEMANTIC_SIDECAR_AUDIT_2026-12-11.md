@@ -141,3 +141,34 @@ Archive SHA-256: `4487544901eca1f9a29906092f863f1b14efe41972a8b1157f987b52ee66ad
 - No Smali runtime integration was made.
 - No Apktool assembly, APK build, installation or device test was performed.
 - Structural TXT validation does not prove that the EWW source sheets match the current APK assets.
+
+
+## 9. Correction — original dialogue PNGs are available (2026-12-11)
+
+The eight PNGs were already uploaded in the same conversation and are present in the active runtime. The previous cold-start wording that asked the user to upload the eight original sheets again was incorrect.
+
+Files inspected:
+- `female_mainhand_greatstaff.png` — 1260×1540 RGBA
+- `female_mainhand_mace.png` — 1260×1540 RGBA
+- `female_mainhand_staff.png` — 1260×1540 RGBA
+- `female_mainhand_wand.png` — 1260×1540 RGBA
+- `male_mainhand_greatstaff.png` — 1260×1540 RGBA
+- `male_mainhand_mace.png` — 1260×1540 RGBA
+- `male_mainhand_staff.png` — 1260×1540 RGBA
+- `male_mainhand_wand.png` — 1260×1540 RGBA
+
+All eight dimensions equal a 9×11 grid of 140×140 frames. These are the user's supplied weapon composite/contact sheets and must be treated as available source evidence, not as missing uploads.
+
+Their current container SHA-256 values:
+- female Greatstaff: `f410914b692b63c133251831621ef413d941830c279b49488ef57715c8480280`
+- female Mace: `795f08442b3e323321671fc053035dc1a864e546799d60322c5976ad7f18a011`
+- female Staff: `e52ab7ea1d0a0eeee120b5625924079bbc8f25c315619480be980e5fcef56ef1`
+- female Wand: `942f82ae568824f06766319056beb400daced41636ab99e67f187bc05fafc168`
+- male Greatstaff: `37aaf1846e6846287f39f18a4dc8c0e51ec64b4cb6aa17416ea2c0c900485802`
+- male Mace: `b556311ec5c618c0bd4316e517378722515d8ea3ada41cef4d41df9e9d1d3e9f`
+- male Staff: `85cdd4bd217ef91c115a6a4d20df9e2ae6f36b4095dd4a36feb09de7a0de7cf8`
+- male Wand: `1b02ca545341fd5a12cca5476989a420cd68baff69c6e5683ba0279af6e02568`
+
+The EWW `src=` values are MD5 prefixes of the exact source-file bytes, according to `tools/verify.py`. A mismatch against the uploaded container file's MD5 is not sufficient to conclude that the sheet is a different game version: image upload/normalization may change PNG encoding while retaining dimensions and pixels. Conversely, dimensions alone do not prove pixel identity.
+
+**Correct next verification:** inspect the eight uploaded PNGs at the pixel level, compare their 140×140 frame geometry and alpha content against EWW frame records/mask PNGs, and determine whether the upload preserved the original decoded pixels. If an exact original byte stream is unavailable, record the MD5 gate as unprovable from the normalized upload rather than asking for the same files again. Proceed with visual/pixel correspondence checks, preserving all WFXM files unchanged.
