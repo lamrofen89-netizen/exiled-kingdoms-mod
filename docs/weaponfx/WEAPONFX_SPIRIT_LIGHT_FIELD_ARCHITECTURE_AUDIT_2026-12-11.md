@@ -120,3 +120,36 @@ Avoid a global single previous-centroid state as a proxy for weapon velocity: mu
 - Required radial PNG is missing from the exact uploaded source archive.
 - No new Smali patch has been created in this audit.
 - No Smali assembly, Apktool build, APK build or device test was performed.
+
+
+---
+
+## Implementation update: v0.6.0 Light Field prototype (2026-12-11)
+
+The first implementation slice is prepared against the exact uploaded source archive.
+
+### Changes
+- Added `WeaponFXSpiritGlow.drawLightField(Batch,FFFF,[I,String)`.
+- The helper samples eight indices distributed across transformed WFXM opaque points and draws overlapping radial stamps. It does not connect samples or assume contour ordering.
+- Added a procedural 128x128 RGBA radial texture at `assets/weaponfx/weapon_glow_radial_spirit_128.png`, with ivory center, warm-gold falloff and transparent edges.
+- Hooked the field into `WeaponFXSpiritRuntime.draw()` before the existing detached-particle renderer.
+- Kept the ambient mote and attack-spark pool unchanged.
+- Kept `WeaponFXSpiritLightRuntime` and its RayHandler/PointLight lifecycle unchanged.
+- Kept the dotted surface core disabled.
+
+### Patch
+- `WeaponFX_Spirit_LightField_v0.6.0_patch.zip`
+- SHA-256: `7cc6fa578ddb7a375db7d549582e235d34f454d8f25e373c40ae1a1e6a02cf95`
+- Contains two changed Smali files, the new PNG asset and a patch README.
+
+### Static validation
+- ZIP integrity: PASS.
+- Smali method/end-method counts: PASS.
+- Duplicate labels: none.
+- Branch targets: all resolved.
+- Local register references stay within declared `.locals`.
+- Texture dimensions/format: 128x128 RGBA.
+- Apktool/smali assembler unavailable; assembly, APK build and device validation are NOT claimed.
+
+### Known limitation / next gate
+This is a geometry-following multi-stamp prototype, not yet the final family-tuned field. The family string is passed through the API but current stamp count/size are still shared. Next, tune profiles for dagger, mace/maul/hammer, wand/rod, staff, swords, axes and bows, then test in-game before adding further motion layers.
