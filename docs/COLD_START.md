@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-10 (Spirit Sacred Atlas Cleanup v0.2 prepared; DEX/game validation pending)
+**Last updated:** 2026-12-11 (Spirit Sacred Atlas Cleanup v0.2 prepared; DEX/game validation pending)
 **Poison v0.1 implementation baseline (historical):** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
@@ -2680,3 +2680,22 @@ Patch: `WeaponFX_Spirit_SurfaceIllumination_v0.8.3_coordinate_fix_patch.zip`
 SHA-256: `a09ecfee8936ad9957f6af01dff74be2d04fbeffbf068a36417c16ad8e645553`.
 
 Static checks: ZIP CRC, register bounds, invoke register windows, labels/branches and saved center usage PASS. Apktool assembly, APK build and device test have NOT been performed. Replace only `WeaponFXSpiritGlow.smali`; keep the existing Spirit radial PNG.
+
+
+---
+
+## WeaponFX Spirit — EWW semantic sidecar research (2026-12-11)
+
+**Read next:** [EWW semantic sidecar audit](weaponfx/WEAPONFX_SPIRIT_EWW_SEMANTIC_SIDECAR_AUDIT_2026-12-11.md).
+
+- User supplied `WeaponFX_by_Eww.zip`, SHA-256 `4487544901eca1f9a29906092f863f1b14efe41972a8b1157f987b52ee66ad04` (208 ZIP entries).
+- The archive documents 90 weapon-sheet datasets and includes `README.md`, `HOW_IT_WORKS.md`, `index.txt`, matching EWW PNG/TXT data, generator scripts and integration examples.
+- Eight requested mainhand datasets (female/male Greatstaff, Mace, Staff, Wand) were parsed: 516 frame records, 11,567 emission samples, 0 malformed records, 0 sample coordinates outside 140×140, and no frame above 32 samples.
+- EWW TXT includes original source-sheet frame coordinates (`col,row`), compact atlas crop coordinates (`ax,ay,w,h`), crop origin (`ox,oy`), working-end anchor (`tip`), light anchor (`light`) and per-frame emission samples (`x,y,t,weight`).
+- EWW's own `tools/verify.py` validates the 12-character `src=` MD5 prefix against the original game composite PNG. The eight 1260×1540 PNGs separately uploaded in the dialogue are diagnostic/contact-sheet images, not those original source sheets. Exact source identity against the target APK remains unverified.
+- **Integration gate remains open:** obtain the eight original composite source PNGs from the exact target asset build, validate their MD5 prefixes, then confirm frame mapping. Do not copy the EWW coordinates into runtime before that.
+- **WFXM invariant:** all existing WFXM files remain immutable. EWW is an additive semantic sidecar only; do not merge it into, regenerate, rename or replace WFXM.
+- Proposed Spirit architecture: current WFXM geometry remains the fallback/runtime geometry; validated EWW anchors and emission samples are consumed through a separate read-only sidecar loader.
+- No EWW runtime sidecar, Smali patch, APK build or device test was performed in this research step.
+- Audit details, per-family counts and exact next steps: [WEAPONFX_SPIRIT_EWW_SEMANTIC_SIDECAR_AUDIT_2026-12-11.md](weaponfx/WEAPONFX_SPIRIT_EWW_SEMANTIC_SIDECAR_AUDIT_2026-12-11.md).
+
