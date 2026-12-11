@@ -194,3 +194,35 @@ The user review of gameplay capture requested more environmental depth from Spir
 
 ### Caution / test request
 This patch introduces a second RayHandler PointLight. Validate light overlap, frame performance, scene brightness, unequip/location cleanup, and mixed Spirit+Poison rendering on-device. If the wide light is too strong, reduce its alpha before increasing the core again. The 16-stamp sheath is intentionally faint; verify it does not wash out the weapon sprite or other effects. It follows sampled opaque mask geometry and is not a mathematically extracted contour path yet.
+
+
+---
+
+## v0.8.0 — Fire-style direct weapon illumination (2026-12-11)
+
+The user-provided gameplay captures showed that Spirit detached sparks are visible, but staves and maces remain visually weak. Source inspection of the current Smali baseline identified the relevant Fire implementation: `WeaponFXFireParticlePoolRuntime.drawSurface()`. This is a separate sprite-level pass from `WeaponFXFireLightRuntime`'s RayHandler PointLight. It draws two radial layers directly from WFXM samples.
+
+### Spirit implementation
+- Reworked `WeaponFXSpiritGlow.drawLightField(Batch,FFFF,[I,String)`.
+- Uses up to 24 distributed transformed WFXM samples.
+- Draws a translucent amber outer radial halo (alpha 0.16) and a smaller ivory-gold inner core (alpha 0.22) per sample.
+- Uses the dedicated Spirit radial texture; does not borrow Fire's texture or alter Fire classes.
+- Stamp diameter is derived from the transformed mask extent and weapon draw dimensions.
+- Restores incoming Batch packed color.
+- Keeps v0.7.0 Spirit PointLights and detached sparks unchanged.
+
+### Patch
+- `WeaponFX_Spirit_SurfaceIllumination_v0.8.0_patch.zip`
+- SHA-256: `d2b9bad3e19a8a40baef49b73e06d4c12809bd3e865bf035c4f3a61f9a85ea7c`
+- Includes the two existing Spirit Smali files, Spirit radial PNG, README, and updated SpiritLightRuntime from v0.7.0.
+
+### Static validation
+- ZIP CRC: PASS.
+- Smali method/end-method counts: PASS.
+- Duplicate labels and unresolved branch labels: none.
+- Register bounds and non-range invoke register checks: PASS.
+- Both Batch.draw calls use the six-word receiver + argument range window matching `draw(TextureRegion;FFFF)V`.
+- Apktool/smali assembler is unavailable in this environment. No assembly, APK build, or in-game test is claimed.
+
+### Test focus
+First test staff/greatstaff/spiritstaff and mace/hammer/warhammer. Confirm the shaft and striking head receive visible gold illumination while Spirit sparks remain crisp and other elemental layers are not obscured. Tune alpha/diameter only from device captures.
