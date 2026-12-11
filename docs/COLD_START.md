@@ -2645,3 +2645,15 @@ Patch: `WeaponFX_Spirit_SurfaceIllumination_v0.8.1_geometry_fix_patch.zip`
 SHA-256: `d0e2da1719df043a79f3b1601ab9c7fcd3deb2af8c0f286c0e5660098408d39e`.
 
 Static Smali checks passed: register bounds, non-range invoke register limits, labels, and Batch invocation windows. Apktool assembly, APK build, and device test have NOT been performed.
+
+
+---
+
+## WeaponFX Spirit v0.8.2 — register fix (2026-12-11)
+
+Apktool M rejected v0.8.1 with `Invalid register: v16` in `WeaponFXSpiritGlow.smali`. v0.8.2 keeps all arithmetic/comparison and 4-bit conditional branch operands in v0-v15, uses low locals for sample index/counter, and uses `move/from16` for the packed Batch color restore. The visual algorithm is unchanged.
+
+Patch: `WeaponFX_Spirit_SurfaceIllumination_v0.8.2_register_fix_patch.zip`  
+SHA-256: `494bea0107481389e38e8ed398ef512a08d92701b5f94a1d5b8204ec71a1c1ca`.
+
+Static register-format checks passed. Awaiting Apktool M assembly confirmation.
