@@ -2449,3 +2449,14 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Immediate rollback option: restore the last user-confirmed v0.2 Register Fix baseline and remove v0.3 changes until validated.
 - Detailed report: [Spirit v0.3.1 Core Stride Correction](weaponfx/WEAPONFX_SPIRIT_SCALED_READABILITY_V0_3_1_CORE_STRIDE_FIX_2026-12-11.md).
 - Do not modify Fire, Cold, Poison or Shock.
+
+
+## Spirit v0.3 regression audit and rollback — 2026-12-11
+
+- User supplied baseline: `EK ENB 3.0_src_back.zip`, SHA-256 `026db624ea7879ee07b347b772e00aeb80025fd3d051139210343db85afa8e94`, 5,095 entries.
+- Full ZIP comparison with later `EK ENB 3.0_src.zip`: exactly three changed Smali files (`WeaponFXSpiritRuntime`, `WeaponFXSpiritSacredCoreRuntime`, `WeaponFXSpiritSacredBurstRuntime`) and one added helper (`WeaponFXSpiritScale`). No non-Spirit files differed.
+- Confirmed v0.3 Core bug: v2 held contour stride, then was overwritten by X coordinate in the primitive draw argument setup; next loop iteration used the overwritten value as divisor. v0.3.1 fixes only this register lifetime defect.
+- v0.3 also increased spawn multiplicity (1–3 per pass, potentially a second spawn on attack cadence), particle size, burst count and burst primitive size. Do not layer v0.3/v0.3.1 onto the backup baseline.
+- Rollback patch: `WeaponFX_Spirit_v0_3_Rollback_to_User_Backup_2026-12-11.zip`, SHA-256 `0abc35c68ff0392a05cd8b5e1523165062410cb6809c7993c0c1a4591fd76b69`. Replaces the three changed classes with exact backup versions and instructs deleting `WeaponFXSpiritScale.smali`.
+- Detailed report: [Spirit v0.3 regression audit and rollback](weaponfx/WEAPONFX_SPIRIT_V03_REGRESSION_AUDIT_AND_ROLLBACK_2026-12-11.md).
+- Recommended: re-establish backup stability first; then introduce only one isolated visual adjustment at a time. No build/device verification claimed.
