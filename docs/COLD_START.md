@@ -2514,3 +2514,21 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Static checks passed; no Smali assembly, APK build or device test performed.
 - User should compare normal and maximum zoom. If still too small, next step is a measured minimum world-space footprint, not an arbitrary multiplier escalation.
 - Detailed report: [Sacred Flow Visibility v0.3.2](weaponfx/WEAPONFX_SPIRIT_SACRED_FLOW_VISIBILITY_V0_3_2_2026-12-11.md).
+
+
+## WeaponFX Spirit v0.4.0 — procedural surface aligned with Poison (2026-12-11)
+
+- User rejected the Sacred Flow / enlarged star visual direction as visually poor. Do not continue increasing star sizes or tuning Sacred Flow as the main Spirit effect.
+- Compared user videos: `791688.mp4` (Spirit) and `791691.mp4` (Poison).
+- Compared `WeaponFXPoisonRuntime.smali` and `WeaponFXSpiritRuntime.smali` from known-good backup `EK ENB 3.0_src_back.zip` (SHA-256 `026db624ea7879ee07b347b772e00aeb80025fd3d051139210343db85afa8e94`).
+- Poison looks alive because of its procedural-pixel pipeline: up to 36 low-alpha points on the transformed WFXM surface, a 108-slot particle pool, three particle kinds with distinct vertical movement and size, sinusoidal lateral drift, fade, droplet tails and bubble highlights.
+- Found Spirit divergence: surface core was disabled; particles were rendered as atlas stars/motes with orbiting movement; SpiritGlow and SacredBridge/Sacred Flow were added to the active draw path. Spirit.drawPixel() calculated centered x/y but passed original p2/p3 to Batch.draw, discarding the centering calculation.
+- New incremental patch: `WeaponFX_Spirit_Procedural_Surface_Poison_Parity_v0_4_2026-12-11.zip`, SHA-256 `9410f6d73d2a30f5afe9e32c1a937b3366214a292674a5e08f81c7cee725d1eb`.
+- Patch replaces only `smali/net/fdgames/mod/weaponfx/runtime/WeaponFXSpiritRuntime.smali`.
+- v0.4 restores the 36-point low-alpha surface core in warm ivory/gold, Poison-style three-kind procedural pixel particles, kind-specific vertical motion/size, particle tails/highlights, and correct centered pixel drawing.
+- Spirit draw path no longer calls SpiritGlow or SacredBridge/Sacred Flow. Sacred Flow/Atlas/Burst classes remain in the project but are dormant; do not delete until v0.4 gameplay is confirmed.
+- Existing Spirit spawn cadence, 108-slot pool, WeaponFXMotionProfile and SpiritLightRuntime are retained. Poison/Fire/Cold/Shock/Death are untouched.
+- Static checks PASS: method balance, labels, 35c register/word bounds, range invokes, 4-bit move/branch operands and literal ranges.
+- Not performed: Smali assembly, Apktool/DEX/APK build, install or device test.
+- Test normal zoom, idle surface, movement, attack, dagger, sword, hammer and zweihander. Confirm no oversized stars or detached star train.
+- Detailed audit: [Spirit Procedural Surface Poison Parity v0.4](weaponfx/WEAPONFX_SPIRIT_PROCEDURAL_SURFACE_POISON_PARITY_V0_4_2026-12-11.md).
