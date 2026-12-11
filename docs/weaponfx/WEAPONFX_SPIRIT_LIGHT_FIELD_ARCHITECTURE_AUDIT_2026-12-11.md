@@ -226,3 +226,38 @@ The user-provided gameplay captures showed that Spirit detached sparks are visib
 
 ### Test focus
 First test staff/greatstaff/spiritstaff and mace/hammer/warhammer. Confirm the shaft and striking head receive visible gold illumination while Spirit sparks remain crisp and other elemental layers are not obscured. Tune alpha/diameter only from device captures.
+
+
+---
+
+## v0.8.1 — Surface illumination geometry fix (2026-12-11)
+
+The latest uploaded decoded source archive was re-inspected after the v0.8.0 gameplay result showed no visible difference. The root cause was found in `WeaponFXSpiritGlow.drawLightField()`: the WFXM array length register was overwritten by a float stamp-size value before sample-count/stride calculation. This corrupted the intended multi-sample pass and could leave the sheath effectively reduced to a single stamp.
+
+### Fix
+- Replaced `drawLightField()` with a register-safe implementation that preserves the WFXM array length throughout the draw pass.
+- Selects up to 24 samples evenly over the complete array using `sampleIndex = i * length / count`.
+- Uses Fire's verified `surfaceDimension()` sizing principle: 65% of the smaller WFXM extent, clamped to 42% of the larger draw dimension.
+- Adds family-aware size multipliers based on the actual resolved WFXM template key:
+  - staff / greatstaff: x1.5
+  - mace / hammer / warhammer / maul: x1.7
+  - wand / rod: x1.2
+- Keeps the two radial passes and restores Batch packed color.
+- No Fire, Poison, Cold, Shock, SpiritRuntime particle pool, or Spirit PointLight files changed.
+
+### Patch
+- `WeaponFX_Spirit_SurfaceIllumination_v0.8.1_geometry_fix_patch.zip`
+- SHA-256: `d0e2da1719df043a79f3b1601ab9c7fcd3deb2af8c0f286c0e5660098408d39e`
+- Contains only `WeaponFXSpiritGlow.smali` and a patch README. The v0.8.0 PNG remains present in the current decoded source archive.
+
+### Static validation
+- ZIP CRC: PASS.
+- Smali methods/end-method counts: PASS.
+- Duplicate labels / unresolved branches: none.
+- Register bounds: PASS (locals=22, parameters=7, highest used local v21).
+- Narrow invoke register limits: PASS; high-register calls use `/range`.
+- Batch.setColor and Batch.draw argument windows match their descriptors.
+- Apktool/smali assembler, APK build and device validation were not run.
+
+### Device test focus
+Test staff/greatstaff first, then mace/hammer/warhammer/maul, then wand/rod. Confirm the whole shaft receives a visible soft sheath, heavy heads receive broader illumination, and the sheath does not hide detached sparks or other effects.
