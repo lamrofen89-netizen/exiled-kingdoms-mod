@@ -2657,3 +2657,14 @@ Patch: `WeaponFX_Spirit_SurfaceIllumination_v0.8.2_register_fix_patch.zip`
 SHA-256: `494bea0107481389e38e8ed398ef512a08d92701b5f94a1d5b8204ec71a1c1ca`.
 
 Static register-format checks passed. Awaiting Apktool M assembly confirmation.
+
+
+---
+
+## v0.8.2 test result: patch not present in newly uploaded source (2026-12-11)
+
+After the user reported no visible gold illumination, the newly uploaded `EK ENB 3.0_src.zip` was inspected. It still contains the old `WeaponFXSpiritGlow.drawLightField()` implementation with `.locals 16`, not the v0.8.2 method with `.locals 22`. The two files are not identical.
+
+The Spirit call chain is present (GenericLayerRenderer → SpiritRuntime → SpiritGlow.drawLightField), and the radial PNG exists at `assets/weaponfx/weapon_glow_radial_spirit_128.png`. The immediate issue is that the latest uploaded decoded source does not contain the v0.8.2 patch. This alone does not prove which APK is installed on the device.
+
+Reapply `WeaponFX_Spirit_SurfaceIllumination_v0.8.2_register_fix_patch.zip`, verify the method body, rebuild and retest. If still invisible, inspect Spirit dispatch and texture-load logs.
