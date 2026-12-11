@@ -2487,3 +2487,18 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 4. If the visual improvement is good and no regression appears, only then plan a separate weapon-size-aware contour-density change.
 5. Never combine particle count, contour stride and Burst changes in one patch.
 6. Detailed docs: `weaponfx/WEAPONFX_SPIRIT_V03_REGRESSION_AUDIT_AND_ROLLBACK_2026-12-11.md` and `weaponfx/WEAPONFX_SPIRIT_SACRED_PRIMITIVE_SIZE_V0_2_1_2026-12-11.md`.
+
+
+## WeaponFX Spirit Sacred Flow v0.3 — 2026-12-11
+
+- New incremental patch: `WeaponFX_Spirit_Sacred_Flow_v0_3_2026-12-11.zip`.
+- SHA-256: `f15be5885def65cad481cd5dcbb0c6bfb19e104f6134018114c3ab8c95168fd8`.
+- Baseline: restored, user-confirmed working state from `EK ENB 3.0_src_back.zip` (SHA-256 `026db624ea7879ee07b347b772e00aeb80025fd3d051139210343db85afa8e94)); requires existing Spirit v0.2 Sacred Atlas resources.
+- Bridge replaces static `WeaponFXSpiritSacredCoreRuntime.draw()` with new `WeaponFXSpiritSacredFlowRuntime.draw()`. Old Core source remains unchanged but is no longer called by the bridge.
+- Flow uses transformed WFXM points, detects the dominant bounding-box axis, and moves 3–6 Sacred stars along that axis. Star count = `clamp(floor(span/24),3,6)`. Motion loops over 10 seconds, with evenly spaced phase offsets. Each star snaps to the nearest opaque transformed point.
+- Star size = 1.8% of average rendered weapon dimensions. Batch packed color is saved/restored. Existing Burst call remains after Flow.
+- Files: modified `WeaponFXSpiritSacredBridge.smali`; added `WeaponFXSpiritSacredFlowRuntime.smali`; README.
+- Static checks PASS: labels, method balance, 35c register lists <=v15, range v9..v14, argument order, parameter moves. No APK/DEX build or device test performed.
+- Risks: nearest dominant-axis point selection may pick guard/handle regions for unusual silhouettes; mask-pixel quantization may cause slight stepping. Test dagger, sword, axe/hammer, zweihander, plus horizontal/vertical/diagonal orientations.
+- Keep rejected v0.3/v0.3.1 scaled-emission experiments off the working branch. Do not modify Fire, Cold, Poison or Shock.
+- Detailed report: [Spirit Sacred Flow v0.3](weaponfx/WEAPONFX_SPIRIT_SACRED_FLOW_V0_3_2026-12-11.md).
