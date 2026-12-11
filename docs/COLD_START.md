@@ -2532,3 +2532,20 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Not performed: Smali assembly, Apktool/DEX/APK build, install or device test.
 - Test normal zoom, idle surface, movement, attack, dagger, sword, hammer and zweihander. Confirm no oversized stars or detached star train.
 - Detailed audit: [Spirit Procedural Surface Poison Parity v0.4](weaponfx/WEAPONFX_SPIRIT_PROCEDURAL_SURFACE_POISON_PARITY_V0_4_2026-12-11.md).
+
+
+## WeaponFX Spirit Light Field — current source checkpoint (2026-12-11)
+
+- Latest uploaded source: `EK ENB 3.0_src.zip`, SHA-256 `9f37a7c543ab348ee67a41e2a24ecca8e542128edc2ffe7ecf6e9e752f5ed69c`, 5,097 entries, ZIP CRC PASS.
+- This is the source containing the user's v0.5.2 diagnostic build. In `WeaponFXSpiritRuntime.draw()`, `drawCore()` is not called; `drawParticles()` remains active. Attack latch and four-spark spawn loop are present.
+- `WeaponFXGenericLayerRenderer` dispatches Spirit to `WeaponFXSpiritRuntime` and independently calls `WeaponFXSpiritLightRuntime.updateFromMask()` when Spirit is requested, including mixed profiles.
+- `WeaponFXSpiritLightRuntime` computes the transformed WFXM centroid and owns a separate RayHandler PointLight. Its lifecycle is already integrated into `WeaponFXDynamicLight.tick/reset`; preserve this ownership.
+- `WeaponFXSpiritGlow` contains `drawFromMask()` and loads `weaponfx/weapon_glow_radial_spirit_128.png`, but this PNG is ABSENT from the exact uploaded source archive. The active Spirit draw path does not call SpiritGlow. Do not simply re-enable the call until the asset is supplied/generated and packaged at the expected APK asset path.
+- Existing SpiritGlow draws one centered radial stamp from transformed mask bounds. It is a primitive to extend into a multi-lobe spatial field, not a finished Light Field.
+- WFXM point arrays are transformed opaque points, not ordered contour paths. Never connect adjacent array entries as a polyline. Family identity is available from the canonical resource key passed by GenericLayerRenderer through WeaponFXTemplateResolver.
+- Canonical family coverage includes dagger, mace, maul, hammer/warhammer, wand, rod, staff/greatstaff/spiritstaff, swords, axes and bows. Include dagger, mace and wand as required profiles; bows need curved geometry sampling rather than a straight centerline.
+- Architecture decision: separate (1) stable world PointLight anchor, (2) multi-lobe visual glow field with slow envelope/pulses, (3) detached ambient motes, and (4) independent short-lived attack burst pool. Do not copy Poison vertical motion or revive the orbiting star train.
+- Proposed helpers: `WeaponFXSpiritLightFieldRuntime`, `WeaponFXSpiritMoteRuntime`, `WeaponFXSpiritBurstRuntime`; keep `WeaponFXSpiritRuntime` as dispatcher and preserve `WeaponFXSpiritLightRuntime` as PointLight owner. Avoid one global previous-centroid state for swing velocity; current draw API does not provide explicit weapon velocity.
+- No new Smali patch, assembler run, Apktool build, APK build or device test was performed in this audit.
+- Detailed source audit/design: [WeaponFX Spirit Light Field Architecture Audit](weaponfx/WEAPONFX_SPIRIT_LIGHT_FIELD_ARCHITECTURE_AUDIT_2026-12-11.md).
+- Next: generate/restore and validate the missing 128x128 radial PNG; implement only the static multi-lobe glow first; test dagger, mace, wand, sword and bow before adding motes and attack bursts. Keep Fire, Cold, Poison and Shock untouched.
