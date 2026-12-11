@@ -299,3 +299,19 @@ Therefore the immediate reason the v0.8.2 visual changes are absent is that the 
 
 ### Required next test
 Apply the v0.8.2 ZIP to the decoded source, confirm the `drawLightField()` method has `.locals 22` and the staff/heavy-head profile constants, rebuild, and test again. If the visual remains absent, inspect runtime logs for the Spirit dispatch and texture loader failure before changing alpha or geometry again.
+
+
+---
+
+## v0.8.3 — World-coordinate preservation fix (2026-12-11)
+
+The user supplied a newer decoded source archive with v0.8.2 correctly installed (`WeaponFXSpiritGlow.drawLightField()` has `.locals 22`, family coefficients and the corrected 24-sample selection). The visual still did not appear.
+
+A second concrete draw bug was found: the method computed each sample's world-space center in v10/v11, then overwrote those registers with RGBA arguments for `Batch.setColor(FFFF)` before using them as the draw position. Both radial layers therefore received color components instead of weapon coordinates.
+
+v0.8.3 saves the computed world center in v5/v6 (the previous bounds registers are dead after extent calculation) and positions both outer and inner radial stamps from those preserved coordinates. No other visual tuning or runtime/effect logic is changed.
+
+Patch: `WeaponFX_Spirit_SurfaceIllumination_v0.8.3_coordinate_fix_patch.zip`  
+SHA-256: `a09ecfee8936ad9957f6af01dff74be2d04fbeffbf068a36417c16ad8e645553`.
+
+Contents: only `WeaponFXSpiritGlow.smali` and a README. ZIP CRC PASS; method has `.locals 22`; register bounds, non-range invoke limits, duplicate labels, branch targets and both saved-center draw positions PASS. Apktool/smali assembler, APK build and device validation were not performed.
