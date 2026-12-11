@@ -2668,3 +2668,15 @@ After the user reported no visible gold illumination, the newly uploaded `EK ENB
 The Spirit call chain is present (GenericLayerRenderer → SpiritRuntime → SpiritGlow.drawLightField), and the radial PNG exists at `assets/weaponfx/weapon_glow_radial_spirit_128.png`. The immediate issue is that the latest uploaded decoded source does not contain the v0.8.2 patch. This alone does not prove which APK is installed on the device.
 
 Reapply `WeaponFX_Spirit_SurfaceIllumination_v0.8.2_register_fix_patch.zip`, verify the method body, rebuild and retest. If still invisible, inspect Spirit dispatch and texture-load logs.
+
+
+---
+
+## WeaponFX Spirit v0.8.3 — coordinate fix (2026-12-11)
+
+After confirming v0.8.2 was present in the user's latest decoded source, the Spirit sheath still rendered invisibly. Source audit found the world-space center in `drawLightField()` was overwritten by RGBA color values before both `Batch.draw()` calls. v0.8.3 saves center X/Y in v5/v6 and uses those values for both radial layers.
+
+Patch: `WeaponFX_Spirit_SurfaceIllumination_v0.8.3_coordinate_fix_patch.zip`  
+SHA-256: `a09ecfee8936ad9957f6af01dff74be2d04fbeffbf068a36417c16ad8e645553`.
+
+Static checks: ZIP CRC, register bounds, invoke register windows, labels/branches and saved center usage PASS. Apktool assembly, APK build and device test have NOT been performed. Replace only `WeaponFXSpiritGlow.smali`; keep the existing Spirit radial PNG.
