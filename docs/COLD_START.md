@@ -2587,3 +2587,28 @@ Detailed implementation audit: [WEAPONFX_SPIRIT_LIGHT_FIELD_ARCHITECTURE_AUDIT_2
 Apktool M 2.4.0-261209 rejected `WeaponFXSpiritRuntime.smali` with `Invalid register: v25`. Cause: compact `move-object v10, p0` in a method with `.locals 25`; physical p0 is v25 and the compact move format cannot encode it. Fixed to `move-object/from16 v10, p0`. Runtime behavior is unchanged.
 
 Use `WeaponFX_Spirit_LightField_v0.6.1_register_fix_patch.zip` (SHA-256 `98bb4f1e66df3e42c3975ddd207e9d868331e729ee7c1ba4b4f98134a42b1298`). Static check found no other compact direct parameter copies above v15 in the two patched classes. Re-run Apktool M; assembly has not yet been independently verified.
+
+
+---
+
+## WeaponFX Spirit v0.7.0 — depth lighting and soft sheath (2026-12-11)
+
+User review of gameplay capture: Spirit PointLight lacked depth and radius; requested a wider light plus a semi-transparent gold underlay following weapon shape without obscuring other effects.
+
+### Patch
+`WeaponFX_Spirit_LightField_v0.7.0_depth_and_sheath_patch.zip`  
+SHA-256: `6f67d45ce2d023a071c212865d45db70b3d61adbff49a48a77cc177d6dc37912`.
+
+### Changes
+- `WeaponFXSpiritLightRuntime.smali`: core PointLight radius baseline 78 (breathes ±4), alpha 0.38; added a broad secondary gold PointLight radius 112, alpha 0.12. Both follow the WFXM centroid and are scaled by the ambient light profile. Both are explicitly removed by `clear()`; reset also clears both Color objects.
+- `WeaponFXSpiritGlow.smali`: soft mask-following underlay now uses 16 radial stamps, alpha 0.09, diameter 20% of weapon size clamped to 8%-24%. This samples transformed opaque mask points; it is not a mathematically extracted contour path.
+- `WeaponFXSpiritRuntime.smali`: retains the v0.6.1 fix `move-object/from16 v10, p0`.
+- Detached particle pools and other elemental runtimes are unchanged.
+
+### Static checks
+ZIP CRC, Smali method structure, labels/branches, register-window bounds and non-range invoke register limits PASS. PNG is 128x128 RGBA. No assembler is installed in this environment, so no Smali assembly, APK build or device test is claimed.
+
+### Device validation required
+Check total light intensity and FPS, whether the secondary PointLight overlaps cleanly with other lights, cleanup after unequip/location changes, visibility of the weapon sprite under the faint underlay, and mixed Spirit+Poison rendering. If over-bright, reduce the wide-light alpha first. Do not modify Fire/Cold/Poison/Shock during this test.
+
+Detailed audit: [Spirit Light Field v0.7.0 architecture and validation](weaponfx/WEAPONFX_SPIRIT_LIGHT_FIELD_ARCHITECTURE_AUDIT_2026-12-11.md).
