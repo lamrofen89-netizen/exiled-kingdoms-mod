@@ -153,3 +153,12 @@ The first implementation slice is prepared against the exact uploaded source arc
 
 ### Known limitation / next gate
 This is a geometry-following multi-stamp prototype, not yet the final family-tuned field. The family string is passed through the API but current stamp count/size are still shared. Next, tune profiles for dagger, mace/maul/hammer, wand/rod, staff, swords, axes and bows, then test in-game before adding further motion layers.
+
+
+### v0.6.1 register correction (2026-12-11)
+Apktool M 2.4.0-261209 reported `Invalid register: v25` in `WeaponFXSpiritRuntime.smali`. Root cause: the new Batch parameter copy used the compact `move-object v10, p0` form, while `.locals 25` maps `p0` to physical register v25. The compact move format cannot encode that source register. Corrected to `move-object/from16 v10, p0`. No runtime behavior changed.
+
+Corrected patch: `WeaponFX_Spirit_LightField_v0.6.1_register_fix_patch.zip`  
+SHA-256: `98bb4f1e66df3e42c3975ddd207e9d868331e729ee7c1ba4b4f98134a42b1298`.
+
+Static follow-up: checked all direct `move`, `move-object` and `move-wide` parameter copies in the two patched classes for compact-format sources above v15; no remaining cases found. Apktool assembly has not yet been rerun.
