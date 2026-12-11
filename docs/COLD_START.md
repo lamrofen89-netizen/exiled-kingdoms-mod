@@ -2423,3 +2423,16 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Detailed report: [WeaponFX Spirit Scaled Readability v0.3](weaponfx/WEAPONFX_SPIRIT_SCALED_READABILITY_V0_3_2026-12-11.md).
 - Test small dagger/short sword, one-handed sword/axe/hammer and zweihander. Verify no square fallback and no excessive solid aura.
 - Do not modify Fire, Cold, Poison or Shock during this Spirit test.
+
+
+### Spirit v0.3 register fix — 2026-12-11
+
+- User-side Apktool M reported `Invalid register: v20` in `WeaponFXSpiritSacredBurstRuntime.smali`.
+- Cause: `.locals 16` makes p4/p5 physical v20/v21; the 35c `invoke-static {p4, p5}` register list only supports v0-v15.
+- Fixed by copying p4/p5 to v13/v14 using `move/from16`, then invoking `WeaponFXSpiritScale.burstSpread(FF)F` with `{v13, v14}`.
+- Replacement archive: `WeaponFX_Spirit_Scaled_Readability_v0_3_register_fix_2026-12-11.zip`.
+- SHA-256: `c2aa86274eb20a6cdc41c190785644022892669d6baecf49faf1b8a05d967102`.
+- This is a replacement for the v0.3 archive, not a new feature patch. Apply it over the same v0.2 register-fixed baseline.
+- Static check confirms the offending invoke no longer contains p4/p5 and the new invoke uses v13/v14.
+- No APK build or game test claimed.
+- Full note: [Spirit v0.3 Register Fix](weaponfx/WEAPONFX_SPIRIT_V0_3_REGISTER_FIX_2026-12-11.md).
