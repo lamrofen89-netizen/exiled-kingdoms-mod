@@ -280,3 +280,22 @@ Patch: `WeaponFX_Spirit_SurfaceIllumination_v0.8.2_register_fix_patch.zip`
 SHA-256: `494bea0107481389e38e8ed398ef512a08d92701b5f94a1d5b8204ec71a1c1ca`.
 
 Static checks: ZIP CRC PASS; no high-register operands remain in 4-bit arithmetic/conditional formats in `drawLightField()`; method labels and branch targets resolve. Apktool assembly has not yet been run.
+
+
+---
+
+## v0.8.2 device-test investigation (2026-12-11)
+
+The newly uploaded `EK ENB 3.0_src.zip` was inspected after the user reported no visible Spirit surface illumination.
+
+Finding: the uploaded decoded source does NOT contain the v0.8.2 patched `WeaponFXSpiritGlow.smali`. Its `drawLightField()` still has `.locals 16` and the older v0.8.0-style implementation. The v0.8.2 patch method has `.locals 22` and the corrected family-aware geometry implementation. The files are not identical.
+
+The Spirit call chain IS present:
+- `WeaponFXGenericLayerRenderer.draw()` dispatches to `WeaponFXSpiritRuntime.draw()` under `spiritRequested`.
+- `WeaponFXSpiritRuntime.draw()` calls `WeaponFXSpiritGlow.drawLightField()`.
+- Spirit radial PNG exists at `assets/weaponfx/weapon_glow_radial_spirit_128.png`.
+
+Therefore the immediate reason the v0.8.2 visual changes are absent is that the uploaded decoded source still contains the older Glow implementation. This investigation does not establish whether the user installed an APK built from that source or whether the current gameplay weapon is recognized as Spirit. Do not claim the device APK's provenance without its build/install evidence.
+
+### Required next test
+Apply the v0.8.2 ZIP to the decoded source, confirm the `drawLightField()` method has `.locals 22` and the staff/heavy-head profile constants, rebuild, and test again. If the visual remains absent, inspect runtime logs for the Spirit dispatch and texture loader failure before changing alpha or geometry again.
