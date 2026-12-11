@@ -2460,3 +2460,30 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Rollback patch: `WeaponFX_Spirit_v0_3_Rollback_to_User_Backup_2026-12-11.zip`, SHA-256 `0abc35c68ff0392a05cd8b5e1523165062410cb6809c7993c0c1a4591fd76b69`. Replaces the three changed classes with exact backup versions and instructs deleting `WeaponFXSpiritScale.smali`.
 - Detailed report: [Spirit v0.3 regression audit and rollback](weaponfx/WEAPONFX_SPIRIT_V03_REGRESSION_AUDIT_AND_ROLLBACK_2026-12-11.md).
 - Recommended: re-establish backup stability first; then introduce only one isolated visual adjustment at a time. No build/device verification claimed.
+
+
+## WeaponFX Spirit recovery and controlled v0.2.1 test — 2026-12-11
+
+### Confirmed working baseline
+- User applied rollback to supplied `EK ENB 3.0_src_back.zip` and confirmed: "Откат вернул работоспособность".
+- Backup SHA-256: `026db624ea7879ee07b347b772e00aeb80025fd3d051139210343db85afa8e94` (5,095 entries).
+- Treat this backup state as the working Spirit baseline.
+- Spirit v0.3 and v0.3.1 are rejected experiments. Do not layer either over the working baseline.
+- Full comparison found only three modified Spirit classes and one added helper in the later source archive. No non-Spirit Smali files differed.
+
+### Current isolated experiment
+- Patch: `WeaponFX_Spirit_Sacred_Primitive_Size_v0_2_1_2026-12-11.zip`.
+- SHA-256: `5ff73bf59d4fb11554f8698a8f9e0fc4d8746f637bb0649cb46f54f9d978d640`.
+- Replaces only `WeaponFXSpiritSacredPrimitiveAssets.smali`.
+- Existing Sacred primitive width and height increased by 30%; shape ratios remain unchanged.
+- Particle count, pool, cadence, motion, WFXM point sampling, Core stride, Burst count/scheduling, lighting, Fire, Cold, Poison and Shock remain unchanged.
+- Static validation passed. No Smali assembly, Apktool build, APK build or device test was performed.
+- This is not yet a user-confirmed working release; compare same weapon and scene with the backup baseline.
+
+### Next steps
+1. Keep the confirmed backup and rollback patch.
+2. Apply only v0.2.1 over the confirmed backup state.
+3. Build and test a dagger, one-handed sword and zweihander in the same scene.
+4. If the visual improvement is good and no regression appears, only then plan a separate weapon-size-aware contour-density change.
+5. Never combine particle count, contour stride and Burst changes in one patch.
+6. Detailed docs: `weaponfx/WEAPONFX_SPIRIT_V03_REGRESSION_AUDIT_AND_ROLLBACK_2026-12-11.md` and `weaponfx/WEAPONFX_SPIRIT_SACRED_PRIMITIVE_SIZE_V0_2_1_2026-12-11.md`.
