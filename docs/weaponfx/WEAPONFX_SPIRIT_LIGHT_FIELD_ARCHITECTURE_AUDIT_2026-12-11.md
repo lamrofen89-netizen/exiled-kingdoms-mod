@@ -1,0 +1,122 @@
+# WeaponFX Spirit Light Field — source audit and implementation architecture
+
+Date: 2026-12-11
+
+## Scope and inspected baseline
+
+This note records the next Spirit direction after the user's v0.5.2 diagnostic build. It is an architecture/source audit, not a runtime patch.
+
+- Exact uploaded archive: `EK ENB 3.0_src.zip`
+- SHA-256: `9f37a7c543ab348ee67a41e2a24ecca8e542128edc2ffe7ecf6e9e752f5ed69c`
+- ZIP entries: 5,097
+- ZIP CRC: PASS (`ZipFile.testzip()` returned no failing entry).
+- Inspected classes: `WeaponFXSpiritRuntime`, `WeaponFXSpiritGlow`, `WeaponFXSpiritLightRuntime`, `WeaponFXDynamicLight`, `WeaponFXGenericLayerRenderer`, `WeaponFXMaskTransform`, `WeaponFXTemplateResolver`, `WeaponFXMotionProfile`.
+
+The source's `WeaponFXSpiritRuntime.draw()` contains the v0.5.2 isolation behavior: it does not call `drawCore()`; it calls `drawParticles()` and restores Batch packed color. The attack latch and four-spark spawn loop are present in this uploaded source. The Generic renderer still dispatches Spirit to this runtime and independently updates `WeaponFXSpiritLightRuntime`.
+
+## Confirmed source facts
+
+### 1. Three systems exist, but only two are currently active
+
+- `WeaponFXSpiritRuntime`: owns the 108-slot particle arrays and particle drawing. In the uploaded source its public draw path is particle-only.
+- `WeaponFXSpiritLightRuntime`: computes the transformed WFXM point centroid and updates a separate RayHandler PointLight. The Generic renderer calls `updateFromMask(FFFF[I)V` when Spirit is requested, including mixed-element profiles.
+- `WeaponFXSpiritGlow`: contains a radial texture loader and `drawFromMask()`, but the active Spirit draw path does not call it.
+
+### 2. Critical asset blocker
+
+`WeaponFXSpiritGlow.getRegion()` attempts to load:
+
+`weaponfx/weapon_glow_radial_spirit_128.png`
+
+That asset is **absent** from the uploaded `EK ENB 3.0_src.zip`. Therefore simply re-enabling `WeaponFXSpiritGlow.drawFromMask()` would not produce the glow in this source; loading would fail-soft, set `failed`, and return null. The previous documentation describes the asset as part of an earlier candidate, but it is not present in this exact current archive. The next patch must include the verified PNG or a newly generated replacement at the exact expected APK asset path, and must verify packaging.
+
+### 3. Existing glow is a single centered radial stamp
+
+`WeaponFXSpiritGlow.drawFromMask()` computes the min/max bounds of transformed WFXM points, derives one local center, scales one radial region from the larger of mask extent and rendered dimensions, applies `WeaponFXLightingProfile.worldLightScale()`, draws one centered radial image, and restores Batch color.
+
+This is a useful base primitive but not yet a spatial light field. It does not place multiple lobes along the weapon geometry, does not have independent field motion, and does not distinguish head/tip/shaft distributions.
+
+### 4. WFXM point data and family identity
+
+- `WeaponFXMaskTransform.getPoints()` returns transformed opaque points packed as 16-bit X/Y values. It caches arrays by resource path, frame, grid and flip flags.
+- The generic renderer resolves a concrete frame key through `WeaponFXTemplateResolver.resolve()` and passes the resolved `weaponfx/<canonical-basename>.wfxm` key to SpiritRuntime.
+- The point array is not a contour-ordered polyline. Do not connect consecutive array entries as a path.
+- The resolver contains canonical families including `dagger`, `mace`, `maul`, `rod`, `wand`, `staff`, `greatstaff`, `shortsword`, `longsword`, `greatsword`, `zweihander`, `axe`, `battleaxe`, `hammer`, `warhammer`, `shortbow`, `longbow` and `greatbow`, with male/female variants and aliases. The exact canonical WFXM basename is a safer profile key than item display names.
+- The user explicitly requires dagger, mace and magic wand support in addition to swords, axes, bows and staffs.
+
+### 5. Light lifecycle
+
+- `WeaponFXDynamicLight.tick()` calls `WeaponFXSpiritLightRuntime.tick()`.
+- `WeaponFXDynamicLight.reset()` calls `WeaponFXSpiritLightRuntime.reset()` before dropping the shared RayHandler reference.
+- Spirit PointLight has its own update/clear/reset path and an inactivity timeout.
+- Preserve this lifecycle. Do not create a second PointLight manager or move ownership out of DynamicLight without a proven reason.
+
+## Design decision: Light Field, not a recolored surface particle effect
+
+Spirit should read as a weapon carrying a small, living source of sacred light. The sprite's own tint is not evidence of the effect: the visual layer must also work on untinted weapons such as bows.
+
+Separate the responsibilities:
+
+1. **Anchor / world light** — existing Spirit PointLight remains attached to the WFXM centroid and illuminates the world.
+2. **Spatial glow field** — new visual layer made from several overlapping radial lobes distributed over the weapon's opaque geometry. It has a slowly changing envelope and independent local pulses. It must not be a single giant disc or a pixel-by-pixel surface fill.
+3. **Ambient motes** — small luminous objects born on WFXM points, then detached into independent world-space motion. They may drift, arc, slow, fade, and occasionally curve back, but must not all orbit or all rise vertically.
+4. **Attack burst** — separate event-driven pool for brief, bright, directional sparks. Keep the visual language of the user's preferred reference video: compact bright cores, short tapered pixel trails, particles visibly separating from the weapon, rapid fade.
+
+The world PointLight and visual glow field are related by position and lighting profile, but they must not be the same object or share a single rigid transform. The PointLight should remain stably anchored; the visual envelope may lag and deform slightly. This avoids making the actual world illumination look detached or broken during fast movement.
+
+## Geometry profiles
+
+Profiles are selected from the resolved canonical WFXM resource key, not guessed from item names. The first implementation should support these families:
+
+| Canonical family | Spatial glow distribution | Motion / burst character |
+|---|---|---|
+| `dagger` | compact, narrow, biased along short blade | quick, short-lived motes and compact sparks |
+| `shortsword` / `longsword` | elongated blade lobes | edge-biased motes and moderate spark fan |
+| `greatsword` / `zweihander` | long, slightly broader field | wider but still sparse burst |
+| `axe` / `battleaxe` | weighted toward blade/head region | lateral flashes around head |
+| `mace` / `maul` / `hammer` / `warhammer` | compact, dense field around striking head | heavier, short-range burst |
+| `wand` / `rod` | compact bright tip lobe plus faint shaft field | fine motes and tiny tip sparks |
+| `staff` / `greatstaff` / `spiritstaff` | tip-weighted field with weak shaft continuity | slow streams from the head |
+| `shortbow` / `longbow` / `greatbow` | curved distribution sampled from actual mask geometry | fine drifting motes; do not draw a straight centerline |
+
+These are initial geometry hypotheses. Verify the actual WFXM previews and rendered orientation before fixing per-family coefficients. Offhand families must not accidentally inherit mainhand profiles unless their canonical keys are explicitly mapped.
+
+## Proposed runtime split
+
+Prefer new helper classes and narrow hooks over rewriting existing elemental runtimes:
+
+- `WeaponFXSpiritLightFieldRuntime`: derives spatial lobes from transformed points, updates field envelope/pulse state, draws radial lobes, saves/restores Batch color.
+- `WeaponFXSpiritMoteRuntime`: owns ambient mote state and independent motion.
+- `WeaponFXSpiritBurstRuntime`: owns a small attack-only pool and one-shot event scheduling.
+- Existing `WeaponFXSpiritRuntime`: remains the entry point / compatibility dispatcher, forwarding mask, bounds, family key and attack state.
+- Existing `WeaponFXSpiritLightRuntime`: remains the RayHandler PointLight owner.
+
+Avoid a global single previous-centroid state as a proxy for weapon velocity: multiple weapons, frame variants, or simultaneous draw paths could contaminate it. If visual field inertia is implemented, key state by canonical mask family plus a stable renderer identity if one is available. If no stable identity exists, use a bounded family state with explicit reset/timeout and do not infer precise swing direction. The current Spirit draw signature does not provide an explicit weapon velocity vector.
+
+## Implementation order and gates
+
+1. **Asset gate:** restore/create `weapon_glow_radial_spirit_128.png`, verify 128x128 RGBA, alpha falloff, expected internal asset path, archive placement and loader behavior. No glow integration before this gate.
+2. **Static glow gate:** add a small number of radial lobes using transformed WFXM points and family-specific weighting. First test dagger, mace, wand, sword and bow. No particle changes in this patch.
+3. **Dynamic field gate:** add slow envelope/pulse state and bounded motion. Preserve PointLight lifecycle. No attack burst changes.
+4. **Mote gate:** add independent detached motion with delta-time integration and a bounded pool.
+5. **Burst gate:** add the separate short-lived attack spark pool. Do not derive exact swing direction from the current API; first verify whether an existing caller can provide it without broad hooks.
+6. **Regression gate:** compare normal camera zoom and dark/bright scenes; test male/female WFXM variants, dagger, mace, wand, sword, axe, staff and bows. Confirm no long dotted train, no square fallback, no light leak after unequip/location change, and no effect changes to Fire/Cold/Poison/Shock.
+
+## Non-goals / safeguards
+
+- Do not copy Poison's vertical vapor/droplet physics.
+- Do not revive Sacred Flow's orbiting star train as the main effect.
+- Do not use the row-major WFXM point array as an ordered contour.
+- Do not treat the sprite's native yellow tint as Spirit rendering.
+- Do not modify Fire, Cold, Poison or Shock during Spirit work.
+- Do not change damage ordinals, resolver classification, mask generation or existing PointLight ownership.
+- Do not claim assembly or device validation unless actually performed.
+
+## Current status
+
+- Uploaded v0.5.2 source inspected and ZIP CRC passed.
+- v0.5.2 active Spirit path confirmed particle-only; legacy `drawCore()` is not dispatched.
+- Existing radial glow helper and PointLight helper confirmed.
+- Required radial PNG is missing from the exact uploaded source archive.
+- No new Smali patch has been created in this audit.
+- No Smali assembly, Apktool build, APK build or device test was performed.
