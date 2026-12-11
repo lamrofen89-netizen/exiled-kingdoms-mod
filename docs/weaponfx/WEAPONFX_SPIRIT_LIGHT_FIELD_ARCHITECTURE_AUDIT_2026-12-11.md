@@ -261,3 +261,22 @@ The latest uploaded decoded source archive was re-inspected after the v0.8.0 gam
 
 ### Device test focus
 Test staff/greatstaff first, then mace/hammer/warhammer/maul, then wand/rod. Confirm the whole shaft receives a visible soft sheath, heavy heads receive broader illumination, and the sheath does not hide detached sparks or other effects.
+
+
+---
+
+## v0.8.2 — Apktool register encoding fix (2026-12-11)
+
+The v0.8.1 build failed in Apktool M with `Invalid register: v16` in `WeaponFXSpiritGlow.smali`. The offending method used high registers in Dalvik instructions whose formats encode only four-bit register indices (notably float arithmetic/comparisons and the 22t conditional branch form).
+
+v0.8.2 changes only register allocation/encoding inside `drawLightField()`:
+- Reuses low locals v7/v8 for sample counter/index.
+- Keeps float arithmetic and comparison operands in v0-v15.
+- Keeps x/y world coordinates in v10/v11.
+- Uses `move/from16` when copying the saved packed Batch color from v18.
+- High registers v19/v20 remain only in instructions that support 8-bit registers or invoke-range.
+
+Patch: `WeaponFX_Spirit_SurfaceIllumination_v0.8.2_register_fix_patch.zip`  
+SHA-256: `494bea0107481389e38e8ed398ef512a08d92701b5f94a1d5b8204ec71a1c1ca`.
+
+Static checks: ZIP CRC PASS; no high-register operands remain in 4-bit arithmetic/conditional formats in `drawLightField()`; method labels and branch targets resolve. Apktool assembly has not yet been run.
