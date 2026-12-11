@@ -39,3 +39,18 @@ Use the supplied backup baseline for the next controlled test. Do not layer v0.3
 ## Not performed
 
 No Apktool build, DEX assembly, installation or device test was performed during this audit.
+
+
+## User verification outcome
+
+The user applied the rollback patch and explicitly confirmed: "Откат вернул работоспособность". This establishes the supplied backup state as the currently user-confirmed working baseline. It does not establish that the isolated v0.3.1 core fix is safe to reuse; v0.3/v0.3.1 remain excluded from the working branch.
+
+## Next controlled patch: v0.2.1 primitive size only
+
+- Patch: `WeaponFX_Spirit_Sacred_Primitive_Size_v0_2_1_2026-12-11.zip`
+- SHA-256: `5ff73bf59d4fb11554f8698a8f9e0fc4d8746f637bb0649cb46f54f9d978d640`
+- One-file replacement: `WeaponFXSpiritSacredPrimitiveAssets.smali`.
+- Increases the existing primitive draw width and height by 30% through the existing local size value.
+- Does not change particle count, pool, cadence, motion, WFXM sampling, Core stride, Burst count/scheduling, lighting, or any non-Spirit effect.
+- Static checks passed: unchanged method descriptor, .locals count, existing range-form Batch.draw, no new registers or labels.
+- No Smali assembly, Apktool build, APK build, or device test has been performed. This patch is a controlled visual experiment, not yet user-confirmed.
