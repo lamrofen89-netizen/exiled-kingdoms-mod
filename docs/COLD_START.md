@@ -2502,3 +2502,15 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Risks: nearest dominant-axis point selection may pick guard/handle regions for unusual silhouettes; mask-pixel quantization may cause slight stepping. Test dagger, sword, axe/hammer, zweihander, plus horizontal/vertical/diagonal orientations.
 - Keep rejected v0.3/v0.3.1 scaled-emission experiments off the working branch. Do not modify Fire, Cold, Poison or Shock.
 - Detailed report: [Spirit Sacred Flow v0.3](weaponfx/WEAPONFX_SPIRIT_SACRED_FLOW_V0_3_2026-12-11.md).
+
+
+## WeaponFX Spirit Sacred Flow visibility v0.3.2 — 2026-12-11
+
+- User-tested v0.3.1 result: moving Sacred stars are visible only at maximum camera zoom.
+- Cause identified in SacredFlowRuntime: star size used `average(scaleX, scaleY) * 0.018`; the values are renderer scale factors, not weapon pixel dimensions, so the resulting world-space primitive was too small.
+- v0.3.2 changes only the star size multiplier from 0.018 to 0.09 (5x). Motion path, count, speed, point lookup, bridge, burst, particle pool and lighting remain unchanged.
+- Patch: `WeaponFX_Spirit_Sacred_Flow_v0_3_2_Visibility_2026-12-11.zip`.
+- SHA-256: `262381390c27396ea1eaab8c6affe30534a2dd67de0f8a02f5793901fb84b0f4`.
+- Static checks passed; no Smali assembly, APK build or device test performed.
+- User should compare normal and maximum zoom. If still too small, next step is a measured minimum world-space footprint, not an arbitrary multiplier escalation.
+- Detailed report: [Sacred Flow Visibility v0.3.2](weaponfx/WEAPONFX_SPIRIT_SACRED_FLOW_VISIBILITY_V0_3_2_2026-12-11.md).
