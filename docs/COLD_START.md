@@ -2626,3 +2626,22 @@ Patch: `WeaponFX_Spirit_SurfaceIllumination_v0.8.0_patch.zip`
 SHA-256: `d2b9bad3e19a8a40baef49b73e06d4c12809bd3e865bf035c4f3a61f9a85ea7c`.
 
 Static Smali checks passed (method counts, labels, register bounds, Batch.draw range). Apktool/smali assembly, APK build and device validation have NOT been performed. First device targets: staff/greatstaff/spiritstaff and mace/hammer/warhammer.
+
+
+---
+
+## WeaponFX Spirit v0.8.1 — geometry fix (2026-12-11)
+
+The v0.8.0 visual test showed no meaningful difference. Source audit found a register-clobber bug in `WeaponFXSpiritGlow.drawLightField()`: the WFXM point-array length was overwritten by the float stamp diameter before the sampling loop. This corrupted sample indexing and could reduce the intended 24 radial stamps to one.
+
+v0.8.1 replaces that method:
+- Preserves WFXM array length and evenly samples up to 24 points with `i * length / count`.
+- Uses Fire's `surfaceDimension()` principle: 65% of the smaller WFXM extent, capped at 42% of the larger weapon draw dimension.
+- Family size multipliers: staff/greatstaff x1.5; mace/hammer/warhammer/maul x1.7; wand/rod x1.2.
+- Retains amber outer halo + ivory-gold core and restores Batch packed color.
+- Only `WeaponFXSpiritGlow.smali` is changed; current source already contains the required Spirit radial PNG.
+
+Patch: `WeaponFX_Spirit_SurfaceIllumination_v0.8.1_geometry_fix_patch.zip`  
+SHA-256: `d0e2da1719df043a79f3b1601ab9c7fcd3deb2af8c0f286c0e5660098408d39e`.
+
+Static Smali checks passed: register bounds, non-range invoke register limits, labels, and Batch invocation windows. Apktool assembly, APK build, and device test have NOT been performed.
