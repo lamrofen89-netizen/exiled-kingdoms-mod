@@ -2436,3 +2436,16 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - Static check confirms the offending invoke no longer contains p4/p5 and the new invoke uses v13/v14.
 - No APK build or game test claimed.
 - Full note: [Spirit v0.3 Register Fix](weaponfx/WEAPONFX_SPIRIT_V0_3_REGISTER_FIX_2026-12-11.md).
+
+
+## Spirit v0.3.1 Core Stride Correction — 2026-12-11
+
+- User reported visual regression after Spirit v0.3 and uploaded a fresh source archive (SHA-256 `b316aae653b04585da4828e77612fbbe46473746c53c78b359d765b8f02a3869`).
+- Confirmed bug: `WeaponFXSpiritSacredCoreRuntime.draw()` stored the contour stride in v2, then reused v2 as an X coordinate in the atlas draw argument setup. The next `rem-int` read the overwritten float bits as a divisor.
+- Correction: preserve stride in v13 and use v13 for the modulo test.
+- Patch: `WeaponFX_Spirit_Scaled_Readability_v0_3_1_CoreStride_Fix_2026-12-11.zip`, SHA-256 `3a91846d21524b9211e5cb01cbc4e2fe02df0daf229f53972ee692718e291a2b`. Single-file replacement over v0.3 Register Fix.
+- This is a confirmed logic defect, but it does not independently explain every sprite artifact in the screenshot. If the issue persists, capture a fresh WeaponEnchantmentFX log after installing the correction.
+- No Smali assembly, Apktool M build or device test has been performed here.
+- Immediate rollback option: restore the last user-confirmed v0.2 Register Fix baseline and remove v0.3 changes until validated.
+- Detailed report: [Spirit v0.3.1 Core Stride Correction](weaponfx/WEAPONFX_SPIRIT_SCALED_READABILITY_V0_3_1_CORE_STRIDE_FIX_2026-12-11.md).
+- Do not modify Fire, Cold, Poison or Shock.
