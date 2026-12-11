@@ -2581,3 +2581,9 @@ SHA-256: `7cc6fa578ddb7a375db7d549582e235d34f454d8f25e373c40ae1a1e6a02cf95`.
 4. Then split ambient motes and attack sparks into dedicated runtimes if needed.
 
 Detailed implementation audit: [WEAPONFX_SPIRIT_LIGHT_FIELD_ARCHITECTURE_AUDIT_2026-12-11.md](weaponfx/WEAPONFX_SPIRIT_LIGHT_FIELD_ARCHITECTURE_AUDIT_2026-12-11.md).
+
+
+### Spirit v0.6.1 build correction — 2026-12-11
+Apktool M 2.4.0-261209 rejected `WeaponFXSpiritRuntime.smali` with `Invalid register: v25`. Cause: compact `move-object v10, p0` in a method with `.locals 25`; physical p0 is v25 and the compact move format cannot encode it. Fixed to `move-object/from16 v10, p0`. Runtime behavior is unchanged.
+
+Use `WeaponFX_Spirit_LightField_v0.6.1_register_fix_patch.zip` (SHA-256 `98bb4f1e66df3e42c3975ddd207e9d868331e729ee7c1ba4b4f98134a42b1298`). Static check found no other compact direct parameter copies above v15 in the two patched classes. Re-run Apktool M; assembly has not yet been independently verified.
