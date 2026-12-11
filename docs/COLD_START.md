@@ -2549,3 +2549,35 @@ Remaining distinction: FireParticleRuntime currently uses stable procedural mask
 - No new Smali patch, assembler run, Apktool build, APK build or device test was performed in this audit.
 - Detailed source audit/design: [WeaponFX Spirit Light Field Architecture Audit](weaponfx/WEAPONFX_SPIRIT_LIGHT_FIELD_ARCHITECTURE_AUDIT_2026-12-11.md).
 - Next: generate/restore and validate the missing 128x128 radial PNG; implement only the static multi-lobe glow first; test dagger, mace, wand, sword and bow before adding motes and attack bursts. Keep Fire, Cold, Poison and Shock untouched.
+
+
+---
+
+## WeaponFX Spirit update — Light Field v0.6.0 (2026-12-11)
+
+Current working patch prepared from the exact uploaded `EK ENB 3.0_src.zip` (SHA-256 `9f37a7c543ab348ee67a41e2a24ecca8e542128edc2ffe7ecf6e9e752f5ed69c`).
+
+### v0.6.0 patch contents
+- Modified `WeaponFXSpiritGlow.smali`: added `drawLightField(Batch,FFFF,[I,String)`, which draws eight small radial stamps sampled across transformed WFXM opaque points. The point array is not treated as an ordered contour.
+- Modified `WeaponFXSpiritRuntime.smali`: calls the light field before the existing detached particle pool. Existing ambient/attack particles are retained; surface core remains disabled.
+- Added `assets/weaponfx/weapon_glow_radial_spirit_128.png`: generated 128x128 RGBA ivory/gold radial texture with transparent falloff.
+- Existing `WeaponFXSpiritLightRuntime` PointLight and DynamicLight tick/reset wiring were not changed.
+- Family key is passed to the helper, but family-specific stamp count/size is NOT implemented yet.
+
+Patch archive: `WeaponFX_Spirit_LightField_v0.6.0_patch.zip`  
+SHA-256: `7cc6fa578ddb7a375db7d549582e235d34f454d8f25e373c40ae1a1e6a02cf95`.
+
+### Validation status
+- Patch ZIP integrity: PASS.
+- Static Smali structure: method/end-method counts, duplicate labels, branch targets and local register bounds PASS.
+- PNG: 128x128 RGBA.
+- Apktool/smali assembler was unavailable. No assembly, APK build or device test is claimed.
+- Important: copy the PNG to the decoded APK asset root at exactly `assets/weaponfx/weapon_glow_radial_spirit_128.png`; otherwise the new visual field will fail-soft and detached particles will remain active.
+
+### Next
+1. Add family-specific profiles for dagger, mace/maul/hammer, wand/rod, staff, swords, axes and bows.
+2. Tune stamp placement/size and brightness in-game at normal zoom.
+3. Only after the static field is accepted, add slow field deformation/pulsation.
+4. Then split ambient motes and attack sparks into dedicated runtimes if needed.
+
+Detailed implementation audit: [WEAPONFX_SPIRIT_LIGHT_FIELD_ARCHITECTURE_AUDIT_2026-12-11.md](weaponfx/WEAPONFX_SPIRIT_LIGHT_FIELD_ARCHITECTURE_AUDIT_2026-12-11.md).
