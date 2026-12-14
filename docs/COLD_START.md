@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-11 (Spirit Sacred Atlas Cleanup v0.2 prepared; DEX/game validation pending)
+**Last updated:** 2026-12-15 (Spirit v0.5.8 ambient-light balance candidate prepared; user-side build/runtime validation pending)
 **Poison v0.1 implementation baseline (historical):** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
@@ -2708,3 +2708,16 @@ The user had already supplied all eight `female/male_mainhand_{greatstaff,mace,s
 The previous statement that they were merely diagnostic images and therefore not the relevant source sheets was too strong. EWW `src=` MD5 prefixes hash exact source-file bytes; a mismatch against a platform-normalized upload does not prove pixel/source mismatch. Continue with pixel/frame correspondence analysis using the eight existing attachments. If exact original byte identity cannot be established from normalized images, mark only the byte-MD5 check inconclusive; do not treat the files as absent.
 
 Full filenames and SHA-256 values are recorded in [the EWW semantic sidecar audit, correction section](weaponfx/WEAPONFX_SPIRIT_EWW_SEMANTIC_SIDECAR_AUDIT_2026-12-11.md#9-correction--original-dialogue-pngs-are-available-2026-12-11). Existing WFXM remains immutable.
+
+
+---
+
+## WeaponFX Spirit Environment Light Balance v0.5.8 (2026-12-15)
+
+- User compared captures 856001.mp4 and 856007.mp4; v0.5.7 environment illumination visually overpowers/competes with the golden weapon light.
+- v0.5.8 candidate reduces only the independent environment PointLight alpha from 0.38 to 0.14 and increases its ray count from 8 to 16. The six golden spark lights, WFXM centroid placement, size-aware radius formula (88..144 clamp), and lifecycle hooks remain unchanged.
+- Patch: `WeaponFX_Spirit_v0.5.8_Ambient_Balance.zip`; SHA-256 `49f41015970e1de2f73bc8bfa33ba3e26fe628426902a1dab43f27ca10b5fc42`. It replaces only `WeaponFXSpiritEnvironmentLightRuntime.smali` and includes a README.
+- Python static checks PASS: method structure, method-local labels, branch targets, compact invoke/register bounds, expected constants and ZIP CRC.
+- No Smali assembly, Apktool build, APK installation or device test was performed. Await user-side build and visual acceptance.
+- Important source boundary: this patch is incremental on the user-supplied v0.5.7 register-fix class. A full current decoded Smali archive was not supplied in this step; verify compatibility before merging with any other/newer Spirit implementation branch.
+- Detailed record: [Spirit Environment Light Balance v0.5.8](weaponfx/WEAPONFX_SPIRIT_ENVIRONMENT_LIGHT_BALANCE_V0_5_8_2026-12-15.md).
