@@ -1,11 +1,25 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-15 (Spirit v0.5.8 ambient-light balance candidate prepared; user-side build/runtime validation pending)
+**Last updated:** 2026-12-15 (Spirit v0.5.9 environment-light control candidate prepared from source SHA `dffba838d561e435fbb401ff74b7aad51b4ad2987d136d90481a8a7d9b08605c`; user-side Smaling/build/runtime validation pending)
 **Poison v0.1 implementation baseline (historical):** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
 
 This is the first document to read when resuming work. It describes the current accepted state, not a chronological dump of every intermediate patch. Historical findings and patch details remain in their dated audit documents and ledgers.
+
+
+## WeaponFX Spirit environment-light control — v0.5.9 candidate (2026-12-15)
+
+- Exact user-supplied source: `EK ENB 3.0_src.zip`, SHA-256 `dffba838d561e435fbb401ff74b7aad51b4ad2987d136d90481a8a7d9b08605c`; 5,100 ZIP entries; CRC passed.
+- The supplied source already contains the v0.5.8 environment-light class and integration hooks. `WeaponFXSpiritRuntime.smali` calls `WeaponFXSpiritEnvironmentLightRuntime.updateFromMask(FFFF[I)V`; `WeaponFXDynamicLight.smali` calls its `tick()` and `reset()`. Do not reapply those hooks.
+- Audit finding: Fire's environment light uses `WeaponFXLightingProfile.worldLightScale(x,y)` to scale radius and alpha against ambient and nearby local brightness. Spirit environment light did not use this profile and had a wider fixed size formula.
+- Candidate patch: `WeaponFX_Spirit_v0.5.9_Environment_Control.zip`, SHA-256 `1751e5d7cd18441630385115557a63f119d0439b211bb1f8ce7b915e04dcb69b`.
+- Patch payload is isolated to `WeaponFXSpiritEnvironmentLightRuntime.smali` plus README. Radius formula changes from `72 + 0.55 * max(abs(width),abs(height))`, clamp `88..144`, to `54 + 0.35 * max(abs(width),abs(height))`, clamp `64..104`. Keeps 16 rays, champagne-gold RGB, base alpha 0.14; radius and alpha now use the existing Fire-compatible `worldLightScale(x,y)`.
+- No edits to `WeaponFXSpiritRuntime.smali`, `WeaponFXDynamicLight.smali`, six golden spark lights, particle pool/motion, Fire, Cold, or Shock.
+- Python static validation PASS: method boundaries, duplicate/unresolved labels, physical register bounds, compact invoke register bounds, ZIP CRC. Apktool/Smali assembler unavailable in this environment; no Smaling, APK build/install, or device test was performed.
+- Status: **candidate only, not runtime-accepted**. Install only after retaining a backup of the current EnvironmentLightRuntime. If Smaling fails, revert that single file; do not touch the Spirit/Fire hooks.
+- Patch and audit are not yet a user-confirmed final release. Record runtime feedback before changing any other Spirit component.
+
 
 ## Current side task: Solliga bounty candidate (2026-11-30)
 
