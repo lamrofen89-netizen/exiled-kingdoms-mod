@@ -2824,3 +2824,12 @@ Full filenames and SHA-256 values are recorded in [the EWW semantic sidecar audi
 - Python static validation PASS for all three: method balance, local labels, branch targets, compact invoke bounds, ZIP CRC. No Apktool/Smali assembly or APK/device test performed.
 - Tests must be run one at a time with a game restart and exact baseline restoration between variants. Do not change WFXM, MaskTransform, FrameMapper, local surface geometry, Spirit, Cold, Shock or Poison during this cycle.
 - Detailed report: [Fire Layer-Isolation Diagnostics](weaponfx/WEAPONFX_FIRE_LAYER_ISOLATION_DIAGNOSTICS_2026-12-15.md).
+
+
+### Adaptive-lighting ownership audit addendum — 2026-12-15
+
+Repository documentation search mapped distinct existing light owners: Fire uses `WeaponFXFireLightRuntime` with `WeaponFXLightingProfile.worldLightScale`; Spirit has core/spark lights plus a separate environment-light runtime (v0.5.9 is a candidate pending runtime acceptance); Shock owns three pooled Micro-Arc PointLights; Poison owns one centroid-anchored PointLight with its own 150 ms expiry; Cold's exact direct/indirect light contribution remains unverified from source.
+
+**Architecture correction:** do not centralize ownership of all PointLights in one manager. Share only scene-light sampling/response; preserve per-effect light owners and lifecycle. Keep the depth/diffusion renderer as a separate visual channel. Preserve the accepted RayHandler unlink-before-dispose path, Shock independent tick/reset, Poison own timeout/reset, and Spirit environment-light hooks. See [the detailed ownership audit](weaponfx/WEAPONFX_ADAPTIVE_LIGHTING_AND_FIRE_DIRECTION_2026-12-15.md).
+
+This addendum is based on repository documentation/search, not a fresh inspection of the exact current Smali archive. Before code changes, inspect the newest user-supplied archive and verify RayHandler arrays, coordinate space, self-light exclusion and all exact signatures. The adaptive profile's nearby-light sampling remains a static hypothesis until runtime evidence confirms its coordinate relationship and response.
