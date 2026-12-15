@@ -87,3 +87,53 @@ Deletion rule: never remove a class, method or asset merely because it looks old
 4. Design the shared adapter/profile contract.
 5. Implement and test one effect at a time, beginning with the current adaptive-light reference path, without changing accepted Poison/Shock/Cold visuals.
 6. Resume Fire cloud design only on the accepted current renderer technologies; legacy `ProceduralFireRuntime` remains rejected.
+
+
+## Follow-up architecture audit — existing light ownership (2026-12-15)
+
+This is a documentation-backed architecture map, not a fresh Smali source audit. The exact current Smali archive was not available for extraction in this session; reconfirm signatures and implementation details against the next supplied archive before editing.
+
+### Existing ownership patterns
+
+| Effect/path | Documented light ownership | Adaptive status |
+|---|---|---|
+| Fire | `WeaponFXFireLightRuntime` owns the warm weapon/world PointLight | Uses `WeaponFXLightingProfile.worldLightScale(x,y)` |
+| Spirit | Core weapon light, six golden spark lights, and separate `WeaponFXSpiritEnvironmentLightRuntime` | Environment-light v0.5.9 candidate uses `worldLightScale(x,y)`; runtime acceptance must be confirmed |
+| Shock | `WeaponFXShockArcLightRuntime` owns three pooled short-lived Micro-Arc PointLight slots | Dedicated arc lifecycle; reviewed docs do not establish use of the shared adaptive profile |
+| Poison | `WeaponFXPoisonLightRuntime` owns one shared centroid-anchored PointLight with 150 ms expiry | Separate lifecycle; reviewed docs do not establish use of the shared adaptive profile |
+| Cold | Shared RayHandler usage is documented; no dedicated Cold light Runtime was found in repository search | Exact contribution remains to be established from source; absence of a named class is not proof of no lighting |
+
+### Lifecycle contracts to preserve
+
+- `WeaponFXDynamicLight` is a shared RayHandler coordinator/lifecycle hub, not a replacement owner for every effect's lights.
+- Shock's pooled lights tick independently of renderer draw and reset before the old RayHandler reference is cleared or replaced.
+- Poison owns its PointLight, timeout, reset and clear path.
+- The accepted RayHandler removal path unlinks a PointLight from RayHandler through the documented box2dlights removal method before disposal. Do not replace this with direct disposal.
+- Spirit environment light has its own update hook from `WeaponFXSpiritRuntime` and tick/reset integration through `WeaponFXDynamicLight`. Do not duplicate those hooks.
+
+### Updated architectural conclusion
+
+Do **not** create one universal PointLight manager that takes ownership away from Fire, Spirit, Shock or Poison. Split the shared subsystem into:
+
+1. **Shared scene-light sampler/profile:** reads ambient and nearby local-light information, performs distance attenuation, excludes the effect's own source to avoid feedback, and exposes a stable response value.
+2. **Per-effect light adapters:** each effect retains ownership of its PointLight objects, colors, radii, pool sizes, expiry and lifecycle.
+3. **Depth/diffusion renderer:** a separate visual channel for soft local surface glow/falloff, distinct from RayHandler PointLight and effect particles.
+
+This permits optional environment adaptation for Poison, Shock and potentially Cold later without rewriting accepted particle systems or changing light ownership.
+
+### Evidence and uncertainties
+
+- `WEAPONFX_FIRE_SPIRIT_ADAPTIVE_REWORK_V2_2026-12-10.md` documents ambient sampling, strongest distance-attenuated nearby-light sampling, and minimum world-light scale 0.65. It explicitly describes local-source sampling as a static hypothesis pending runtime verification of RayHandler arrays and coordinate relationship.
+- Spirit environment-light control v0.5.9 documents the mismatch between Fire and Spirit environment-light sizing and a candidate change to use the Fire-compatible profile. It is not owner-confirmed runtime acceptance unless subsequently confirmed.
+- Shock closure documentation describes three pooled Micro-Arc light slots and independent tick/reset behavior.
+- Poison light documentation describes one centroid-anchored green PointLight, 8 rays, base radius 22, subtle pulse and 150 ms expiry.
+- Cold's exact lighting behavior remains an open source-inspection item.
+
+### Next audit order
+
+1. Inspect exact current `WeaponFXLightingProfile` source: RayHandler collection traversal, coordinate space, attenuation and self-light exclusion.
+2. Inspect `WeaponFXDynamicLight`: owner-specific tick/reset/unlink paths.
+3. Inspect Fire and Spirit environment-light implementations and identify which candidate versions are actually present.
+4. Inspect Shock and Poison adapters only to define optional inputs; do not change accepted behavior yet.
+5. Inspect Cold renderer path for direct or indirect light contribution.
+6. Only then define a shared immutable light-response contract and per-effect adapter interface. No code change is authorized by this documentation-only audit.
