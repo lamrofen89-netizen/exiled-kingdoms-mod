@@ -7,6 +7,24 @@
 
 ## WeaponFX handoff update — 2026-12-15
 
+## Source-audit continuation — 2026-12-15
+
+The current source archive was re-opened and statically audited:
+- `EK ENB 3.0_src.zip`, SHA-256 `7d881c24e1fbf4e419fd6a80222ce68a429116d57fa2d5c411c64585f367ec3c`
+- 5,101 ZIP entries, 4,873 Smali files, CRC passed.
+- Static Smali inspection only; no assemble/build/install/runtime test.
+
+Read `docs/weaponfx/WEAPONFX_ADAPTIVE_LIGHTING_AND_FIRE_DIRECTION_2026-12-15.md` under “Static source audit checkpoint” before changing WeaponFX. Critical corrections:
+- Live path is `Character -> WeaponFXLayerProbe -> WeaponFXGenericLayerRenderer`.
+- Fire's live PointLight and Spirit's environment spill call `WeaponFXLightingProfile.worldLightScale()`.
+- `WeaponFXSpiritLightRuntime.updateFromMask()` has no caller; its lights are not active in this source. Spirit's active environment light comes from `WeaponFXSpiritRuntime.draw()`; six particle spark lights and three burst-light slots are separate.
+- RayHandler local sampler returns the maximum per-array brightness score, despite its “nearest” comment, and only excludes lights within 0.2 units of the weapon centroid. Offset Spirit sparks can therefore contaminate the next adaptive sample; this is a static risk requiring confirmation, not a proven runtime defect.
+- RayHandler reset is called before the known disposal path; all registered WeaponFX light runtimes are reset before the handler reference is cleared.
+- Do not reconnect legacy green `ProceduralFireRuntime`; do not delete any apparently unused class until indirect use and rollback safety are checked.
+
+Next: inspect RayHandler light-array semantics and coordinate units, trace spark/burst light expiry and location transitions, then finish the live Fire call-chain audit. No code patch yet.
+
+
 Read this section before continuing WeaponFX. The current owner-confirmed effect status and architectural direction are recorded in [WeaponFX Adaptive Lighting & Fire Direction](weaponfx/WEAPONFX_ADAPTIVE_LIGHTING_AND_FIRE_DIRECTION_2026-12-15.md).
 
 ### Owner-confirmed effect status
