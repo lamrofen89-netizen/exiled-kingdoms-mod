@@ -2735,3 +2735,24 @@ Full filenames and SHA-256 values are recorded in [the EWW semantic sidecar audi
 - No Smali assembly, Apktool build, APK installation or device test was performed. Await user-side build and visual acceptance.
 - Important source boundary: this patch is incremental on the user-supplied v0.5.7 register-fix class. A full current decoded Smali archive was not supplied in this step; verify compatibility before merging with any other/newer Spirit implementation branch.
 - Detailed record: [Spirit Environment Light Balance v0.5.8](weaponfx/WEAPONFX_SPIRIT_ENVIRONMENT_LIGHT_BALANCE_V0_5_8_2026-12-15.md).
+
+
+---
+
+## WeaponFX Spirit v0.5.10 — Spark Polish (2026-12-15)
+
+- User requested to freeze geometry until additional tests on weapons with other elemental effects. The historical mace handle/head placement issue remains open; do not alter WFXM, MaskTransform, FrameMapper, centroids, environment-light geometry or family profiles in this patch.
+- Reviewed GitHub records:
+  - `WEAPONFX_FIRE_V3_LOCAL_SURFACE_SCALE_2026-12-09.md`: Crushing Ember (item 585, family mace) had an oversized Fire surface glow because full weapon-frame dimensions were used instead of the localized WFXM point-cloud extent. This was a renderer scale issue, not missing WFXM points.
+  - `WEAPONFX_FRAMEMAPPER_ATLAS_COORDINATES_2026-12-09.md`: a possible normalized-UV vs integer-region-coordinate frame-address mismatch was identified, but not proven as the sole cause. Keep it separate pending broad device tests.
+  - `WEAPONFX_SPIRIT_LIGHT_FIELD_ARCHITECTURE_AUDIT_2026-12-11.md`: WFXM point arrays are opaque pixels, not contour-ordered polylines; never connect adjacent row-major points.
+- Exact baseline supplied in this dialogue: `EK ENB 3.0_src.zip`, SHA-256 `dffba838d561e435fbb401ff74b7aad51b4ad2987d136d90481a8a7d9b08605c`, 5,100 entries.
+- v0.5.10 patch: `WeaponFX_Spirit_v0.5.10_Spark_Polish.zip`, SHA-256 `742b7cf8c231ddca2da97c60cc182d3dd57ea36297e1a46d1e510d7e71798869`.
+- Patch files only: `WeaponFXSpiritSparkLightRuntime.smali`, new `WeaponFXSpiritSurfaceSparkRuntime.smali`, and `WeaponFXSpiritRuntime.smali`.
+- Six spark PointLights: rays 6→8; RGB (1.00, 0.68, 0.24)→(1.00, 0.74, 0.18); alpha 0.28→0.32. Six slots, positions, lifetime/expiry and ownership remain.
+- New helper draws eight small animated ivory-gold glints sampled from existing transformed opaque WFXM points. It advances the sample window across the point array, draws pixels only, creates no PointLights, and never joins points into a line. It is called inside SpiritRuntime's existing Batch color save/restore try block; reset is forwarded from SpiritRuntime.reset().
+- The supplied SparkLightRuntime had six missing `.end method` terminators for update0..update5; v0.5.10 closes each before the matching expireN method.
+- EnvironmentLight, DynamicLight, MaskTransform, FrameMapper, GenericLayerRenderer, all WFXM/EWW assets, detached particle pool, Fire, Cold, Poison and Shock are untouched.
+- Static Python checks PASS: changed/new method delimiters, local labels/branch targets, compact invoke register bounds, helper has no explicit local v16+, helper Batch.draw signature matches existing Spirit pixel draw, no PointLight/RayHandler calls in helper, ZIP CRC PASS.
+- Not performed: Smali assembly, Apktool/DEX/APK build, install or device test. Await Apktool M 2.4.0-261209 and device validation.
+- Detailed record: [WeaponFX Spirit v0.5.10 Spark Polish](weaponfx/WEAPONFX_SPIRIT_SPARK_POLISH_V0_5_10_2026-12-15.md).
