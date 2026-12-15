@@ -2770,3 +2770,21 @@ Full filenames and SHA-256 values are recorded in [the EWW semantic sidecar audi
 - Not performed: Apktool M Smaling, DEX/APK build, install or device runtime test.
 - Status: **experimental candidate, not release accepted**. User-side build and comparison required. Rollback: restore only `WeaponFXFireParticlePoolRuntime.smali`.
 - Detailed report: [WeaponFX Fire v3.6 Controlled Flame trial](weaponfx/WEAPONFX_FIRE_V3_6_CONTROLLED_FLAME_TRIAL_2026-12-15.md).
+
+
+---
+
+## WeaponFX Fire — Layer-Isolation Diagnostics (2026-12-15)
+
+- Latest exact Smali baseline supplied by user: `EK ENB 3.0_src.zip`, SHA-256 `7d881c24e1fbf4e419fd6a80222ce68a429116d57fa2d5c411c64585f367ec3c`, 5,101 ZIP entries.
+- Companion assets baseline: `assets.zip`, SHA-256 `1d398cddcadac9d139d2032107dee002b0c52eb5083d888d31b720b505aff5aa`, 123 entries.
+- Uploaded Smali already includes Fire v3.6 pool changes and v3.7 light containment: every-second-render-pass detached spawn gate, 16 WFXM surface samples, base PointLight radius 48, breathing amplitude 1.5, alpha 0.16, and `WeaponFXLightingProfile.worldLightScale()`.
+- Important finding: particle births are still gated by renderer-pass count, not elapsed time. This makes emission rate FPS-dependent; do not silently treat this as fixed by the elapsed-time particle update.
+- Three mutually exclusive diagnostic patches were prepared:
+  - A Particles only: disables Fire PointLight and Surface Sheath, leaves detached particles.
+  - B Surface only: disables PointLight and detached particles, leaves WFXM Surface Sheath.
+  - C PointLight only: disables ParticlePool dispatcher, leaves Fire PointLight.
+- Patch SHA-256: A `67706488008d4c7e50985cc21626b5536dd80cf8178649e3441f367eee9247c4`; B `d790320ba0bdc37728277a78ef598831f1adcb6b4d5c7ddedc0244d1f6feb142`; C `55c10568e310aa99d0eefc428d8e458b18f686ce09dcee2aba6ab998f064027b`.
+- Python static validation PASS for all three: method balance, local labels, branch targets, compact invoke bounds, ZIP CRC. No Apktool/Smali assembly or APK/device test performed.
+- Tests must be run one at a time with a game restart and exact baseline restoration between variants. Do not change WFXM, MaskTransform, FrameMapper, local surface geometry, Spirit, Cold, Shock or Poison during this cycle.
+- Detailed report: [Fire Layer-Isolation Diagnostics](weaponfx/WEAPONFX_FIRE_LAYER_ISOLATION_DIAGNOSTICS_2026-12-15.md).
