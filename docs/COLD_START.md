@@ -2756,3 +2756,17 @@ Full filenames and SHA-256 values are recorded in [the EWW semantic sidecar audi
 - Static Python checks PASS: changed/new method delimiters, local labels/branch targets, compact invoke register bounds, helper has no explicit local v16+, helper Batch.draw signature matches existing Spirit pixel draw, no PointLight/RayHandler calls in helper, ZIP CRC PASS.
 - Not performed: Smali assembly, Apktool/DEX/APK build, install or device test. Await Apktool M 2.4.0-261209 and device validation.
 - Detailed record: [WeaponFX Spirit v0.5.10 Spark Polish](weaponfx/WEAPONFX_SPIRIT_SPARK_POLISH_V0_5_10_2026-12-15.md).
+
+
+## WeaponFX Fire v3.6 — Controlled Flame trial (2026-12-15)
+
+- Exact source: user-supplied `EK ENB 3.0_src.zip`, SHA-256 `dffba838d561e435fbb401ff74b7aad51b4ad2987d136d90481a8a7d9b08605c` (5,100 entries).
+- Candidate patch: `WeaponFX_Fire_v3.6_Controlled_Flame_Trial.zip`, SHA-256 `be4a50c4debfc5f9ea7712041ad2b1fab7d68d7e52c7af39e093be2677715574`.
+- One Smali file only: `WeaponFXFireParticlePoolRuntime.smali`.
+- Trial changes: detached particle emission every second renderer pass (surface still draws every pass); surface glow samples 24→16; sample indices distributed over the complete WFXM point array with `i * pointCount / sampleCount`.
+- Preserved: 72-slot pool, particle kinds/colors/lifetimes/velocities, existing local WFXM surface-dimension clamp, FireLightRuntime and lifecycle, WFXM/MaskTransform/FrameMapper, Spirit/Cold/Shock/Poison/Decay.
+- GitHub historical Fire v3 local surface scale note reviewed; current supplied source already contains its localized extent helper. No mask regeneration or geometry edits.
+- Python static validation PASS: method boundaries, unique labels, resolved branches, compact invoke bounds, explicit register window checks, ZIP CRC. Exactly two methods changed within the one Smali class.
+- Not performed: Apktool M Smaling, DEX/APK build, install or device runtime test.
+- Status: **experimental candidate, not release accepted**. User-side build and comparison required. Rollback: restore only `WeaponFXFireParticlePoolRuntime.smali`.
+- Detailed report: [WeaponFX Fire v3.6 Controlled Flame trial](weaponfx/WEAPONFX_FIRE_V3_6_CONTROLLED_FLAME_TRIAL_2026-12-15.md).
