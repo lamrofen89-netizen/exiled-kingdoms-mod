@@ -137,3 +137,58 @@ This permits optional environment adaptation for Poison, Shock and potentially C
 4. Inspect Shock and Poison adapters only to define optional inputs; do not change accepted behavior yet.
 5. Inspect Cold renderer path for direct or indirect light contribution.
 6. Only then define a shared immutable light-response contract and per-effect adapter interface. No code change is authorized by this documentation-only audit.
+
+
+## Static source audit checkpoint — 2026-12-15
+
+### Exact source inspected
+- Archive: `EK ENB 3.0_src.zip`
+- SHA-256: `7d881c24e1fbf4e419fd6a80222ce68a429116d57fa2d5c411c64585f367ec3c`
+- ZIP entries: 5,101; Smali files: 4,873; ZIP CRC: passed.
+- This is a static Smali inspection only. No assembly, APK build, install or runtime test was performed.
+
+### Verified live rendering route
+`Character.smali` calls `WeaponFXLayerProbe.inspect()` from two weapon-render loop sites. The probe resolves the player's mainhand sprite, sets the elemental profile flags, and calls `WeaponFXGenericLayerRenderer.draw()`. This is the live generic rendering route found in the inspected source.
+
+No direct call to `WeaponFXLayerRenderer.draw()` exists in the archive. It appears to be a legacy renderer rather than the current entry point; do not delete it yet because `WeaponFXDynamicLight` still calls its `elapsedSeconds()` method.
+
+### Actual adaptive-lighting call sites
+- Fire: `WeaponFXGenericLayerRenderer` calls `WeaponFXFireLightRuntime.updateFromMask()`. That runtime calls `WeaponFXLightingProfile.worldLightScale(x,y)` and scales both PointLight radius and alpha.
+- Spirit environment spill: `WeaponFXSpiritRuntime.draw()` calls `WeaponFXSpiritEnvironmentLightRuntime.updateFromMask()`. Its radius is derived from max(abs(drawWidth), abs(drawHeight)), clamped to 64..104 world units by the current v0.5.9 implementation; it then applies `worldLightScale(x,y)` to radius and alpha.
+- Spirit burst lights: `WeaponFXSpiritSacredBurstLightRuntime` also calls `worldLightScale()`.
+- Spirit spark lights: `WeaponFXSpiritSparkLightRuntime` uses its own six pooled lights; no `worldLightScale()` call was found in that runtime.
+- Poison, Shock Micro-Arc and Cold dynamic lights do not call `WeaponFXLightingProfile` in this source. Preserve their accepted behavior; any later integration must be a separate, tested change.
+
+### Spirit chain correction
+`WeaponFXSpiritLightRuntime.updateFromMask()` has no caller anywhere in the inspected archive. Its only external references are lifecycle reset/clear calls. The generic renderer's Spirit light branch calls `WeaponFXSpiritLightRuntime.clear()` in both the `spiritRequested` and non-Spirit branches. Therefore its core and wide PointLights are not part of the active Spirit render chain in this source.
+
+The active Spirit environment light is `WeaponFXSpiritEnvironmentLightRuntime`, invoked directly from `WeaponFXSpiritRuntime.draw()`. Six spark lights are dispatched from active Spirit particles of kind 3. Three additional burst-light slots are dispatched by `WeaponFXSpiritSacredBurstRuntime`. Do not describe the unused `WeaponFXSpiritLightRuntime` core/wide lights as currently active.
+
+`WeaponFXSpiritGlow` contains adaptive-light calls but no caller was found in the inspected archive. Treat it as unconfirmed/possibly legacy until the call graph proves otherwise.
+
+### RayHandler sampler findings
+The RayHandler bridge is implemented directly in `c/f.smali`:
+- `getWeaponFXAmbientColor()` returns the handler ambient Color.
+- `getWeaponFXLocalLightBrightness(x,y)` samples both internal light arrays (`f` and `g`) and returns the greater of the two array scores.
+- Each array sampler computes luminance × alpha × linear radial falloff using the light origin, radius and Color.
+- It skips a light only when squared distance from the query point is <= 0.04 (a 0.2-unit radius), intended to suppress the light at the exact weapon origin.
+
+Two architectural cautions follow from the implementation:
+1. The method comment says “nearest local light”, but the code returns the maximum brightness score, not the nearest light.
+2. The self-light exclusion only catches lights very close to the exact weapon centroid. Spirit spark lights are positioned at particle coordinates, so offset sparks from the same weapon can still enter the sample. This creates a plausible self-feedback path for the next frame's adaptive Spirit environment light. It is a static code-level risk, not yet a runtime-proven visual defect.
+
+Do not rewrite the sampler until its coordinate units, light-array semantics, and same-weapon ownership can be verified. A safer future design is to exclude WeaponFX-owned light instances by identity/owner metadata rather than by a small distance threshold.
+
+### RayHandler lifecycle verified
+- The game creates a new `Lc/f;` RayHandler and immediately passes it to `WeaponFXDynamicLight.setRayHandler()`.
+- Before the game disposes the RayHandler, its teardown path calls `WeaponFXDynamicLight.reset()`.
+- `WeaponFXDynamicLight.reset()` resets the Fire, Poison, Spirit environment, Spirit spark/burst and Shock Arc light runtimes, clears the legacy Fire/Cold/Shock-bow lights, and only then nulls its handler reference.
+- `WeaponFXDynamicLight.tick()` is called from the game render loop and ticks the pooled/timeout light runtimes.
+
+This supports the intended reset-before-dispose ordering in the inspected code. It does not by itself prove every location-transition path uses this teardown method.
+
+### Immediate next audit tasks
+1. Inspect both RayHandler light arrays' add/remove/disabled semantics and confirm coordinate units against the weapon mask transform.
+2. Trace the six Spirit spark light slots and three burst slots through expiry, renderer reset, and location transitions; determine whether their offset lights contaminate the adaptive sample.
+3. Audit whether `WeaponFXSpiritLightRuntime`, `WeaponFXSpiritGlow`, `WeaponFXLayerRenderer` and `ProceduralFireRuntime` are dead, legacy, or still indirectly used before proposing cleanup.
+4. Continue Fire analysis from the live `WeaponFXGenericLayerRenderer` route; do not reconnect the rejected legacy green `ProceduralFireRuntime`.
