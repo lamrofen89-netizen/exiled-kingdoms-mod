@@ -5,6 +5,42 @@
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
 
+## WeaponFX handoff update — 2026-12-15
+
+Read this section before continuing WeaponFX. The current owner-confirmed effect status and architectural direction are recorded in [WeaponFX Adaptive Lighting & Fire Direction](weaponfx/WEAPONFX_ADAPTIVE_LIGHTING_AND_FIRE_DIRECTION_2026-12-15.md).
+
+### Owner-confirmed effect status
+- **Shock: closed/accepted.**
+- **Cold: closed/accepted.**
+- **Poison: closed/accepted.** These three effects predate the adaptive-lighting system; do not claim they already use `WeaponFXLightingProfile`.
+- **Spirit: existing effect accepted as a strong base; adaptive/environment-light behavior remains under refinement.** Preserve golden weapon light and six golden spark lights unless a specific regression requires change.
+- **Fire: open for lighting/depth and visual refinement.** Keep ParticlePool, WFXM Surface Sheath and Fire PointLight as distinct layers.
+- **Decay: pending.**
+
+### Adaptive Lighting & Depth — next major task
+The user clarified that the next priority is the shared layer that connects weapon effects to world lighting and adds depth. Do not start by rewriting effect visuals.
+
+Audit first: `WeaponFXLightingProfile`, `WeaponFXDynamicLight`, Fire/Spirit environment-light runtimes, RayHandler hooks/lifecycle, and the current light routes of Poison/Shock/Cold. Build a call graph and responsibility matrix before changing code.
+
+Target architecture:
+1. Preserve each effect's self-rendering and palette.
+2. Keep weapon/environment PointLight separate from decorative glow/cloud.
+3. Use ambient and nearby RayHandler sources for adaptive environment response, avoiding self-light feedback.
+4. Add a distinct soft depth/diffusion layer with spatial falloff.
+5. Use one shared adaptive-light core with per-effect profiles/adapters. Do not retrofit or rewrite Poison/Shock/Cold visuals without a concrete reason.
+6. Verify equip/unequip, weapon changes, location transitions and renderer reset lifecycle.
+
+### Fire diagnostic and rejected candidate
+The user installed diagnostic A (ParticlePool only), B (Surface Sheath only), and C (PointLight only). None of the isolated layers reproduced the previously observed large orange cloud. The native orange sprite coloration of the test sword is not evidence of generated Fire light. Do not infer a single root cause from these isolated tests.
+
+A later combined candidate incorrectly reused the legacy `ProceduralFireRuntime`, producing an obsolete hard-edged green first-alpha visual. The user rejected it. **Do not use or reconnect that legacy implementation.** New Fire cloud work must be based on current accepted techniques from Poison, Shock, Spirit and Fire's own warm palette, with the decorative cloud kept separate from PointLight.
+
+### Cleanup milestone
+After Fire and Decay are complete and all effect profiles pass regression tests, perform a dedicated WeaponFX cleanup audit: dead classes/dispatch branches, duplicate render/light systems, unused assets, RayHandler lifecycle, diagnostic hooks, draw calls and allocations. Prove non-use before deleting anything and preserve rollback checkpoints.
+
+### Source and patch discipline
+Use the exact newest user-supplied Smali archive and record SHA-256 before every patch. Use Python for Smali extraction/editing/validation. Check v0-v15, invoke operands/range windows, signatures, method boundaries, duplicate/unresolved labels, branch targets and ZIP CRC. Patch ZIPs contain only changed/new files plus README. Static validation, assembly, APK build/install and user runtime confirmation are separate statuses.
+
 This is the first document to read when resuming work. It describes the current accepted state, not a chronological dump of every intermediate patch. Historical findings and patch details remain in their dated audit documents and ledgers.
 
 
