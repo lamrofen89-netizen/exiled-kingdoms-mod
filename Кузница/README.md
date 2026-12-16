@@ -154,3 +154,7 @@
 
 - [README_FORGE_COLD_START_2026-11-24.md](README_FORGE_COLD_START_2026-11-24.md) — подробный старт нового диалога: контрольная сумма backup, удалённые экспериментальные компоненты, причина отката, сохранённые Forge paths, задачи по логированию и потере Forge Level, план и матрица тестов.
 - [FORGE_BADGE_UI_STATUS_2026-11-24.md](FORGE_BADGE_UI_STATUS_2026-11-24.md) дополнен фактом отката. Новый backup SHA-256: 1195a4018312efb90a7ffc88fff019944768f33914fba2dda7f57fc91eb81758.
+
+## Консолидированные решения — 2026-12-16
+
+- [README_DECISIONS_2026-12-16.md](README_DECISIONS_2026-12-16.md) — единая запись принятых решений Forge Core, ForgeUpgradeData, InstanceId/ItemManager, UI, Badge System, границ характеристик, дорожной карты и аудита TreluzUpgrade. Для восстановления работы начинай с этого файла.
