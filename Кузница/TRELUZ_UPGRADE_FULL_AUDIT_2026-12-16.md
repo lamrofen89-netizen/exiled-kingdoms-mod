@@ -762,3 +762,49 @@ Regex pattern: (slot_[a-z0-9]+)("?:)(10\\d{8})\\b. Само совпадение
 5. Серверная часть кооператива и `ekup` исключены из дальнейшего аудита по решению пользователя. Не включать их в оставшийся план.
 
 **Решение для Forge не меняется:** не использовать encoded item IDs. Сохранять `FORGE_UPGRADE_LEVEL` в ItemManager record и переносить InstanceId через owner/slot transfer pipeline. Патч не создавался; Forge core не менялся; APK build/runtime test не выполнялись.
+
+
+## Дополнительный проход 2026-12-16 — торговля, выброс и перемещение между слотами
+
+### 11.1. Выброс из рюкзака
+
+В `a1/f.L()V` при выбросе:
+1. `R()I` получает фактический item ID выбранного слота рюкзака.
+2. Создаётся `Loot(x,y,itemId)`.
+3. Loot добавляется в `GameLevelData`.
+4. Исходный физический слот удаляется через `Items.s(slot)`.
+
+Конструктор Loot сохраняет переданный ID через `Items.a(itemId, 1)`. Для Treluz encoded ID `Rules.n()` возвращает FALSE, поэтому удаление/добавление трактует его как отдельный non-stackable предмет. Base ID не подставляется.
+
+### 11.2. Перемещение между рюкзаком и Lootable
+
+В UI `a1/f`:
+- `R()I` выбирает ID в зависимости от активной области: backpack, equipment или Lootable;
+- передача в контейнер вызывает `Lootable.i(itemId)`;
+- при успешном добавлении исходный item ID удаляется из рюкзака через `Items.q(itemId)`;
+- drop path создаёт Loot по исходному ID и удаляет физический слот.
+
+`Loot`, `MapContainer` и `WorldContainer` реализуют добавление через общий `Items.a(itemId, 1)`. Операции используют исходный ID, а не `TreluzUpgrade.base()`.
+
+### 11.3. Перестановка физических слотов
+
+`Items.r(sourceSlot, destinationSlot)` переносит оба значения:
+- `itemList[sourceSlot]` → `itemList[destinationSlot]`;
+- `stackUnits[sourceSlot]` → `stackUnits[destinationSlot]`;
+- исходный слот очищается.
+
+Это прямое перемещение пары ID/quantity. Уровень Treluz в encoded ID не пересчитывается и не теряется при обычном swap.
+
+### 11.4. Торговая оценка
+
+`a1/f.P(itemId)` получает `Rules.f(itemId)`, читает `Rules.Item.value`, умножает на текущий торговый коэффициент и преобразует в int. Поскольку `Rules.f()` вызывает `TreluzUpgrade.lookup()` для encoded ID, торговая оценка использует виртуальную повышенную стоимость предмета.
+
+`Shop.i(itemId)` добавляет ID в stock через `Items.a()`, а затем определяет категории ассортимента через `Rules.f(itemId).type`. `Shop.m(itemId)` также проверяет категорию через виртуальный Rules.Item. То есть stock/category logic распознаёт тип улучшенного предмета, а не только базовый ID.
+
+Это подтверждает, что Treluz virtual resolver встроен не только в расчёт экипировки и карточку предмета, но и в клиентскую торговую оценку/классификацию.
+
+### 11.5. Вывод
+
+Обычные клиентские drop, Lootable transfer, slot swap и торговая оценка сохраняют/читают encoded ID без явного перехода к base ID. Отдельного Treluz transfer adapter для этих операций не найдено: система опирается на общие методы Items и центральный `Rules.f()`.
+
+Это ещё один аргумент в пользу виртуального read-only resolver как архитектурного приёма, но не в пользу хранения Forge level в itemId. В Forge идентичность экземпляра по-прежнему должна передаваться через ItemManager/InstanceId.
