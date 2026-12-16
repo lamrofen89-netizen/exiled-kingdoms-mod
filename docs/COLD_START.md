@@ -2895,3 +2895,16 @@ No code patch was made. Do not alter RayHandler or remove the `g` scan until ext
 7. Perform cleanup/performance audit after effect completion.
 
 Before any code patch, obtain/verify the newest user-supplied Smali archive SHA-256. Static risks are not runtime-proven defects. Never claim assembly/build/install/runtime tests unless performed. See [the detailed Adaptive Lighting & Fire direction](weaponfx/WEAPONFX_ADAPTIVE_LIGHTING_AND_FIRE_DIRECTION_2026-12-15.md).
+
+
+## WeaponFX patch candidate — scene-light ownership v0.1 (2026-12-16)
+
+Patch archive: WeaponFX_Scene_Light_Ownership_v0.1.zip (11 Smali files + README).
+
+Baseline source SHA-256: 7d881c24e1fbf4e419fd6a80222ce68a429116d57fa2d5c411c64585f367ec3c.
+
+Purpose: replace positional-only self-light rejection in the shared RayHandler sampler with explicit ownership marking. A new WeaponFXLightOwnership.mark(Lc/b;) marks all 20 WeaponFX PointLight constructor sites; Lc/f;->sampleWeaponFXLightArray ignores marked lights while retaining normal world-light sampling and attenuation.
+
+Python static validation passed (ZIP CRC, changed-file method/label checks, .locals structure and marker register operands). No Smali assembler/Apktool was available; this is NOT assembled, APK-built, installed or runtime-accepted. Apply only to the exact baseline SHA above, then build and test before treating it as stable.
+
+Detailed implementation notes: weaponfx/WEAPONFX_ADAPTIVE_LIGHTING_AND_FIRE_DIRECTION_2026-12-15.md.
