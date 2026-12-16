@@ -619,3 +619,146 @@ Items.smali обращается к Rules.f() в проверках stackable/va
 Regex pattern: (slot_[a-z0-9]+)("?:)(10\\d{8})\\b. Само совпадение ещё не считается валидным upgraded ID: после parseInt метод дополнительно вызывает TreluzUpgrade.upgraded().
 
 **Вывод для Forge:** если когда-либо потребуется переносить индивидуальные Forge состояния через multiplayer, правильная идея здесь — разделять стандартное поле базового item ID и отдельный metadata payload. Но наш payload должен содержать устойчивую идентичность/состояние экземпляра и быть согласован с сервером; нельзя использовать Treluz ekup форматом или encoded ID без отдельного протокольного дизайна.
+
+
+## Дополнительный проход 2026-12-16 — клиентское сохранение и перемещение предметов
+
+**Граница этого прохода:** только одиночная/клиентская логика игры. Серверный код кооператива, обработка multiplayer metadata `ekup`, сетевые snapshots и восстановление предметов на сервере исключены по решению пользователя. Никаких выводов о серверном контракте здесь не делается.
+
+### 10.1. Как ID хранится в инвентарях
+
+Проверены:
+- `smali/net/fdgames/GameEntities/Helpers/Items.smali`
+- `smali/net/fdgames/Rules/Rules.smali`
+- `smali/treluz/mod/TreluzUpgrade.smali`
+
+`Items` хранит два массива длиной 20:
+- `itemList:[I` — item ID каждого физического слота;
+- `stackUnits:[I` — количество.
+
+Оба поля private, но не static и не transient. В используемом GDX `Json.getFields()` поля классов собираются по иерархии, отбрасываются static/transient/synthetic, а недоступные поля открываются через reflection. Следовательно, private-массивы `Items` участвуют в JSON-сериализации.
+
+Для Treluz ID важна следующая разница:
+- `Rules.n(I)` ищет ID только в штатном `Rules.a[]` и возвращает FALSE, если ID не найден;
+- `Items.a(II)` использует `Rules.n(I)` для определения stackability;
+- поэтому закодированный Treluz ID обрабатывается как non-stackable и сохраняется отдельным физическим слотом;
+- при этом `Items.n(I)` для проверки возможности добавления использует `Rules.f(I)`, то есть виртуальный resolver Treluz, и может подтвердить существование такого предмета.
+
+Это не случайное совпадение: два разных Rules API используются для двух разных задач. Для Forge переносить эту неявную зависимость нельзя.
+
+### 10.2. Потеря инвентаря и восстановление
+
+Проверены методы:
+- `Player.N1()V` — перенос инвентаря в lost containers;
+- `Player.Q1()V` — восстановление;
+- `Items.a(II)Z` — добавление записи;
+- `Loot.<init>(III)V` — создание наземного предмета.
+
+Фактическая последовательность `Player.N1()`:
+1. Создаёт новый `GameData.lostBackpack`.
+2. Перебирает 20 слотов обычного рюкзака.
+3. Копирует исходные `itemID` и `units` через `Items.a(II)`.
+4. Создаёт новый пустой обычный backpack.
+5. Создаёт новый `lostEquipment`.
+6. Копирует в него 12 equipment slot IDs из `CharacterInventory`, по одной единице на слот.
+7. Создаёт новый пустой `CharacterInventory` и обнуляет золото игрока, перенося его в `lostGold`.
+
+На этом пути нет вызова `TreluzUpgrade.base()`, `encode()` или замены ID на базовый. Значит, при успешном добавлении в lost containers encoded ID сохраняется как есть.
+
+`Player.Q1()`:
+- сначала пытается вернуть каждый item ID из `lostBackpack` в обычный backpack;
+- затем аналогично обрабатывает `lostEquipment`;
+- если добавление не удалось из-за отсутствия свободного слота, создаёт наземный `Loot(x,y,itemId)` по одной единице;
+- после обработки заменяет оба lost containers новыми пустыми `Items`.
+
+Здесь также не обнаружено нормализации upgraded ID. Конструктор `Loot(III)` вызывает `Items.a(itemId, 1)`, поэтому наземный предмет получает исходный encoded ID.
+
+**Подтверждённый риск базовой игры:** `Player.N1()` безусловно заменяет прежние `lostBackpack` и `lostEquipment` новыми объектами. Повторный запуск потери инвентаря до восстановления предыдущего набора перезапишет прежние контейнеры. Это не дефект TreluzUpgrade, но это реальный риск сохранности любых предметов, включая улучшенные.
+
+### 10.3. Наземный лут и контейнеры
+
+Проверены:
+- `Loot.items` и `Loot` constructors/getItem/removeItem;
+- `MapContainer.items`;
+- `WorldContainer.items`;
+- `GameLevelData.loots` и `GameLevelData.containers`;
+- `GameData.worldContainers`.
+
+Все три типа хранилищ используют один и тот же `Items`:
+- наземный `Loot` хранит `items` в private поле;
+- `MapContainer` хранит `items` в public поле;
+- `WorldContainer` хранит `items` в public поле.
+
+Добавление предмета через методы Lootable в итоге вызывает `Items.a(itemId, 1)`. Чтение через `getItem(slot)` возвращает значение из `Items.itemList[slot]` без декодирования. Удаление работает по физическому индексу и вызывает `Items.s(slot)`; для ID, которые `Rules.n()` не считает stackable, удаляется весь слот, не меняя ID других слотов.
+
+Таким образом, на обычном клиентском пути контейнеры не требуют специального Treluz-кода для хранения encoded ID. Они держат целое число и передают его дальше.
+
+### 10.4. Save/load: теперь подтверждена полная структура объектов
+
+Проверены:
+- `SaveGameData.gamedata`;
+- `SaveGameData.leveldata`;
+- `Serializer.z(II)V`;
+- `Serializer.G()V`;
+- `GameData`;
+- `GameLevelData`;
+- GDX `Json.getFields()`.
+
+Сохранение `Serializer.z()` создаёт `SaveGameData` и присваивает:
+- текущий `GameData` в `SaveGameData.gamedata`;
+- текущий `GameLevelData` в `SaveGameData.leveldata`;
+- очередь сообщений в `queue`.
+
+Затем сериализует весь объект вызовом `Json.prettyPrint()`. Используемый GDX Json собирает не-static/non-transient поля, включая private поля, и делает их доступными для reflection. Это важно: private `Items.itemList`, `Items.stackUnits`, `Loot.items` и private `GameData.worldContainers` не исключены только из-за модификатора доступа.
+
+Загрузка `Serializer.G()`:
+1. читает JSON и вызывает `Json.fromJson(SaveGameData.class, ...)`;
+2. устанавливает загруженный `GameData` через `GameData.K()`;
+3. получает `SaveGameData.leveldata`;
+4. проверяет его через `GameLevelData.D()`, при пустых данных повторяет чтение резервных save-файлов;
+5. передаёт загруженный уровень в `GameLevelData.E(leveldata)`.
+
+В `GameLevelData` списки `loots` и `containers` являются instance fields. Следовательно, они входят в сохраняемый объект leveldata. `GameData.worldContainers` входит в объект gamedata.
+
+**Статический вывод:** обычный encoded item ID Treluz должен проходить через JSON как целочисленное значение без преобразования. В просмотренной цепочке save/load нет нормализации его к base ID.
+
+**Граница проверки:** реальный round-trip на APK не запускался. Статический путь подтверждает структуру и отсутствие явного ID rewrite, но не заменяет тест на устройстве с сохранением/загрузкой предмета каждого типа.
+
+### 10.5. Важное различие: обычное перемещение и потеря InstanceId
+
+Для Treluz ID является идентификатором варианта предмета, поэтому копирование integer ID сохраняет уровень. Но система не различает два одинаковых экземпляра одного base ID и уровня.
+
+Для Forge это принципиально другой контракт:
+- itemId остаётся базовым ID;
+- уровень хранится в ItemRecord.statuses как `FORGE_UPGRADE_LEVEL`;
+- идентичность экземпляра сохраняется через `InstanceId`;
+- при перемещении между backpack/equipment/ground/container переносится запись ItemManager, а не только пара itemId/quantity.
+
+Именно поэтому Treluz может сохранять уровень при простом копировании ID, но его модель нельзя переносить в нашу Forge.
+
+### 10.6. Итог клиентского прохода
+
+| Сценарий | Что происходит с Treluz encoded ID | Статус |
+|---|---|---|
+| Backpack | Сохраняется в `Items.itemList` как отдельный слот | Подтверждено статически |
+| Equipment | Сохраняется в integer slot CharacterInventory | Подтверждено статически |
+| Lost backpack | Копируется через `Items.a()` без base conversion | Подтверждено статически |
+| Lost equipment | Копируется из equipment slots как encoded ID | Подтверждено статически |
+| Recover to backpack | Добавляется тем же encoded ID | Подтверждено статически |
+| Recover overflow to ground | `Loot(III)` получает тот же encoded ID | Подтверждено статически |
+| Ground Loot | Хранит ID в `Loot.items` | Подтверждено статически |
+| Map container | Хранит ID в `MapContainer.items` | Подтверждено статически |
+| World container | Хранит ID в `WorldContainer.items` | Подтверждено статически |
+| Save/load GameData | JSON включает item arrays и lost containers | Подтверждено по коду |
+| Save/load leveldata | JSON включает loots/containers, загрузка вызывает `GameLevelData.E()` | Подтверждено по коду |
+| Реальный APK round-trip | Не запускался | Не проверено |
+
+### 10.7. Обновлённые выводы и оставшиеся проверки
+
+1. Предыдущая формулировка о неподтверждённом сохранении backpack/containers уточнена: статическая цепочка сериализации и восстановления прослежена полностью.
+2. Не найдено клиентского пути, который при обычном переносе предмета из рюкзака, экипировки, lost containers, ground loot или контейнера автоматически заменяет Treluz encoded ID на base ID.
+3. Повторная потеря инвентаря может перезаписать прежние lost containers. Это отдельный дефект lifecycle игры.
+4. Остался только runtime round-trip для подтверждения фактического поведения APK и проверка необычных/внешних путей выдачи предметов. Это не блокирует архитектурный вывод о том, как Treluz хранит ID.
+5. Серверная часть кооператива и `ekup` исключены из дальнейшего аудита по решению пользователя. Не включать их в оставшийся план.
+
+**Решение для Forge не меняется:** не использовать encoded item IDs. Сохранять `FORGE_UPGRADE_LEVEL` в ItemManager record и переносить InstanceId через owner/slot transfer pipeline. Патч не создавался; Forge core не менялся; APK build/runtime test не выполнялись.
