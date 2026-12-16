@@ -2908,3 +2908,17 @@ Purpose: replace positional-only self-light rejection in the shared RayHandler s
 Python static validation passed (ZIP CRC, changed-file method/label checks, .locals structure and marker register operands). No Smali assembler/Apktool was available; this is NOT assembled, APK-built, installed or runtime-accepted. Apply only to the exact baseline SHA above, then build and test before treating it as stable.
 
 Detailed implementation notes: weaponfx/WEAPONFX_ADAPTIVE_LIGHTING_AND_FIRE_DIRECTION_2026-12-15.md.
+
+
+## WeaponFX Fire cloud render/lifecycle fix v1 (2026-12-16)
+
+Latest source inspected: `EK ENB 3.0_src.zip`, SHA-256 `ccd72aa8e3b0faaf9856eb0458a250253be444317d12301a4e846692725d07b8` (5102 entries, CRC passed).
+
+Patch: `WeaponFX_FireCloud_RenderLifecycle_Fix_v1.zip` (2 Smali files + README).
+- Fixed procedural cloud Batch tint setup: `v13` previously held the template String but was reused as float RGB. Cloud tint now uses neutral white RGB; adaptive `worldLightScale()` remains alpha input.
+- Added idempotent disposal of ProceduralFireRuntime Texture/Pixmap and connected it to FireParticlePoolRuntime.dispose().
+- Python static checks passed: .locals register bounds, compact invoke windows, literal ranges, branch labels, duplicate method signatures, ZIP CRC.
+- Not assembled with Smali/Apktool and not APK/device tested. This is a correctness/lifecycle candidate, not runtime-accepted.
+
+Do not change cloud geometry/intensity in the same test. First apply/build/test this fix. Then tune existing procedural cloud volume and glow separately. No legacy green fire renderer.
+Details: [Fire cloud render/lifecycle fix](weaponfx/WEAPONFX_FIRE_CLOUD_RENDER_LIFECYCLE_FIX_2026-12-16.md).
