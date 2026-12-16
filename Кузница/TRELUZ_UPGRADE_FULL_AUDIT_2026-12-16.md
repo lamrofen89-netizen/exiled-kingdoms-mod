@@ -808,3 +808,117 @@ Regex pattern: (slot_[a-z0-9]+)("?:)(10\\d{8})\\b. Само совпадение
 Обычные клиентские drop, Lootable transfer, slot swap и торговая оценка сохраняют/читают encoded ID без явного перехода к base ID. Отдельного Treluz transfer adapter для этих операций не найдено: система опирается на общие методы Items и центральный `Rules.f()`.
 
 Это ещё один аргумент в пользу виртуального read-only resolver как архитектурного приёма, но не в пользу хранения Forge level в itemId. В Forge идентичность экземпляра по-прежнему должна передаваться через ItemManager/InstanceId.
+
+
+## Дополнительный проход 2026-12-16 — NPC shops, quest rewards и scripted item paths
+
+**Источник и контроль:** тот же `Exiled-Kingdoms-Multiplayer-3.2_src.zip`, SHA-256 `77f6dea85ec13932837fa88578c36fd4c0b3beb1a4daf3eed0e8c0e2dea9564e`; ZIP CRC PASS. Проверялись Smali-реализации клиента. Файлы `data/rules/rewards/*` и фактические map data в архиве отсутствуют, поэтому конфигурационные ID предметов для конкретных квестов/магазинов подтвердить нельзя.
+
+### 12.1. NPC и торговые запасы
+
+У NPC нет отдельного универсального Item inventory API в просмотренном `NPC.smali`: его обращения к `Rules.f(I)` в найденных местах относятся к чтению sprite экипировки. Торговый запас реализован отдельным `Shop`, который привязывается к объекту карты/MonsterSpawn.
+
+Два пути создания Shop:
+- `MonsterSpawn.<init>` создаёт `Shop`, парсит список через `Shop.t(String)` и добавляет каждый ID через `Shop.i(I)`.
+- `x0/b.n()` при чтении map-object properties делает то же самое для shop property.
+
+`Shop.t()` разбирает comma-separated item IDs; элемент может иметь суффикс `#N` для вероятностного включения. `Shop.i(I)` добавляет ID в `Shop.items` через `Items.a(itemId, 1)`, затем проходит по stock и вызывает `Rules.f(itemId)`, чтобы определить категории магазина. `Shop.m(I)` также использует `Rules.f()` при проверке, подходит ли предмет категории продавца.
+
+**Treluz compatibility:** если shop data содержит валидный encoded ID, общий `Items` сохранит его как non-stackable slot, а `Rules.f()` разрешит виртуальный Item для категории/типа. Прямого преобразования к base ID в Shop не найдено. Но фактическое наличие encoded IDs в stock конкретных NPC не подтверждено: map data в архиве отсутствуют.
+
+**Условный capacity risk:** оба Shop construction paths игнорируют boolean, возвращаемый `Shop.i()`. Если список stock превысит 20 отдельных слотов, добавление сверх ёмкости будет отклонено без отдельного сообщения. Для обычных данных это не подтверждено и остаётся условным риском.
+
+### 12.2. Dynamic Quest reward table — подтверждённая потеря при полном рюкзаке
+
+Цепочка завершения:
+- `DynamicQuest.d()` вызывает `Rules.k(difficulty_level, rewardTable)`.
+- `Rules.k()` находит `RewardTable` по ID и вызывает `RewardTable.b(level)`.
+- `RewardTable.b()` для положительного `item_id` вызывает `GameData.backpack.Items.a(item_id, 1)`.
+- Возвращаемый boolean **не считывается**; `RewardTable.b()` не вызывает безопасный fallback `CharacterSheet.b(I)`.
+- Затем выполнение продолжается к обработке gold/XP и завершению DynamicQuest. Проверки успешного помещения item reward нет.
+
+`Items.a(II)` возвращает FALSE, если предмет нельзя объединить в существующий stack и все 20 слотов заняты. Для Treluz encoded ID `Rules.n()` возвращает FALSE, поэтому такой предмет всегда занимает отдельный слот. Следовательно, если рюкзак заполнен, item reward из DynamicQuest может быть потерян, при этом завершение квеста продолжается.
+
+Это **подтверждённый статический дефект reward delivery**, но частота его проявления в конкретных quest reward tables неизвестна: сами файлы `data/rules/rewards/*` в предоставленном ZIP отсутствуют.
+
+### 12.3. Dynamic Quest target item в MapContainer
+
+`QuestVariation.<init>` читает `item_id` из quest variation data. Для положительного ID вызывает `Rules.f()` и использует виртуальное имя предмета для `target` / `target_ES`.
+
+`MapContainer.F()`:
+1. Находит активный DynamicQuest и его QuestVariation.
+2. Берёт `QuestVariation.item_id`.
+3. Проверяет точное наличие ID в контейнере через `Items.d(itemId)`.
+4. Если ID отсутствует, вызывает `Items.a(itemId, 1)`.
+5. Возвращаемый boolean игнорируется.
+
+Это не выдача награды, а подготовка quest target item в контейнере. Если контейнер уже заполнен, вставка не удаётся и fallback отсутствует. Если в quest data задан валидный Treluz encoded ID, resolver позволяет отобразить его имя, а контейнер хранит исходный ID. Реальные quest data не приложены, поэтому наличие такого encoded target в контенте не утверждается.
+
+### 12.4. MapContainer loot-table seeding
+
+`MapContainer.G()` раскрывает `loot_table` через `FDUtils.d()`, делит список по запятым, получает item IDs из `Rules.e(tableId)` и добавляет каждый в `MapContainer.items` через `Items.a(itemId, 1)`. Возвращаемый boolean игнорируется.
+
+Первичное заполнение map container в `x0/b.n()` также парсит item IDs и вызывает `Items.a()` без проверки результата. При более чем 20 независимых/non-stackable entries часть содержимого не поместится. Для Treluz encoded IDs все такие entries считаются non-stackable. Конкретный overflow в штатных loot tables не подтверждён, поскольку map/rules data в архиве отсутствуют.
+
+### 12.5. Scripted item grants — более безопасный общий путь
+
+`CharacterSheet.b(I)` является безопасным helper выдачи одного предмета:
+- пытается добавить item в backpack через `Items.a()`;
+- если backpack заполнен, создаёт наземный `Loot(x,y,itemId)`;
+- пишет предупреждение о том, что предмет выброшен на землю;
+- возвращает boolean успешной выдачи/обработки.
+
+Этот helper вызывается из:
+- `ScriptedAction.a()` в нескольких ветках выдачи предметов;
+- `Patching.a(I)` для предмета с ID `0xa3d`;
+- `Player` и других character/player flows.
+
+`Player.A1(I)` сначала разрешает предмет через `Rules.f()`, затем вызывает `CharacterSheet.b(I)`, после чего обрабатывает OnTake conditions/actions и сопоставление DynamicQuest target ID. Это сохраняет совместимость с валидным Treluz encoded ID на уровне resolver и exact-ID quest matching.
+
+Сбор растения в `z0/z.E(I)` использует отдельный корректный шаблон: добавляет item в backpack, проверяет boolean и только при успехе обнуляет `PlantSpawn.item_ID` и помечает spawn уничтоженным. При полном рюкзаке ресурс остаётся на месте.
+
+### 12.6. Removal paths и exact-ID contract
+
+`Items.q(I)` удаляет первый слот с **точным** совпадением item ID. Для штатного stackable предмета уменьшается quantity, если stack больше единицы; для non-stackable предмета слот очищается целиком. Так как `Rules.n(encodedId)` возвращает FALSE, encoded Treluz item удаляется как отдельный слот.
+
+`CharacterSheet.b0(I)` сначала ищет точный ID в backpack и удаляет один экземпляр; если его там нет, сравнивает ID с equipment slots и очищает совпавший слот. ScriptedAction removal branches и некоторые item action paths используют этот helper. Loot/MapContainer/WorldContainer remove methods делегируют в `Items.q(I)`.
+
+**Следствие:** removal script, передающий base ID, не снимет Treluz item с encoded ID. Для удаления конкретного улучшенного варианта скрипту нужен тот же encoded ID. Автоматического fallback `base(encodedId)` в этих removal paths нет. Это ожидаемое следствие выбранной Treluz модели, но для контентных скриптов создаёт строгую зависимость от точного ID.
+
+### 12.7. Loot pile merge — подтверждённый риск потери предметов при overflow
+
+При взаимодействии с ground loot `z0/z.E(I)` получает список близлежащих Loot через `Ly0/b.h(playerX, playerY)`. Если список содержит больше одной pile, создаётся объединённый объект через `Loot.<init>(x, y, ArrayList<Loot>)`.
+
+В merge constructor:
+1. создаётся новый пустой `Items` с ёмкостью 20 слотов;
+2. перебираются до 20 слотов каждой исходной pile;
+3. каждый непустой item переносится через `Items.a(itemId, units)`;
+4. boolean результата не проверяется;
+5. после обхода pile исходный Loot безусловно получает `destroy = true`.
+
+Если суммарное количество независимых/non-stackable item slots в объединяемых piles превышает 20, `Items.a()` возвращает FALSE для лишних предметов, но исходные piles всё равно уничтожаются. Это создаёт прямой путь потери предметов на земле. Для Treluz риск выше, поскольку каждый encoded upgraded ID классифицируется как non-stackable и не объединяется со stack.
+
+Статически подтверждена опасная последовательность add-without-check → destroy-source. Фактическое достижение overflow и точные пространственные условия списка требуют runtime-проверки.
+
+### 12.8. Матрица результатов
+
+| Путь | Поведение с encoded ID | Полный контейнер / overflow |
+|---|---|---|
+| NPC/MonsterSpawn Shop stock | `Items.a` + `Rules.f` для category | Shop constructor игнорирует add result |
+| DynamicQuest reward | Прямой encoded ID в backpack | **Награда может быть потеряна; подтверждено статически** |
+| DynamicQuest target in MapContainer | Exact ID, имя через `Rules.f` | Вставка без fallback |
+| MapContainer loot table | Прямой ID из Rules loot table | Вставка без проверки результата |
+| ScriptedAction item grant | Через `CharacterSheet.b(I)` | Fallback на ground Loot |
+| Plant harvest | Прямой ID | Spawn не расходуется при неудаче |
+| Scripted removal | Exact ID через `Items.q` / `CharacterSheet.b0` | Base ID не удалит encoded variant |
+| Ground Loot merge | Копирует encoded ID как отдельный slot | **Лишние slots теряются при merge overflow** |
+
+### 12.9. Архитектурные выводы для Forge
+
+1. Сохранять единый безопасный grant pipeline: попытка добавить → проверить результат → при переполнении перенести точный ItemRecord в ground/container fallback, не теряя InstanceId.
+2. Любая операция merge должна сначала гарантировать, что все исходные records перенесены, и только потом уничтожать source owner. Нельзя считать вызов `Items.a()` успешным без проверки boolean.
+3. Quest reward transaction должна учитывать capacity и подтверждать доставку item reward до завершения квеста либо иметь гарантированный fallback.
+4. Для script removal в Forge нужен resolver точного owner/slot/InstanceId; удаление по одному base itemId недостаточно.
+5. Не переносить Treluz encoded IDs. Сохранить `FORGE_UPGRADE_LEVEL` в ItemManager record и переносить InstanceId через transfer pipeline.
+
+**Серверная часть кооператива, `ekup`, multiplayer snapshots и серверный restore не анализировались и остаются вне scope.** Патч не создавался; Forge core не менялся; APK build/runtime tests не выполнялись.
