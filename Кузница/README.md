@@ -154,3 +154,14 @@
 
 - [README_FORGE_COLD_START_2026-11-24.md](README_FORGE_COLD_START_2026-11-24.md) — подробный старт нового диалога: контрольная сумма backup, удалённые экспериментальные компоненты, причина отката, сохранённые Forge paths, задачи по логированию и потере Forge Level, план и матрица тестов.
 - [FORGE_BADGE_UI_STATUS_2026-11-24.md](FORGE_BADGE_UI_STATUS_2026-11-24.md) дополнен фактом отката. Новый backup SHA-256: 1195a4018312efb90a7ffc88fff019944768f33914fba2dda7f57fc91eb81758.
+
+## Исследование внешней системы улучшений Treluz — 2026-12-16
+
+- Добавлен [TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md](TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md) — статический аудит подсистемы `treluz.mod.TreluzUpgrade` из `Exiled-Kingdoms-Multiplayer-3.2_src.zip`.
+- Контрольный SHA-256 исходного архива: `77f6dea85ec13932837fa88578c36fd4c0b3beb1a4daf3eed0e8c0e2dea9564e`; 7,830 ZIP entries, 7,534 Smali files, 239 Treluz-классов.
+- Прослежены виртуальные Rules.Item, кодирование item_ID, формулы характеристик, таблицы материалов/золота, UI подтверждения, повторная проверка слота, списание ресурсов, Rules.f fallback, иконки, TreluzLoot и multiplayer/social consumers.
+- Главный вывод: Virtual Item Resolver / Stat Builder / Cost Table / Slot Validation являются перспективными архитектурными reference.
+- Кодирование уровня в `item_ID` не подходит Forge: оно не различает индивидуальные экземпляры и конфликтует с принятой моделью `ItemManager + InstanceId + FORGE_UPGRADE_LEVEL`.
+- Отдельно отмечены риски неатомарного списания, Reflection-зависимости от обфускации, поверхностного копирования Rules.Item, ограниченного формата ID и неподтверждённой save/load цепочки.
+- **Ничего из Treluz не интегрировано.** Стабильная ForgeUpgradeData v3 не менялась. Сборка APK и runtime-тесты не выполнялись.
+- Следующий исследовательский этап перед адаптацией: проследить serializer инвентаря/контейнеров, контракт Rules.l(I), торговые пути и все значимые потребители Rules.f(I).
