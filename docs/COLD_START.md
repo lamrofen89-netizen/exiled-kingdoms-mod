@@ -660,3 +660,11 @@ Audit is static and does not prove verifier/type-flow correctness; final proof r
 - No game patch was created. Forge core and accepted ItemManager/ForgeUpgradeData implementation were not modified.
 - Detailed audit: [Кузница/TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md](../%D0%9A%D1%83%D0%B7%D0%BD%D0%B8%D1%86%D0%B0/TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md).
 - Forge documentation index: [Кузница/README.md](../%D0%9A%D1%83%D0%B7%D0%BD%D0%B8%D1%86%D0%B0/README.md).
+
+
+## COLD-START ADDENDUM — 2026-12-16 (Treluz client trade/transfer paths)
+
+- Дополнительно прослежены `a1/f.L()` drop, `a1/f.M()` Lootable transfer, `Items.r()` slot swap и `a1/f.P()` торговая оценка.
+- Drop/transfer сохраняют исходный encoded item ID; swap переносит itemList и stackUnits напрямую.
+- Торговая оценка и классификация Shop используют `Rules.f()`, следовательно, работают с виртуальным Treluz Item и его value/type.
+- Server/co-op часть остаётся исключённой. APK runtime проверки не проводились; Forge core не менялся.
