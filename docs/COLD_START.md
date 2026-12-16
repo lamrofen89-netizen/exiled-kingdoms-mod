@@ -2936,3 +2936,22 @@ Confirmed two active calls to `ProceduralFireRuntime.draw(Batch,FFF)V`: in `Weap
 Python static checks: ZIP CRC, full source call-site scan, .locals register bounds, branch targets, exception-handler labels, stub signatures passed. No Smali assembler/Apktool/APK/device test claimed.
 
 Details: [Fire legacy procedural runtime removal](weaponfx/WEAPONFX_FIRE_LEGACY_RUNTIME_REMOVAL_2026-12-16.md).
+
+
+## WeaponFX Light Diagnostic Source Audit — 2026-12-16
+
+The latest user-supplied source archive was re-opened and verified:
+- `EK ENB 3.0_src.zip`, SHA-256 `908727cf6c2689356fa095435c6d616c394cbebc33bae963020538579926ec3b`
+- 5,102 ZIP entries; ZIP CRC passed.
+- Static Python inspection only. No diagnostic Smali patch has been created; no assembly/APK/device test.
+
+Read [WeaponFX Light Diagnostic Source Audit](weaponfx/WEAPONFX_LIGHT_DIAGNOSTIC_SOURCE_AUDIT_2026-12-16.md) before continuing.
+
+Key verified facts:
+- `Le/a/c/b;` is the map class; `q()Le/a/c/b;` returns the current map, `F:Ljava/util/ArrayList;` stores MapLight entries, and `a(Ljava/lang/String;)V` loads a TMX.
+- `MapLight` fields include `destroy`, `destructionTime`, `light:Lc/d;`, `nocturnal`, `owner`, `owner_id`, `radius`, `targetradius`, `type`, `x/y`, `isoX/isoY`, and `lastUpdate`. Several are package-private, so a WeaponFX-package helper cannot read all of them directly.
+- `Lc/f;` stores RayHandler arrays `f/g` as package-private libGDX arrays and exposes `getWeaponFXAmbientColor()` and `getWeaponFXLocalLightBrightness(FF)F`. A minimal same-package diagnostic bridge is needed for raw membership snapshots.
+- `Le/a/b/e;` contains `a()V` and `b()V`, but their exact lifecycle roles and the definitive main-menu transition still require complete body/caller tracing. Do not treat the earlier `a()V = show()` claim as fully verified yet.
+- The user-selected stop criterion remains return to the main menu. Map/location transitions must not stop the session.
+
+Next: inspect active gameplay screen/update context, confirm main-menu transition call chain, inspect exact PointLight fields/lifecycle and verify the existing file logger path/flush semantics. Then implement the helper and narrow bridges/hooks, validate with Python, and package only changed/new files plus README.
