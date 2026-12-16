@@ -88,3 +88,16 @@ Next source-inspection steps:
 ## Session stop criterion
 
 The user explicitly selected **returning to the main menu** as the diagnostic stop point. This requirement remains authoritative. A map transition is not a stop event.
+
+
+## Diagnostic collector implementation — v0.1 candidate (2026-12-16)
+
+The follow-on implementation is recorded in [WeaponFX Light Diagnostic Collector v0.1](WEAPONFX_LIGHT_DIAGNOSTIC_COLLECTOR_V0_1_2026-12-16.md).
+
+- Exact baseline SHA verified: `908727cf6c2689356fa095435c6d616c394cbebc33bae963020538579926ec3b`.
+- Patch SHA: `4d01df0b7f5df5df8efb3bf7096d9775fdd3251129caebe8686557737e0c9784`.
+- Added a throttled collector, same-package MapLight and RayHandler bridges, dedicated logger gate, gameplay-render start hook and MainMenuScreen.show() stop hook.
+- Collection includes player raw/isometric coordinates, MapLight state and owner identity, associated PointLight RGBA/radii/flags, RayHandler f/g membership, ambient RGBA, local brightness and WeaponFX profile outputs.
+- Session persists through map changes and stops only on actual main-menu show while active.
+- Python static validation passed, including method/label/register/invoke checks, custom references and ZIP CRC.
+- No Smali assembly, APK build/install or device test. This remains a candidate pending user-side build and runtime capture.
