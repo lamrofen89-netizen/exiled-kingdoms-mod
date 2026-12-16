@@ -2867,3 +2867,31 @@ Verified against `EK ENB 3.0_src.zip` SHA-256 `7d881c24e1fbf4e419fd6a80222ce68a4
 - Self-light rejection is based on squared distance <= `0.04` (0.2 units), not source ownership. This does not reliably exclude Spirit sparks away from the weapon centroid.
 
 No code patch was made. Do not alter RayHandler or remove the `g` scan until external/native population is ruled out. Next audit: trace RayHandler lifecycle and all WeaponFX PointLight create/update/expire/reset paths.
+
+
+## WeaponFX development direction — 2026-12-16 (authoritative)
+
+**This section is the current owner-confirmed plan and supersedes older open-ended audit checklists.** Read it before continuing WeaponFX. Detailed historic findings remain in the linked reports; do not repeat those audits without new evidence.
+
+- **Primary workstream: shared Adaptive Lighting & Depth.** Define one shared scene-light response/profile and a separate spatial depth/diffusion renderer. Keep decorative particles/clouds, actual RayHandler PointLights and depth rendering as distinct responsibilities.
+- **Spirit:** visually good overall; no standalone redesign. Complete remaining environment interaction only through the shared lighting/depth work. Preserve golden weapon glow, six golden spark lights, particles, cadence and motion.
+- **Fire:** retain ParticlePool, WFXM Surface Sheath and Fire PointLight as separate accepted layers. Continue visual refinement using current techniques. The rejected legacy green first-alpha `ProceduralFireRuntime` must not be reconnected.
+- **Decay:** pending implementation.
+- **Poison/Shock/Cold:** closed/accepted; do not rewrite or retrofit without a concrete reason and separate regression testing.
+
+### Shared architecture rules
+1. Shared sampler/profile; per-effect PointLight ownership remains with each effect runtime.
+2. Exclude WeaponFX-owned light from its own adaptive sample. Current 0.2-unit distance filter is only a heuristic, not owner-aware filtering.
+3. Keep depth/diffusion separate from particles and RayHandler PointLights.
+4. Preserve effect color identity/brightness floors, lifecycle reset and unlink-before-dispose ordering.
+
+### Execution order
+1. Consolidate existing docs into a single responsibility/call map; do not repeat completed RayHandler/Spirit/Shock audits.
+2. Define sampler/profile and depth-renderer contracts.
+3. Implement shared layer with narrow hooks/helper classes and Python static Smali validation.
+4. Integrate Spirit only through shared lighting; preserve particles and gold identity.
+5. Refine Fire on the accepted base; never reconnect legacy green renderer.
+6. Implement Decay.
+7. Perform cleanup/performance audit after effect completion.
+
+Before any code patch, obtain/verify the newest user-supplied Smali archive SHA-256. Static risks are not runtime-proven defects. Never claim assembly/build/install/runtime tests unless performed. See [the detailed Adaptive Lighting & Fire direction](weaponfx/WEAPONFX_ADAPTIVE_LIGHTING_AND_FIRE_DIRECTION_2026-12-15.md).
