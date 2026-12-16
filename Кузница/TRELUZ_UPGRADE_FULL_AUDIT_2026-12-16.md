@@ -968,3 +968,36 @@ Encoded Treluz IDs для `Rules.n()` являются non-stackable. Поэто
 ### 13.5. Вывод
 
 Обычный NPC loot и Treluz encoded IDs используют один общий контейнер `Items`. Система не требует специального ID rewrite: encoded ID остаётся отдельной записью. Однако создание Loot из списка имеет silent truncation при заполнении 20 слотов. Это ещё один reason для Forge не использовать unchecked batch-add и не удалять источник/закрывать выдачу до подтверждения всех перенесённых ItemRecords.
+
+
+## 2026-12-16 — ScriptedAction Gain/Lose и OnTake/OnUse (client-only)
+
+Проверены `ScriptedAction$ActionType`, `ScriptedAction.a()`, `ActionsSet.a()`, `Player.A1(I)`, `CharacterSheet.b(I)`, `CharacterSheet.b0(I)` и поля `Rules.Item.OnTake/OnUse`. Источник — тот же Smali архив; серверная/co-op часть не затрагивалась.
+
+### OnTake
+
+`Player.A1(I)` сначала вызывает `Rules.f(itemId)` и отказывается продолжать, если resolver вернул null. Затем проверяет `CharacterSheet.b(itemId)` как условие допустимого получения; если оно true, повторно получает `Rules.Item`, читает `OnTakeconditions`, а при выполнении условий запускает `OnTake.a()`. Следовательно, OnTake получает виртуальный Treluz Item, если вызов пришёл с encoded ID и `Rules.f()` разрешил его. Это подтверждает совместимость чтения OnTake/conditions с resolver'ом, но не гарантирует корректность item-ID внутри самих скриптов.
+
+### ScriptedAction Gain/Lose
+
+Enum ordinal и switch в `ScriptedAction.a()` сопоставлены напрямую:
+- `GainItem`: вызывает статический `CharacterSheet.b(itemId)` — безопасную выдачу с fallback в ground Loot при заполненном backpack.
+- `GainItems`: формат данных `itemId,count`; повторяет `CharacterSheet.b(itemId)` count раз. Результат boolean каждого вызова не используется в цикле, но helper самостоятельно пытается обеспечить выдачу через ground Loot.
+- `LoseItem`: вызывает `CharacterSheet.b0(itemId)`.
+- `LoseItems`: тот же формат `itemId,count`; повторяет `CharacterSheet.b0(itemId)` count раз.
+
+Обе ветки удаления используют точное совпадение ID. `CharacterSheet.b0(I)` ищет точный ID в backpack, затем сравнивает ID экипировки. Вызов с базовым ID не удаляет encoded Treluz-вариант. В этих ветках не вызывается `TreluzUpgrade.base()` и не используется `same()`.
+
+Для `GainItem(s)` скрипт может выдать базовый ID даже если у персонажа есть улучшенный вариант: это отдельное получение нового предмета, не операция поиска/обновления существующего экземпляра. Подмена базового ID на encoded ID была бы ошибочной: Treluz не определяет, какой конкретно экземпляр должен быть целью.
+
+### OnUse
+
+В архиве прямое чтение поля `Rules.Item.OnUse` найдено в `Rules.smali` при разборе item rules. Для предметов определённых типов туда добавляется scripted action `LoseItem` с `item_ID` соответствующей базовой записи. Отдельного прямого `OnUse.a()` callsite среди просмотренных клиентских Smali-файлов не найдено. Поэтому нельзя утверждать по этому архиву, что произвольные OnUse actions реально исполняются на всех путях использования; подтверждённая роль этого участка — подготовка action list, включая автоматическое удаление использованного предмета. Нужен отдельный точечный проход по конкретному item-use call path, если этот вопрос станет важен для интеграции.
+
+### Новые выводы для Forge
+
+1. Скриптовое удаление по base ID несовместимо с экземплярными улучшениями, если в инвентаре лежит upgraded variant. Forge должен удалять по `InstanceId`/точному `ItemRecord`, а не искать «похожий» item по base ID.
+2. Для массового удаления нужна явная политика: точный экземпляр, все экземпляры базового типа или только обычный предмет. Не выводить её из Treluz-кода.
+3. Безопасный grant helper `CharacterSheet.b(I)` полезен как принцип, но Forge должен использовать собственный owner-aware grant API с подтверждённым результатом и сохранением InstanceId.
+4. OnTake работает поверх `Rules.f()`; при внедрении Forge resolver-слоя важно не ломать получение Item metadata для encoded/виртуальных вариантов. Но сами скриптовые item IDs нельзя автоматически перенаправлять на upgraded экземпляр.
+5. Никаких изменений Forge/ItemManager не сделано. APK build/runtime проверки не проводились.
