@@ -646,3 +646,17 @@ Confirmed defect: exactly one malformed constructor declaration in baseline: `sm
 Static audit coverage: 151 relevant mod Smali files / 766 methods across baseline+recent patch overlays. Checks: malformed constructor declarations, register references, invoke argument word counts, 35c register encoding (v0-v15), invoke/range word spans, branch label resolution, duplicate class overlays, and internal constructor-reference presence. Result: 0 remaining findings in the corrected overlay. Constructor matching scan had two false positives for external LibGDX NinePatch/ProgressBar due to invoke-direct/range and was manually verified; both are valid. Recent patch ZIPs CRC PASS. No APK assembly/build/runtime validation: apktool and smali executables are unavailable in this environment.
 
 Audit is static and does not prove verifier/type-flow correctness; final proof requires user's Apktool build. Do not rerun previously accepted gameplay scenarios; the focused TAKE ALL test after constructor fix is pending.
+
+
+## COLD-START UPDATE — 2026-12-16 (TreluzUpgrade client persistence audit)
+
+- External reference source: `Exiled-Kingdoms-Multiplayer-3.2_src.zip`, SHA-256 `77f6dea85ec13932837fa88578c36fd4c0b3beb1a4daf3eed0e8c0e2dea9564e`.
+- Continued the static audit of `treluz.mod.TreluzUpgrade`, strictly on the client/single-player side.
+- Confirmed encoded Treluz item IDs remain integer values through backpack/equipment, lostBackpack/lostEquipment, recovery, ground Loot, MapContainer and WorldContainer paths. No base-ID rewrite was found in those client paths.
+- Confirmed the save object contains both GameData and GameLevelData; GDX Json includes private non-static/non-transient fields, including Items arrays, Loot.items and GameData.worldContainers. Load restores GameData and passes saved leveldata through GameLevelData.E().
+- Static conclusion only: actual APK save/load round-trip was not run.
+- Confirmed base-game lifecycle risk: Player.N1() replaces previous lostBackpack/lostEquipment objects, so a second loss event before recovery can overwrite the earlier lost inventory.
+- Cooperative server implementation, `ekup`, network snapshots and server-side restore are explicitly out of scope and must not be resumed unless the user changes that decision.
+- No game patch was created. Forge core and accepted ItemManager/ForgeUpgradeData implementation were not modified.
+- Detailed audit: [Кузница/TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md](../%D0%9A%D1%83%D0%B7%D0%BD%D0%B8%D1%86%D0%B0/TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md).
+- Forge documentation index: [Кузница/README.md](../%D0%9A%D1%83%D0%B7%D0%BD%D0%B8%D1%86%D0%B0/README.md).
