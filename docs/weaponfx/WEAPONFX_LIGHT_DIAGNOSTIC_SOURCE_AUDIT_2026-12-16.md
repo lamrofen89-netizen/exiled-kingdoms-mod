@@ -101,3 +101,19 @@ The follow-on implementation is recorded in [WeaponFX Light Diagnostic Collector
 - Session persists through map changes and stops only on actual main-menu show while active.
 - Python static validation passed, including method/label/register/invoke checks, custom references and ZIP CRC.
 - No Smali assembly, APK build/install or device test. This remains a candidate pending user-side build and runtime capture.
+
+
+## Runtime capture review — 2026-12-16 (supersedes candidate-only runtime status)
+
+User-supplied logs confirm that Collector v0.1 executed in game: 98 snapshots over approximately 99.936 seconds, map transitions were retained within one session, and `SESSION_STOP reason=MAIN_MENU` was recorded. This confirms runtime execution and the stop criterion; the APK was built/run by the user and was not independently reproduced here.
+
+- 750 MapLight records were captured. Every associated PointLight identity was found in RayHandler array F in the same snapshot; G_count remained zero.
+- Lannegar normally exposed 9 MapLights. The Northwest Sagar Forest exposed 0 MapLights. Transient FLASH_RED projectile entries briefly increased counts.
+- A WeaponFX-owned PointLight was present in 93/98 snapshots and remained registered through the tested map transition.
+- The captured FX log has Fire and Cold diagnostics but no Spirit runtime marker. The RayHandler snapshots contain no champagne-gold Spirit environment light matching the source runtime's expected RGB/base alpha/radius behavior. Thus this run does not demonstrate that SpiritEnvironmentLightRuntime was reached; do not tune its radius/alpha based on this capture.
+- The Fire log has one later `RayHandler is NULL` message after a successful construction/position/distance sequence. Keep it as a separate lifecycle observation; it does not prove permanent loss of the collector-observed owned light.
+- The adaptive local-brightness sample intentionally excludes WeaponFX-owned lights. It measures nearby world/map illumination, not the weapon light's own contribution. Collector profile values are sampled at the player coordinate, while Spirit's runtime uses the WFXM weapon centroid.
+
+Detailed results and next test gate: [WeaponFX Light Diagnostic Runtime Capture Review](WEAPONFX_LIGHT_DIAGNOSTIC_RUNTIME_CAPTURE_REVIEW_2026-12-16.md).
+
+**Next:** run with a confirmed Spirit-profile weapon, verify the `WeaponFX SPIRIT v0.5.2...` draw marker, then check for the champagne-gold environment PointLight in RayHandler. No code patch is justified by the present logs alone.
