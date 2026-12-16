@@ -2851,3 +2851,19 @@ Repository documentation search mapped distinct existing light owners: Fire uses
 **Architecture correction:** do not centralize ownership of all PointLights in one manager. Share only scene-light sampling/response; preserve per-effect light owners and lifecycle. Keep the depth/diffusion renderer as a separate visual channel. Preserve the accepted RayHandler unlink-before-dispose path, Shock independent tick/reset, Poison own timeout/reset, and Spirit environment-light hooks. See [the detailed ownership audit](weaponfx/WEAPONFX_ADAPTIVE_LIGHTING_AND_FIRE_DIRECTION_2026-12-15.md).
 
 This addendum is based on repository documentation/search, not a fresh inspection of the exact current Smali archive. Before code changes, inspect the newest user-supplied archive and verify RayHandler arrays, coordinate space, self-light exclusion and all exact signatures. The adaptive profile's nearby-light sampling remains a static hypothesis until runtime evidence confirms its coordinate relationship and response.
+
+
+## WeaponFX RayHandler audit update — 2026-12-16
+
+Read the current [Adaptive Lighting & Fire Direction audit](weaponfx/WEAPONFX_ADAPTIVE_LIGHTING_AND_FIRE_DIRECTION_2026-12-15.md) before touching lighting code.
+
+Verified against `EK ENB 3.0_src.zip` SHA-256 `7d881c24e1fbf4e419fd6a80222ce68a429116d57fa2d5c411c64585f367ec3c` (5,101 ZIP entries; 4,873 Smali files; CRC passed):
+
+- `Lc/b;->c:Z` is only assigned `true` in the constructor; no other Smali writes were found.
+- The `Lc/b` constructor adds lights to `Lc/f;->f`; no Smali add-to-`g` site was found.
+- `Lc/b;->b()` has an `f`/`g` removal branch, but the `g` branch is not reachable for ordinary instances under the observed Smali writes.
+- The adaptive sampler checks both lists and returns the maximum contribution. The purpose and possible non-Smali population of `g` are unresolved.
+- Withdraw the earlier migration hypothesis: no evidence in this archive shows WeaponFX lights migrating from `f` to `g`.
+- Self-light rejection is based on squared distance <= `0.04` (0.2 units), not source ownership. This does not reliably exclude Spirit sparks away from the weapon centroid.
+
+No code patch was made. Do not alter RayHandler or remove the `g` scan until external/native population is ruled out. Next audit: trace RayHandler lifecycle and all WeaponFX PointLight create/update/expire/reset paths.
