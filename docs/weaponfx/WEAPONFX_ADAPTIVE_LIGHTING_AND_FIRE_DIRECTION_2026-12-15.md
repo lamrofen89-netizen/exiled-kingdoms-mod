@@ -248,3 +248,30 @@ This section supersedes earlier “Immediate next work” and open-ended audit c
 - Do not change accepted Poison/Shock/Cold behavior or Spirit particle visuals without a reproducible regression and explicit scope.
 - Do not claim assembly, APK build, install or runtime validation unless performed.
 - Latest inspected Smali baseline remains the archive recorded in the 2026-12-16 RayHandler audit. Before any code patch, require the newest user-supplied source archive and verify its SHA-256; do not assume the previous archive is still current.
+
+
+## Shared scene-light ownership patch v0.1 — 2026-12-16
+
+Candidate patch: WeaponFX_Scene_Light_Ownership_v0.1.zip.
+
+Baseline: EK ENB 3.0_src.zip, SHA-256 7d881c24e1fbf4e419fd6a80222ce68a429116d57fa2d5c411c64585f367ec3c (5,101 entries; CRC passed).
+
+### Problem addressed
+The shared RayHandler sampler previously rejected a candidate light only when it was within 0.2 world units of the weapon query point. That positional heuristic did not identify ownership and could allow displaced WeaponFX spark/arc lights to feed back into the shared scene-light response.
+
+### Patch design
+- Add a boolean weaponFXOwned marker to the common light base class Lc/b;.
+- Add helper WeaponFXLightOwnership.mark(Lc/b;).
+- Mark all 20 WeaponFX PointLight constructor sites found in the current archive, across DynamicLight, ShockArc, Poison, Fire and Spirit runtimes.
+- Make Lc/f;->sampleWeaponFXLightArray(...) skip explicitly marked lights before positional/radius/color sampling.
+- Leave ordinary game lights and their existing attenuation calculation unchanged. Keep the 0.2 positional guard as an additional fallback.
+
+This changes only adaptive scene sampling; it does not alter effect particle drawing, colors, radii, cadence, pools, or per-effect PointLight ownership/lifecycle. Poison/Shock/Cold visuals are not being redesigned; their owned lights are simply excluded from the shared environment sample.
+
+### Validation status
+- Python-generated patch contains 11 Smali files plus README (12 ZIP entries); only changed/new files are included.
+- Baseline ZIP CRC and patch ZIP CRC passed.
+- Static checks: method boundaries, duplicate/unresolved labels, .locals placement, and inserted marker invoke registers passed; 20 constructor sites marked.
+- Smali assembler/Apktool unavailable in this environment. No assembly, APK build, install or device runtime test has been performed. Treat v0.1 as a static-validated candidate pending user-side build/runtime acceptance.
+
+Next: assemble/build and inspect runtime logs in dark/bright scenes with nearby world lights and Spirit spark activity. If accepted, continue with the separate depth/diffusion layer contract; do not combine that visual renderer into the RayHandler sampler patch.
