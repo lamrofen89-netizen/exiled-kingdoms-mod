@@ -668,3 +668,17 @@ Audit is static and does not prove verifier/type-flow correctness; final proof r
 - Drop/transfer сохраняют исходный encoded item ID; swap переносит itemList и stackUnits напрямую.
 - Торговая оценка и классификация Shop используют `Rules.f()`, следовательно, работают с виртуальным Treluz Item и его value/type.
 - Server/co-op часть остаётся исключённой. APK runtime проверки не проводились; Forge core не менялся.
+
+
+## COLD-START ADDENDUM — 2026-12-16 (Treluz NPC/reward/scripted item audit)
+
+- Source archive unchanged: `Exiled-Kingdoms-Multiplayer-3.2_src.zip`, SHA-256 `77f6dea85ec13932837fa88578c36fd4c0b3beb1a4daf3eed0e8c0e2dea9564e`, ZIP CRC PASS.
+- Continued client-only audit. Co-op server, `ekup`, multiplayer snapshots and server restore remain explicitly out of scope.
+- NPC vendor stock is represented by `Shop`, created by `MonsterSpawn.<init>` and map parser `x0/b.n()`. Shop stores item IDs in `Items` and uses `Rules.f()` for category/type. Actual map/shop data was not included in the ZIP.
+- DynamicQuest completion chain `DynamicQuest.d()` → `Rules.k()` → `RewardTable.b()`. `RewardTable.b()` ignores the boolean from backpack `Items.a()`; with a full backpack the item reward can be lost while quest completion proceeds.
+- Generic scripted grants use `CharacterSheet.b(I)`, which drops the exact item as ground Loot and logs a warning if backpack insertion fails. Plant harvest also checks insertion success before consuming the plant.
+- `MapContainer.F/G()` quest/loot-table seeding ignores add result; real content overflow not verified because data files are absent.
+- Ground Loot merge path `z0/z.E(I)` → `Loot.<init>(x,y,ArrayList)` copies source items with unchecked `Items.a()`, then unconditionally destroys source piles. If merged contents exceed 20 independent slots, excess items can be lost. Runtime reachability/overflow not tested.
+- Scripted removal uses exact IDs through `Items.q(I)` / `CharacterSheet.b0(I)`; base ID does not remove an encoded Treluz variant.
+- No patch created; Forge core unchanged; APK build/runtime tests not performed.
+- Full audit: [TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md](../%D0%9A%D1%83%D0%B7%D0%BD%D0%B8%D1%86%D0%B0/TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md).
