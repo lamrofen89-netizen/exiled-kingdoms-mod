@@ -192,3 +192,19 @@ This supports the intended reset-before-dispose ordering in the inspected code. 
 2. Trace the six Spirit spark light slots and three burst slots through expiry, renderer reset, and location transitions; determine whether their offset lights contaminate the adaptive sample.
 3. Audit whether `WeaponFXSpiritLightRuntime`, `WeaponFXSpiritGlow`, `WeaponFXLayerRenderer` and `ProceduralFireRuntime` are dead, legacy, or still indirectly used before proposing cleanup.
 4. Continue Fire analysis from the live `WeaponFXGenericLayerRenderer` route; do not reconnect the rejected legacy green `ProceduralFireRuntime`.
+
+
+## RayHandler list audit — 2026-12-16
+
+Source archive verified on 2026-12-16: `EK ENB 3.0_src.zip`, SHA-256 `7d881c24e1fbf4e419fd6a80222ce68a429116d57fa2d5c411c64585f367ec3c`; 5,101 ZIP entries, 4,873 Smali files, ZIP CRC passed.
+
+Verified findings from the complete Smali scan:
+
+- `Lc/b;->c:Z` is assigned only once, in the `Lc/b` constructor, to `true`. No other Smali write to this field exists in this archive.
+- The `Lc/b` constructor adds the light to `Lc/f;->f`. No Smali instruction adding an object to `Lc/f;->g` was found.
+- `Lc/b;->b()` removes from `f` when `c == true`, otherwise from `g`. With the observed writes, the `g` removal branch is not reachable through ordinary Smali execution for these lights.
+- `getWeaponFXLocalLightBrightness()` samples both `f` and `g`, then returns the maximum contribution, not a sum. The second list is initialized and disposed, but no population site was found in the inspected Smali.
+- The earlier hypothesis that WeaponFX lights migrate between `f` and `g` is not supported by this archive and is withdrawn. The purpose/population of `g` remains unknown; do not infer native or runtime behavior beyond the inspected Smali.
+- The sampler excludes only lights whose squared distance from the query point is at most `0.04` (radius 0.2). This is a positional heuristic, not owner-aware filtering. Spirit spark lights can therefore still be sampled when they are farther from the weapon centroid.
+
+No game code was changed. Do not remove the `g` scan or modify RayHandler until its external/native usage is ruled out. Next: inspect actual RayHandler creation/update/dispose call sites and establish whether `g` can be populated outside the Smali code; then map each WeaponFX light's create/update/expire/reset lifecycle.
