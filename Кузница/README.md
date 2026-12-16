@@ -163,5 +163,9 @@
 - Главный вывод: Virtual Item Resolver / Stat Builder / Cost Table / Slot Validation являются перспективными архитектурными reference.
 - Кодирование уровня в `item_ID` не подходит Forge: оно не различает индивидуальные экземпляры и конфликтует с принятой моделью `ItemManager + InstanceId + FORGE_UPGRADE_LEVEL`.
 - Отдельно отмечены риски неатомарного списания, Reflection-зависимости от обфускации, поверхностного копирования Rules.Item, ограниченного формата ID и неподтверждённой save/load цепочки.
+- Дополнительный проход проследил Serializer.z()/Serializer.G(): SaveGameData сериализует GameData целиком через JSON; equipment item_ID сохраняется как обычное числовое поле. Runtime round-trip не запускался.
+- Проверен Rules.l(I): возвращает Boolean.TRUE/FALSE; прежняя гипотеза о nullable Boolean снята.
+- Уточнено назначение TreluzLoot.tradable(): это multiplayer ground-loot/drop gate в EkmpGroundLoot, а не общий магазинный фильтр. TreluzLoot.shared() используется через EkmpLootNative.supported().
+- В архиве найдено 209 вызовов Rules.f(I) в 24 Smali-файлах, включая 113 в CharacterInventory. Это подтверждает широкий радиус воздействия виртуального resolver.
 - **Ничего из Treluz не интегрировано.** Стабильная ForgeUpgradeData v3 не менялась. Сборка APK и runtime-тесты не выполнялись.
-- Следующий исследовательский этап перед адаптацией: проследить serializer инвентаря/контейнеров, контракт Rules.l(I), торговые пути и все значимые потребители Rules.f(I).
+- Следующий исследовательский этап: отдельно проверить save/load backpack и контейнеров, а также полный multiplayer payload для upgraded item IDs; затем составить матрицу всех 209 Rules.f(I) consumers по подсистемам. Не создавать Forge-патч до отдельного утверждения дизайна.
