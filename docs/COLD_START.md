@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-15 (Spirit v0.5.9 environment-light control candidate prepared from source SHA `dffba838d561e435fbb401ff74b7aad51b4ad2987d136d90481a8a7d9b08605c`; user-side Smaling/build/runtime validation pending)
+**Last updated:** 2026-12-16 (WeaponFX Light Diagnostic Collector v0.1 candidate prepared against source SHA `908727cf6c2689356fa095435c6d616c394cbebc33bae963020538579926ec3b`; Python static validation passed; assembly/APK/device validation pending)
 **Poison v0.1 implementation baseline (historical):** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
@@ -2955,3 +2955,17 @@ Key verified facts:
 - The user-selected stop criterion remains return to the main menu. Map/location transitions must not stop the session.
 
 Next: inspect active gameplay screen/update context, confirm main-menu transition call chain, inspect exact PointLight fields/lifecycle and verify the existing file logger path/flush semantics. Then implement the helper and narrow bridges/hooks, validate with Python, and package only changed/new files plus README.
+
+
+## WeaponFX Light Diagnostic Collector v0.1 — 2026-12-16
+
+- Exact source archive SHA-256: `908727cf6c2689356fa095435c6d616c394cbebc33bae963020538579926ec3b` (5,102 entries; CRC passed).
+- Candidate patch: `WeaponFX_Light_Diagnostic_Collector_v0.1.zip`, SHA-256 `4d01df0b7f5df5df8efb3bf7096d9775fdd3251129caebe8686557737e0c9784`.
+- Six Smali files plus README: three modified (GameScreen render, MainMenuScreen show, ItemStatusDebugLog) and three new diagnostic classes/bridges.
+- Starts when Player and current map are available in gameplay render; persists across map transitions; stops only in MainMenuScreen.show() while active.
+- Logs player x/y and MapLight-compatible iso coordinates; map identifiers; MapLight owner/state/associated PointLight; PointLight RGBA/radii/raw flags; RayHandler f/g membership; ambient RGBA; local brightness; WeaponFX profile outputs.
+- Uses the existing `Download/Log_ek/item_manager_debug_N.txt` append/UTF-8/flush writer through a dedicated diagnostic gate. Ordinary ItemManager logger settings and Lite filter remain unchanged.
+- Sampling: once per second; writes full state changes and a five-second heartbeat; writes final snapshot before main-menu stop.
+- Python static validation PASS: method boundaries, duplicate/unresolved labels, register bounds, v0-v15 compact invokes, custom signatures/fields, ZIP CRC.
+- Not performed: Smali assembly, Apktool/DEX/APK build, install or device test. This is a candidate, not runtime-accepted.
+- Detailed implementation report: [WeaponFX Light Diagnostic Collector v0.1](weaponfx/WEAPONFX_LIGHT_DIAGNOSTIC_COLLECTOR_V0_1_2026-12-16.md).
