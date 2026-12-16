@@ -105,3 +105,18 @@ Rollback by restoring the three modified files from the exact baseline and delet
 
 The log will appear under `Download/Log_ek/` as the next available `item_manager_debug_N.txt`. This file can contain other records already routed to ItemStatusDebugLog.
 
+
+
+## User runtime capture — 2026-12-16
+
+Collector v0.1 runtime execution is now confirmed by the supplied log `item_manager_debug_1.txt`: 98 snapshots over approximately 99.936 seconds, with a final snapshot and `SESSION_STOP reason=MAIN_MENU`. The session continued through Lannegar ↔ Northwest Sagar Forest transitions.
+
+- 750 MapLight records; every associated PointLight identity was found in RayHandler array F. RayHandler G_count remained zero.
+- A WeaponFX-owned PointLight appeared in 93/98 snapshots and remained registered through the tested map transition.
+- Spirit environment-light creation was not demonstrated: the FX log contains Fire and Cold diagnostics but no Spirit runtime marker, and the collector did not observe the source runtime's expected champagne-gold Spirit PointLight. Run a confirmed Spirit-profile test before tuning Spirit light radius/alpha.
+- Fire's FX log contains a separate later null-RayHandler message after a successful PointLight construction/position/distance sequence. Keep this as a separate lifecycle observation.
+- Local brightness excludes WeaponFX-owned lights by design; it measures surrounding world/map light, not the weapon light's own contribution. The collector's profile sample is at player coordinates; Spirit runtime samples at the weapon centroid.
+
+Detailed analysis: [WeaponFX Light Diagnostic Runtime Capture Review](WEAPONFX_LIGHT_DIAGNOSTIC_RUNTIME_CAPTURE_REVIEW_2026-12-16.md).
+
+Runtime execution is confirmed by user-supplied logs. No independent APK build/install was performed here; no code change was made from this capture.
