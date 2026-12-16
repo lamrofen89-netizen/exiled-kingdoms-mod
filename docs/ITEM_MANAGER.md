@@ -255,3 +255,9 @@ Latest exact Hero Equip callsite was re-opened: source expected record ID is new
 - Additional invariants: repeated same-owner swap reversible; statuses follow records; Move/Swap do not allocate InstanceIds; missing source does not create Owner map.
 - Research only: no DEX/Smali/APK/runtime integration.
 - Audit updated: `docs/audits/ITEMMANAGER_TRANSACTION_AUDIT_JAVA_MIGRATION_2026-11-27.md`.
+
+
+## Консолидированные решения и холодный старт — 2026-12-16
+
+- [ItemManager decisions](ITEMMANAGER_DECISIONS_2026-12-16.md) — единый актуальный контракт идентичности, owner/slot, транзакций, persistence, Forge integration, принятых тестов и открытых задач.
+- [Forge + ItemManager cold start](COLD_START_FORGE_ITEMMANAGER_2026-12-16.md) — короткая точка восстановления для нового диалога.
