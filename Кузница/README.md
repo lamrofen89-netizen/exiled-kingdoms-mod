@@ -171,3 +171,15 @@
 - **Ничего из Treluz не интегрировано.** Стабильная ForgeUpgradeData v3 не менялась. Сборка APK и runtime-тесты не выполнялись.
 - Уточнён portable multiplayer snapshot: EkmpServerCombat сериализует CharacterSheet с базовыми item IDs, но переносит исходные upgraded IDs отдельно в metadata ekup по слотам. Reader ekup в клиентском Smali не найден, поэтому серверную обработку ещё нельзя считать подтверждённой.
 - Следующий исследовательский этап: отдельно проверить save/load backpack и контейнеров, изучить серверную обработку ekup и составить матрицу всех 209 Rules.f(I) consumers по подсистемам. Не создавать Forge-патч до отдельного утверждения дизайна.
+
+
+## Дополнение 2026-12-16 — клиентская сохранность Treluz items
+
+- Завершён клиентский проход по backpack/equipment, lostBackpack/lostEquipment, recover, ground Loot, MapContainer, WorldContainer и JSON save/load.
+- Подтверждено по Smali: encoded Treluz ID переносится как обычный integer; в просмотренных клиентских transfer/save/load путях нет преобразования к base ID.
+- GDX Json сериализует private non-static/non-transient поля, поэтому private массивы `Items.itemList/stackUnits`, private `Loot.items` и private `GameData.worldContainers` входят в объектный граф сохранения.
+- `Serializer.z()` сохраняет одновременно GameData и GameLevelData; `Serializer.G()` восстанавливает GameData и вызывает `GameLevelData.E(leveldata)`.
+- Подтверждён отдельный lifecycle-риск игры: повторная `Player.N1()` заменяет прежние lost containers, потенциально теряя не восстановленный инвентарь.
+- Серверный кооперативный код, `ekup` и серверные snapshots исключены из дальнейшего аудита по решению пользователя.
+- Runtime APK round-trip не запускался. Патч не создавался; Forge core не менялся.
+- Полный разбор: [TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md](TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md).
