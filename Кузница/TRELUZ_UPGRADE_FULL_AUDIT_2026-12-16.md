@@ -563,3 +563,39 @@ TreluzLoot.shared(I) используется через EkmpLootNative.supporte
 | Multiplayer сохранение upgrade level | Частично нормализуется к base ID; полный протокол требует отдельного анализа |
 
 **Практический вывод не изменился:** Treluz хранит уровень в item ID, а значит сериализует его вместе с ID. Для Forge сохраняем InstanceId и ItemManager status. Виртуальный resolver, если понадобится, должен получать состояние экземпляра отдельно и не подменять идентификатор предмета.
+
+### 16.7. Карта потребителей Rules.f(I) по подсистемам
+
+Дополнительно извлечены все call sites Rules.f(I) и сгруппированы по Smali-методам. В архиве: 209 invoke-вхождений в 24 файлах.
+
+| Файл / подсистема | Вызовы | Подтверждённое назначение |
+|---|---:|---|
+| CharacterInventory | 113 | Пересчёт экипировки, бонусы, weapon/offhand, traits/resistances и derived inventory flags; 96 вызовов сосредоточены в s()V |
+| a1/j | 14 | Подробная карточка предмета: resistances, Armor, HP, Mana, traits, requisites, mana cost, damage bonus, type и weapon stats |
+| Player | 11 | Обновление/получение экипировочных и визуальных данных персонажа |
+| CharacterSheet | 9 | Проверки предметов, damage calculation, offhand/mainhand sprite selection |
+| a1/f | 8 | Окно персонажа/экипировки и связанные UI paths |
+| EkmpLootNative | 8 | Multiplayer loot: item names/icons, supported items, give/take paths |
+| TreluzUi | 5 | Само окно улучшения, стоимость и отображение ресурсов |
+| NPC | 4 | Получение/обновление экипировочных данных NPC |
+| Items | 4 | Проверки stackable/value и наличия предметов |
+| Shop | 4 | Проверки item type и shop eligibility predicates |
+| Rules | 4 | Внутренние Rules predicates и форматирование |
+| SheetBonus | 3 | Offhand proc effect/type/level/chance |
+| a1/k | 3 | UI paths, использующие item definitions |
+| TreluzLoot | 3 | Собственная loot/drop логика |
+| TreluzUpgrade | 3 | Внутренние lookup/eligibility |
+| a1/i | 2 | Поиск иконки для base/upgraded ID |
+| Character | 2 | Character/equipment combat and effect paths |
+| QuestVariation | 2 | Сравнение item IDs в quest variation |
+| z0/z | 2 | UI item handling |
+| a1/c, a1/k$a, a1/k$b, a1/k$c, a1/x | по 1 | Дополнительные UI/combat helpers |
+
+Особенно важен a1/j: карточка предмета напрямую отображает свойства виртуального Rules.Item, включая сопротивления, HP/Mana, traits и требования. Treluz build() меняет только weapon damage, armorBonus, HP fallback и value. Остальные свойства копируются без улучшения. Это объясняет, почему UI может показывать полную карточку предмета, но фактические дополнительные свойства при улучшении не обязаны расти.
+
+Shop.smali содержит четыре вызова Rules.f(I), распределённые между i(I)Z и m(I)Z. Это подтверждает, что shop predicates работают с виртуальными Item definitions через общий Rules resolver. Однако отдельный прямой вызов TreluzLoot.tradable() из Shop не найден: его роль остаётся multiplayer ground-loot/drop gate, описанным выше.
+
+Items.smali обращается к Rules.f() в проверках stackable/value/количества. Виртуальный предмет поэтому участвует в стандартных проверках инвентаря не только при экипировке.
+
+**Интерпретация:** глобальный resolver Treluz обеспечивает не только отображение повышенных характеристик, но и совместимость виртуального предмета с большинством обычных игровых алгоритмов, которые запрашивают Rules.Item по ID. Одновременно это увеличивает радиус риска: некорректный виртуальный Item или null из resolver может затронуть расчёт экипировки, карточки, магазин, inventory и combat.
+
