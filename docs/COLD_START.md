@@ -2983,3 +2983,8 @@ Next: inspect active gameplay screen/update context, confirm main-menu transitio
 - Python static validation PASS: method boundaries, duplicate/unresolved labels, register bounds, v0-v15 compact invokes, custom signatures/fields, ZIP CRC.
 - Not performed: Smali assembly, Apktool/DEX/APK build, install or device test. This is a candidate, not runtime-accepted.
 - Detailed implementation report: [WeaponFX Light Diagnostic Collector v0.1](weaponfx/WEAPONFX_LIGHT_DIAGNOSTIC_COLLECTOR_V0_1_2026-12-16.md).
+
+
+## Forge + ItemManager handoff (2026-12-16)
+
+Для продолжения этих подсистем сначала прочитать [Forge + ItemManager cold start](COLD_START_FORGE_ITEMMANAGER_2026-12-16.md), затем [Forge decisions](../Кузница/README_DECISIONS_2026-12-16.md) и [ItemManager decisions](ITEMMANAGER_DECISIONS_2026-12-16.md). Эти документы фиксируют принятые контракты, тесты, запреты на регрессии и текущие границы задач.
