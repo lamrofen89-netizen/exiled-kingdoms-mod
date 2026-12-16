@@ -2922,3 +2922,17 @@ Patch: `WeaponFX_FireCloud_RenderLifecycle_Fix_v1.zip` (2 Smali files + README).
 
 Do not change cloud geometry/intensity in the same test. First apply/build/test this fix. Then tune existing procedural cloud volume and glow separately. No legacy green fire renderer.
 Details: [Fire cloud render/lifecycle fix](weaponfx/WEAPONFX_FIRE_CLOUD_RENDER_LIFECYCLE_FIX_2026-12-16.md).
+
+
+## Fire legacy procedural renderer removal v1 (2026-12-16)
+
+Patch: `WeaponFX_Fire_Legacy_Runtime_Removal_v1.zip` (3 Smali files + README).
+Baseline source SHA-256: `ccd72aa8e3b0faaf9856eb0458a250253be444317d12301a4e846692725d07b8`.
+
+Confirmed two active calls to `ProceduralFireRuntime.draw(Batch,FFF)V`: in `WeaponFXFireParticlePoolRuntime.draw()` and `WeaponEnchantmentFXSmaliRuntime.draw()`. Both are disabled. The modern ParticlePool loop and WFXM Surface Sheath remain unchanged.
+
+`ProceduralFireRuntime.smali` is replaced by a no-op compatibility stub retaining `draw(Batch,FFF)V` and `dispose()V`; it allocates no Pixmap/Texture and performs no drawing. Keeping the stub is safer for incremental installs and stale references than deleting the class immediately.
+
+Python static checks: ZIP CRC, full source call-site scan, .locals register bounds, branch targets, exception-handler labels, stub signatures passed. No Smali assembler/Apktool/APK/device test claimed.
+
+Details: [Fire legacy procedural runtime removal](weaponfx/WEAPONFX_FIRE_LEGACY_RUNTIME_REMOVAL_2026-12-16.md).
