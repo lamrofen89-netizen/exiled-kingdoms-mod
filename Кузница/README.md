@@ -183,3 +183,11 @@
 - Серверный кооперативный код, `ekup` и серверные snapshots исключены из дальнейшего аудита по решению пользователя.
 - Runtime APK round-trip не запускался. Патч не создавался; Forge core не менялся.
 - Полный разбор: [TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md](TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md).
+
+
+## Дополнение 2026-12-16 — клиентские transfer/trade paths Treluz
+
+- Проверены выброс из рюкзака (`a1/f.L()`), перенос в Lootable (`a1/f.M()`), перестановка слотов (`Items.r()`) и торговая оценка (`a1/f.P()`).
+- Drop и Lootable transfer используют исходный encoded ID; swap переносит itemList + stackUnits; base-ID conversion в этих путях не найден.
+- Торговая оценка и категория stock используют `Rules.f(itemId)`, поэтому видят виртуальный Treluz Item и его повышенный value/type.
+- Детали внесены в [TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md](TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md).
