@@ -1,9 +1,23 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-16 (WeaponFX Light Diagnostic Collector v0.1 candidate prepared against source SHA `908727cf6c2689356fa095435c6d616c394cbebc33bae963020538579926ec3b`; Python static validation passed; assembly/APK/device validation pending)
+**Last updated:** 2026-12-16 (Light Diagnostic Collector v0.1 runtime execution confirmed by user-supplied logs; Spirit environment-light creation not demonstrated; see runtime capture review)
 **Poison v0.1 implementation baseline (historical):** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
+
+
+## Latest runtime evidence — 2026-12-16
+
+User-supplied runtime logs confirm that Light Diagnostic Collector v0.1 executed in game. It wrote 98 snapshots over approximately 100 seconds, continued across map transitions, and stopped with `SESSION_STOP reason=MAIN_MENU`. This supersedes the earlier candidate-only status for runtime execution; the APK/build was not independently reproduced here.
+
+Key findings are in [WeaponFX Light Diagnostic Runtime Capture Review](weaponfx/WEAPONFX_LIGHT_DIAGNOSTIC_RUNTIME_CAPTURE_REVIEW_2026-12-16.md):
+- 750 captured MapLight records all had their associated PointLight identity in RayHandler array F; G remained empty.
+- A WeaponFX-owned PointLight remained registered across the tested Lannegar ↔ Northwest Sagar Forest transition.
+- The captured FX log contains Fire and Cold diagnostics but no Spirit runtime marker. No champagne-gold Spirit environment PointLight was observed. Do not tune Spirit radius/alpha yet; first run with a Spirit-profile weapon and confirm the Spirit draw marker.
+- Fire's separate FX log contains one later null-RayHandler message after a successful PointLight construction/position/distance sequence. Treat this as a separate lifecycle observation, not proof of permanent light loss.
+- `ArbenosDiag.txt` and the owner-migration log are not useful for diagnosing RayHandler lighting.
+
+**Immediate next step:** perform a dedicated Spirit-profile test and verify the Spirit runtime marker and expected champagne-gold environment PointLight. No code change is justified by the current capture alone.
 
 ## WeaponFX handoff update — 2026-12-15
 
