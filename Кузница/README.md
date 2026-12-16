@@ -167,5 +167,6 @@
 - Проверен Rules.l(I): возвращает Boolean.TRUE/FALSE; прежняя гипотеза о nullable Boolean снята.
 - Уточнено назначение TreluzLoot.tradable(): это multiplayer ground-loot/drop gate в EkmpGroundLoot, а не общий магазинный фильтр. TreluzLoot.shared() используется через EkmpLootNative.supported().
 - В архиве найдено 209 вызовов Rules.f(I) в 24 Smali-файлах, включая 113 в CharacterInventory. Это подтверждает широкий радиус воздействия виртуального resolver.
+- Подготовлена карта потребителей Rules.f(I): CharacterInventory пересчитывает экипировку; a1/j отображает полную карточку предмета; Shop/Items проверяют type, stackable и value; CharacterSheet/SheetBonus используют виртуальные WeaponStats и proc-поля; Player/NPC/UI используют определения для визуальных и экипировочных путей.
 - **Ничего из Treluz не интегрировано.** Стабильная ForgeUpgradeData v3 не менялась. Сборка APK и runtime-тесты не выполнялись.
 - Следующий исследовательский этап: отдельно проверить save/load backpack и контейнеров, а также полный multiplayer payload для upgraded item IDs; затем составить матрицу всех 209 Rules.f(I) consumers по подсистемам. Не создавать Forge-патч до отдельного утверждения дизайна.
