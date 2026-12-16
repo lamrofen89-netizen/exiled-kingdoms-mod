@@ -208,3 +208,43 @@ Verified findings from the complete Smali scan:
 - The sampler excludes only lights whose squared distance from the query point is at most `0.04` (radius 0.2). This is a positional heuristic, not owner-aware filtering. Spirit spark lights can therefore still be sampled when they are farther from the weapon centroid.
 
 No game code was changed. Do not remove the `g` scan or modify RayHandler until its external/native usage is ruled out. Next: inspect actual RayHandler creation/update/dispose call sites and establish whether `g` can be populated outside the Smali code; then map each WeaponFX light's create/update/expire/reset lifecycle.
+
+
+## Development direction reset — 2026-12-16
+
+This section supersedes earlier “Immediate next work” and open-ended audit checklists in this document and in older Spirit/RayHandler notes. Historical findings remain useful; do not repeat their audits unless new source/runtime evidence contradicts them.
+
+### Owner-confirmed direction
+
+- **Adaptive Lighting & Depth is the primary shared workstream.** Build the shared scene-response and depth layer once, then connect effect-specific adapters to it.
+- **Spirit is visually good overall and is no longer a standalone redesign workstream.** Finish its remaining environment interaction as part of the shared lighting/depth implementation. Preserve the established golden weapon glow, six golden spark PointLights, particle pool, emission cadence, motion and animation. Do not reopen Spirit particles or geometry absent a concrete regression.
+- **Fire remains a separate visual refinement task after/alongside the shared lighting foundation.** Preserve the accepted ParticlePool, WFXM Surface Sheath and Fire PointLight as distinct layers. New cloud/depth visuals must use current WeaponFX techniques; the rejected legacy green first-alpha `ProceduralFireRuntime` must not be reconnected.
+- **Decay remains pending implementation.**
+- **Poison, Shock and Cold remain closed/accepted.** Do not retrofit or rewrite them merely to make the architecture look uniform. Any optional adapter is a separate change requiring a concrete benefit and regression test.
+
+### Shared subsystem contract
+
+1. A shared scene-light response service reads ambient and nearby world-light information and returns a stable response for effect adapters.
+2. The sampler must avoid feeding WeaponFX-owned light back into the same effect's adaptive response. The current 0.2-unit positional exclusion is only a heuristic; do not call owner-aware exclusion implemented until it actually exists and is verified.
+3. Per-effect runtimes retain ownership of their PointLights, colors, radii, pools, expiry and reset/dispose behavior. Do not centralize ownership in one universal PointLight manager.
+4. A separate depth/diffusion renderer provides spatially local soft surface/environment illumination. It is not the decorative particle/cloud renderer and is not a substitute for RayHandler PointLight.
+5. Keep effect identity and brightness floors. In particular, preserve Spirit's gold temperature and visible spark lights while improving only its interaction with the shared environment layer.
+6. Preserve reset/unlink-before-dispose ordering and existing effect-specific lifecycle hooks.
+
+### Implementation sequence
+
+1. Consolidate existing repository findings into one current call/ownership map; do not repeat already documented RayHandler/Spirit/Shock audits.
+2. Define the shared sampler/profile and depth-renderer contracts, including source exclusion, coordinate space, brightness floor, falloff, update cadence and lifecycle.
+3. Implement the shared layer with narrow helper classes/hooks. Validate register bounds (v0-v15 where required), invoke formats, literals, labels/branches, signatures, ZIP CRC and patch contents with Python.
+4. Integrate Spirit through the shared contract only; preserve its accepted visuals and test dark/bright scenes, nearby torches, weapon families, equip/unequip and location transitions.
+5. Refine Fire on the accepted three-layer base; do not revive the rejected legacy renderer. Diagnose layer interactions only if new reproducible evidence requires it.
+6. Implement Decay as an isolated effect after the shared contract is stable.
+7. Run the final dead-code/duplicate-path/performance cleanup only after effect completion and regression tests.
+
+### Stop conditions and evidence discipline
+
+- Do not reopen a documented audit just to restate its findings. Start from the existing report and identify only the unresolved decision or new evidence.
+- Do not treat static source risks as runtime-proven defects.
+- Do not change accepted Poison/Shock/Cold behavior or Spirit particle visuals without a reproducible regression and explicit scope.
+- Do not claim assembly, APK build, install or runtime validation unless performed.
+- Latest inspected Smali baseline remains the archive recorded in the 2026-12-16 RayHandler audit. Before any code patch, require the newest user-supplied source archive and verify its SHA-256; do not assume the previous archive is still current.
