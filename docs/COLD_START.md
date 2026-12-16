@@ -692,3 +692,15 @@ Audit is static and does not prove verifier/type-flow correctness; final proof r
 - Real loot table data was absent from the source ZIP; overflow in stock content is unconfirmed.
 - `NPC.X()` also calls `TreluzLoot.onMonsterLoot()`, which builds additional upgrade-material Loot and hands it to `EkmpLootNative.registerMonsterPile()`. That bridge and all co-op server delivery are intentionally excluded; do not infer single-player delivery from this call alone.
 - Full audit: [TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md](../%D0%9A%D1%83%D0%B7%D0%BD%D0%B8%D1%86%D0%B0/TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md).
+
+
+## COLD-START ADDENDUM — 2026-12-16 (Treluz OnTake / Gain-Lose script audit)
+
+- Client-only audit of `Player.A1(I)`, `ScriptedAction.a()`, `CharacterSheet.b(I)` and `CharacterSheet.b0(I)`; no co-op/server implementation inspected.
+- `Player.A1(I)` resolves the acquired item through `Rules.f()`, evaluates `OnTakeconditions` and executes `OnTake`. Thus OnTake sees the virtual Treluz Item when acquisition passes an encoded ID.
+- `GainItem` and `GainItems` use the safe grant helper `CharacterSheet.b(I)`; the multi form is `itemId,count` and repeats the helper.
+- `LoseItem` and `LoseItems` use exact-ID `CharacterSheet.b0(I)`; multi form is `itemId,count`. No base-ID fallback, `TreluzUpgrade.base()` or `same()` is used. A base-ID removal does not match an encoded upgraded item.
+- `OnUse` is populated by Rules parsing, including an auto-generated `LoseItem` action for some item types. No direct client `OnUse.a()` callsite was found in the inspected Smali; actual execution path remains unconfirmed.
+- Forge implication: removals must target InstanceId/ItemRecord; grant must use an owner-aware API with a delivery result. Never redirect base-ID script actions to an arbitrary upgraded instance.
+- No Forge code or patch changed. No APK build/runtime test. Co-op server and network paths remain out of scope.
+- Full audit: [TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md](../%D0%9A%D1%83%D0%B7%D0%BD%D0%B8%D1%86%D0%B0/TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md).
