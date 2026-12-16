@@ -204,3 +204,8 @@
 - Removal использует exact itemId; base ID не удаляет encoded Treluz variant.
 - Полный разбор и ограничения источника: [TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md](TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md).
 - Co-op server scope исключён; патчей и runtime tests нет.
+
+
+### Treluz scripted item actions (2026-12-16)
+
+Client-only audit confirms `Player.A1(I)` resolves the picked item through `Rules.f()` before evaluating and executing `OnTake`. `GainItem/GainItems` use the safe `CharacterSheet.b(I)` grant helper; `LoseItem/LoseItems` use exact-ID `CharacterSheet.b0(I)`. Thus a script removing a base ID does not remove a Treluz encoded upgrade ID. `GainItems/LoseItems` use `itemId,count` data and loop count times. The inspected `OnUse` field is populated during Rules parsing, including an auto-generated `LoseItem` action for consumable item types; no direct client `OnUse.a()` callsite was found in the inspected Smali. Do not infer more without tracing a concrete item-use path. Forge guidance: target an individual `InstanceId`/ItemRecord for removal and use an owner-aware grant API; never auto-map a script base ID to an arbitrary upgraded instance. No Forge code changed; no APK runtime test.
