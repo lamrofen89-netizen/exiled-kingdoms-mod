@@ -191,3 +191,16 @@
 - Drop и Lootable transfer используют исходный encoded ID; swap переносит itemList + stackUnits; base-ID conversion в этих путях не найден.
 - Торговая оценка и категория stock используют `Rules.f(itemId)`, поэтому видят виртуальный Treluz Item и его повышенный value/type.
 - Детали внесены в [TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md](TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md).
+
+
+## Дополнение 2026-12-16 — Treluz NPC shops, rewards и scripted item paths
+
+- NPC не имеет отдельного общего item inventory API в просмотренном классе; торговый запас вынесен в `Shop`, создаваемый из map-object/MonsterSpawn data.
+- `Shop.i()` использует общий `Items.a()`, а категории и type проверяет через `Rules.f()`. Валидный encoded Treluz ID технически поддерживается; фактические shop data отсутствуют в исходном ZIP.
+- DynamicQuest reward chain: `DynamicQuest.d()` → `Rules.k()` → `RewardTable.b()`. Последний игнорирует boolean `Items.a()`; при заполненном backpack item reward может быть потерян, а quest completion продолжается.
+- Scripted item grants через `CharacterSheet.b(I)` безопаснее: при полном рюкзаке предмет выбрасывается в Loot, с warning. Plant harvest также проверяет результат добавления до расходования spawn.
+- `MapContainer.F/G()` наполняют контейнеры quest target/loot table без проверки add result.
+- Ground Loot merge имеет опасный порядок: перенос через `Items.a()` без проверки, затем безусловный destroy source pile. При суммарном overflow 20 слотов лишние предметы могут потеряться; Treluz non-stackable IDs увеличивают вероятность.
+- Removal использует exact itemId; base ID не удаляет encoded Treluz variant.
+- Полный разбор и ограничения источника: [TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md](TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md).
+- Co-op server scope исключён; патчей и runtime tests нет.
