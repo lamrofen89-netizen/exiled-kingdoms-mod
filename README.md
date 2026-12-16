@@ -88,3 +88,14 @@ Stage 1 v1.4 is the user-confirmed visual rollback point; Stage 2 dual-halo is a
 - Fire v2 Light is unchanged. Cold shared loop is byte-for-byte unchanged. Shock and Poison implementations are unchanged.
 - No Smali assembler / Apktool build or device test was performed; candidate awaits user-side build and visual acceptance.
 - [Implementation audit](docs/weaponfx/WEAPONFX_FIRE_V3_VISUAL_REPLACEMENT_2026-12-09.md)
+
+
+## WeaponFX development direction — 2026-12-16
+
+- **Primary:** shared Adaptive Lighting & Depth subsystem.
+- **Spirit:** visually good; finish environment interaction inside the shared subsystem. Preserve gold weapon glow, six golden sparks and existing particles. No standalone Spirit redesign.
+- **Fire:** refine the accepted ParticlePool + WFXM Surface Sheath + PointLight stack; do not reconnect rejected legacy green `ProceduralFireRuntime`.
+- **Decay:** pending.
+- **Poison, Shock, Cold:** closed/accepted; preserve.
+
+Shared sampler/profile and depth renderer must remain separate from per-effect PointLight ownership and decorative particles. Consolidate existing audits instead of repeating them. Current execution plan and safeguards: [Adaptive Lighting & Fire direction](docs/weaponfx/WEAPONFX_ADAPTIVE_LIGHTING_AND_FIRE_DIRECTION_2026-12-15.md), [cold-start](docs/COLD_START.md).
