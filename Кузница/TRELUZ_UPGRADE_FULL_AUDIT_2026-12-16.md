@@ -383,7 +383,7 @@ coins(N) = 50 * N * (N + 1)
 | TREL-05 | Неограниченный статический cache | HashMap не очищается | Низкая/средняя при фиксированном каталоге |
 | TREL-06 | Reflection-зависимость от обфускации | Поля окна читаются строковыми именами | Высокая при смене версии |
 | TREL-07 | Потеря upgrade level в multiplayer normalization | Combat payload преобразует upgraded ID в base ID | Средняя/высокая, зависит от payload |
-| TREL-08 | Потенциальный NPE в eligibility | `Rules.l(I)` результат разыменовывается без null-check | Требует проверки контракта |
+| TREL-08 | Проверка Rules.l(I) | Первичная гипотеза о nullable Boolean не подтвердилась: Rules.l(I) возвращает Boolean.TRUE/FALSE; в штатном upgradable() метод вызывается после успешного получения базового Rules.Item. Не считать отдельным дефектом. | Закрыто статическим анализом |
 | TREL-09 | Save/load не подтверждён | Нет прямого serializer hook в Upgrade subsystem; цепочка сохранения не прослежена целиком | Требует дополнительного аудита |
 | TREL-10 | Нет явной защиты от изменения владельца/контекста | Snapshot UI Runnable хранит Character/slot/ID/items; проверка только slot ID + enough | Средняя |
 
@@ -491,3 +491,75 @@ Treluz демонстрирует удачную идею **виртуально
 - `smali/com/exiledkingdoms/multiplayer/SocialProfileActivity.smali`
 
 **Статус:** статический аудит выполнен по предоставленному архиву. Патчи не создавались. APK не собирался и runtime-тесты не проводились.
+
+## 16. Дополнительный проход: сохранения, Rules predicate и multiplayer ground loot
+
+Этот раздел дополняет первичный аудит после просмотра serializer и фактических call sites. Он уточняет два прежних вывода и закрывает часть открытых вопросов.
+
+### 16.1. Сохранение и загрузка encoded item_ID
+
+В smali/net/fdgames/Helpers/Serializer.smali:
+- Serializer.z(II)V создаёт SaveGameData;
+- в SaveGameData.gamedata помещается текущий GameData;
+- объект сериализуется через Json.prettyPrint(Object);
+- Serializer.G()V читает файл, вызывает Json.fromJson(SaveGameData.class, ...), затем извлекает gamedata и передаёт его в GameData.K(GameData).
+
+GameData.K() в этом архиве только присваивает переданный объект статическому полю GameData.a; он не преобразует item IDs.
+
+CharacterInventory содержит публичные integer-поля equipment slots (slot_head, slot_body, slot_mainhand и остальные). Они входят в граф GameData -> Player -> CharacterSheet -> CharacterInventory, который передаётся сериализатору целиком.
+
+**Вывод:** статический код сильно подтверждает, что encoded ID экипированного предмета сохраняется как обычное числовое значение в JSON и восстанавливается обратно без отдельного Treluz save hook. Это закрывает прежнюю неопределённость на уровне архитектурного пути. Но фактический round-trip конкретного +N предмета через APK и реальный save-файл не запускался, поэтому runtime-персистентность всё ещё не объявляется проверенной.
+
+Отдельно: этот вывод относится к equipment slots. Для предметов в backpack, контейнерах и ground loot нужно проследить соответствующие коллекции и multiplayer persistence отдельно.
+
+### 16.2. Уточнение Rules.l(I) и eligibility
+
+Rules.l(I) проверен непосредственно:
+- при I == 0 возвращает Boolean.FALSE;
+- при ненулевом ID получает Item через Rules.f(I);
+- сравнивает Item.type с перечислением допустимых типов;
+- возвращает Boolean.TRUE или Boolean.FALSE.
+
+В TreluzUpgrade.upgradable(I) Rules.l() вызывается только после того, как Rules.f(I) уже вернул ненулевой Item. Поэтому ранее отмеченная гипотеза о возможном null от самого Boolean-результата снимается. Отдельная проблема возможна лишь при нарушении предпосылки, например если правила/объект изменяются между вызовами, что в обычном синхронном пути не доказано.
+
+### 16.3. Фактический scope TreluzLoot.tradable()
+
+Прямой consumer найден в EkmpGroundLoot:
+- приватный EkmpGroundLoot.tradable(I) делегирует в TreluzLoot.tradable(I);
+- метод вызывается при обработке outgoing drop request;
+- он также применяется при фильтрации входящих JSON entries по itemId.
+
+Следовательно, это не общий фильтр магазина/продажи. Это gate для multiplayer ground-loot/drop transactions. TreluzLoot.tradable() нормализует upgraded ID к base ID, проверяет существование Rules.Item и value >= 0, затем исключает диапазон base IDs 0x9c4..0xbb7.
+
+Это важно для понимания совместимости: Treluz специально разрешает или запрещает передачу определённых предметов через multiplayer ground loot, но это не доказывает полноценную синхронизацию уровня улучшения в каждом multiplayer payload.
+
+### 16.4. TreluzLoot.shared() и custom loot IDs
+
+TreluzLoot.shared(I) используется через EkmpLootNative.supported(I). Метод разрешает набор фиксированных gem/material IDs и элементы TIERS. Это подтверждает, что Treluz расширяет не только UI улучшения, но и multiplayer whitelist ресурсов, которые можно считать поддерживаемыми общими loot items.
+
+### 16.5. Масштаб глобального Rules.f(I) resolver
+
+В архиве найдено **209 вызовов Rules.f(I) в 24 Smali-файлах**. Наибольшая концентрация:
+- CharacterInventory.smali — 113 вызовов;
+- a1/j.smali — 14;
+- Player.smali — 11;
+- CharacterSheet.smali — 9;
+- EkmpLootNative.smali — 8;
+- a1/f.smali — 8.
+
+Это не означает, что все 209 call sites обязательно ломаются, но показывает масштаб воздействия fallback в Rules.f(): виртуальный Item попадает в экипировочные бонусы, проверки weapon/offhand, combat, inventory, loot и UI. Поэтому перенос такого resolver в Forge потребовал бы аудита всего графа потребителей, а не только окна кузницы.
+
+### 16.6. Обновлённый статус открытых пунктов
+
+| Проверка | Статус |
+|---|---|
+| SaveGameData JSON save/load path | Статически прослежен; runtime round-trip не выполнен |
+| Rules.l(I) | Контракт проверен; прежний nullable-return риск снят |
+| TreluzLoot.tradable consumers | Найден multiplayer ground-loot/drop gate |
+| TreluzLoot.shared consumer | Найден EkmpLootNative.supported(I) |
+| Масштаб Rules.f(I) | 209 вызовов в 24 файлах |
+| Shop buy/sell paths | Не подтверждены как прямые consumers TreluzLoot.tradable |
+| Backpack/container save/load round-trip | Требует отдельного прохода |
+| Multiplayer сохранение upgrade level | Частично нормализуется к base ID; полный протокол требует отдельного анализа |
+
+**Практический вывод не изменился:** Treluz хранит уровень в item ID, а значит сериализует его вместе с ID. Для Forge сохраняем InstanceId и ItemManager status. Виртуальный resolver, если понадобится, должен получать состояние экземпляра отдельно и не подменять идентификатор предмета.
