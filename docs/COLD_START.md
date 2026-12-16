@@ -682,3 +682,13 @@ Audit is static and does not prove verifier/type-flow correctness; final proof r
 - Scripted removal uses exact IDs through `Items.q(I)` / `CharacterSheet.b0(I)`; base ID does not remove an encoded Treluz variant.
 - No patch created; Forge core unchanged; APK build/runtime tests not performed.
 - Full audit: [TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md](../%D0%9A%D1%83%D0%B7%D0%BD%D0%B8%D1%86%D0%B0/TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md).
+
+
+## COLD-START ADDENDUM — 2026-12-16 (NPC death loot table path)
+
+- Audited `NPC.X()V` standard loot selection: `Rules.e(tableId)` returns positive item IDs; `Rules.d(tableId)` handles gold; a `Loot(x,y,itemIds,gold)` object is constructed.
+- `Rules.e()` targets 1/2/3 successful non-guaranteed drops by progression threshold, but only increments its cap counter for entries with `chance < 100`. Guaranteed entries are not capped by that counter.
+- `Loot.<init>(x,y,ArrayList,gold)` delegates item insertion to `Items.b(ArrayList)`. That void method returns early when its 20-slot inventory is full; caller receives no overflow result. Encoded Treluz IDs are non-stackable, so each needs its own slot.
+- Real loot table data was absent from the source ZIP; overflow in stock content is unconfirmed.
+- `NPC.X()` also calls `TreluzLoot.onMonsterLoot()`, which builds additional upgrade-material Loot and hands it to `EkmpLootNative.registerMonsterPile()`. That bridge and all co-op server delivery are intentionally excluded; do not infer single-player delivery from this call alone.
+- Full audit: [TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md](../%D0%9A%D1%83%D0%B7%D0%BD%D0%B8%D1%86%D0%B0/TRELUZ_UPGRADE_FULL_AUDIT_2026-12-16.md).
