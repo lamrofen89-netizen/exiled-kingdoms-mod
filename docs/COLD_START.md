@@ -2988,3 +2988,14 @@ Next: inspect active gameplay screen/update context, confirm main-menu transitio
 ## Forge + ItemManager handoff (2026-12-16)
 
 Для продолжения этих подсистем сначала прочитать [Forge + ItemManager cold start](COLD_START_FORGE_ITEMMANAGER_2026-12-16.md), затем [Forge decisions](../Кузница/README_DECISIONS_2026-12-16.md) и [ItemManager decisions](ITEMMANAGER_DECISIONS_2026-12-16.md). Эти документы фиксируют принятые контракты, тесты, запреты на регрессии и текущие границы задач.
+
+
+## Latest Fire runtime trace incident — 2026-12-20
+
+The latest user-supplied post-v0.2.2 logs still show `VerifyError` in `WeaponFXFireParticlePoolRuntime.draw(...)`: `[0x84] copy-reference v8<-v0 type=Conflict`. The exception is caught by `WeaponFXGenericLayerRenderer`. Fire dispatch and mask resolution work (`maskPoints=76` in later snapshots); the Fire PointLight is present in RayHandler, while particle counters remain `active=0`, `spawn=0/0`, `surface=0/0`. Thus v0.2.2 did not restore the visual ParticlePool/Surface Sheath class.
+
+Exact source re-opened: `EK ENB 3.0_src.zip`, SHA-256 `5c1e5974c386c644e5801243a3ee5f975faa85c49f4e4e35e1df15c98e671ab4` (5,105 entries; CRC passed).
+
+Candidate v0.2.3 moves the `System.nanoTime()J` wide pair from `v8/v9` to `v23/v24` and raises `.locals` from 23 to 25. Only `WeaponFXFireParticlePoolRuntime.smali` is changed. Patch SHA-256: `b4873016ad646e191a26be2f12c215045679859a7a5b091589b2fd92789f7b25`. Python static register/encoding checks and ZIP CRC pass. No Smali assembler, Apktool build, install or device test was performed. This is a candidate, not runtime-accepted.
+
+Read [Fire Runtime Trace v0.2.3 Wide Register Isolation](weaponfx/WEAPONFX_FIRE_RUNTIME_TRACE_V0_2_3_WIDE_REGISTER_ISOLATION_2026-12-20.md) before continuing. Next: user-side build/test on the exact source SHA; verify VerifyError disappears and FIRE_TRACE particle/surface counters become nonzero. Do not treat the old Dec 19 captures as evidence for any later build.
