@@ -2990,6 +2990,16 @@ Next: inspect active gameplay screen/update context, confirm main-menu transitio
 Для продолжения этих подсистем сначала прочитать [Forge + ItemManager cold start](COLD_START_FORGE_ITEMMANAGER_2026-12-16.md), затем [Forge decisions](../Кузница/README_DECISIONS_2026-12-16.md) и [ItemManager decisions](ITEMMANAGER_DECISIONS_2026-12-16.md). Эти документы фиксируют принятые контракты, тесты, запреты на регрессии и текущие границы задач.
 
 
+## Latest Fire runtime trace incident — 2026-12-20 (v0.2.4 root cause isolated)
+
+The user supplied both runtime logs: `WeaponEnchantmentFX_log.txt` and `item_manager_debug_1.txt`. The item-manager diagnostic contains six Fire dispatch snapshots. The Fire dispatcher receives WFXM masks (40–76 points), and the WeaponFX-owned warm PointLight is created and updated in RayHandler. ParticlePool counters remain `active=0`, `spawn=0/0`, `surface=0/0`, `poolFrame=0`. The companion FX log reports ART VerifyError at `[0x84] copy-reference v8<-v0 type=Conflict`. Since ART rejects the class, zero spawn counters do not establish a spawn-algorithm failure.
+
+**Root cause identified by full Smali control-flow inspection:** `draw()` stores the Batch reference in `v0`, but the `:template_changed` branch overwrites `v0` with integer `1` for `recordPoolReset(I)`. Later, `v0` is copied as a Batch reference. The branch merge therefore produces the exact primitive/reference conflict reported by ART. The v0.2.3 move of the nanoTime wide pair to `v23/v24` did not fix this separate clobber.
+
+**v0.2.4 candidate:** replace that one temporary with `v2`, which is dead at the branch and reinitialized later. Preserve `.locals 25` and the `v23/v24` timestamp pair. Patch archive SHA-256: `d9dccb4efcaca857224d3f2611bbb7236db95dac8baac8ccaf816b3b332a96a3`. Payload: one modified `WeaponFXFireParticlePoolRuntime.smali` plus README. Python static checks and ZIP CRC pass. No Smali assembly, Apktool build, install or device test has been performed.
+
+Read [Fire Runtime Trace v0.2.4 Batch Register Verifier Fix](weaponfx/WEAPONFX_FIRE_RUNTIME_TRACE_V0_2_4_BATCH_REGISTER_VERIFIER_FIX_2026-12-20.md). Next: apply only to the exact baseline SHA `5c1e5974c386c644e5801243a3ee5f975faa85c49f4e4e35e1df15c98e671ab4`, build, and confirm the VerifyError disappears and pool/surface counters become nonzero. Keep visual parameters, WFXM geometry and PointLight tuning unchanged during this acceptance test. Never reconnect legacy `ProceduralFireRuntime`.
+
 ## Latest Fire runtime trace incident — 2026-12-20
 
 The latest user-supplied post-v0.2.2 logs still show `VerifyError` in `WeaponFXFireParticlePoolRuntime.draw(...)`: `[0x84] copy-reference v8<-v0 type=Conflict`. The exception is caught by `WeaponFXGenericLayerRenderer`. Fire dispatch and mask resolution work (`maskPoints=76` in later snapshots); the Fire PointLight is present in RayHandler, while particle counters remain `active=0`, `spawn=0/0`, `surface=0/0`. Thus v0.2.2 did not restore the visual ParticlePool/Surface Sheath class.
