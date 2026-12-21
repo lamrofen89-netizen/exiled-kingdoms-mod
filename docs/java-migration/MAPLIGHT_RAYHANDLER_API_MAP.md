@@ -34,7 +34,7 @@ Target-specific state includes:
 - `lastUpdate/destructionTime:float`;
 - `light:PointLight`, `destroy/nocturnal:boolean`.
 
-Java reference 1.3.1210 exposes the same general MapLight behavior but does not show all of this state. Target Smali is authoritative for integration.
+The expanded comparison confirms that these MapLight field names are also present in the Java 1.3.1210 reference source. An earlier statement that the reference omitted this state was incorrect and is superseded. Target Smali descriptors and call sites remain authoritative for binary integration.
 
 ## 3. Lifecycle call sites
 Python scan of the target Smali archive found:
