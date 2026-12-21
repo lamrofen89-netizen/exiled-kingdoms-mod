@@ -26,8 +26,12 @@
 - Расширенный target archive `EK ENB 3.0_src_new.zip`: Smali, decoded manifest, `apktool.json`, decoded `res/` и `unknown/`; отсутствуют `resources.arsc`, `assets/` и полный APK-контейнер.
 - Точные DEX `classes.dex` и `classes2.dex` совпадают со Smali по всем 4,879 class descriptors.
 
-## 4. Следующий технический шаг
-Получить compile-time classpath для target API. Перед генерацией Java stubs необходимо корректно обработать вложенные классы, enum, access flags, overloads, Android API и внешние библиотеки. Нельзя считать простое преобразование каждого descriptor в отдельный Java-файл достаточным: nested/enum semantics и classfile linkage должны быть проверены.
+## 4. Следующий технический шаг: DEX -> JAR classpath
+Preferred experiment: [dex2jar v2.4](https://github.com/pxb1988/dex2jar/releases/tag/v2.4). The project documents conversion of DEX into Java `.class` files packaged as a JAR. This may provide a closer compile-time classpath than hand-generated Java stubs and naturally preserves binary names/descriptors. It has not yet been installed or tested in the user's Termux.
+
+Convert `classes.dex` and `classes2.dex` separately, then use both resulting JARs plus the installed Android `android.jar` as `javac` classpath. Do not feed the converted JARs into D8 as program input; they are compile-time references only. Only newly compiled mod `.class` files should be passed to D8.
+
+If dex2jar output is incomplete or fails, fall back to a descriptor-driven stub generator. Before generating Java stubs, nested classes, enums, access flags, overloads, Android API and external libraries must be handled correctly. Нельзя считать простое преобразование каждого descriptor в отдельный Java-файл достаточным: nested/enum semantics и classfile linkage должны быть проверены.
 
 После этого:
 1. Скомпилировать небольшой Java-класс с обращением к реальному target game class.
