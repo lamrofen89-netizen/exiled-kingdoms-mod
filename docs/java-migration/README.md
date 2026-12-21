@@ -1,81 +1,74 @@
 # Java Migration — Exiled Kingdoms Mod
 ## Главная точка входа новой разработки
 
-Дата старта: 2026-12-21
-Ветка: java-migration/java-only-foundation
-Статус: **инициализация миграции; функциональная миграция ещё не начата**
+Дата старта: 2026-12-21  
+Ветка: `java-migration/java-only-foundation`  
+Статус: **Baseline audit завершён частично; функциональная миграция не начата.**
 
 ## Решение владельца проекта
-Все текущие потоки разработки заморожены. Новый основной поток — перенос функциональности мода в Java. Весь новый функциональный код пишется исключительно на Java. Обязательный контракт: [JAVA_ONLY_RULES.md](../JAVA_ONLY_RULES.md).
+Все прежние функциональные потоки заморожены. Весь новый функциональный код пишется исключительно на Java. Smali разрешён только как минимальный документированный bridge/hook. Обязательный контракт: [JAVA_ONLY_RULES.md](../../JAVA_ONLY_RULES.md).
 
 ## Подтверждённые входные базы
-В текущем сеансе проверены два загруженных архива:
-- EK_1.3.1210_Java_sources.zip: 2 917 записей, все 2 917 — Java-файлы, Smali-файлов нет, ZIP CRC прошёл.
-- EK ENB 3.0_src.zip: 5 107 записей, 4 879 Smali-файлов, Java-файлов нет, ZIP CRC прошёл.
+- `EK_1.3.1210_Java_sources.zip`: 2 917 Java-файлов; SHA-256 `c89a521941a5ab49bf3666a8901547994b79270188726b79a0138edb4ade7249`; ZIP CRC OK.
+- `EK ENB 3.0_src.zip`: 4 879 Smali-файлов; SHA-256 `475107d6818a94af387f4eea5b7f166582f4754f33db1da29f070f6368d4ad2f`; ZIP CRC OK.
 
-Эти числа описывают только содержимое архивов. Они не доказывают совместимость версий. Java-исходники 1.3.1210 — исследовательская база. Целевая интеграция должна быть проверена по фактическим сигнатурам и поведению Smali из EK ENB 3.0.
+Подробные результаты: [MIGRATION_MATRIX.md](MIGRATION_MATRIX.md), [BASELINE_AUDIT_2026-12-21.md](BASELINE_AUDIT_2026-12-21.md).
+
+## Baseline audit: подтверждённые результаты
+- 2 664 совпадающих полных имён классов (Java source path vs Smali .class descriptor).
+- 253 Java-only имени; 2 215 Smali-only descriptors.
+- В `net.fdgames` совпадают 185 из 186 Java-классов.
+- В target обнаружено 228 классов `net.fdgames.mod`, включая вложенные.
+- `WeaponStats`: 22 поля Java и Smali совпали по именам и типам в выборке.
+- `Item`: Java `OnUse` против target Smali `OnEquip`.
+- `CharacterInventory`: target-only `weaponVampire`.
+- `MapLight`: target содержит дополнительные owner/coordinate/radius/lifecycle поля.
+
+Совпадение имён не является доказательством API или behavioral parity. Java 1.3.1210 — исследовательский reference, а не совместимая замена целевого кода.
 
 ## Цель
-Получить поддерживаемую Java-архитектуру мода, где новая игровая логика полностью находится в Java, Smali остаётся только минимальным интеграционным bridge, подсистемы изолированы и тестируются, поведение текущих принятых функций сохраняется, а миграция проходит поэтапно без преждевременного удаления старых реализаций.
+Создать поддерживаемую Java-архитектуру мода: новая игровая логика только в Java, Smali только минимальный bridge, подсистемы изолированы и тестируются, поведение принятых функций сохраняется.
 
 ## Замороженные потоки
-До отдельного решения владельца не развивать функционально WeaponFX (Fire, Cold, Shock, Poison, Spirit, Decay, Adaptive Lighting & Depth), ItemManager, Кузницу / Forge, School XP и пассивные навыки, Inventory / Companion Grimoire / Quick Access / cooldown UI и прочие игровые и UI-модификации в текущем Smali-проекте.
-
-Заморозка не означает удаление, откат или признание этих систем нерабочими. Все подтверждённые контрольные точки сохраняются. Допустимы аудит, документирование, извлечение требований и исправление критических проблем сохранности/воспроизводимости после согласования.
+WeaponFX, ItemManager, Forge, School XP, Inventory, Companion Grimoire, Quick Access, cooldown UI и остальные прежние функциональные Smali-потоки не развивать до отдельного решения. Не удалять и не откатывать; использовать как legacy reference.
 
 ## Порядок работ
 ### Этап 0 — Baseline & compatibility audit
-1. Снять полный список классов и пакетов из обоих архивов.
-2. Сравнить Java 1.3.1210 с Smali EK ENB 3.0: совпадения, изменения, отсутствующие классы, переименования.
-3. Выделить реально используемые API LibGDX/Android и доступные зависимости.
-4. Определить сборочный контур Java -> DEX -> APK, не подменяя его предположениями.
-5. Создать матрицу legacy-функция -> Java-модуль -> hook -> тест.
+1. Class inventory — выполнен.
+2. Выборочная field audit — выполнена для WeaponStats, Item, CharacterInventory, MapLight.
+3. Member/signature diff ключевых классов — следующий шаг.
+4. Read/write/call-site mapping target-specific API.
+5. Инвентаризация 228 `net.fdgames.mod` классов.
+6. Определение воспроизводимого Java -> DEX -> APK pipeline.
+7. Составление функциональной карты legacy -> Java module -> bridge -> tests.
 
-### Этап 1 — Java foundation
-- определить Java language level и Android API target по реальной базе;
-- настроить воспроизводимую компиляцию и DEX packaging;
-- создать module registry / lifecycle;
-- определить logging, error boundaries и test harness;
-- зафиксировать правила package naming и API compatibility.
+### Этап 1 — Java Foundation
+После подтверждения toolchain: language level, компилятор, DEX conversion, packaging, module lifecycle, logging, test harness. Версии Gradle/AGP/SDK не назначать наугад.
 
 ### Этап 2 — Core gameplay systems
-Предварительная очередность (уточняется после аудита): Forge Core / ForgeUpgradeData; ItemManager identity, ownership, records, persistence; Inventory adapters и transfer lifecycle; School XP / passive skills; UI bridges и companion interfaces.
+Предварительно: Forge Core; ItemManager identity/ownership/persistence; Inventory transfer; School XP/passives; UI adapters. Очерёдность уточнить по зависимостям и сохранённым рабочим контрольным точкам.
 
 ### Этап 3 — WeaponFX
-1. Общий runtime и resource lifecycle.
-2. Adaptive Lighting & Depth / RayHandler integration.
-3. Перенос принятых эффектов с сохранением визуальных контрольных точек.
-4. Fire refinement.
-5. Poison/Spirit/Decay только по фактическому текущему статусу и аудиту.
-6. Диагностические инструменты и performance validation.
+Runtime/resource lifecycle; target RayHandler integration; перенос принятых эффектов; Fire refinement; Poison/Spirit/Decay по фактическому статусу; diagnostics/performance.
 
-Порядок не является разрешением менять подтверждённые эффекты: сначала фиксируются требования и эталонное поведение.
+### Этап 4 — Legacy removal
+Только после Java parity, тестов, DEX/APK build и device acceptance. Удалять только конкретные заменённые legacy-фрагменты.
 
-### Этап 4 — Removal of legacy logic
-Только после Java parity, тестов, DEX/APK build и device acceptance. Удалять только конкретные заменённые legacy-фрагменты. Не выполнять массовую очистку.
+## Критерии готовности подсистемы
+- functional map закрыта;
+- Java реализация и unit tests добавлены;
+- bridge/API documented;
+- DEX inclusion проверен;
+- APK build проверен, если доступен в контуре;
+- runtime acceptance подтверждён пользователем;
+- cold-start и журнал обновлены.
 
-## Критерии готовности мигрированной подсистемы
-- функциональная карта закрыта;
-- Java реализация и тесты добавлены;
-- hook/adapter документирован;
-- целевая DEX-сборка проверена;
-- APK собран (если сборка входит в доступный контур);
-- пользователь подтвердил runtime на устройстве;
-- cold-start и журнал подсистемы обновлены.
+## Текущие ограничения
+- Java reference 1.3.1210 и target EK ENB 3.0 имеют структурные расхождения.
+- Method-level compatibility и call sites ещё не проверены полностью.
+- Java -> DEX toolchain ещё не определён.
+- Ни одна функциональная подсистема не считается мигрированной.
+- APK build/device test не выполнялись.
 
-## Первые задачи
-1. Инвентаризация всех 2 917 Java-классов и 4 879 Smali-классов.
-2. Выявление классов-кандидатов для Forge, ItemManager, WeaponFX и RayHandler.
-3. Сравнение сигнатур и структур данных между версиями.
-4. Формирование MIGRATION_MATRIX.md.
-5. Определение сборочного pipeline на основе реальных файлов, а не догадок.
-
-## Текущие ограничения и неизвестные
-- Не подтверждено, что Java 1.3.1210 и Smali EK ENB 3.0 имеют совместимые внутренние API.
-- Не подтверждено, что Java-архив содержит оригинальные build scripts или полный набор зависимостей.
-- Не выбраны окончательные Gradle/Android plugin/Java versions.
-- Не доказана возможность собрать APK из Java-архива без восстановления ресурсов и Android-конфигурации.
-- Ни одна функциональная подсистема пока не считается перенесённой.
-
-## Правило cold start
-При каждом значимом этапе обновлять этот документ и docs/COLD_START.md (либо отдельный актуальный migration cold start), чтобы новый диалог мог продолжить работу без повторного исследования уже подтверждённых фактов.
+## Следующие задачи
+Начать с точного member-level diff `WeaponStats`, `Item`, `CharacterInventory`, `CharacterSheet`, `MapLight`, `Skill`; затем определить DEX toolchain и спроектировать первый Java-only module skeleton.
