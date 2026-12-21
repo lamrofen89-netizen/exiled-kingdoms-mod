@@ -1,3 +1,16 @@
+# JAVA MIGRATION NOTICE — 2026-12-21
+
+**The active development direction has changed.** All previous Smali feature workstreams are frozen as legacy/reference baselines. All new functional mod code must be written exclusively in Java. Smali is permitted only as a minimal, documented compatibility bridge that calls Java code; no gameplay/business logic may be added to Smali. This rule is mandatory and may be changed only by an explicit owner decision.
+
+- Active migration branch: [`java-migration/java-only-foundation`](https://github.com/lamrofen89-netizen/exiled-kingdoms-mod/tree/java-migration/java-only-foundation)
+- Mandatory contract: [JAVA_ONLY_RULES.md](JAVA_ONLY_RULES.md)
+- Migration plan: [Java Migration README](docs/java-migration/README.md)
+- Recovery handoff: [Java Migration Cold Start](docs/java-migration/COLD_START_JAVA_MIGRATION_2026-12-21.md)
+
+The historical Smali documentation below is retained as a record of accepted behavior and prior work. It is not authorization to continue feature development in Smali.
+
+---
+
 # Exiled Kingdoms Mod
 
 Private development repository for the current **Exiled Kingdoms: Enhanced Edition Android modding project**.
