@@ -13,6 +13,8 @@
 - [Baseline Audit 2026-12-21](BASELINE_AUDIT_2026-12-21.md)
 - [MapLight / RayHandler API Map](MAPLIGHT_RAYHANDLER_API_MAP.md)
 - [Java / DEX Toolchain Discovery](TOOLCHAIN_DISCOVERY.md)
+- [Smali bridge documentation template](bridges/README.md)
+- [Java / DEX Toolchain Discovery](TOOLCHAIN_DISCOVERY.md)
 - [Исторический полный cold start](../COLD_START.md)
 
 ## Проверенные базы
@@ -33,7 +35,7 @@
 - Детали: [Baseline Audit](BASELINE_AUDIT_2026-12-21.md) и [MapLight/RayHandler API Map](MAPLIGHT_RAYHANDLER_API_MAP.md).
 
 ## Текущий статус
-- Java-only contract: зафиксирован.
+- Java-only contract: зафиксирован; CI checker и PR workflow добавлены, тесты policy script пройдены.
 - Branch: создана.
 - ZIP CRC: пройден для обеих баз.
 - Class-name inventory: завершён.
@@ -58,3 +60,6 @@ WeaponFX, ItemManager, Forge, School XP, Inventory, Companion Grimoire, Quick Ac
 - Python использовать для анализа Smali/DEX и проверки патчей.
 - Не удалять legacy до parity, тестов, сборки и runtime acceptance.
 - Не утверждать build/test без фактического выполнения.
+
+## CI enforcement caveat
+Java-only policy workflow is committed and will run on pull requests. The repository's GitHub branch protection / required status check has not been enabled from this workflow; this requires repository-admin settings. Do not claim that direct pushes are technically blocked until required checks are configured.
