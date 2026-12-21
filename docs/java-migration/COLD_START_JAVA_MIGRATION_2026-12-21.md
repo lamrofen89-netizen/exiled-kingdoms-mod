@@ -16,6 +16,10 @@
 - [Smali bridge documentation template](bridges/README.md)
 - [Policy enforcement status](POLICY_ENFORCEMENT_STATUS.md)
 - [Legacy mod-layer inventory](LEGACY_MOD_LAYER_INVENTORY.md)
+- [Exact DEX / Smali API audit](DEX_SMALI_API_AUDIT_2026-12-21.md)
+- [Core game API surface](CORE_GAME_API_2026-12-21.md)
+- [Target API compatibility notes](API_COMPATIBILITY_NOTES_2026-12-21.md)
+- [Target build metadata](TARGET_BUILD_METADATA_2026-12-21.md)
 - [Java / DEX Toolchain Discovery](TOOLCHAIN_DISCOVERY.md)
 - [Исторический полный cold start](../COLD_START.md)
 
@@ -45,7 +49,7 @@
 - Полный member/signature diff: не выполнен.
 - Call-site analysis: частично выполнен для MapLight/RayHandler и target-only полей Item/CharacterInventory.
 - Классификация 228 mod-layer классов по подсистемам: первично выполнена; полный dependency graph не выполнен.
-- Java -> DEX build pipeline: не определён; исходные архивы и GitHub tree не содержат build scripts, manifest, jars или D8.
+- Java -> DEX smoke test: PASS in Termux using JDK 25.0.3, `javac --release 8` and D8 9.2.4-dev; APK integration and device class loading remain untested.
 - Java Foundation: не создан.
 - Functional migration: не начата.
 - APK build / device runtime: не выполнялись.
@@ -65,3 +69,10 @@ WeaponFX, ItemManager, Forge, School XP, Inventory, Companion Grimoire, Quick Ac
 
 ## CI enforcement caveat
 Java-only policy workflow is committed and will run on pull requests. Policy checker tests pass for Java/docs, Kotlin rejection, Smali approval gating and new Smali rejection. GitHub Actions has not yet run on a PR. Required branch protection is not confirmed: branch protection read was unavailable to the integration, and the repository rulesets endpoint returned GitHub 403 stating private repositories require GitHub Pro or public visibility. Keep the repository private; do not claim direct pushes/merges are technically blocked. Details: [Policy enforcement status](POLICY_ENFORCEMENT_STATUS.md).
+
+
+## New verified checkpoint (2026-12-21)
+- DEX/Smali descriptors: 4,879 exact matches, 0 missing, 0 duplicates.
+- Target decoded manifest: package `net.enb.mod`, minSdk 16, targetSdk 29, compileSdk metadata 37.
+- Termux: JDK 25.0.3 compiles Java 8 bytecode; D8 9.2.4-dev generates valid DEX 035.
+- Do not interpret the smoke-test `--min-api 23` as production min API. APK integration is not proven.
