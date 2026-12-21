@@ -1,0 +1,29 @@
+name: Java-only policy
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  enforce-java-only:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch target branch
+        run: git fetch origin "${BASE_REF#origin/}"
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+
+      - name: Enforce Java-only contract
+        run: python3 tools/check_java_only_policy.py
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
