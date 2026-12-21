@@ -55,3 +55,15 @@ Java reference полезен как читаемая карта оригина�
 
 ## 8. Решение
 Не начинать перенос игрового кода до завершения member/call-site карты и определения DEX toolchain. Java-only контракт остаётся обязательным. Smali допустим только как минимальный documented bridge.
+
+
+## 9. Exact DEX / Smali parity checkpoint (2026-12-21)
+
+The expanded decoded project `EK ENB 3.0_src_new.zip` (SHA-256 `8368f49ffb03d38ba121ca8d27edd3a3b043ccf98793e89f4a5dc062c85bb0bb`) was compared against the uploaded `classes.dex` and `classes2.dex`:
+- DEX class definitions: 4,879 (4,840 + 39).
+- Smali class declarations: 4,879.
+- Exact descriptor intersection: 4,879; DEX-only 0; Smali-only 0; duplicate descriptors across DEX 0.
+- Target mod namespace: 228 classes.
+- Decoded manifest and apktool.json are present; package `net.enb.mod`, version 3.0/code 3, minSdk 16, targetSdk 29, compileSdk metadata 37.
+
+See [DEX/Smali API Audit](DEX_SMALI_API_AUDIT_2026-12-21.md), [Core Game API](CORE_GAME_API_2026-12-21.md), [API compatibility notes](API_COMPATIBILITY_NOTES_2026-12-21.md), and [target metadata](TARGET_BUILD_METADATA_2026-12-21.md).
