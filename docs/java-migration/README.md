@@ -18,7 +18,7 @@
 - 2 664 совпадающих полных имён классов (Java source path vs Smali .class descriptor).
 - 253 Java-only имени; 2 215 Smali-only descriptors.
 - В `net.fdgames` совпадают 185 из 186 Java-классов.
-- В target обнаружено 228 классов `net.fdgames.mod`, включая вложенные.
+- В target обнаружено 228 классов `net.fdgames.mod`, включая вложенные; Java reference не содержит исходников этого namespace.
 - `WeaponStats`: 22 поля Java и Smali совпали по именам и типам в выборке.
 - `Item`: Java `OnUse` против target Smali `OnEquip`.
 - `CharacterInventory`: target-only `weaponVampire`.
@@ -38,7 +38,7 @@ WeaponFX, ItemManager, Forge, School XP, Inventory, Companion Grimoire, Quick Ac
 2. Выборочная field audit — выполнена для WeaponStats, Item, CharacterInventory, MapLight.
 3. Member/signature diff ключевых классов — следующий шаг.
 4. Read/write/call-site mapping target-specific API.
-5. Инвентаризация 228 `net.fdgames.mod` классов.
+5. Классификация 228 `net.fdgames.mod` классов по подсистемам — выполнена первично; dependency graph впереди.
 6. Определение воспроизводимого Java -> DEX -> APK pipeline — исходные архивы и GitHub project build files пока его не содержат.
 7. Составление функциональной карты legacy -> Java module -> bridge -> tests.
 
@@ -71,4 +71,4 @@ Runtime/resource lifecycle; target RayHandler integration; перенос при
 - APK build/device test не выполнялись.
 
 ## Следующие задачи
-Продолжить member-level diff `WeaponStats`, `Item`, `CharacterInventory`, `CharacterSheet`, `MapLight`, `Skill`; подтвердить локальный Android SDK/D8, android.jar, target APK и DEX classpath. Затем выполнить минимальный end-to-end Java-to-DEX probe и только после успеха спроектировать Java Foundation.
+Продолжить member-level diff `WeaponStats`, `Item`, `CharacterInventory`, `CharacterSheet`, `MapLight`, `Skill`; построить dependency graph 228 mod-классов; подтвердить локальный Android SDK/D8, android.jar, target APK и DEX classpath. Затем выполнить минимальный end-to-end Java-to-DEX probe и только после успеха спроектировать Java Foundation.
