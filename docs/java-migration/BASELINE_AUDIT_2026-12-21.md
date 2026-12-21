@@ -44,5 +44,14 @@ Java reference полезен как читаемая карта оригина�
 
 **Не выполнено:** полный member/signature diff; call-site analysis; Java compilation; DEX conversion; APK assembly; installation; device/runtime tests.
 
-## 7. Решение
+## 7. Дополнительный аудит RayHandler / MapLight
+- Target `Lc/f;` однозначно идентифицирован как `RayHandler` по `.source "RayHandler.java"`.
+- Target `Lc/d;` — `PointLight`; `Lc/b;` — `Light`; `Lc/e;` — `PositionalLight`; `Lc/c;` — `LightMap`; `Lc/a;` — `BlendFunc`.
+- `MapLight.a(Lc/f;)V` — attach(RayHandler); `MapLight.a()V` — update(); `MapLight.a(II)V` — setPosition(int,int).
+- `GameLevelRenderer` (`Le/a/a/a;`) содержит 5 вызовов attach и 1 вызов update; он является главным lifecycle caller. `GameMap` создаёт MapLight.
+- `Item.OnEquip` имеет 18 ссылок в 8 Smali-файлах; `OnUse` в target не найден.
+- `CharacterInventory.weaponVampire` имеет 3 ссылки в двух файлах.
+- Подробная карта: [MAPLIGHT_RAYHANDLER_API_MAP.md](MAPLIGHT_RAYHANDLER_API_MAP.md).
+
+## 8. Решение
 Не начинать перенос игрового кода до завершения member/call-site карты и определения DEX toolchain. Java-only контракт остаётся обязательным. Smali допустим только как минимальный documented bridge.
