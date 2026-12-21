@@ -12,6 +12,7 @@
 - [Migration Matrix](MIGRATION_MATRIX.md)
 - [Baseline Audit 2026-12-21](BASELINE_AUDIT_2026-12-21.md)
 - [MapLight / RayHandler API Map](MAPLIGHT_RAYHANDLER_API_MAP.md)
+- [Java / DEX Toolchain Discovery](TOOLCHAIN_DISCOVERY.md)
 - [Исторический полный cold start](../COLD_START.md)
 
 ## Проверенные базы
@@ -40,7 +41,7 @@
 - Полный member/signature diff: не выполнен.
 - Call-site analysis: частично выполнен для MapLight/RayHandler и target-only полей Item/CharacterInventory.
 - Полная инвентаризация mod layer: не выполнена.
-- Java -> DEX build pipeline: не определён.
+- Java -> DEX build pipeline: не определён; исходные архивы и GitHub tree не содержат build scripts, manifest, jars или D8.
 - Java Foundation: не создан.
 - Functional migration: не начата.
 - APK build / device runtime: не выполнялись.
