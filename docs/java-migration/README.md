@@ -39,11 +39,11 @@ WeaponFX, ItemManager, Forge, School XP, Inventory, Companion Grimoire, Quick Ac
 3. Member/signature diff ключевых классов — следующий шаг.
 4. Read/write/call-site mapping target-specific API.
 5. Инвентаризация 228 `net.fdgames.mod` классов.
-6. Определение воспроизводимого Java -> DEX -> APK pipeline.
+6. Определение воспроизводимого Java -> DEX -> APK pipeline — исходные архивы и GitHub project build files пока его не содержат.
 7. Составление функциональной карты legacy -> Java module -> bridge -> tests.
 
 ### Этап 1 — Java Foundation
-После подтверждения toolchain: language level, компилятор, DEX conversion, packaging, module lifecycle, logging, test harness. Версии Gradle/AGP/SDK не назначать наугад.
+После подтверждения toolchain: language level, компилятор, DEX conversion, packaging, module lifecycle, logging, test harness. Версии Gradle/AGP/SDK не назначать наугад. Сначала обязательный end-to-end probe Java -> DEX -> APK -> device class loading.
 
 ### Этап 2 — Core gameplay systems
 Предварительно: Forge Core; ItemManager identity/ownership/persistence; Inventory transfer; School XP/passives; UI adapters. Очерёдность уточнить по зависимостям и сохранённым рабочим контрольным точкам.
@@ -66,9 +66,9 @@ Runtime/resource lifecycle; target RayHandler integration; перенос при
 ## Текущие ограничения
 - Java reference 1.3.1210 и target EK ENB 3.0 имеют структурные расхождения.
 - Method-level compatibility и call sites ещё не проверены полностью.
-- Java -> DEX toolchain ещё не определён.
+- Java -> DEX toolchain ещё не определён; в исходных архивах и GitHub tree нет Gradle wrapper/build scripts, AndroidManifest, jars или D8.
 - Ни одна функциональная подсистема не считается мигрированной.
 - APK build/device test не выполнялись.
 
 ## Следующие задачи
-Начать с точного member-level diff `WeaponStats`, `Item`, `CharacterInventory`, `CharacterSheet`, `MapLight`, `Skill`; затем определить DEX toolchain и спроектировать первый Java-only module skeleton.
+Продолжить member-level diff `WeaponStats`, `Item`, `CharacterInventory`, `CharacterSheet`, `MapLight`, `Skill`; подтвердить локальный Android SDK/D8, android.jar, target APK и DEX classpath. Затем выполнить минимальный end-to-end Java-to-DEX probe и только после успеха спроектировать Java Foundation.
