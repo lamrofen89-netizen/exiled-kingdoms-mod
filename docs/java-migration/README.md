@@ -76,6 +76,8 @@ Runtime/resource lifecycle; target RayHandler integration; перенос при
 Продолжить member-level diff `WeaponStats`, `Item`, `CharacterInventory`, `CharacterSheet`, `MapLight`, `Skill`; построить dependency graph 228 mod-классов; подтвердить локальный Android SDK/D8, android.jar, target APK и DEX classpath. Затем выполнить минимальный end-to-end Java-to-DEX probe и только после успеха спроектировать Java Foundation.
 
 
+The repeatable descriptor audit helper is [tools/verify_dex_smali.py](../../tools/verify_dex_smali.py). It reads DEX headers/class tables and Smali ZIP declarations using Python standard library only; it does not modify inputs.
+
 ## Latest checkpoint — exact DEX / Smali and Termux (2026-12-21)
 - Exact class-descriptor parity: 4,879 / 4,879; no missing or duplicate classes across the two DEX files.
 - Decoded target metadata: package `net.enb.mod`, minSdk 16, targetSdk 29, compileSdk metadata 37.
