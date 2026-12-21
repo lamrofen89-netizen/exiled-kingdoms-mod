@@ -1,6 +1,6 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-16 (Light Diagnostic Collector v0.1 runtime execution confirmed by user-supplied logs; Spirit environment-light creation not demonstrated; see runtime capture review)
+**Last updated:** 2026-12-21 (Fire diagnostic log filter v0.1 prepared against newly uploaded source SHA 869eb214...; static checks passed; no assembly/build/runtime test)
 **Poison v0.1 implementation baseline (historical):** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
