@@ -3009,3 +3009,19 @@ Exact source re-opened: `EK ENB 3.0_src.zip`, SHA-256 `5c1e5974c386c644e5801243a
 Candidate v0.2.3 moves the `System.nanoTime()J` wide pair from `v8/v9` to `v23/v24` and raises `.locals` from 23 to 25. Only `WeaponFXFireParticlePoolRuntime.smali` is changed. Patch SHA-256: `b4873016ad646e191a26be2f12c215045679859a7a5b091589b2fd92789f7b25`. Python static register/encoding checks and ZIP CRC pass. No Smali assembler, Apktool build, install or device test was performed. This is a candidate, not runtime-accepted.
 
 Read [Fire Runtime Trace v0.2.3 Wide Register Isolation](weaponfx/WEAPONFX_FIRE_RUNTIME_TRACE_V0_2_3_WIDE_REGISTER_ISOLATION_2026-12-20.md) before continuing. Next: user-side build/test on the exact source SHA; verify VerifyError disappears and FIRE_TRACE particle/surface counters become nonzero. Do not treat the old Dec 19 captures as evidence for any later build.
+
+
+## WeaponFX Fire adaptive lighting curve v0.1 — 2026-12-21
+
+Latest exact source re-opened: `EK ENB 3.0_src.zip`, SHA-256 `5c1e5974c386c644e5801243a3ee5f975faa85c49f4e4e35e1df15c98e671ab4`. The alternate uploaded copy SHA is `908727cf6c2689356fa095435c6d616c394cbebc33bae963020538579926ec3b`, so it is not the same baseline.
+
+Candidate patch: `WeaponFX_Fire_Lighting_Curve_v0.1.zip`, SHA-256 `4f81a0403cdf8015b30cdbdb9356da964ef77456651c43a11e104077a935b183`.
+
+- New Fire-only curve uses ambient luminance plus accumulated external PointLight contributions at the weapon centroid: `clamp(1 - 0.72 * max(ambientLuminance, localLightSum), 0.28, 1.0)`.
+- New RayHandler methods sum external PointLight contributions across arrays F/G, saturate at 1.0, and exclude `weaponFXOwned` lights. The Fire-only sampler removes the old arbitrary 0.2-unit near-origin skip.
+- Only `WeaponFXFireLightRuntime` is redirected. Shared `WeaponFXLightingProfile` and Spirit call sites are unchanged.
+- The Fire PointLight radius and alpha retain a 28% floor in maximum illumination. ParticlePool and Surface Sheath are unchanged; visible flame particles are not disabled by daylight.
+- Python structural/register checks and ZIP CRC passed. No Smali assembly, Apktool build, APK install or device runtime test was performed. Status is candidate only, not accepted.
+- Test in darkness, near one torch, among overlapping torches, and in daylight. Confirm gradual halo contraction while the visible flame remains.
+
+Detailed report: [Fire adaptive lighting curve v0.1](weaponfx/WEAPONFX_FIRE_ADAPTIVE_LIGHTING_CURVE_V0_1_2026-12-21.md).
