@@ -3044,7 +3044,7 @@ Detailed report: [Fire adaptive lighting curve v0.1](weaponfx/WEAPONFX_FIRE_ADAP
 
 User runtime-tested `WeaponFX_Fire_Surface_Sheath_Off_v0.1.zip`: the large orange cloud disappeared completely in the supplied gameplay screenshot. This confirms the old Surface Sheath as the cause of the cloud in that tested scene. It does not establish that all Fire lighting behavior is solved.
 
-A replacement candidate is prepared: `WeaponFX_Fire_Surface_Contour_v0.2.zip`, SHA-256 `7d51d173bbf186ab91e530d6bdfc85909f54481edf91f3d970c3dfb758ee4ddc`. Baseline is the latest supplied `EK ENB 3.0_src.zip`, SHA-256 `869eb2142b97ea6eab1a4e46e793f80e410b9a4ccf40bee8a7d3e24505f1f95f`.
+A replacement candidate is prepared: `WeaponFX_Fire_Surface_Contour_v0.2.zip`, SHA-256 `e4479d1385cb9d101cc6d6d00e034ff028667b94998a24a2c0a7e1055ae15d95`. Baseline is the latest supplied `EK ENB 3.0_src.zip`, SHA-256 `869eb2142b97ea6eab1a4e46e793f80e410b9a4ccf40bee8a7d3e24505f1f95f`.
 
 The old two-layer large-square sheath is replaced by one compact warm marker per sampled mask point (up to 16; 7.5% of the larger weapon dimension). ParticlePool and Fire PointLight remain unchanged. No other effect or shared lighting code is changed. Python structural, label, compact-register and ZIP CRC checks passed. No Smali assembler, APK build/install or runtime test was performed for v0.2. It is a candidate pending user-side build and device acceptance.
 
