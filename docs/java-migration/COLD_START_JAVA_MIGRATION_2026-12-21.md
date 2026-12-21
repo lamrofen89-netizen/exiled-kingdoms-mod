@@ -11,6 +11,7 @@
 - [Главный план миграции](README.md)
 - [Migration Matrix](MIGRATION_MATRIX.md)
 - [Baseline Audit 2026-12-21](BASELINE_AUDIT_2026-12-21.md)
+- [MapLight / RayHandler API Map](MAPLIGHT_RAYHANDLER_API_MAP.md)
 - [Исторический полный cold start](../COLD_START.md)
 
 ## Проверенные базы
@@ -26,7 +27,9 @@
 - В `Item`: Java reference содержит `OnUse`, target Smali содержит `OnEquip`.
 - В `CharacterInventory`: target имеет дополнительное `weaponVampire`.
 - В `MapLight`: target имеет дополнительные owner/coordinate/radius/lifecycle поля.
-- Детали: [Baseline Audit](BASELINE_AUDIT_2026-12-21.md).
+- `Lc/f;` = RayHandler, `Lc/d;` = PointLight; `GameLevelRenderer` вызывает attach/update и владеет основным lifecycle.
+- `Item.OnEquip` имеет 18 ссылок в 8 файлах; `OnUse` в target не найден.
+- Детали: [Baseline Audit](BASELINE_AUDIT_2026-12-21.md) и [MapLight/RayHandler API Map](MAPLIGHT_RAYHANDLER_API_MAP.md).
 
 ## Текущий статус
 - Java-only contract: зафиксирован.
@@ -35,7 +38,7 @@
 - Class-name inventory: завершён.
 - Выборочная field audit: завершён для WeaponStats, Item, CharacterInventory, MapLight.
 - Полный member/signature diff: не выполнен.
-- Call-site analysis: не выполнен.
+- Call-site analysis: частично выполнен для MapLight/RayHandler и target-only полей Item/CharacterInventory.
 - Полная инвентаризация mod layer: не выполнена.
 - Java -> DEX build pipeline: не определён.
 - Java Foundation: не создан.
@@ -43,7 +46,7 @@
 - APK build / device runtime: не выполнялись.
 
 ## Следующий этап
-Сначала member-level diff и call-site карты ключевых классов. Затем определить реальные версии/наличие Java compiler, D8/R8 или альтернативного DEX toolchain, используя текущие доступные проектные средства. Не добавлять Java-код до подтверждения, что его можно воспроизводимо скомпилировать и включить в целевой APK.
+Следом выполнить member-level diff и call-site карты ключевых классов; MapLight/RayHandler lifecycle уже частично картирован. Затем определить реальные версии/наличие Java compiler, D8/R8 или альтернативного DEX toolchain, используя текущие доступные проектные средства. Не добавлять Java-код до подтверждения, что его можно воспроизводимо скомпилировать и включить в целевой APK.
 
 ## Замороженные подсистемы
 WeaponFX, ItemManager, Forge, School XP, Inventory, Companion Grimoire, Quick Access, cooldown UI и другие Smali-модификации. Сохранять текущие состояния и подтверждённые контрольные точки. Разрешены только аудит, извлечение требований и исправления критических проблем сохранности/воспроизводимости после согласования.
