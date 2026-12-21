@@ -1,3 +1,7 @@
+> **PROJECT DIRECTION UPDATE — 2026-12-21:** The active workstream is now Java migration on branch `java-migration/java-only-foundation`. All previous Smali feature workstreams are frozen as legacy/reference. All new functional mod code must be Java only. Smali is allowed only as a minimal documented bridge/hook into Java; no gameplay/business logic in Smali. Read [mandatory Java-only rules](../JAVA_ONLY_RULES.md), [migration plan](java-migration/README.md), [migration matrix](java-migration/MIGRATION_MATRIX.md), and [Java migration cold start](java-migration/COLD_START_JAVA_MIGRATION_2026-12-21.md) before continuing. The historical notes below preserve previous state and are not authorization to continue Smali feature development.
+
+---
+
 # Cold-start handoff: Exiled Kingdoms Android mod
 
 **Last updated:** 2026-12-21 (Fire diagnostic log filter v0.1 prepared against newly uploaded source SHA 869eb214...; static checks passed; no assembly/build/runtime test)
