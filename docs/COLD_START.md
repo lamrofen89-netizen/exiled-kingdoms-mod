@@ -2990,6 +2990,19 @@ Next: inspect active gameplay screen/update context, confirm main-menu transitio
 Для продолжения этих подсистем сначала прочитать [Forge + ItemManager cold start](COLD_START_FORGE_ITEMMANAGER_2026-12-16.md), затем [Forge decisions](../Кузница/README_DECISIONS_2026-12-16.md) и [ItemManager decisions](ITEMMANAGER_DECISIONS_2026-12-16.md). Эти документы фиксируют принятые контракты, тесты, запреты на регрессии и текущие границы задач.
 
 
+## Fire diagnostic log filtering — 2026-12-21
+
+The user supplied a new EK ENB 3.0_src.zip with SHA-256 869eb2142b97ea6eab1a4e46e793f80e410b9a4ccf40bee8a7d3e24505f1f95f (5,107 entries; ZIP CRC passed). This is a different archive from the previously used Fire baseline 5c1e5974c386c644e5801243a3ee5f975faa85c49f4e4e35e1df15c98e671ab4; do not cross-apply patches.
+
+A Fire-only log filter candidate was prepared: WeaponFX_Fire_Log_Filter_v0.1.zip, SHA-256 40db24e2a643dd6f99bf848330ea31a24765d32e3b0db3109c552d7a5e8c289e.
+- Generic ItemManager logging is held disabled through ItemStatusDebugLog.setEnabled(Z), while logDiagnostic(String) and the independent diagnosticEnabled gate remain intact for Fire FIRE_TRACE records.
+- ItemManagerLifecycleDebugLog.append/flushIfSafe are no-op.
+- ArbenosMightDiag.log is no-op, suppressing irrelevant EFFECT_STATE.
+- WeaponEnchantmentFXLog.log retains only messages beginning with FIRE.
+
+Expected output: Fire FIRE_TRACE in item_manager_debug_N.txt; Fire-only messages in WeaponEnchantmentFX_log.txt; no new ItemManager lifecycle or Arbenos diagnostic output. No visual Fire parameters or gameplay behavior were changed.
+
+Python static checks and ZIP CRC passed. Smali assembly, Apktool build, APK install and device runtime tests were NOT performed. Candidate only, not runtime-accepted. Detailed report: [Fire Log Filter v0.1](weaponfx/WEAPONFX_FIRE_LOG_FILTER_V0_1_2026-12-21.md).
 ## Latest Fire runtime trace incident — 2026-12-20 (v0.2.4 root cause isolated)
 
 The user supplied both runtime logs: `WeaponEnchantmentFX_log.txt` and `item_manager_debug_1.txt`. The item-manager diagnostic contains six Fire dispatch snapshots. The Fire dispatcher receives WFXM masks (40–76 points), and the WeaponFX-owned warm PointLight is created and updated in RayHandler. ParticlePool counters remain `active=0`, `spawn=0/0`, `surface=0/0`, `poolFrame=0`. The companion FX log reports ART VerifyError at `[0x84] copy-reference v8<-v0 type=Conflict`. Since ART rejects the class, zero spawn counters do not establish a spawn-algorithm failure.
