@@ -14,6 +14,7 @@
 - [MapLight / RayHandler API Map](MAPLIGHT_RAYHANDLER_API_MAP.md)
 - [Java / DEX Toolchain Discovery](TOOLCHAIN_DISCOVERY.md)
 - [Smali bridge documentation template](bridges/README.md)
+- [Policy enforcement status](POLICY_ENFORCEMENT_STATUS.md)
 - [Java / DEX Toolchain Discovery](TOOLCHAIN_DISCOVERY.md)
 - [Исторический полный cold start](../COLD_START.md)
 
@@ -35,7 +36,7 @@
 - Детали: [Baseline Audit](BASELINE_AUDIT_2026-12-21.md) и [MapLight/RayHandler API Map](MAPLIGHT_RAYHANDLER_API_MAP.md).
 
 ## Текущий статус
-- Java-only contract: зафиксирован; CI checker и PR workflow добавлены, тесты policy script пройдены.
+- Java-only contract: зафиксирован; CI checker и PR workflow добавлены; 5 локальных сценариев policy checker проверены. GitHub Actions ещё не запускался на PR.
 - Branch: создана.
 - ZIP CRC: пройден для обеих баз.
 - Class-name inventory: завершён.
@@ -62,4 +63,4 @@ WeaponFX, ItemManager, Forge, School XP, Inventory, Companion Grimoire, Quick Ac
 - Не утверждать build/test без фактического выполнения.
 
 ## CI enforcement caveat
-Java-only policy workflow is committed and will run on pull requests. The repository's GitHub branch protection / required status check has not been enabled from this workflow; this requires repository-admin settings. Do not claim that direct pushes are technically blocked until required checks are configured.
+Java-only policy workflow is committed and will run on pull requests. Policy checker tests pass for Java/docs, Kotlin rejection, Smali approval gating and new Smali rejection. GitHub Actions has not yet run on a PR. Required branch protection is not confirmed: branch protection read was unavailable to the integration, and the repository rulesets endpoint returned GitHub 403 stating private repositories require GitHub Pro or public visibility. Keep the repository private; do not claim direct pushes/merges are technically blocked. Details: [Policy enforcement status](POLICY_ENFORCEMENT_STATUS.md).
