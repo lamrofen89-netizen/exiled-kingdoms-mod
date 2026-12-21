@@ -24,7 +24,7 @@ Patch: `WeaponFX_Fire_Surface_Contour_v0.2.zip`
 - New method labels and branch targets checked.
 - Explicit compact-format register audit passed; no v16+ register appears in a 4-bit register field.
 - ZIP CRC passed.
-- Patch SHA-256: `7d51d173bbf186ab91e530d6bdfc85909f54481edf91f3d970c3dfb758ee4ddc`.
+- Patch SHA-256: `e4479d1385cb9d101cc6d6d00e034ff028667b94998a24a2c0a7e1055ae15d95`.
 
 ## Not performed
 No Smali assembler/Apktool assembly, APK build, install or device runtime test was performed here. v0.2 is a test candidate, not runtime-accepted.
