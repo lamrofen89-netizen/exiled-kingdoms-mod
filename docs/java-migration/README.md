@@ -3,14 +3,16 @@
 
 Дата старта: 2026-12-21  
 Ветка: `java-migration/java-only-foundation`  
-Статус: **Baseline audit завершён частично; функциональная миграция не начата.**
+Статус: **Точный DEX/Smali class-descriptor parity подтверждён; Java-to-DEX smoke test в Termux пройден; APK integration ещё впереди.**
 
 ## Решение владельца проекта
 Все прежние функциональные потоки заморожены. Весь новый функциональный код пишется исключительно на Java. Smali разрешён только как минимальный документированный bridge/hook. Обязательный контракт: [JAVA_ONLY_RULES.md](../../JAVA_ONLY_RULES.md).
 
 ## Подтверждённые входные базы
 - `EK_1.3.1210_Java_sources.zip`: 2 917 Java-файлов; SHA-256 `c89a521941a5ab49bf3666a8901547994b79270188726b79a0138edb4ade7249`; ZIP CRC OK.
-- `EK ENB 3.0_src.zip`: 4 879 Smali-файлов; SHA-256 `475107d6818a94af387f4eea5b7f166582f4754f33db1da29f070f6368d4ad2f`; ZIP CRC OK.
+- `EK ENB 3.0_src.zip`: историческая базовая Smali-выгрузка; SHA-256 `475107d6818a94af387f4eea5b7f166582f4754f33db1da29f070f6368d4ad2f`.
+- `EK ENB 3.0_src_new.zip`: расширенный Apktool project; SHA-256 `8368f49ffb03d38ba121ca8d27edd3a3b043ccf98793e89f4a5dc062c85bb0bb`; includes decoded manifest, apktool.json, res/ and unknown/.
+- Target `classes.dex` + `classes2.dex`: 4,879 class definitions, exact 100% descriptor match against 4,879 Smali declarations; no duplicates.
 
 Подробные результаты: [MIGRATION_MATRIX.md](MIGRATION_MATRIX.md), [BASELINE_AUDIT_2026-12-21.md](BASELINE_AUDIT_2026-12-21.md).
 
@@ -22,7 +24,7 @@
 - `WeaponStats`: 22 поля Java и Smali совпали по именам и типам в выборке.
 - `Item`: Java `OnUse` против target Smali `OnEquip`.
 - `CharacterInventory`: target-only `weaponVampire`.
-- `MapLight`: target содержит дополнительные owner/coordinate/radius/lifecycle поля.
+- `MapLight`: target and Java reference contain the same audited field names; earlier contrary note is corrected in `API_COMPATIBILITY_NOTES_2026-12-21.md`.
 
 Совпадение имён не является доказательством API или behavioral parity. Java 1.3.1210 — исследовательский reference, а не совместимая замена целевого кода.
 
@@ -66,9 +68,17 @@ Runtime/resource lifecycle; target RayHandler integration; перенос при
 ## Текущие ограничения
 - Java reference 1.3.1210 и target EK ENB 3.0 имеют структурные расхождения.
 - Method-level compatibility и call sites ещё не проверены полностью.
-- Java -> DEX toolchain ещё не определён; в исходных архивах и GitHub tree нет Gradle wrapper/build scripts, AndroidManifest, jars или D8.
+- Java -> DEX smoke test is confirmed in Termux. A complete repeatable APK integration pipeline is not yet proven.
 - Ни одна функциональная подсистема не считается мигрированной.
 - APK build/device test не выполнялись.
 
 ## Следующие задачи
 Продолжить member-level diff `WeaponStats`, `Item`, `CharacterInventory`, `CharacterSheet`, `MapLight`, `Skill`; построить dependency graph 228 mod-классов; подтвердить локальный Android SDK/D8, android.jar, target APK и DEX classpath. Затем выполнить минимальный end-to-end Java-to-DEX probe и только после успеха спроектировать Java Foundation.
+
+
+## Latest checkpoint — exact DEX / Smali and Termux (2026-12-21)
+- Exact class-descriptor parity: 4,879 / 4,879; no missing or duplicate classes across the two DEX files.
+- Decoded target metadata: package `net.enb.mod`, minSdk 16, targetSdk 29, compileSdk metadata 37.
+- JDK 25.0.3 compiles Java 8 bytecode; D8 9.2.4-dev generates valid DEX 035 on the user's Termux.
+- This is not yet APK integration or runtime proof.
+- Read [DEX/Smali API Audit](DEX_SMALI_API_AUDIT_2026-12-21.md), [Core Game API](CORE_GAME_API_2026-12-21.md), [API compatibility notes](API_COMPATIBILITY_NOTES_2026-12-21.md), and [Toolchain Discovery](TOOLCHAIN_DISCOVERY.md).
