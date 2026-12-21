@@ -15,6 +15,7 @@
 - [Java / DEX Toolchain Discovery](TOOLCHAIN_DISCOVERY.md)
 - [Smali bridge documentation template](bridges/README.md)
 - [Policy enforcement status](POLICY_ENFORCEMENT_STATUS.md)
+- [Legacy mod-layer inventory](LEGACY_MOD_LAYER_INVENTORY.md)
 - [Java / DEX Toolchain Discovery](TOOLCHAIN_DISCOVERY.md)
 - [Исторический полный cold start](../COLD_START.md)
 
@@ -26,7 +27,7 @@
 - 2 664 совпадающих имён классов по Java path / Smali descriptor.
 - 253 Java-only имени; 2 215 Smali-only descriptors.
 - `net.fdgames`: 186 Java-классов, 185 совпадений по имени в target.
-- В target найдено 228 `net.fdgames.mod` классов (включая вложенные).
+- В target найдено 228 `net.fdgames.mod` классов (включая вложенные); в Java reference нет исходников `net.fdgames.mod`.
 - В `WeaponStats` 22 поля совпали по именам/типам.
 - В `Item`: Java reference содержит `OnUse`, target Smali содержит `OnEquip`.
 - В `CharacterInventory`: target имеет дополнительное `weaponVampire`.
@@ -43,7 +44,7 @@
 - Выборочная field audit: завершён для WeaponStats, Item, CharacterInventory, MapLight.
 - Полный member/signature diff: не выполнен.
 - Call-site analysis: частично выполнен для MapLight/RayHandler и target-only полей Item/CharacterInventory.
-- Полная инвентаризация mod layer: не выполнена.
+- Классификация 228 mod-layer классов по подсистемам: первично выполнена; полный dependency graph не выполнен.
 - Java -> DEX build pipeline: не определён; исходные архивы и GitHub tree не содержат build scripts, manifest, jars или D8.
 - Java Foundation: не создан.
 - Functional migration: не начата.
