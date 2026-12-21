@@ -20,6 +20,7 @@
 - [Core game API surface](CORE_GAME_API_2026-12-21.md)
 - [Target API compatibility notes](API_COMPATIBILITY_NOTES_2026-12-21.md)
 - [Target build metadata](TARGET_BUILD_METADATA_2026-12-21.md)
+- [Direct mod call-site audit](MOD_DIRECT_CALLSITE_AUDIT_2026-12-21.md)
 - [Java / DEX Toolchain Discovery](TOOLCHAIN_DISCOVERY.md)
 - [Исторический полный cold start](../COLD_START.md)
 
