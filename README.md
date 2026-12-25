@@ -40,6 +40,11 @@ See:
 - [Forge consolidated decisions (2026-12-16)](Кузница/README_DECISIONS_2026-12-16.md)
 - [Patch index](patches/README.md)
 
+
+## ENB_new source forensic investigation — 2026-12-25
+
+A separate audit branch is active: [`audit/enb-new-deobfuscation-2026-12-25`](https://github.com/lamrofen89-netizen/exiled-kingdoms-mod/tree/audit/enb-new-deobfuscation-2026-12-25). The investigation compares the deobfuscated ENB source with the old game code and, when supplied, the exact new APK. Preliminary inventory and limitations are documented in [ENB_new source forensic audit](docs/audits/ENB_NEW_SOURCE_FORENSIC_AUDIT_2026-12-25.md). This is a separate baseline and does not replace the historical `smali.zip` baseline listed below. No code patch has been made.
+
 ## Compatibility and evidence
 
 Every patch must name its exact Smali base and SHA-256. GitHub deobfuscation and decompiled repositories are research aids only; signatures and behavior must be verified against the actual target archive.
