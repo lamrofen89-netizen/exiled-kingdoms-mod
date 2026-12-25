@@ -11,7 +11,7 @@ A separate audit workstream has been opened on branch [`audit/enb-new-deobfuscat
 - No code changes or patches have been made in this investigation. The old/new full class and method comparison remains pending.
 
 
-**Last updated:** 2026-12-25 (ENB_new audit branch opened; 39 old custom DEX classes mapped against new source; lifecycle hooks traced; no code patch) (Fire diagnostic log filter v0.1 prepared against newly uploaded source SHA 869eb214...; static checks passed; no assembly/build/runtime test)
+**Last updated:** 2026-12-25 (ENB_new forensic audit branch opened; 39 old custom DEX classes mapped against new source; lifecycle hooks traced; no code patch, assembly or runtime test)
 **Poison v0.1 implementation baseline (historical):** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
