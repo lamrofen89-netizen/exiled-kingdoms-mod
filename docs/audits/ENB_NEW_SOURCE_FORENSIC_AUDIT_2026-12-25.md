@@ -184,3 +184,12 @@ The new migration path is referenced by both `ItemStatusManager` and `ItemOwnerR
 ## Source-tree packaging observation
 
 The supplied archive has one Smali root, `smali/`; it contains no `smali_classes2/` directory and no DEX binaries. Do not infer the final APK's multidex layout from this source export. The old `classes2.dex` remains only a historical second-DEX slice.
+
+
+## Unresolved source-scope discrepancy
+
+The current cold-start record documents a prior source archive with 4,852 Smali files (historical SHA-256 `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`). `ENB_new.zip` contains 2,125 Smali files: 2,727 fewer, a reduction of approximately 56.2%.
+
+The user has clarified that heavy asset folders were intentionally omitted, but has not indicated that Smali code was intentionally excluded. Therefore this discrepancy remains a high-priority unresolved question. It is not proof of damage: the archives may represent different APK/build scopes, a filtered source export, different multidex extraction, code shrinking/removal, or a substantial refactor. Deobfuscation alone does not explain a reduction in class count.
+
+Before labeling classes as deleted, obtain the exact prior source archive used for the 4,852-class count and confirm whether `ENB_new.zip` is intended to contain every DEX's Smali output. Compare the archives by class descriptor and normalized class fingerprint, not just file totals.
