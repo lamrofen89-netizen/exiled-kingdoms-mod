@@ -193,3 +193,59 @@ The current cold-start record documents a prior source archive with 4,852 Smali 
 The user has clarified that heavy asset folders were intentionally omitted, but has not indicated that Smali code was intentionally excluded. Therefore this discrepancy remains a high-priority unresolved question. It is not proof of damage: the archives may represent different APK/build scopes, a filtered source export, different multidex extraction, code shrinking/removal, or a substantial refactor. Deobfuscation alone does not explain a reduction in class count.
 
 Before labeling classes as deleted, obtain the exact prior source archive used for the 4,852-class count and confirm whether `ENB_new.zip` is intended to contain every DEX's Smali output. Compare the archives by class descriptor and normalized class fingerprint, not just file totals.
+
+
+## User runtime evidence — current ENB build (2026-12-25)
+
+The project owner reports the following behavior in the new APK:
+
+**Working / observed**
+- Elemental weapon effects work.
+- Weapon sharpening/upgrades work.
+- Therefore at least some custom WeaponFX and Forge functionality is present and executing in the new build. This is runtime evidence reported by the owner, not independently reproduced in this audit.
+
+**Regressions / observed**
+- Unique item IDs are frequently lost during transfers between containers.
+- The APK also experiences crashes; exact crash causes and stack traces have not yet been supplied.
+
+### Interpretation
+
+The container-transfer symptom is directly relevant to the old ItemManager architecture. The old custom DEX contains the transaction/transfer, slot move/swap, status mutation and owner migration components. The new source contains package-migrated counterparts for most of these components, and a new ItemOwnerMigration path. The fact that Forge sharpening works while item identity is lost during container transfers suggests that Forge status/upgrade persistence and ItemManager identity ownership are not failing as one indivisible subsystem. The exact failing transfer route must be traced separately.
+
+Priority audit targets:
+1. Compare old and new implementations of `ItemManagerTransferCore`, `ItemManagerMoveSlotCore`, `ItemManagerSwapSlotCore`, `HeroEquipTransactionCore`, `ItemOwnerMigration`, `ItemOwnerRegistry` and `ItemStatusManager`.
+2. Enumerate every container route (Hero ↔ container, Companion ↔ container, container ↔ Hero, ground loot, equipment/quickbar if applicable) and map its source-slot capture, physical mutation, destination validation and owner-record transfer.
+3. Identify whether the new code preserves InstanceId through exact physical slot identity, or falls back to itemId/position after mutation.
+4. Correlate crashes with the failing operation and obtain stack traces before assigning a root cause.
+
+Do not rewrite the accepted ItemManager architecture based only on the symptom. First identify which bridge/call path is bypassed or which identity invariant is violated.
+
+## Prior Hybrid and SimCore research — relevant historical context
+
+The repository already contains extensive read-only research on both codebases. These are reference studies, not proof that their implementations are active in ENB_new:
+
+- [Hybrid research index](../research/HYBRID_RESEARCH.md), with five volumes:
+  - [Volume 1](../research/HYBRID_RESEARCH_1.md): archive inventory, V5 skill architecture, data and UI.
+  - [Volume 2](../research/HYBRID_RESEARCH_2.md): combat feedback, rendering, damage processing, HitFlash, CameraShake and death attribution.
+  - [Volume 3](../research/HYBRID_RESEARCH_3.md): recovered archives, AI/quirks, Nemesis, WorldAnswer and global events.
+  - [Volume 4](../research/HYBRID_RESEARCH_4.md): MobBrain extension seams, consumable preservation, Nemesis and Blood Moon.
+  - [Volume 5](../research/HYBRID_RESEARCH_5.md): Dungeon Trials, family classifier, active rules/world data, damage integration and UI arbitration.
+  - [Hybrid cold start](../research/HYBRID_COLD_START.md).
+- [Hermes/SimCore reconstructed audit](../research/HERMES_RECONSTRUCTED_AUDIT_2026-11-29.md) and [Hermes cold start](../research/HERMES_COLD_START.md), with four continuation parts.
+
+Historical conclusions that may help identify the developer's design habits and code lineage:
+- Hybrid generally extends/reuses the original game's mechanisms rather than replacing the entire game runtime. The research mapped extension seams such as `MobBrain`, `PatrollerAI`, `MobAbilities` and `MobQuirks`.
+- SimCore is a much more independent state/component/rules/AI architecture. Its Java-only compilation boundary did not make its large internal contract graph drop-in portable. The prior audit classified pure rule/data helpers separately from adapter-heavy orchestration and lifecycle/persistence integrations.
+- The earlier research explicitly distinguished source-level tests from actual game hook execution and recorded unverified integration seams. Preserve that distinction in the ENB_new audit.
+- The user reports that the same developer authored Hybrid and SimCore. This is owner-provided provenance context; it has not been independently verified. Treat it as a useful hypothesis when comparing naming, architecture, lifecycle patterns and migration choices, not as evidence that the projects share code.
+
+These earlier journals should be read before inferring that a new ENB subsystem is original, deleted or replaced. Search for shared class names, method signatures, state models, lifecycle hooks and adapter conventions across all three codebases.
+
+## Revised investigation priorities
+
+1. **Item identity and container transfer regression** — highest priority because it is a user-confirmed runtime defect affecting unique IDs.
+2. **Crash triage** — collect exact stack traces and map each crash to the new call graph; do not group unrelated crashes under one root cause.
+3. **Old/new ItemManager and Forge method-body comparison** — establish which logic was preserved, adapted or bypassed.
+4. **WeaponFX and Forge runtime lineage** — preserve the working elemental effects and sharpening behavior; do not destabilize accepted paths while fixing item identity.
+5. **Hybrid/SimCore lineage comparison** — use the existing research as a map of this developer's previous architecture, while verifying every claim against ENB_new source.
+
