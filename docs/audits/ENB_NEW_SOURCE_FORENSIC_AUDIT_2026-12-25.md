@@ -110,6 +110,38 @@ Comparison against the 2,125 class descriptors in `ENB_new.zip`:
   1. `ForgeParameterCore.describe(IZIIIIZ)Ljava/lang/String;` became `ForgeParameterCore.describe(IIZ)Ljava/lang/String;`. The new source has one observed caller in `ForgeWindow`, routed through `ForgeParameterBridge`. This is a real API/signature change; whether the reduced inputs preserve all old behavior requires comparison with the old caller in old `classes.dex` and inspection of the old/new method bodies.
   2. `ModuleRegistry.dispatch(ModContext,String,ModuleRegistry$Callback)V` is absent from the new class. The old `ModuleRegistry$Callback` and generated `ModuleRegistry$1`…`$5` classes are also absent. The new registry retains the lifecycle methods (initialize, beforeSave, afterLoad, onFrame, onLevelLoaded, onNewGame, register, state, moduleIds, initializedCount). This looks like a removed dispatch/callback path, but its old call graph has not yet been established.
 
+
+
+### Confirmed same-basename package mappings
+
+| Old DEX descriptor | New source descriptor |
+|---|---|
+| `Lnet/fdgames/mod/HeroEquipTransactionCore;` | `Lnet/enb/items/HeroEquipTransactionCore;` |
+| `Lnet/fdgames/mod/ItemManagerClearSlotAdapter;` | `Lnet/enb/items/ItemManagerClearSlotAdapter;` |
+| `Lnet/fdgames/mod/ItemManagerClearSlotCore;` | `Lnet/enb/items/ItemManagerClearSlotCore;` |
+| `Lnet/fdgames/mod/ItemManagerLifecycleResetCore;` | `Lnet/enb/items/ItemManagerLifecycleResetCore;` |
+| `Lnet/fdgames/mod/ItemManagerMoveSlotAdapter;` | `Lnet/enb/items/ItemManagerMoveSlotAdapter;` |
+| `Lnet/fdgames/mod/ItemManagerMoveSlotCore;` | `Lnet/enb/items/ItemManagerMoveSlotCore;` |
+| `Lnet/fdgames/mod/ItemManagerRecordCreateReplaceCore;` | `Lnet/enb/items/ItemManagerRecordCreateReplaceCore;` |
+| `Lnet/fdgames/mod/ItemManagerStatusMutationCore;` | `Lnet/enb/items/ItemManagerStatusMutationCore;` |
+| `Lnet/fdgames/mod/ItemManagerSwapSlotAdapter;` | `Lnet/enb/items/ItemManagerSwapSlotAdapter;` |
+| `Lnet/fdgames/mod/ItemManagerSwapSlotCore;` | `Lnet/enb/items/ItemManagerSwapSlotCore;` |
+| `Lnet/fdgames/mod/ItemManagerTransferCore;` | `Lnet/enb/items/ItemManagerTransferCore;` |
+| `Lnet/fdgames/mod/forge/ForgeUpgradeState$ItemStatusAccess;` | `Lnet/enb/forge/ForgeUpgradeState$ItemStatusAccess;` |
+| `Lnet/fdgames/mod/forge/ForgeItemStatusAdapter;` | `Lnet/enb/forge/ForgeItemStatusAdapter;` |
+| `Lnet/fdgames/mod/forge/ForgeParameterCore;` | `Lnet/enb/forge/ForgeParameterCore;` |
+| `Lnet/fdgames/mod/forge/ForgeUpgradeState;` | `Lnet/enb/forge/ForgeUpgradeState;` |
+| `Lnet/fdgames/mod/forge/ModModule;` | `Lnet/enb/core/ModModule;` |
+| `Lnet/fdgames/mod/forge/FrameworkDiagnosticModule;` | `Lnet/enb/debug/FrameworkDiagnosticModule;` |
+| `Lnet/fdgames/mod/forge/ModBootstrap;` | `Lnet/enb/core/ModBootstrap;` |
+| `Lnet/fdgames/mod/forge/ModContext;` | `Lnet/enb/core/ModContext;` |
+| `Lnet/fdgames/mod/forge/ModContextImpl;` | `Lnet/enb/core/ModContextImpl;` |
+| `Lnet/fdgames/mod/forge/ModHooks;` | `Lnet/enb/core/ModHooks;` |
+| `Lnet/fdgames/mod/forge/ModModule$-CC;` | `Lnet/enb/core/ModModule$-CC;` |
+| `Lnet/fdgames/mod/forge/ModRuntime;` | `Lnet/enb/core/ModRuntime;` |
+| `Lnet/fdgames/mod/forge/ModuleRegistry$State;` | `Lnet/enb/core/ModuleRegistry$State;` |
+| `Lnet/fdgames/mod/forge/ModuleRegistry;` | `Lnet/enb/core/ModuleRegistry;` |
+
 ### Classes without a same-basename counterpart
 
 The remaining 14 old class definitions have these preliminary explanations/candidates:
