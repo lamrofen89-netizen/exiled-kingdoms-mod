@@ -125,3 +125,30 @@ The remaining 14 old class definitions have these preliminary explanations/candi
 The zero exact-descriptor overlap is explained in large part by a package migration from `net/fdgames/mod` to `net/enb`, not by wholesale disappearance of our custom code. The 105/107 method-signature match is strong evidence that many classes were carried forward with their API shape preserved.
 
 It does **not** prove method-body equivalence, correct runtime hooks, complete save/load compatibility, or that all old classes were safely replaced. It also says nothing about original vanilla game classes because the uploaded old `classes2.dex` contains only the 39 custom-mod definitions. The old APK's `classes.dex` and the complete new APK are still required for the full comparison.
+
+
+## Integration hook map — first pass (2026-12-25)
+
+The current source contains these concrete integration points:
+
+| Hook location | New callback | Static observation |
+|---|---|---|
+| `net/fdgames/ek/ExiledKingdoms` | `ModBootstrap.initialize()` | Called in the final initialization path after settings initialization and before the Main Menu screen is installed. |
+| `net/fdgames/GameWorld/GameData` | `ModHooks.onNewGame()` | Called at the end of the observed new-game initialization method, after several TIP flags are reset. |
+| `net/fdgames/GameLevel/GameLevel` | `ModHooks.onLevelLoaded()` | Called after native reset/update calls for MobIntro, BossKit and DungeonTrials. |
+| `net/fdgames/Helpers/Serializer` | `ModHooks.afterLoad()`, `ModHooks.beforeSave()` | Present in the observed load and save paths. Exact ordering relative to all native object restoration still requires full method review. |
+| `net/fdgames/Screens/GameScreen` | `ModHooks.onFrame(F)` | Present in the frame/update path. Exact frequency and exception impact require method-level review. |
+
+The bootstrap currently registers `FrameworkDiagnosticModule` only when `ModConfig.DEBUG` is true, then initializes the registry. The normal gameplay features are largely integrated through dedicated bridges/hooks rather than being registered as ModuleRegistry modules.
+
+This map confirms that the new source did not simply remove the mod framework: it retains and relocates its lifecycle entry points. It does not yet prove that each hook is reached under all game states or that its ordering is safe.
+
+## Owner migration successor — preliminary trace
+
+The old DEX defines `ItemOwnerMigrationCore.migrateRecords(WeakHashMap,Object,Object)V`. The new source has `net/enb/items/ItemOwnerMigration` with `migrate(Object,Object)V` and `migrateCore(Object,Object)V`. The new wrapper delegates through `ItemStatusManager.migrateOwnerRecords`; the core reads the owner map from `ItemStatusManager.owners`, merges legacy records into the canonical owner map, preserves canonical values on key conflicts, and emits migration diagnostics.
+
+The new migration path is referenced by both `ItemStatusManager` and `ItemOwnerRegistry`. This is a plausible architectural successor, not yet a proven byte-for-byte or behaviorally equivalent port. Compare conflict policy, map ownership and lifecycle call order before accepting it.
+
+## Source-tree packaging observation
+
+The supplied archive has one Smali root, `smali/`; it contains no `smali_classes2/` directory and no DEX binaries. Do not infer the final APK's multidex layout from this source export. The old `classes2.dex` remains only a historical second-DEX slice.
