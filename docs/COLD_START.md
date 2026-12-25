@@ -8,6 +8,8 @@ A separate audit workstream has been opened on branch [`audit/enb-new-deobfuscat
 - First-pass descriptor/path check: 0 mismatches. First-pass internal `Lnet/...` references: 0 unresolved within the archive. Raw unresolved references include Android/framework/external types and must not be interpreted as missing game classes.
 - User clarified that some heavy assets (music, sound, locations) were intentionally omitted. Their absence is not a code-integrity finding.
 - The uploaded `classes2.dex` is from the **old APK**, not the new ENB APK. It is only the old APK's second DEX and cannot establish the new APK's class inventory.
+
+- **Unresolved source-scope discrepancy:** the prior documented source had 4,852 Smali files; `ENB_new.zip` has 2,125 (2,727 fewer, ~56.2%). Intentional asset omissions do not explain this. Not proof of damage; exact prior archive and confirmation that ENB_new includes all DEX Smali are needed.
 - No code changes or patches have been made in this investigation. The old/new full class and method comparison remains pending.
 
 
