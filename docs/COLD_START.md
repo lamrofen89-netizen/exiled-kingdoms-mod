@@ -1,6 +1,17 @@
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-21 (Fire diagnostic log filter v0.1 prepared against newly uploaded source SHA 869eb214...; static checks passed; no assembly/build/runtime test)
+## Active investigation — ENB_new source forensic audit (2026-12-25)
+
+A separate audit workstream has been opened on branch [`audit/enb-new-deobfuscation-2026-12-25`](https://github.com/lamrofen89-netizen/exiled-kingdoms-mod/tree/audit/enb-new-deobfuscation-2026-12-25). Start with [ENB_new source forensic audit](audits/ENB_NEW_SOURCE_FORENSIC_AUDIT_2026-12-25.md).
+
+- Investigation baseline: `ENB_new.zip`, SHA-256 `ba96544745ddc6aeeee2ba08d89fe1ed25b6f7173775ac6f67c07c9e6c86c36a`; 5,113 ZIP entries; 2,125 Smali files; ZIP CRC passed; no DEX files in this source archive.
+- First-pass descriptor/path check: 0 mismatches. First-pass internal `Lnet/...` references: 0 unresolved within the archive. Raw unresolved references include Android/framework/external types and must not be interpreted as missing game classes.
+- User clarified that some heavy assets (music, sound, locations) were intentionally omitted. Their absence is not a code-integrity finding.
+- The uploaded `classes2.dex` is from the **old APK**, not the new ENB APK. It is only the old APK's second DEX and cannot establish the new APK's class inventory.
+- No code changes or patches have been made in this investigation. The old/new full class and method comparison remains pending.
+
+
+**Last updated:** 2026-12-25 (opened ENB_new forensic audit branch; preliminary archive inventory and reference scan recorded; no code patch) (Fire diagnostic log filter v0.1 prepared against newly uploaded source SHA 869eb214...; static checks passed; no assembly/build/runtime test)
 **Poison v0.1 implementation baseline (historical):** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
