@@ -13,7 +13,7 @@ A separate audit workstream has been opened on branch [`audit/enb-new-deobfuscat
 - No code changes or patches have been made in this investigation. The old/new full class and method comparison remains pending.
 
 
-**Last updated:** 2026-12-25 (ENB_new forensic audit branch opened; 39 old custom DEX classes mapped against new source; lifecycle hooks traced; no code patch, assembly or runtime test)
+**Last updated:** 2026-12-25 (ENB_new audit: old custom DEX mapping, lifecycle hooks, user runtime evidence and Hybrid/SimCore research cross-links)
 **Poison v0.1 implementation baseline (historical):** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
@@ -3078,3 +3078,21 @@ Open differences:
 - Legacy `ProceduralFireRuntime` is absent; the modern WeaponFX Fire pipeline exists. Do not reconnect the rejected legacy implementation.
 
 First-pass hook map: bootstrap in ExiledKingdoms before Main Menu; new-game hook in GameData; level-loaded hook in GameLevel; beforeSave/afterLoad in Serializer; onFrame in GameScreen. Read the audit report for caveats and exact evidence. No behavior/build/runtime conclusion has been made.
+
+
+### New ENB runtime evidence and revised priorities (2026-12-25)
+
+Owner-reported runtime observations:
+- Elemental weapon effects work.
+- Weapon sharpening/upgrades work.
+- Unique item IDs are frequently lost during transfers between containers.
+- The APK experiences crashes; exact stack traces are pending.
+
+Interpretation: at least part of the custom WeaponFX and Forge paths is active. The ItemManager identity/ownership transfer path is independently suspect; do not treat Forge upgrade persistence and unique-ID ownership as one failure. Highest priority is tracing exact container routes through `ItemManagerTransferCore`, move/swap adapters, `ItemOwnerMigration`, `ItemOwnerRegistry` and `ItemStatusManager`. Preserve the working elemental effects and sharpening behavior.
+
+Prior research by the same developer (developer identity is user-provided context, not independently verified):
+- Hybrid: [research index](research/HYBRID_RESEARCH.md), [cold start](research/HYBRID_COLD_START.md), five numbered volumes.
+- Hermes/SimCore: [reconstructed audit](research/HERMES_RECONSTRUCTED_AUDIT_2026-11-29.md), [cold start](research/HERMES_COLD_START.md), four continuation parts.
+Use these as historical architecture references. Hybrid tends to extend original game seams; SimCore uses a separate state/component/rules/AI contract graph. Neither archive is drop-in proof of ENB_new behavior.
+
+Read the detailed [ENB_new forensic audit](audits/ENB_NEW_SOURCE_FORENSIC_AUDIT_2026-12-25.md) for runtime evidence, old/new class mappings, unresolved source-count discrepancy and next steps.
