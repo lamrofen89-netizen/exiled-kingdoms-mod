@@ -95,3 +95,33 @@ The new archive is structurally readable at the class-descriptor level, and its 
 The next decisive evidence is a complete old-code baseline plus the exact new APK (all DEX files). Until then, findings about removed original game code remain open hypotheses.
 
 ---
+
+
+## Old custom DEX comparison — first mapping pass (2026-12-25)
+
+The uploaded old `classes2.dex` was parsed directly. Its DEX class_defs table contains exactly 39 definitions, all in the old custom namespace `Lnet/fdgames/mod/...`. This is a narrow historical slice of the old APK, not the complete game's class inventory.
+
+Comparison against the 2,125 class descriptors in `ENB_new.zip`:
+
+- 0 of the 39 old descriptors survive unchanged.
+- 25 of the 39 classes have a same-basename counterpart under the new `net/enb/` namespace.
+- After normalizing the package move (and the nested ItemStatusManager record type, which is not defined in this old second-DEX slice), 105 of 107 declared method signatures across those 25 counterpart classes match exactly.
+- The two method-level differences found in this pass are:
+  1. `ForgeParameterCore.describe(IZIIIIZ)Ljava/lang/String;` became `ForgeParameterCore.describe(IIZ)Ljava/lang/String;`. The new source has one observed caller in `ForgeWindow`, routed through `ForgeParameterBridge`. This is a real API/signature change; whether the reduced inputs preserve all old behavior requires comparison with the old caller in old `classes.dex` and inspection of the old/new method bodies.
+  2. `ModuleRegistry.dispatch(ModContext,String,ModuleRegistry$Callback)V` is absent from the new class. The old `ModuleRegistry$Callback` and generated `ModuleRegistry$1`…`$5` classes are also absent. The new registry retains the lifecycle methods (initialize, beforeSave, afterLoad, onFrame, onLevelLoaded, onNewGame, register, state, moduleIds, initializedCount). This looks like a removed dispatch/callback path, but its old call graph has not yet been established.
+
+### Classes without a same-basename counterpart
+
+The remaining 14 old class definitions have these preliminary explanations/candidates:
+
+- Five old per-operation debug loggers (`ItemManagerClearSlotDebugLog`, `ItemManagerCreateReplaceDebugLog`, `ItemManagerLifecycleDebugLog`, `ItemManagerMoveSlotDebugLog`, `ItemManagerStatusMutationDebugLog`) appear consolidated into the new `net/enb/debug/ItemStatusDebugLog` and related debug utilities. Treat as probable consolidation, not confirmed one-to-one replacement.
+- `ItemOwnerMigrationCore` has a plausible renamed successor `net/enb/items/ItemOwnerMigration`; the new source also contains `ItemOwnerRegistry`, `OwnerMigrationFileLog` and persistence classes. Behavioral equivalence is not yet established.
+- `FrameworkFaultTestModule` has no same-name counterpart. It may have been removed as a test-only module; verify registration/use before classifying it as intentional.
+- `ModuleRegistry$Callback` and `ModuleRegistry$1`…`$5` accompany the removed `dispatch` method and are likely obsolete synthetic/callback artifacts. Old call graph still needs tracing.
+- `ProceduralFireRuntime` has no counterpart. The new source instead contains the WeaponFX Fire pipeline (`WeaponFXFireParticleRuntime`, `WeaponFXFireParticlePoolRuntime`, `WeaponFXFireLightRuntime`, etc.). The old class is a legacy implementation and must not be reconnected; whether its removal was part of the developer's deliberate cleanup remains to be confirmed.
+
+### What this comparison establishes — and what it does not
+
+The zero exact-descriptor overlap is explained in large part by a package migration from `net/fdgames/mod` to `net/enb`, not by wholesale disappearance of our custom code. The 105/107 method-signature match is strong evidence that many classes were carried forward with their API shape preserved.
+
+It does **not** prove method-body equivalence, correct runtime hooks, complete save/load compatibility, or that all old classes were safely replaced. It also says nothing about original vanilla game classes because the uploaded old `classes2.dex` contains only the 39 custom-mod definitions. The old APK's `classes.dex` and the complete new APK are still required for the full comparison.
