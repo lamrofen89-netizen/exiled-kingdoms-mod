@@ -1,6 +1,49 @@
+# Latest continuation checkpoint — 2027-01-02
+
+## Fire legacy cleanup v1
+
+**Current source baseline:** `EK ENB 3.0_src.zip`
+**SHA-256:** `475107d6818a94af387f4eea5b7f166582f4754f33db1da29f070f6368d4ad2f`
+**Archive:** 5,107 entries; ZIP CRC passed; 4,879 Smali files.
+
+The user chose to physically remove the old Fire implementation before writing a clean replacement. Static dependency audit found that the shared systems must remain:
+- `WeaponFXDynamicLight` is shared by Shock/Spirit/Poison/Cold and must not be deleted.
+- `WeaponFXGenericLayerRenderer` is the shared renderer and must remain.
+- `WeaponFXPixelParticleAssets` is the shared particle asset loader and must remain.
+- `WeaponFXLightDiagnosticSession` is shared; only its Fire-trace calls were removed.
+
+Removed legacy Fire classes:
+- `WeaponFXFireLightRuntime`
+- `WeaponFXFireParticleRuntime`
+- `WeaponFXFireParticlePoolRuntime`
+- `WeaponFXFireLightingCurve`
+- `WeaponFXFireRuntimeTrace`
+- `ProceduralFireRuntime`
+
+Narrow integration edits:
+- Removed old Fire `tick()` and `reset()` calls from `WeaponFXDynamicLight`.
+- Removed old Fire light and particle dispatch from `WeaponFXGenericLayerRenderer`. Fire profile routing remains, but Fire is intentionally visually inactive until the independent V2 runtime is implemented.
+- Removed only the old Fire particle-pool disposal call from `WeaponFXPixelParticleAssets.dispose()`. Other effect cleanup calls and shared texture/region lifecycle remain.
+- Removed the two Fire trace calls from `WeaponFXLightDiagnosticSession`.
+
+Patch archive: `WeaponFX_Fire_Legacy_Cleanup_v1.zip` (changed Smali files + README + `DELETE_FILES.txt`). The deletion manifest lists files to remove; ZIP archives do not encode file deletion by placing empty files at those paths.
+
+Static validation:
+- Full scan of all 4,879 baseline Smali files after applying the edits: zero remaining references to any of the six removed class names.
+- Modified Smali method start/end counts match.
+- No compact invoke register above v15 detected in modified files.
+- Branch-label references and ZIP CRC checked.
+- No APK assembly, installation, or device runtime test performed.
+
+**Current Fire state:** legacy implementation removed; replacement not yet implemented. Do not reconnect any removed legacy Fire classes. Next task is to implement independent Fire V2 components (controller, particle runtime, surface runtime, light runtime, lifecycle, config) and connect them through minimal hooks. Keep particles free of light ownership; surface is visual-only; one isolated PointLight owns illumination; preserve Cold/Shock/Poison/Spirit behavior.
+
+This checkpoint supersedes earlier statements in this file that describe the old Fire ParticlePool, Surface Sheath and Fire PointLight as current implementation layers. Those descriptions remain historical only.
+
+---
+
 # Cold-start handoff: Exiled Kingdoms Android mod
 
-**Last updated:** 2026-12-21 (Fire diagnostic log filter v0.1 prepared against newly uploaded source SHA 869eb214...; static checks passed; no assembly/build/runtime test)
+**Last updated:** 2027-01-02 (Fire legacy cleanup v1 completed as a static source patch; no APK assembly or runtime test)
 **Poison v0.1 implementation baseline (historical):** EK ENB 3.0_src(1).zip (SHA-256 21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0; recovered from the original first upload and verified). This exact source was used for the Poison source audit and patch.
 **Source SHA-256:** `21c7071a24d40848795df82acc7f383a472d3312b76faff23a320223c98bebd0`
 **Archive:** 5,080 ZIP entries; 4,852 Smali files; ZIP CRC passed. This is the exact source inspected for the WeaponFX Shock closure and Poison v0.1 implementation; it is not byte-identical to earlier archives.
